@@ -4,6 +4,7 @@ import Link from 'next/link';
 
 import AddProductForm from '@/components/AddProductForm';
 import AddTools from '@/components/AddTools';
+import PicksForYou from '@/components/PicksForYou';
 import StarterPacks from '@/components/StarterPacks';
 import { requireViewer } from '@/lib/auth';
 import { cleanHttpUrl } from '@/lib/productUrl';
@@ -89,6 +90,8 @@ export default async function AddPage({ searchParams }: { searchParams: Promise<
           savedHref="/"
         />
       )}
+
+      <PicksForYou readOnly={viewer.isDemo} />
 
       <StarterPacks trackedUrls={trackedUrls} readOnly={viewer.isDemo} />
 

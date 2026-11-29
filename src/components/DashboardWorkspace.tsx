@@ -8,6 +8,7 @@ import CategoryList from '@/components/CategoryList';
 import DashboardHero from '@/components/DashboardHero';
 import ForYouDigest from '@/components/ForYouDigest';
 import HomeShortcuts from '@/components/HomeShortcuts';
+import PicksForYou from '@/components/PicksForYou';
 import ProductDetailPanel from '@/components/ProductDetailPanel';
 import ProductSearch from '@/components/ProductSearch';
 import StarterPacks from '@/components/StarterPacks';
@@ -272,15 +273,18 @@ export default function DashboardWorkspace({
               <StarterPacks trackedUrls={trackedUrls} readOnly={isDemo} compact />
             </>
           ) : (
-            <CategoryList
-              groups={groups}
-              savedLayout={savedLayout}
-              readOnly={isDemo}
-              singleColumnBoard
-              sidePanelActive={isWide}
-              selectedProductId={selectedProductId}
-              onToggleSelect={handleToggleSelect}
-            />
+            <>
+              <CategoryList
+                groups={groups}
+                savedLayout={savedLayout}
+                readOnly={isDemo}
+                singleColumnBoard
+                sidePanelActive={isWide}
+                selectedProductId={selectedProductId}
+                onToggleSelect={handleToggleSelect}
+              />
+              {products.length > 0 ? <PicksForYou readOnly={isDemo} /> : null}
+            </>
           )}
         </div>
 
