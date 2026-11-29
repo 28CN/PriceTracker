@@ -25,6 +25,7 @@ import { validatePublicSlug } from '@/lib/publicSlug';
 import { createBrowserSupabaseClient } from '@/lib/supabase/browser';
 import { EMAIL_DISABLED_MESSAGE, isEmailUiEnabled } from '@/lib/emailFeature';
 import InfoTip from './InfoTip';
+import PartnerLinkSection, { type ShareLinkStatus } from './PartnerLinkSection';
 
 const EMAIL_UI_ENABLED = isEmailUiEnabled();
 
@@ -65,7 +66,15 @@ function Message({ value }: { value: { type: 'ok' | 'error'; text: string } | nu
   );
 }
 
-export default function AccountSettings({ initial }: { initial: AccountSettingsData }) {
+export default function AccountSettings({
+  initial,
+  initialShareLink,
+  isDemo = false
+}: {
+  initial: AccountSettingsData;
+  initialShareLink?: ShareLinkStatus;
+  isDemo?: boolean;
+}) {
   const router = useRouter();
   const supabase = useMemo(() => createBrowserSupabaseClient(), []);
   const [avatarPath, setAvatarPath] = useState(initial.avatarPath);
@@ -567,6 +576,8 @@ export default function AccountSettings({ initial }: { initial: AccountSettingsD
           {saving ? 'Saving…' : 'Save account settings'}
         </button>
       </form>
+
+      <PartnerLinkSection initial={initialShareLink} isDemo={isDemo} />
 
       <details className="account-other-options">
         <summary><MoreHorizontal size={18} aria-hidden="true" /> Other options</summary>
