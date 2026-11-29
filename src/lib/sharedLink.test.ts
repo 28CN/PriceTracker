@@ -35,6 +35,55 @@ describe('cleanSharedTitle', () => {
     expect(cleanSharedTitle('Buy Panadol 100 Tablets - Chemist Warehouse')).toBe('Panadol 100 Tablets');
     expect(cleanSharedTitle('Bluey S1 Jumbo Plush - Bingo | Toymate | Preschool')).toBe('Bluey S1 Jumbo Plush - Bingo');
   });
+
+  it.each([
+    [
+      'Makita 18V Brushless Drill Driver - Skin Only - Bunnings Australia',
+      'Makita 18V Brushless Drill Driver - Skin Only'
+    ],
+    [
+      'Hot Wheels Basic Car - Assorted* | Target Australia',
+      'Hot Wheels Basic Car - Assorted'
+    ],
+    [
+      'Buy Vegemite Spread 380g | Coles',
+      'Vegemite Spread 380g'
+    ],
+    [
+      'Nulon Pro-Strength Petrol Fuel System Extreme Clean 500ml | Nulon | Shop our Full Range by Brand at Autobarn | Autobarn Category | Autobarn',
+      'Nulon Pro-Strength Petrol Fuel System Extreme Clean 500ml'
+    ],
+    [
+      'Penrite Petrol Total System Cleaner - 375ml | Supercheap Auto',
+      'Penrite Petrol Total System Cleaner - 375ml'
+    ],
+    [
+      'Dairy Farmers Full Cream Milk 2L | Woolworths',
+      'Dairy Farmers Full Cream Milk 2L'
+    ]
+  ])('cleans "%s" -> "%s"', (raw, expected) => {
+    expect(cleanSharedTitle(raw)).toBe(expected);
+  });
+
+  it('drops trailing hyphen-separated shop names for added retailers', () => {
+    expect(cleanSharedTitle('Impact Driver - Bunnings')).toBe('Impact Driver');
+    expect(cleanSharedTitle('Engine Oil - Repco Australia')).toBe('Engine Oil');
+    expect(cleanSharedTitle('Brake Fluid - Autobarn')).toBe('Brake Fluid');
+    expect(cleanSharedTitle('Sunscreen - Priceline Pharmacy')).toBe('Sunscreen');
+    expect(cleanSharedTitle('Vitamins - Terry White Chemmart')).toBe('Vitamins');
+    expect(cleanSharedTitle('Board Game - Toyworld')).toBe('Board Game');
+    expect(cleanSharedTitle('Storage Box - The Reject Shop')).toBe('Storage Box');
+    expect(cleanSharedTitle('Kids Tee - Best & Less')).toBe('Kids Tee');
+    expect(cleanSharedTitle('Toaster - Myer')).toBe('Toaster');
+    expect(cleanSharedTitle('Blender - David Jones')).toBe('Blender');
+    expect(cleanSharedTitle('Coolant - Supercheap Auto')).toBe('Coolant');
+  });
+
+  it('strips trailing asterisks and spaces', () => {
+    expect(cleanSharedTitle('Hot Wheels Car*')).toBe('Hot Wheels Car');
+    expect(cleanSharedTitle('Hot Wheels Car - Assorted*')).toBe('Hot Wheels Car - Assorted');
+    expect(cleanSharedTitle('Action Figure *** ')).toBe('Action Figure');
+  });
 });
 
 describe('addPathFor', () => {
