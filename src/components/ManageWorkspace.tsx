@@ -7,6 +7,7 @@ import AddProductForm from '@/components/AddProductForm';
 import AddTools from '@/components/AddTools';
 import ManageProducts from '@/components/ManageProducts';
 import ProductSearch from '@/components/ProductSearch';
+import StarterPacks from '@/components/StarterPacks';
 import { toTrackedSearchItems } from '@/lib/trackedSearch';
 import type { CategoryView, ProductView } from '@/lib/types';
 
@@ -88,6 +89,8 @@ export default function ManageWorkspace({
           <AddTools />
         </section>
       )}
+
+      <StarterPacks trackedUrls={trackedUrls} />
     </div>
   );
 }
