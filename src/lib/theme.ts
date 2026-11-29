@@ -1,5 +1,5 @@
 export type BaseTheme = 'system' | 'light' | 'dark';
-export type PaletteId = 'explore' | 'reef' | 'pop';
+export type PaletteId = 'explore' | 'reef' | 'pop' | 'dusk';
 export type ThemeId = BaseTheme | PaletteId;
 
 export type ThemeOption = {
@@ -23,7 +23,8 @@ export const THEMES: readonly ThemeOption[] = [
   { id: 'dark', label: 'Dark', base: 'dark' },
   { id: 'explore', label: 'Explore', base: 'light' },
   { id: 'reef', label: 'Reef', base: 'dark' },
-  { id: 'pop', label: 'Pop', base: 'light' }
+  { id: 'pop', label: 'Pop', base: 'light' },
+  { id: 'dusk', label: 'Dusk', base: 'dark' }
 ];
 
 const THEME_BY_ID = new Map<string, ThemeOption>(THEMES.map((option) => [option.id, option]));
@@ -104,5 +105,26 @@ export const PALETTE_CONTRAST: Record<PaletteId, readonly ContrastPair[]> = {
     { name: 'info on info-soft', fg: '#14499e', bg: '#e5efff', minRatio: 4.5 },
     { name: 'blocked on blocked-soft', fg: '#5d348a', bg: '#f1e6ff', minRatio: 4.5 },
     { name: 'stock on stock-soft', fg: '#695200', bg: '#f7f0cc', minRatio: 4.5 }
+  ],
+  dusk: [
+    { name: 'text on canvas', fg: '#f6eefc', bg: '#1a1226', minRatio: 4.5 },
+    { name: 'text on surface-2', fg: '#f6eefc', bg: '#241a33', minRatio: 4.5 },
+    { name: 'text on surface-3', fg: '#f6eefc', bg: '#2e2242', minRatio: 4.5 },
+    { name: 'muted on canvas', fg: '#c3b3d6', bg: '#1a1226', minRatio: 4.5 },
+    { name: 'muted on surface-2', fg: '#c3b3d6', bg: '#241a33', minRatio: 4.5 },
+    { name: 'muted on surface-3', fg: '#c3b3d6', bg: '#2e2242', minRatio: 4.5 },
+    { name: 'primary button text on brand', fg: '#1a1226', bg: '#f2a65a', minRatio: 4.5 },
+    { name: 'brand on canvas', fg: '#f2a65a', bg: '#1a1226', minRatio: 4.5 },
+    { name: 'brand on surface-2', fg: '#f2a65a', bg: '#241a33', minRatio: 4.5 },
+    { name: 'brand on brand-soft', fg: '#f2a65a', bg: '#3b2530', minRatio: 4.5 },
+    { name: 'accent on canvas', fg: '#b79cff', bg: '#1a1226', minRatio: 4.5 },
+    { name: 'accent on surface-2', fg: '#b79cff', bg: '#241a33', minRatio: 4.5 },
+    { name: 'accent on accent-soft', fg: '#b79cff', bg: '#2d2148', minRatio: 4.5 },
+    { name: 'success on success-soft', fg: '#7fe0b0', bg: '#193530', minRatio: 4.5 },
+    { name: 'danger on danger-soft', fg: '#ff8a8a', bg: '#3f1f2b', minRatio: 4.5 },
+    { name: 'warn on warn-soft', fg: '#f5c77a', bg: '#382a1e', minRatio: 4.5 },
+    { name: 'info on info-soft', fg: '#8cc8ff', bg: '#1c2c46', minRatio: 4.5 },
+    { name: 'blocked on blocked-soft', fg: '#d4b3ff', bg: '#302147', minRatio: 4.5 },
+    { name: 'stock on stock-soft', fg: '#ebd384', bg: '#332b1c', minRatio: 4.5 }
   ]
 };

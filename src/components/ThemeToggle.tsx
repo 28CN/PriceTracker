@@ -1,7 +1,7 @@
 'use client';
 
 import { Check, Laptop, Moon, Palette, Sun } from 'lucide-react';
-import { useCallback, useEffect, useId, useRef, useState, type KeyboardEvent } from 'react';
+import { Fragment, useCallback, useEffect, useId, useRef, useState, type KeyboardEvent } from 'react';
 
 import {
   THEMES,
@@ -252,30 +252,34 @@ export default function ThemeToggle() {
           >
             {THEMES.map((option, index) => {
               const checked = option.id === theme;
+              const startsOptInGroup =
+                index > 0 && paletteOf(option.id) !== null && paletteOf(THEMES[index - 1].id) === null;
               return (
-                <button
-                  key={option.id}
-                  ref={(el) => {
-                    itemRefs.current[index] = el;
-                  }}
-                  type="button"
-                  role="menuitemradio"
-                  aria-checked={checked}
-                  tabIndex={index === focusedIndex ? 0 : -1}
-                  className={`theme-picker-option${checked ? ' is-selected' : ''}`}
-                  onClick={() => chooseTheme(option.id)}
-                  onFocus={() => setFocusedIndex(index)}
-                >
-                  <span className="theme-swatch" data-swatch={option.id} aria-hidden="true">
-                    <span className="theme-swatch-dot is-canvas" />
-                    <span className="theme-swatch-dot is-surface" />
-                    <span className="theme-swatch-dot is-brand" />
-                  </span>
-                  <span className="theme-picker-label">{option.label}</span>
-                  <span className="theme-picker-check" aria-hidden="true">
-                    {checked ? <Check size={15} strokeWidth={2.4} /> : null}
-                  </span>
-                </button>
+                <Fragment key={option.id}>
+                  {startsOptInGroup ? <div className="theme-picker-divider" role="separator" /> : null}
+                  <button
+                    ref={(el) => {
+                      itemRefs.current[index] = el;
+                    }}
+                    type="button"
+                    role="menuitemradio"
+                    aria-checked={checked}
+                    tabIndex={index === focusedIndex ? 0 : -1}
+                    className={`theme-picker-option${checked ? ' is-selected' : ''}`}
+                    onClick={() => chooseTheme(option.id)}
+                    onFocus={() => setFocusedIndex(index)}
+                  >
+                    <span className="theme-swatch" data-swatch={option.id} aria-hidden="true">
+                      <span className="theme-swatch-dot is-canvas" />
+                      <span className="theme-swatch-dot is-surface" />
+                      <span className="theme-swatch-dot is-brand" />
+                    </span>
+                    <span className="theme-picker-label">{option.label}</span>
+                    <span className="theme-picker-check" aria-hidden="true">
+                      {checked ? <Check size={15} strokeWidth={2.4} /> : null}
+                    </span>
+                  </button>
+                </Fragment>
               );
             })}
           </div>

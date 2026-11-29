@@ -35,14 +35,15 @@ describe('theme options and helpers', () => {
     expect(THEME_STORAGE_KEY).toBe('pricetracker.theme');
   });
 
-  it('lists the six expected themes in order', () => {
+  it('lists the seven expected themes in order', () => {
     expect(THEMES.map((t) => ({ id: t.id, label: t.label, base: t.base }))).toEqual([
       { id: 'system', label: 'Auto', base: 'system' },
       { id: 'light', label: 'Light', base: 'light' },
       { id: 'dark', label: 'Dark', base: 'dark' },
       { id: 'explore', label: 'Explore', base: 'light' },
       { id: 'reef', label: 'Reef', base: 'dark' },
-      { id: 'pop', label: 'Pop', base: 'light' }
+      { id: 'pop', label: 'Pop', base: 'light' },
+      { id: 'dusk', label: 'Dusk', base: 'dark' }
     ]);
   });
 
@@ -57,6 +58,7 @@ describe('theme options and helpers', () => {
     expect(parseTheme('explore')).toBe('explore');
     expect(parseTheme('reef')).toBe('reef');
     expect(parseTheme('pop')).toBe('pop');
+    expect(parseTheme('dusk')).toBe('dusk');
   });
 
   it('maps each theme to its base mode', () => {
@@ -66,6 +68,7 @@ describe('theme options and helpers', () => {
     expect(baseOf('explore')).toBe('light');
     expect(baseOf('reef')).toBe('dark');
     expect(baseOf('pop')).toBe('light');
+    expect(baseOf('dusk')).toBe('dark');
   });
 
   it('returns null palette for default themes and the palette id for opt-in themes', () => {
@@ -75,11 +78,12 @@ describe('theme options and helpers', () => {
     expect(paletteOf('explore')).toBe('explore');
     expect(paletteOf('reef')).toBe('reef');
     expect(paletteOf('pop')).toBe('pop');
+    expect(paletteOf('dusk')).toBe('dusk');
   });
 });
 
 describe('opt-in palette WCAG AA contrast', () => {
-  const paletteIds: PaletteId[] = ['explore', 'reef', 'pop'];
+  const paletteIds: PaletteId[] = ['explore', 'reef', 'pop', 'dusk'];
 
   for (const paletteId of paletteIds) {
     it(`${paletteId} meets contrast requirements for all key colour pairs`, () => {

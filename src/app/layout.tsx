@@ -85,7 +85,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <script
           dangerouslySetInnerHTML={{
             __html:
-              "try{var s=localStorage.getItem('pricetracker.theme');var m={system:'system',light:'light',dark:'dark',explore:'light',reef:'dark',pop:'light'};var t=s&&Object.prototype.hasOwnProperty.call(m,s)?s:'system';var b=m[t];var r=document.documentElement;r.dataset.theme=b;if(t!==b){r.dataset.palette=t;}else{delete r.dataset.palette;}r.style.colorScheme=b==='system'?(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'):b;var c=document.querySelector('meta[name=\"color-scheme\"]');if(!c){c=document.createElement('meta');c.name='color-scheme';document.head.appendChild(c);}c.content=b==='system'?'light dark':b;}catch(e){}"
+              "try{var s=localStorage.getItem('pricetracker.theme');var m={system:'system',light:'light',dark:'dark',explore:'light',reef:'dark',pop:'light',dusk:'dark'};var t=s&&Object.prototype.hasOwnProperty.call(m,s)?s:'system';var b=m[t];var r=document.documentElement;r.dataset.theme=b;if(t!==b){r.dataset.palette=t;}else{delete r.dataset.palette;}r.style.colorScheme=b==='system'?(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'):b;var c=document.querySelector('meta[name=\"color-scheme\"]');if(!c){c=document.createElement('meta');c.name='color-scheme';document.head.appendChild(c);}c.content=b==='system'?'light dark':b;}catch(e){}"
           }}
         />
         <script dangerouslySetInnerHTML={{ __html: INSTALL_CAPTURE_SCRIPT }} />
