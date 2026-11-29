@@ -26,12 +26,13 @@ import subprocess
 import time
 import urllib.error
 import urllib.request
-from datetime import datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 from decimal import Decimal, ROUND_HALF_UP
 from decimal import InvalidOperation as DecimalInvalidOperation
 from pathlib import Path
 from typing import Any, Iterable, Iterator, Optional, Tuple
-from urllib.parse import urlparse, urlunparse
+from urllib.parse import parse_qs, quote, urlparse, urlunparse
+from zoneinfo import ZoneInfo
 
 import httpx
 from dotenv import load_dotenv
@@ -1172,12 +1173,173 @@ def _link_matches(row: dict, needles: set) -> bool:
     return any(needle in haystack for needle in needles)
 
 
+KMART_CONSTRUCTOR_KEY = "key_GZTqlLr41FS2p7AY"
+KMART_CONSTRUCTOR_URL = (
+    "https://ac.cnstrc.com/search/{sku}"
+    f"?key={KMART_CONSTRUCTOR_KEY}&num_results_per_page=5&section=Products"
+)
+KMART_API_USER_AGENT = (
+    "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
+    "(KHTML, like Gecko) Chrome/141.0.0.0 Safari/537.36"
+)
+_KMART_PRODUCT_PATH_RE = re.compile(r"^/product/[^/]+-(\d+)$", re.IGNORECASE)
+_ISO_DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+_KMART_PROMO_TYPES = {"promo", "sale", "clearance"}
+
+
+def kmart_sku_from_url(url: str) -> Optional[str]:
+    """Extract the numeric Kmart SKU from a kmart.com.au product URL."""
+
+    if not url or not isinstance(url, str):
+        return None
+
+    try:
+        parsed = urlparse(url)
+    except Exception:
+        return None
+
+    host = (parsed.hostname or "").lower().rstrip(".")
+    if not (host == "kmart.com.au" or host.endswith(".kmart.com.au")):
+        return None
+
+    for key, values in parse_qs(parsed.query).items():
+        if key.lower() != "sku":
+            continue
+        for value in values:
+            cleaned = value.strip()
+            if cleaned and re.fullmatch(r"\d+", cleaned):
+                return cleaned
+
+    path = (parsed.path or "").rstrip("/")
+    match = _KMART_PRODUCT_PATH_RE.match(path)
+    if match:
+        return match.group(1)
+
+    return None
+
+
+def _parse_iso_date(value: Any) -> Optional[date]:
+    if not isinstance(value, str):
+        return None
+    cleaned = value.strip()
+    if not _ISO_DATE_RE.match(cleaned):
+        return None
+    try:
+        return date.fromisoformat(cleaned)
+    except ValueError:
+        return None
+
+
+def kmart_price_from_constructor(
+    payload: Any,
+    sku: str,
+    today: date,
+) -> Optional[Decimal]:
+    """Pick the active Kmart price for sku from a Constructor.io search payload."""
+
+    if not isinstance(payload, dict) or not sku:
+        return None
+
+    response = payload.get("response")
+    if not isinstance(response, dict):
+        return None
+
+    results = response.get("results")
+    if not isinstance(results, list):
+        return None
+
+    sku_str = str(sku).strip()
+    target_id = f"P_{sku_str}"
+    matched_data: Optional[dict] = None
+    for item in results:
+        if not isinstance(item, dict):
+            continue
+        data = item.get("data")
+        if not isinstance(data, dict):
+            continue
+        variation_id = data.get("variation_id")
+        item_id = data.get("id")
+        if (
+            (variation_id is not None and str(variation_id).strip() == sku_str)
+            or (item_id is not None and str(item_id).strip() == target_id)
+        ):
+            matched_data = data
+            break
+
+    if matched_data is None:
+        return None
+
+    prices = matched_data.get("prices")
+    promo_prices: list[Decimal] = []
+    list_price: Optional[Decimal] = None
+    if isinstance(prices, list):
+        for entry in prices:
+            if not isinstance(entry, dict):
+                continue
+            entry_type = str(entry.get("type") or "").strip().lower()
+            amount = parse_price_decimal(entry.get("amount"))
+            if amount is None or amount <= 0:
+                continue
+            if entry_type in _KMART_PROMO_TYPES:
+                start = _parse_iso_date(entry.get("startDate"))
+                end = _parse_iso_date(entry.get("endDate"))
+                if start is not None and end is not None and start <= today <= end:
+                    promo_prices.append(amount)
+            elif entry_type == "list" and list_price is None:
+                list_price = amount
+
+    if promo_prices:
+        return min(promo_prices)
+    if list_price is not None:
+        return list_price
+
+    fallback = parse_price_decimal(matched_data.get("price"))
+    if fallback is not None and fallback > 0:
+        return fallback
+
+    return None
+
+
+def _sydney_today() -> date:
+    try:
+        return datetime.now(ZoneInfo("Australia/Sydney")).date()
+    except Exception:
+        return datetime.now(timezone(timedelta(hours=10))).date()
+
+
+def fetch_kmart_price(sku: str) -> Optional[Decimal]:
+    """Fetch a Kmart SKU's price from Kmart's public Constructor.io search API."""
+
+    if not sku:
+        return None
+
+    url = KMART_CONSTRUCTOR_URL.format(sku=quote(str(sku), safe=""))
+    request = urllib.request.Request(
+        url,
+        headers={
+            "User-Agent": KMART_API_USER_AGENT,
+            "Accept": "application/json",
+        },
+        method="GET",
+    )
+
+    try:
+        with urllib.request.urlopen(request, timeout=15) as response:
+            payload = json.loads(response.read().decode("utf-8"))
+    except Exception as error:
+        print(f"[WARN] Kmart API request failed for sku={sku}: {error}")
+        return None
+
+    return kmart_price_from_constructor(payload, sku, _sydney_today())
+
+
 def filter_links_by_retailer(links: list) -> list:
     """Split the work between machines.
 
-    Kmart, Target, Big W and Toymate only answer a browser driven from a
-    desktop session, so the scheduled cloud run skips them and a local run
-    picks them up.
+    Target, Big W and Toymate only answer a browser driven from a desktop
+    session, so the scheduled cloud run skips them and a local run picks them
+    up. Kmart links with a SKU use Kmart's public search API instead of the
+    bot-walled site, so CI and CRAWL_SKIP_RETAILERS keep them.
     """
 
     only = _retailer_needles("CRAWL_RETAILERS")
@@ -1195,12 +1357,18 @@ def filter_links_by_retailer(links: list) -> list:
     }
     if os.getenv("CI") and not os.getenv("CRAWL_PROXY", "").strip() and not only:
         skip = skip | ci_blocked
-        print(f"[INFO] CI skip (bot-walled shops): {', '.join(sorted(skip))}")
+        printed_skip = sorted(needle for needle in skip if "kmart" not in needle)
+        print(f"[INFO] CI skip (bot-walled shops): {', '.join(printed_skip)}")
 
     if only:
         links = [row for row in links if _link_matches(row, only)]
     if skip:
-        links = [row for row in links if not _link_matches(row, skip)]
+        links = [
+            row
+            for row in links
+            if kmart_sku_from_url(str(row.get("url") or ""))
+            or not _link_matches(row, skip)
+        ]
 
     return links
 
@@ -1990,6 +2158,46 @@ def run() -> None:
                     )
                     continue
 
+                kmart_sku = kmart_sku_from_url(url)
+                if kmart_sku:
+                    price = fetch_kmart_price(kmart_sku)
+                    if price is not None:
+                        try:
+                            insert_price_history(supabase, link_id=link_id, price=price)
+                            set_link_stock_status(supabase, link_id=link_id, status="in_stock")
+                            stats["ok"] += 1
+                            print(f"[OK] {product_name} at {retailer}: ${price} (via KMART_API)")
+                        except Exception as error:
+                            stats["failed"] += 1
+                            log_event(
+                                supabase,
+                                level="error",
+                                message=f"{product_name} at {retailer}: could not save price ({error}).",
+                                link_id=link_id,
+                            )
+
+                        if target_price is not None and price <= target_price:
+                            print(
+                                f"[TARGET_HIT] {product_name} at {retailer}: ${price} <= ${target_price}"
+                            )
+
+                        time.sleep(random.uniform(1, 2))
+                        continue
+
+                    if os.getenv("CI"):
+                        stats["failed"] += 1
+                        log_event(
+                            supabase,
+                            level="warning",
+                            message=(
+                                f"{product_name} at {retailer}: could not find a price. "
+                                "The item may be out of stock or no longer listed."
+                            ),
+                            link_id=link_id,
+                        )
+                        time.sleep(random.uniform(1, 2))
+                        continue
+
                 try:
                     status, nav_error, block = goto_with_retry(page, url)
                 except ValueError as blocked_error:
@@ -2074,11 +2282,11 @@ def run() -> None:
                         )
                     ci_hint = (
                         " (GitHub Actions IPs are blocked by Akamai at the network level —"
-                        " set CRAWL_SKIP_RETAILERS=kmart,target,bigw,toymate and run those from a"
+                        " set CRAWL_SKIP_RETAILERS=target,bigw,toymate and run those from a"
                         " local machine or configure CRAWL_PROXY)"
                         if (blocked and os.getenv("CI") and any(
                             k in hostname.lower()
-                            for k in ("bigw", "kmart", "target", "toymate")
+                            for k in ("bigw", "target", "toymate")
                         ))
                         else ""
                     )
