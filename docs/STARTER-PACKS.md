@@ -2,6 +2,10 @@
 
 Starter packs are ready-made lists of everyday Australian products (such as *Milk & dairy*, *Household*, *Bunnings garden*, *Makita tools*, *Car care*, and *Hot Wheels & Matchbox*) that a user can add in one tap from `/add`, `/manage`, or the empty home screen, then untick or remove what they do not want.
 
+## Search
+
+The same catalogue also powers the local **From our shop list** group inside `ProductSearch` (between *On your list* and *Other shops*, once 2+ characters are typed). Pure matching lives in `src/lib/catalogueSearch.ts` (`searchCatalogue`), which matches item names and pack names via `src/lib/searchMatch.ts` (including space-free forms such as `hotwheels` -> *Hot Wheels*), ranks exact-word and prefix hits ahead of fuzzy hits, and uses zero search quota. Users can tick one or more items, toggle each item's shops (keeping at least one on), and track them in one request via `POST /api/catalogue/track` with `perItemRetailers` and `category: null` (items go to the uncategorised group).
+
 ## Editing packs
 
 Pack definitions live in `scripts/catalogue/packs.json`. Each pack has an `id`, display `name`, Lucide `icon` name, `category` (used when creating or reusing a user category), and `items`. Each item lists `shops`:
