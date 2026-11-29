@@ -1,9 +1,13 @@
 import { createHash } from 'node:crypto';
+import { createClient } from '@supabase/supabase-js';
 import { NextRequest, NextResponse } from 'next/server';
 
 import { assertSameOrigin, validatePassword } from '@/lib/auth';
 import { DEMO_USER_ID, demoReadOnlyResponse } from '@/lib/demo';
+import { resolveUserAuthEmail } from '@/lib/passwordChange';
+import { isPwnedPassword, PWNED_PASSWORD_MESSAGE } from '@/lib/pwned';
 import { createAdminSupabaseClient } from '@/lib/supabase/admin';
+import { getSupabasePublishableKey, getSupabaseUrl } from '@/lib/supabase/config';
 
 export async function POST(request: NextRequest) {
   if (!assertSameOrigin(request)) {
@@ -18,6 +22,9 @@ export async function POST(request: NextRequest) {
       { error: passwordError || 'Reset link is invalid.' },
       { status: 400 }
     );
+  }
+  if (await isPwnedPassword(password)) {
+    return NextResponse.json({ error: PWNED_PASSWORD_MESSAGE }, { status: 400 });
   }
 
   const tokenHash = createHash('sha256').update(token).digest('hex');
@@ -54,7 +61,9 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: 'This reset link has already been used.' }, { status: 400 });
   }
 
-  const { error } = await admin.auth.admin.updateUserById(record.user_id, { password });
+  const { data: updated, error } = await admin.auth.admin.updateUserById(record.user_id, {
+    password
+  });
   if (error) {
     await admin
       .from('email_verification_tokens')
@@ -66,6 +75,47 @@ export async function POST(request: NextRequest) {
     .from('user_security')
     .update({ must_change_password: false, last_password_change_at: now })
     .eq('user_id', record.user_id);
+
+  try {
+    let authEmail = updated?.user?.email ?? null;
+    if (!authEmail) {
+      const [{ data: account }, { data: profile }] = await Promise.all([
+        admin
+          .from('account_private')
+          .select('auth_email')
+          .eq('user_id', record.user_id)
+          .maybeSingle(),
+        admin.from('profiles').select('username').eq('id', record.user_id).maybeSingle()
+      ]);
+      authEmail = resolveUserAuthEmail(account?.auth_email, profile?.username);
+    }
+    if (authEmail) {
+      const sessionClient = createClient(getSupabaseUrl(), getSupabasePublishableKey(), {
+        auth: {
+          persistSession: false,
+          autoRefreshToken: false,
+          detectSessionInUrl: false
+        },
+        global: {
+          fetch: (input, init) => fetch(input, { ...init, cache: 'no-store' })
+        }
+      });
+      const { error: signInError } = await sessionClient.auth.signInWithPassword({
+        email: authEmail,
+        password
+      });
+      if (!signInError) {
+        await sessionClient.auth.signOut({ scope: 'global' });
+      } else {
+        console.warn('[auth/reset-password] could not sign out sessions:', signInError.message);
+      }
+    }
+  } catch (err) {
+    console.warn(
+      '[auth/reset-password] could not sign out sessions:',
+      err instanceof Error ? err.message : err
+    );
+  }
 
   return NextResponse.json({ ok: true });
 }

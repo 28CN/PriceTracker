@@ -21,6 +21,11 @@ export async function middleware(request: NextRequest) {
 
   if (!signingIn) {
     const supabase = createServerClient(getSupabaseUrl(), getSupabasePublishableKey(), {
+      cookieOptions: {
+        secure: process.env.NODE_ENV === 'production',
+        sameSite: 'lax',
+        path: '/'
+      },
       cookies: {
         encode: 'tokens-only',
         getAll: () => request.cookies.getAll(),
@@ -77,6 +82,9 @@ export async function middleware(request: NextRequest) {
 
 export const config = {
   matcher: [
-    '/((?!_next/static|_next/image|favicon.ico|icon.svg|apple-touch-icon.png|manifest.webmanifest|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)'
+    '/((?!_next/static|_next/image|favicon.ico|icon.svg|apple-touch-icon.png|manifest.webmanifest|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)',
+    // Always run for the API, even for paths like /api/products/x.png, so a
+    // browser-sent x-pt-auth header is always stripped before routes read it.
+    '/api/:path*'
   ]
 };

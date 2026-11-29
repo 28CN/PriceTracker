@@ -2,7 +2,7 @@ import { createHash, randomBytes } from 'node:crypto';
 import { parsePhoneNumberFromString, type CountryCode } from 'libphonenumber-js';
 import { NextRequest, NextResponse } from 'next/server';
 
-import { assertSameOrigin, normalizeUsername } from '@/lib/auth';
+import { assertSameOrigin, consumeAuthRateLimit, normalizeUsername } from '@/lib/auth';
 import { EMAIL_DISABLED_MESSAGE, accountUpdateNeedsEmail, isEmailEnabled } from '@/lib/emailFeature';
 import { absoluteUrl } from '@/lib/siteUrl';
 import { validatePublicSlug } from '@/lib/publicSlug';
@@ -177,8 +177,9 @@ export async function PATCH(request: NextRequest) {
     );
   }
   if (profileError || preferenceError) {
+    console.error('[account]', profileError?.message || preferenceError?.message);
     return NextResponse.json(
-      { error: profileError?.message || preferenceError?.message },
+      { error: 'Something went wrong. Try again.' },
       { status: 500 }
     );
   }
@@ -205,7 +206,8 @@ export async function PATCH(request: NextRequest) {
     })
     .eq('user_id', auth.userId);
   if (privateError) {
-    return NextResponse.json({ error: privateError.message }, { status: 500 });
+    console.error('[account]', privateError.message);
+    return NextResponse.json({ error: 'Something went wrong. Try again.' }, { status: 500 });
   }
 
   const consentRows: Array<Record<string, unknown>> = [];
@@ -247,6 +249,13 @@ export async function PATCH(request: NextRequest) {
     Boolean(contactEmail) &&
     (previous?.contact_email !== contactEmail || !previous?.contact_email_verified_at);
   if (emailNeedsVerification && contactEmail && isEmailEnabled()) {
+    const allowed = await consumeAuthRateLimit(request, 'verify-email', auth.userId, 5, 3600);
+    if (!allowed) {
+      return NextResponse.json(
+        { error: 'Too many verification emails. Try again later.' },
+        { status: 429 }
+      );
+    }
     const rawToken = randomBytes(32).toString('base64url');
     const tokenHash = createHash('sha256').update(rawToken).digest('hex');
     await admin

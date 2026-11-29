@@ -1,29 +1,45 @@
-import { NextResponse } from 'next/server';
+import { NextRequest, NextResponse } from 'next/server';
 
-import { detectRetailer, isValidHttpUrl } from '@/lib/retailer';
+import { consumeAuthRateLimit } from '@/lib/auth';
 import { getWritableApiAuth } from '@/lib/demoGuard';
+import { detectRetailer, isValidHttpUrl } from '@/lib/retailer';
+import { clampText, isUuid } from '@/lib/validate';
 
 export const dynamic = 'force-dynamic';
 
-export async function POST(request: Request) {
+export async function POST(request: NextRequest) {
   try {
     const guard = await getWritableApiAuth();
     if (!guard.ok) return guard.response;
     const auth = guard.auth;
+    const allowed = await consumeAuthRateLimit(
+      request,
+      'write',
+      `${auth.userId}:links`,
+      60,
+      3600,
+      true
+    );
+    if (!allowed) {
+      return NextResponse.json({ error: 'Too many changes. Try again later.' }, { status: 429 });
+    }
     const body = (await request.json().catch(() => ({}))) as {
       productId?: string;
       links?: Array<{ url?: string; retailer?: string }>;
     };
 
-    const productId = (body.productId || '').trim();
+    const productId = typeof body.productId === 'string' ? body.productId.trim() : '';
     if (!productId) {
       return NextResponse.json({ error: 'Product is required.' }, { status: 400 });
     }
+    if (!isUuid(productId)) {
+      return NextResponse.json({ error: 'Product not found.' }, { status: 404 });
+    }
 
-    const cleanedLinks = (body.links || [])
+    const cleanedLinks = (Array.isArray(body.links) ? body.links : [])
       .map((link) => ({
-        url: (link.url || '').trim(),
-        retailer: (link.retailer || '').trim()
+        url: typeof link?.url === 'string' ? link.url.trim() : '',
+        retailer: typeof link?.retailer === 'string' ? link.retailer.trim() : ''
       }))
       .filter((link) => link.url.length > 0);
 
@@ -31,9 +47,19 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: 'Add at least one link.' }, { status: 400 });
     }
 
+    const tooLongUrl = cleanedLinks.find((link) => link.url.length > 2048);
+    if (tooLongUrl) {
+      return NextResponse.json({ error: 'Link URL must be 2048 characters or less.' }, { status: 400 });
+    }
+
     const invalid = cleanedLinks.find((link) => !isValidHttpUrl(link.url));
     if (invalid) {
       return NextResponse.json({ error: `Not a valid link: ${invalid.url}` }, { status: 400 });
+    }
+
+    const tooLongRetailer = cleanedLinks.find((link) => link.retailer && !clampText(link.retailer, 80));
+    if (tooLongRetailer) {
+      return NextResponse.json({ error: 'Retailer name must be 80 characters or less.' }, { status: 400 });
     }
 
     const { supabase, userId } = auth;
@@ -56,12 +82,13 @@ export async function POST(request: Request) {
 
     const { error } = await supabase.from('tracked_links').insert(rows);
     if (error) {
-      return NextResponse.json({ error: error.message }, { status: 500 });
+      console.error('[links]', error.message);
+      return NextResponse.json({ error: 'Something went wrong. Try again.' }, { status: 500 });
     }
 
     return NextResponse.json({ ok: true, added: rows.length });
   } catch (error) {
-    const message = error instanceof Error ? error.message : 'Unknown server error.';
-    return NextResponse.json({ error: message }, { status: 500 });
+    console.error('[links]', error instanceof Error ? error.message : error);
+    return NextResponse.json({ error: 'Something went wrong. Try again.' }, { status: 500 });
   }
 }

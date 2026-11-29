@@ -39,7 +39,15 @@ export function readCapsLock(event: {
 
 /** Where to go after signing in: same-site paths only, never another site. */
 export function safeNextPath(value: string | null | undefined): string {
-  // Browsers read "/\x" like "//x", which is another site.
-  if (!value || !value.startsWith('/') || value.startsWith('//') || value.startsWith('/\\')) return '/';
-  return value;
+  // eslint-disable-next-line no-control-regex
+  if (!value || !value.startsWith('/') || /[\u0000-\u001f\u007f]/.test(value) || value.includes('\\')) {
+    return '/';
+  }
+  try {
+    const parsed = new URL(value, 'https://pt.invalid');
+    if (parsed.origin !== 'https://pt.invalid') return '/';
+    return parsed.pathname + parsed.search + parsed.hash;
+  } catch {
+    return '/';
+  }
 }

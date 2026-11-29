@@ -26,11 +26,12 @@ export async function POST(request: NextRequest) {
 
   const admin = createAdminSupabaseClient();
   // The rate limit and the username lookup do not depend on each other.
-  const [allowed, profileResult] = await Promise.all([
+  const [allowedUser, allowedIp, profileResult] = await Promise.all([
     consumeAuthRateLimit(request, 'login', username, 10),
+    consumeAuthRateLimit(request, 'login', '*', 30),
     admin.from('profiles').select('id').eq('username', username).maybeSingle()
   ]);
-  if (!allowed) {
+  if (!allowedUser || !allowedIp) {
     return NextResponse.json(
       { error: 'Too many attempts. Try again in 15 minutes.' },
       { status: 429 }

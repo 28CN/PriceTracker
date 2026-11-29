@@ -11,6 +11,7 @@ import {
   validateUsername
 } from '@/lib/auth';
 import { isEmailEnabled } from '@/lib/emailFeature';
+import { isPwnedPassword, PWNED_PASSWORD_MESSAGE } from '@/lib/pwned';
 import { absoluteUrl } from '@/lib/siteUrl';
 import { createAdminSupabaseClient } from '@/lib/supabase/admin';
 import { createServerSupabaseClient } from '@/lib/supabase/server';
@@ -41,6 +42,9 @@ export async function POST(request: NextRequest) {
       { status: 400 }
     );
   }
+  if (await isPwnedPassword(password)) {
+    return NextResponse.json({ error: PWNED_PASSWORD_MESSAGE }, { status: 400 });
+  }
   if (contactEmail && !EMAIL_PATTERN.test(contactEmail)) {
     return NextResponse.json({ error: 'Enter a valid email address.' }, { status: 400 });
   }
@@ -54,8 +58,11 @@ export async function POST(request: NextRequest) {
     phoneE164 = parsed.number;
   }
 
-  const allowed = await consumeAuthRateLimit(request, 'register', username, 5);
-  if (!allowed) {
+  const [allowedUser, allowedIp] = await Promise.all([
+    consumeAuthRateLimit(request, 'register', username, 5),
+    consumeAuthRateLimit(request, 'register', '*', 10)
+  ]);
+  if (!allowedUser || !allowedIp) {
     return NextResponse.json(
       { error: 'Too many attempts. Try again in 15 minutes.' },
       { status: 429 }
