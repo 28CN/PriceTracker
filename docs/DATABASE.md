@@ -99,3 +99,13 @@ by hand — "Allow public insert" on `products`/`tracked_links` and "Allow publi
 read" on `products`/`tracked_links`/`price_history`. They are not in any migration
 or snapshot; `202610290001_drop_legacy_public_policies.sql` drops them (until it is
 applied to production, production keeps them).
+
+## Series finds (`202611290101_series_finds.sql`)
+
+`public.series_finds` stores shared shop matches discovered by the daily series
+finder (`scripts/finds/run.mjs`), keyed by `(follow_key, url)` with
+`first_seen_at` preserved across runs. RLS restricts `SELECT` to signed-in users
+who currently follow `follow_key` in `public.deal_brand_prefs` (`state = 'follow'`);
+writes are service-role only. `public.deal_brand_prefs.auto_add` opts a follow
+into automatic product creation (blocked for demo accounts by the existing
+restrictive policies).

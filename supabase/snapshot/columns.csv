@@ -179,6 +179,7 @@ deal_brand_prefs,brand_key,text,NO
 deal_brand_prefs,label,text,NO
 deal_brand_prefs,state,text,NO
 deal_brand_prefs,updated_at,timestamp with time zone,NO
+deal_brand_prefs,auto_add,boolean,NO
 scheduled_tasks,task,text,NO
 scheduled_tasks,last_dispatch_at,timestamp with time zone,YES
 ozb_refresh_state,food_last_run_at,timestamp with time zone,YES
@@ -205,3 +206,12 @@ eat_feed_status,etag,text,YES
 eat_feed_status,last_modified,text,YES
 eat_feed_status,last_status,integer,YES
 eat_deals,category,text,YES
+series_finds,first_seen_at,timestamp with time zone,NO
+series_finds,follow_key,text,NO
+series_finds,id,uuid,NO
+series_finds,image_url,text,YES
+series_finds,last_seen_at,timestamp with time zone,NO
+series_finds,name,text,NO
+series_finds,price,numeric,YES
+series_finds,retailer,text,NO
+series_finds,url,text,NO

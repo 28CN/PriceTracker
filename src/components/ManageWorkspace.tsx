@@ -84,7 +84,11 @@ export default function ManageWorkspace({
             </button>
           </div>
           {addMode === 'search' ? (
-            <ProductSearch trackedItems={trackedItems} trackedUrls={trackedUrls} />
+            <ProductSearch
+              trackedItems={trackedItems}
+              trackedUrls={trackedUrls}
+              isDemo={readOnly}
+            />
           ) : (
             <AddProductForm categories={categories} />
           )}

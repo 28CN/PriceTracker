@@ -1,0 +1,269 @@
+.groupTitle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.statusBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--success-soft);
+  color: var(--success);
+  font-size: var(--fs-xs);
+  line-height: var(--lh-xs);
+  font-weight: 600;
+}
+
+.list {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.row {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) auto;
+  grid-template-areas:
+    'thumb info action'
+    'thumb chips chips';
+  column-gap: var(--space-3);
+  row-gap: var(--space-2);
+  align-items: start;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface-2);
+  transition: border-color 140ms ease-out, background-color 140ms ease-out;
+}
+
+.rowChecked {
+  border-color: color-mix(in srgb, var(--brand) 60%, var(--line));
+  background: color-mix(in srgb, var(--brand-soft) 36%, var(--surface-2));
+}
+
+.thumb {
+  grid-area: thumb;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--line);
+  background: var(--surface-1);
+  object-fit: contain;
+  padding: 2px;
+}
+
+.thumbFallback {
+  grid-area: thumb;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--line);
+  background: var(--surface-1);
+  color: var(--muted);
+}
+
+.info {
+  grid-area: info;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  padding-top: 2px;
+}
+
+.name {
+  font-size: var(--fs-sm);
+  line-height: var(--lh-sm);
+  font-weight: 650;
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+
+.price {
+  font-size: var(--fs-xs);
+  line-height: var(--lh-xs);
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.action {
+  grid-area: action;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  align-self: center;
+}
+
+.checkWrap {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  margin: -6px -8px -6px 0;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+
+.checkWrapDisabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.checkbox {
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  accent-color: var(--brand);
+  cursor: inherit;
+}
+
+.checkbox:focus-visible {
+  outline: none;
+  box-shadow: var(--ring);
+}
+
+.onList {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 28px;
+  padding: 0 9px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--success-soft);
+  color: var(--success);
+  font-size: var(--fs-xs);
+  line-height: var(--lh-xs);
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+.chips {
+  grid-area: chips;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.shopChip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 32px;
+  padding: 4px 9px 4px 6px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface-1);
+  color: var(--muted);
+  font-size: var(--fs-xs);
+  line-height: var(--lh-xs);
+  font-weight: 600;
+  cursor: pointer;
+  opacity: 0.55;
+  transition: opacity 140ms ease-out, border-color 140ms ease-out, background-color 140ms ease-out;
+}
+
+.shopChipActive {
+  border-color: color-mix(in srgb, var(--brand) 60%, var(--line));
+  background: var(--brand-soft);
+  color: var(--text);
+  opacity: 1;
+}
+
+.shopChip:disabled {
+  cursor: default;
+}
+
+.shopChip:focus-visible {
+  outline: none;
+  box-shadow: var(--ring);
+}
+
+.error {
+  margin: 0;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid color-mix(in srgb, var(--danger) 32%, var(--line));
+  border-radius: var(--radius-sm);
+  background: var(--danger-soft);
+  color: var(--danger);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+}
+
+.stickyBar {
+  position: sticky;
+  bottom: var(--space-2);
+  z-index: 12;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface-2);
+  box-shadow: var(--shadow-2);
+  animation: stickyIn 160ms ease-out;
+}
+
+.trackButton {
+  min-height: 44px;
+  padding-inline: var(--space-5);
+  justify-content: center;
+}
+
+@media (max-width: 640px) {
+  .row {
+    grid-template-columns: 40px minmax(0, 1fr) auto;
+    grid-template-areas:
+      'thumb info action'
+      'chips chips chips';
+    column-gap: var(--space-2);
+    padding: var(--space-2) var(--space-3);
+  }
+
+  .thumb,
+  .thumbFallback {
+    width: 40px;
+    height: 40px;
+  }
+
+  .shopChip {
+    min-height: 44px;
+    padding: 6px 11px 6px 8px;
+  }
+
+  .stickyBar {
+    justify-content: stretch;
+  }
+
+  .trackButton {
+    width: 100%;
+  }
+}
+
+@keyframes stickyIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .row,
+  .shopChip,
+  .stickyBar {
+    animation: none;
+    transition: none;
+  }
+}

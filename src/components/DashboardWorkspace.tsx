@@ -6,6 +6,7 @@ import { flushSync } from 'react-dom';
 
 import CategoryList from '@/components/CategoryList';
 import DashboardHero from '@/components/DashboardHero';
+import { NewInShopsDigest } from '@/components/FollowSeries';
 import ForYouDigest from '@/components/ForYouDigest';
 import HomeShortcuts from '@/components/HomeShortcuts';
 import ProductDetailPanel from '@/components/ProductDetailPanel';
@@ -127,6 +128,7 @@ export default function DashboardWorkspace({
   );
   const [isWide, setIsWide] = useState(false);
   const [selectedProductId, setSelectedProductId] = useState<string | null>(null);
+  const [packsOffered] = useState(products.length === 0);
   const lastTriggerRef = useRef<HTMLElement | null>(null);
   // Read through refs so the select handler stays the same between renders
   // and the memoised cards do not all re-render when one is picked.
@@ -235,6 +237,8 @@ export default function DashboardWorkspace({
 
       <ForYouDigest />
 
+      <NewInShopsDigest readOnly={isDemo} />
+
       <HomeShortcuts signedIn />
 
       <div className="dashboard-mobile-week">
@@ -264,14 +268,17 @@ export default function DashboardWorkspace({
       <div className="dashboard-workspace">
         <div className="dashboard-main">
           {!loadError && products.length === 0 ? (
-            <>
-              <div className="card empty">
-                <h2>Nothing tracked yet</h2>
-                <Link className="button" href="/manage">Add a product</Link>
-              </div>
-              <StarterPacks trackedUrls={trackedUrls} readOnly={isDemo} compact />
-            </>
-          ) : (
+            <div className="card empty">
+              <h2>Nothing tracked yet</h2>
+              <Link className="button" href="/manage">Add a product</Link>
+            </div>
+          ) : null}
+
+          {packsOffered ? (
+            <StarterPacks trackedUrls={trackedUrls} readOnly={isDemo} compact />
+          ) : null}
+
+          {loadError || products.length > 0 ? (
             <CategoryList
               groups={groups}
               savedLayout={savedLayout}
@@ -281,7 +288,7 @@ export default function DashboardWorkspace({
               selectedProductId={selectedProductId}
               onToggleSelect={handleToggleSelect}
             />
-          )}
+          ) : null}
         </div>
 
         <div className="dashboard-aside">
