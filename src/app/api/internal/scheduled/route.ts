@@ -1,7 +1,7 @@
-import { timingSafeEqual } from 'node:crypto';
 import { NextRequest, NextResponse } from 'next/server';
 
 import { runScheduledWork } from '@/lib/scheduledWork';
+import { secretsMatch } from '@/lib/secretCompare';
 
 export const dynamic = 'force-dynamic';
 
@@ -9,8 +9,7 @@ export const dynamic = 'force-dynamic';
 function authorised(request: NextRequest): boolean {
   const expected = process.env.SCHEDULER_SECRET;
   const supplied = request.headers.get('authorization')?.replace(/^Bearer\s+/i, '') || '';
-  if (!expected || supplied.length !== expected.length) return false;
-  return timingSafeEqual(Buffer.from(supplied), Buffer.from(expected));
+  return secretsMatch(supplied, expected);
 }
 
 export async function POST(request: NextRequest) {

@@ -24,7 +24,8 @@ export async function DELETE(request: NextRequest) {
     .select('id')
     .eq('owner_id', auth.userId);
   if (productError) {
-    return NextResponse.json({ error: productError.message }, { status: 500 });
+    console.error('[account/data]', productError.message);
+    return NextResponse.json({ error: 'Something went wrong. Try again.' }, { status: 500 });
   }
 
   const productIds = (products || []).map((product) => product.id);
@@ -33,9 +34,11 @@ export async function DELETE(request: NextRequest) {
     if (!error) {
       await admin.from('categories').delete().eq('owner_id', auth.userId);
     }
-    return error
-      ? NextResponse.json({ error: error.message }, { status: 500 })
-      : NextResponse.json({ ok: true });
+    if (error) {
+      console.error('[account/data]', error.message);
+      return NextResponse.json({ error: 'Something went wrong. Try again.' }, { status: 500 });
+    }
+    return NextResponse.json({ ok: true });
   }
 
   if (productIds.length > 0) {
@@ -44,13 +47,15 @@ export async function DELETE(request: NextRequest) {
       .select('id')
       .in('product_id', productIds);
     if (linkError) {
-      return NextResponse.json({ error: linkError.message }, { status: 500 });
+      console.error('[account/data]', linkError.message);
+      return NextResponse.json({ error: 'Something went wrong. Try again.' }, { status: 500 });
     }
     const linkIds = (links || []).map((link) => link.id);
     if (linkIds.length > 0) {
       const { error } = await admin.from('price_history').delete().in('link_id', linkIds);
       if (error) {
-        return NextResponse.json({ error: error.message }, { status: 500 });
+        console.error('[account/data]', error.message);
+        return NextResponse.json({ error: 'Something went wrong. Try again.' }, { status: 500 });
       }
     }
   }

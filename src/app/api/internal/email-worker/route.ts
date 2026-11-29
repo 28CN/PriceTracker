@@ -1,8 +1,9 @@
-import { createHash, randomBytes, timingSafeEqual } from 'node:crypto';
+import { createHash, randomBytes } from 'node:crypto';
 import { NextRequest, NextResponse } from 'next/server';
 
 import { emailFrame, escapeHtml, sendEmail } from '@/lib/email';
 import { isEmailEnabled } from '@/lib/emailFeature';
+import { secretsMatch } from '@/lib/secretCompare';
 import { absoluteUrl } from '@/lib/siteUrl';
 import { createAdminSupabaseClient } from '@/lib/supabase/admin';
 
@@ -22,8 +23,7 @@ function authorised(request: NextRequest): boolean {
     request.headers.get('authorization')?.replace(/^Bearer\s+/i, '') ||
     request.headers.get('x-email-worker-secret') ||
     '';
-  if (!expected || supplied.length !== expected.length) return false;
-  return timingSafeEqual(Buffer.from(supplied), Buffer.from(expected));
+  return secretsMatch(supplied, expected);
 }
 
 function money(value: unknown): string {

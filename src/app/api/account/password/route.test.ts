@@ -4,7 +4,9 @@ import { beforeEach, describe, expect, test, vi } from 'vitest';
 
 const getWritableApiAuth = vi.fn();
 const consumeAuthRateLimit = vi.fn();
+const isPwnedPassword = vi.fn();
 const signInWithPassword = vi.fn();
+const signOut = vi.fn();
 const createClientMock = vi.fn();
 const updateUserById = vi.fn();
 const securityEq = vi.fn();
@@ -13,6 +15,11 @@ const profileMaybeSingle = vi.fn();
 
 vi.mock('@/lib/demoGuard', () => ({
   getWritableApiAuth: () => getWritableApiAuth()
+}));
+
+vi.mock('@/lib/pwned', () => ({
+  PWNED_PASSWORD_MESSAGE: 'This password has appeared in a data leak. Choose a different one.',
+  isPwnedPassword: (...args: unknown[]) => isPwnedPassword(...args)
 }));
 
 vi.mock('@/lib/auth', () => ({
@@ -77,11 +84,14 @@ function passwordRequest(body: Record<string, unknown>, origin = 'https://pt.exa
 describe('POST /api/account/password', () => {
   beforeEach(() => {
     vi.spyOn(console, 'error').mockImplementation(() => {});
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+    signOut.mockReset().mockResolvedValue({ error: null });
     getWritableApiAuth.mockReset().mockResolvedValue({
       ok: true,
-      auth: { userId: 'user-123', isAdmin: false, supabase: {} }
+      auth: { userId: 'user-123', isAdmin: false, supabase: { auth: { signOut } } }
     });
     consumeAuthRateLimit.mockReset().mockResolvedValue(true);
+    isPwnedPassword.mockReset().mockResolvedValue(false);
     accountMaybeSingle.mockReset().mockResolvedValue({
       data: { auth_email: 'melody2251@users.invalid' },
       error: null
@@ -166,6 +176,41 @@ describe('POST /api/account/password', () => {
       password: 'new-password-456'
     });
     expect(securityEq).toHaveBeenCalledWith('user_id', 'user-123');
+    expect(signOut).toHaveBeenCalledWith({ scope: 'others' });
+  });
+
+  test('leaked new password -> 400 before rate limiting or verifying', async () => {
+    isPwnedPassword.mockResolvedValue(true);
+
+    const res = await POST(
+      passwordRequest({
+        currentPassword: 'old-password-123',
+        newPassword: 'password123'
+      })
+    );
+
+    expect(res.status).toBe(400);
+    expect(await res.json()).toEqual({
+      error: 'This password has appeared in a data leak. Choose a different one.'
+    });
+    expect(consumeAuthRateLimit).not.toHaveBeenCalled();
+    expect(signInWithPassword).not.toHaveBeenCalled();
+    expect(updateUserById).not.toHaveBeenCalled();
+  });
+
+  test('signOut failure after password update does not fail the request', async () => {
+    signOut.mockRejectedValue(new Error('network hiccup'));
+
+    const res = await POST(
+      passwordRequest({
+        currentPassword: 'old-password-123',
+        newPassword: 'new-password-456'
+      })
+    );
+
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual({ ok: true });
+    expect(console.warn).toHaveBeenCalled();
   });
 
   test('rate limited -> 429 and does not verify or update', async () => {
