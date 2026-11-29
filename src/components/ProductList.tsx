@@ -4,6 +4,7 @@ import { Check, ChevronDown, Clock, Pencil, Target } from 'lucide-react';
 import dynamic from 'next/dynamic';
 import { memo, useCallback, useEffect, useRef, useState } from 'react';
 
+import InfoTip from '@/components/InfoTip';
 import ProductOfferRows from '@/components/ProductOfferRows';
 import ProductVisual from '@/components/ProductVisual';
 import RetailerLogo from '@/components/RetailerLogo';
@@ -16,6 +17,7 @@ import {
   latestTimestamp
 } from '@/lib/format';
 import { goalCelebrationKey, prefersReducedMotion } from '@/lib/motion';
+import { formatSmallerPackTip, productSmallerPack } from '@/lib/packSize';
 import { productThumb } from '@/lib/productImage';
 import { hasCrawlerSupport, retailerKey } from '@/lib/retailer';
 import type { ProductView } from '@/lib/types';
@@ -172,6 +174,11 @@ const ProductCard = memo(function ProductCard({
       : '';
   const shopUnsupported = Boolean(shopSource && !hasCrawlerSupport(shopSource.url || shopSource.retailer));
   const showChecked = Boolean(checkedAt) && (headline.kind === 'price' || headline.kind === 'unavailable');
+  const shrink = productSmallerPack(
+    headlineLink
+      ? [headlineLink, ...product.links.filter((link) => link.id !== headlineLink.id)]
+      : product.links
+  );
 
   const expanded = sidePanelActive ? isSelected : isOpen;
   const showInlineDetails = !sidePanelActive && !isEditing && isOpen;
@@ -277,8 +284,14 @@ const ProductCard = memo(function ProductCard({
             </span>
           ) : null}
           {shopUnsupported ? <span className="shop-gap">Not checked here</span> : null}
-          {shopGap || headline.kind === 'stale' || (showChecked && checkedAt) ? (
+          {shrink || shopGap || headline.kind === 'stale' || (showChecked && checkedAt) ? (
             <div className="rail-meta">
+              {shrink ? (
+                <span className="chip is-shrink">
+                  <span>Smaller pack</span>
+                  <InfoTip label="Smaller pack details">{formatSmallerPackTip(shrink)}</InfoTip>
+                </span>
+              ) : null}
               {shopGap ? (
                 <span className="shop-gap-chip" title={shopGap.label}>
                   <RetailerLogo retailer={shopGap.retailer} url={shopGap.url} />
