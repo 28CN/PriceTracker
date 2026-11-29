@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const getWritableApiAuth = vi.fn();
 const createAdminSupabaseClient = vi.fn();
@@ -38,10 +38,19 @@ vi.mock('@/lib/catalogue', async (importOriginal) => {
       links: [
         { retailer: 'Coles', url: 'https://www.coles.com.au/product/coles-milk-3l-5678', price: 4.5, size: '3L' }
       ]
+    },
+    {
+      id: 'hosted-milk',
+      name: 'A2 Full Cream Milk 2L',
+      packIds: ['dairy'],
+      image: '/catalogue/hosted-milk.webp',
+      links: [
+        { retailer: 'Woolworths', url: 'https://www.woolworths.com.au/shop/productdetails/99999/a2-milk', price: 6.5, size: '2L' }
+      ]
     }
   ];
   const mockPacks = [
-    { id: 'dairy', name: 'Milk & dairy', icon: 'Milk', category: 'Dairy', itemIds: ['milk-2l', 'coles-milk-3l'] }
+    { id: 'dairy', name: 'Milk & dairy', icon: 'Milk', category: 'Dairy', itemIds: ['milk-2l', 'coles-milk-3l', 'hosted-milk'] }
   ];
   return {
     ...actual,
@@ -155,6 +164,10 @@ describe('POST /api/catalogue/track', () => {
     dispatchCrawl.mockResolvedValue({ ok: true });
   });
 
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
+
   it('returns 401 when signed out', async () => {
     getWritableApiAuth.mockResolvedValue({
       ok: false,
@@ -234,5 +247,36 @@ describe('POST /api/catalogue/track', () => {
     expect(body.skipped).toEqual([{ itemId: 'coles-milk-3l', reason: 'no_shop' }]);
     expect(db.insertedLinks).toHaveLength(1);
     expect(db.insertedLinks[0].retailer).toBe('Woolworths');
+  });
+
+  it('turns local /catalogue/ images into absolute https URLs using siteUrl', async () => {
+    vi.stubEnv('NEXT_PUBLIC_SITE_URL', 'https://pricetracker.example');
+    const db = createFakeSupabase({ existingCategory: { id: 'cat-1' } });
+    const { admin } = createFakeAdmin();
+    getWritableApiAuth.mockResolvedValue({ ok: true, auth: { supabase: db.supabase, userId: 'u1', isAdmin: false } });
+    createAdminSupabaseClient.mockReturnValue(admin);
+
+    const res = await post({ itemIds: ['hosted-milk'], packId: 'dairy' });
+    expect(res.status).toBe(200);
+    expect(db.insertedProducts).toHaveLength(1);
+    expect(db.insertedProducts[0].image_url).toBe('https://pricetracker.example/catalogue/hosted-milk.webp');
+  });
+
+  it('omits image_url for local /catalogue/ images when siteUrl is not https', async () => {
+    vi.stubEnv('NEXT_PUBLIC_SITE_URL', '');
+    vi.stubEnv('NEXT_PUBLIC_APP_URL', '');
+    vi.stubEnv('APP_URL', '');
+    vi.stubEnv('VERCEL_ENV', '');
+    vi.stubEnv('VERCEL_URL', '');
+    vi.stubEnv('VERCEL_PROJECT_PRODUCTION_URL', '');
+    const db = createFakeSupabase({ existingCategory: { id: 'cat-1' } });
+    const { admin } = createFakeAdmin();
+    getWritableApiAuth.mockResolvedValue({ ok: true, auth: { supabase: db.supabase, userId: 'u1', isAdmin: false } });
+    createAdminSupabaseClient.mockReturnValue(admin);
+
+    const res = await post({ itemIds: ['hosted-milk'], packId: 'dairy' });
+    expect(res.status).toBe(200);
+    expect(db.insertedProducts).toHaveLength(1);
+    expect(db.insertedProducts[0]).not.toHaveProperty('image_url');
   });
 });

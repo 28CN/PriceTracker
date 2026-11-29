@@ -5,6 +5,7 @@ import { getWritableApiAuth } from '@/lib/demoGuard';
 import { dispatchCrawl } from '@/lib/github/dispatch';
 import { cleanHttpUrl } from '@/lib/productUrl';
 import { isValidHttpUrl } from '@/lib/retailer';
+import { absoluteUrl } from '@/lib/siteUrl';
 import { createAdminSupabaseClient } from '@/lib/supabase/admin';
 
 export const dynamic = 'force-dynamic';
@@ -31,6 +32,15 @@ function candidateUrlsFor(urls: string[]): string[] {
     }
   }
   return [...out];
+}
+
+function resolveProductImageUrl(raw: string | null | undefined): string | null {
+  const trimmed = (raw || '').trim();
+  if (!trimmed || trimmed.includes('..')) return null;
+  const candidate = trimmed.startsWith('/catalogue/') ? absoluteUrl(trimmed) : trimmed;
+  return candidate.startsWith('https://') && candidate.length < 2000 && isValidHttpUrl(candidate)
+    ? candidate
+    : null;
 }
 
 export async function POST(request: Request) {
@@ -138,11 +148,7 @@ export async function POST(request: Request) {
         : null;
       const categoryId = await resolveCategoryId(categoryName);
 
-      const rawImage = (entry.item.image || '').trim();
-      const imageUrl =
-        rawImage.startsWith('https://') && rawImage.length < 2000 && isValidHttpUrl(rawImage)
-          ? rawImage
-          : null;
+      const imageUrl = resolveProductImageUrl(entry.item.image);
 
       const { data: product, error: productError } = await supabase
         .from('products')

@@ -41,7 +41,7 @@ export default async function ManagePage() {
         </div>
       ) : null}
 
-      <ManageWorkspace categories={categories} products={products} />
+      <ManageWorkspace categories={categories} products={products} readOnly={viewer.isDemo} />
     </main>
   );
 }

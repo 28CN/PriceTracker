@@ -25,6 +25,11 @@ Options:
 - `--pack <id>`: rebuild only the named pack and keep other packs from `src/data/catalogue.json`.
 - `--shop <key>` (repeatable): fetch/resolve only the given shop key(s) (e.g. `coles`, `woolworths`, `bunnings`).
 - `--merge`: load existing `src/data/catalogue.json` and only replace/add links for the given `--shop` key(s), keeping all other links, items, and per-shop timestamps in `builtAtByShop`. Items that were previously dropped (such as the Coles-only milk item) are added back automatically if they gain a link.
+- `--images` / `--images-only`: download and resize item thumbnails to `public/catalogue/<itemId>.webp` (either after a build or standalone from the existing `src/data/catalogue.json`).
+
+## Images
+
+Retailer CDNs such as `cdn0.woolworths.media` block browser image requests, so `build.mjs --images` (or `--images-only`) fetches each item's thumbnail with a 1 s gap, skips blocked shop hosts (`kmart`, `bigw`, `repco`, `ozbargain`, `mitre10`), resizes it with `sharp` to 160×160 `contain` on white WebP (≤ 12 KB), saves it to `public/catalogue/<itemId>.webp`, and points `catalogue.json` at that local path (or `null` if download fails). Measured on the current catalogue: **93** images hosted in `public/catalogue/` (**275.5 KB** total; 1 Woolworths 404 and 5 items with no image stay `null`). `StarterPacks` loads `/catalogue/...` paths directly without `browserCanLoadImage`, and `/api/catalogue/track` expands them to absolute `https://` URLs via `src/lib/siteUrl.ts` so `/api/thumb` can serve them on product cards.
 
 Per-shop pacing:
 

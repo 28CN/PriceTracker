@@ -5,11 +5,14 @@
  *   node scripts/catalogue/build.mjs
  *   node scripts/catalogue/build.mjs --pack dairy
  *   node scripts/catalogue/build.mjs --shop coles --merge
+ *   node scripts/catalogue/build.mjs --images
+ *   node scripts/catalogue/build.mjs --images-only
  */
 
-import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { access, mkdir, readFile, stat, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import sharp from 'sharp';
 
 import {
   SHOP_DISPLAY_NAMES,
@@ -27,10 +30,15 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '../..');
 const PACKS_PATH = path.join(__dirname, 'packs.json');
 const OUT_PATH = path.join(ROOT, 'src/data/catalogue.json');
+const IMAGES_DIR = path.join(ROOT, 'public/catalogue');
 
 const USER_AGENT =
   'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36';
 const PAUSE_MS = 1500;
+const IMAGE_PAUSE_MS = 1000;
+const IMAGE_SIZE = 160;
+const IMAGE_MAX_BYTES = 12 * 1024;
+const IMAGE_WHITE = { r: 255, g: 255, b: 255, alpha: 1 };
 const MAX_RETRIES = 2;
 const COLES_CHALLENGE_WAIT_MS = 90_000;
 
@@ -313,8 +321,13 @@ async function searchShop(shopKey, query) {
 }
 
 function preferBrowserImage(images) {
-  const valid = images.filter((u) => typeof u === 'string' && u.startsWith('https://'));
+  const valid = images.filter((u) => {
+    if (typeof u !== 'string') return false;
+    if (u.startsWith('/catalogue/')) return true;
+    return u.startsWith('https://') && !isBlockedHost(u);
+  });
   const friendly = valid.find((u) => {
+    if (u.startsWith('/catalogue/')) return true;
     try {
       return !BROWSER_BLOCKED_IMAGE_HOST.test(new URL(u).hostname);
     } catch {
@@ -324,10 +337,158 @@ function preferBrowserImage(images) {
   return friendly || valid[0] || null;
 }
 
+async function fileExists(filePath) {
+  try {
+    await access(filePath);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+async function encodeCatalogueThumb(inputBuffer) {
+  const qualities = [70, 58, 46, 35];
+  let output = null;
+  for (const quality of qualities) {
+    output = await sharp(inputBuffer, { animated: false })
+      .rotate()
+      .resize(IMAGE_SIZE, IMAGE_SIZE, { fit: 'contain', background: IMAGE_WHITE })
+      .flatten({ background: IMAGE_WHITE })
+      .webp({ quality })
+      .toBuffer();
+    if (output.length <= IMAGE_MAX_BYTES) {
+      return output;
+    }
+  }
+  return output;
+}
+
+async function downloadCatalogueImages(items, { packFilter = null } = {}) {
+  await mkdir(IMAGES_DIR, { recursive: true });
+
+  let saved = 0;
+  let existingCount = 0;
+  let failed = 0;
+  let skippedBlocked = 0;
+  let noImage = 0;
+  let fetchedAny = false;
+
+  for (const item of items) {
+    if (packFilter && !(item.packIds || []).includes(packFilter)) {
+      continue;
+    }
+
+    const rawImage = typeof item.image === 'string' ? item.image.trim() : '';
+    if (!rawImage) {
+      item.image = null;
+      noImage += 1;
+      continue;
+    }
+
+    if (!/^[a-z0-9_-]+$/i.test(item.id)) {
+      console.warn(`  [images] skipping invalid item id "${item.id}"`);
+      item.image = null;
+      failed += 1;
+      continue;
+    }
+
+    const relPath = `/catalogue/${item.id}.webp`;
+    const destPath = path.join(IMAGES_DIR, `${item.id}.webp`);
+
+    if (rawImage.startsWith('/catalogue/')) {
+      if (await fileExists(destPath)) {
+        item.image = relPath;
+        existingCount += 1;
+      } else {
+        item.image = null;
+        failed += 1;
+      }
+      continue;
+    }
+
+    if (!rawImage.startsWith('https://') && !rawImage.startsWith('http://')) {
+      item.image = null;
+      failed += 1;
+      continue;
+    }
+
+    if (isBlockedHost(rawImage)) {
+      console.warn(`  [images] skipping blocked host for ${item.id}: ${rawImage}`);
+      item.image = null;
+      skippedBlocked += 1;
+      continue;
+    }
+
+    if (fetchedAny) {
+      await sleep(IMAGE_PAUSE_MS);
+    }
+    fetchedAny = true;
+
+    try {
+      const response = await fetch(rawImage, {
+        headers: {
+          'User-Agent': USER_AGENT,
+          Accept: 'image/avif,image/webp,image/apng,image/*,*/*;q=0.8',
+          'Accept-Language': 'en-AU,en;q=0.9'
+        },
+        signal: AbortSignal.timeout(20000)
+      });
+
+      if (!response.ok) {
+        throw new Error(`HTTP ${response.status}`);
+      }
+
+      const contentType = (response.headers.get('content-type') || '').toLowerCase();
+      if (contentType && !contentType.startsWith('image/') && !contentType.includes('octet-stream')) {
+        throw new Error(`Unexpected content-type: ${contentType}`);
+      }
+
+      const inputBuffer = Buffer.from(await response.arrayBuffer());
+      if (inputBuffer.length === 0) {
+        throw new Error('Empty image body');
+      }
+
+      const output = await encodeCatalogueThumb(inputBuffer);
+      await writeFile(destPath, output);
+      item.image = relPath;
+      saved += 1;
+      console.log(`  [images] ${item.id}.webp (${(output.length / 1024).toFixed(1)} KB)`);
+    } catch (error) {
+      console.warn(
+        `  [images] failed ${item.id} (${rawImage}): ${error instanceof Error ? error.message : String(error)}`
+      );
+      item.image = null;
+      failed += 1;
+    }
+  }
+
+  let totalBytes = 0;
+  let totalFiles = 0;
+  for (const item of items) {
+    if (typeof item.image === 'string' && item.image.startsWith('/catalogue/')) {
+      const filePath = path.join(ROOT, 'public', item.image.replace(/^\/+/, ''));
+      try {
+        const info = await stat(filePath);
+        totalBytes += info.size;
+        totalFiles += 1;
+      } catch {
+        // Ignore missing file during summary.
+      }
+    }
+  }
+
+  console.log(
+    `\nImages: saved=${saved}, existing=${existingCount}, failed=${failed}, blocked=${skippedBlocked}, none=${noImage}; hosted=${totalFiles} (${(totalBytes / 1024).toFixed(1)} KB)`
+  );
+  return { saved, existingCount, failed, skippedBlocked, noImage, totalFiles, totalBytes };
+}
+
 function parseArgs(argv) {
   let packFilter = null;
   const shopKeys = [];
   let merge = false;
+  let images = false;
+  let imagesOnly = false;
 
   for (let i = 0; i < argv.length; i += 1) {
     const arg = argv[i];
@@ -347,6 +508,10 @@ function parseArgs(argv) {
       i += 1;
     } else if (arg === '--merge') {
       merge = true;
+    } else if (arg === '--images') {
+      images = true;
+    } else if (arg === '--images-only') {
+      imagesOnly = true;
     } else {
       throw new Error(`Unknown argument: ${arg}`);
     }
@@ -363,7 +528,9 @@ function parseArgs(argv) {
   return {
     packFilter,
     shopFilter: shopKeys.length > 0 ? new Set(shopKeys) : null,
-    merge
+    merge,
+    images,
+    imagesOnly
   };
 }
 
@@ -520,7 +687,17 @@ async function buildPack(pack, misses, { shopFilter, merge, existingItemsById })
 }
 
 async function main() {
-  const { packFilter, shopFilter, merge } = parseArgs(process.argv.slice(2));
+  const { packFilter, shopFilter, merge, images, imagesOnly } = parseArgs(process.argv.slice(2));
+
+  if (imagesOnly) {
+    const existing = JSON.parse(await readFile(OUT_PATH, 'utf8'));
+    await downloadCatalogueImages(existing.items || [], { packFilter });
+    const json = `${JSON.stringify(existing, null, 2)}\n`;
+    await writeFile(OUT_PATH, json, 'utf8');
+    console.log(`Wrote ${OUT_PATH} (${(Buffer.byteLength(json) / 1024).toFixed(1)} KB)`);
+    return;
+  }
+
   const source = JSON.parse(await readFile(PACKS_PATH, 'utf8'));
   const targetPacks = packFilter
     ? source.packs.filter((p) => p.id === packFilter)
@@ -630,6 +807,10 @@ async function main() {
     packs: packsOut,
     items: [...itemsById.values()]
   };
+
+  if (images) {
+    await downloadCatalogueImages(output.items, { packFilter });
+  }
 
   await mkdir(path.dirname(OUT_PATH), { recursive: true });
   const json = `${JSON.stringify(output, null, 2)}\n`;

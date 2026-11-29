@@ -59,6 +59,12 @@ function PackIcon({ name, size = 16 }: { name: string; size?: number }) {
   return <Icon size={size} strokeWidth={1.9} aria-hidden="true" />;
 }
 
+function canShowThumb(src: string | null | undefined): src is string {
+  if (!src) return false;
+  if (src.startsWith('/')) return true;
+  return browserCanLoadImage(src);
+}
+
 function SafeThumb({
   src,
   className,
@@ -69,7 +75,7 @@ function SafeThumb({
   size: number;
 }) {
   const [broken, setBroken] = useState(false);
-  if (broken || !browserCanLoadImage(src)) return null;
+  if (broken || !canShowThumb(src)) return null;
   return (
     // eslint-disable-next-line @next/next/no-img-element -- external retailer product thumbnails
     <img
@@ -88,7 +94,7 @@ function SafeThumb({
 
 function SheetItemThumb({ item }: { item: CatalogueItem }) {
   const [broken, setBroken] = useState(false);
-  const canLoad = Boolean(item.image && browserCanLoadImage(item.image) && !broken);
+  const canLoad = !broken && canShowThumb(item.image);
   const firstLink = item.links[0];
 
   if (canLoad && item.image) {
@@ -468,7 +474,7 @@ export default function StarterPacks({
           const items = getPackItems(pack.id);
           const previewImages = items
             .map((item) => item.image)
-            .filter((img): img is string => Boolean(img && browserCanLoadImage(img)))
+            .filter(canShowThumb)
             .slice(0, 3);
 
           return (

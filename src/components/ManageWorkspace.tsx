@@ -15,10 +15,12 @@ type Tab = 'products' | 'add';
 
 export default function ManageWorkspace({
   categories,
-  products
+  products,
+  readOnly = false
 }: {
   categories: CategoryView[];
   products: ProductView[];
+  readOnly?: boolean;
 }) {
   const [tab, setTab] = useState<Tab>('products');
   const [addMode, setAddMode] = useState<'search' | 'paste'>('search');
@@ -90,7 +92,7 @@ export default function ManageWorkspace({
         </section>
       )}
 
-      <StarterPacks trackedUrls={trackedUrls} />
+      <StarterPacks trackedUrls={trackedUrls} readOnly={readOnly} />
     </div>
   );
 }
