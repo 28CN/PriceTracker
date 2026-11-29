@@ -115,10 +115,12 @@ export function isItemTracked(item: CatalogueItem, existingUrlKeys: ReadonlySet<
 export function planPackAdd({
   items,
   retailers,
+  perItemRetailers,
   existingUrls
 }: {
   items: readonly CatalogueItem[];
   retailers?: readonly string[] | null;
+  perItemRetailers?: Readonly<Record<string, readonly string[]>> | null;
   existingUrls: Iterable<string>;
 }): { toInsert: PlannedInsert[]; skipped: PlannedSkip[] } {
   const seenUrls = normaliseTrackedUrls(existingUrls);
@@ -136,8 +138,17 @@ export function planPackAdd({
       continue;
     }
 
-    const chosenLinks = retailerSet
-      ? item.links.filter((link) => retailerSet.has(link.retailer.trim().toLowerCase()))
+    const itemRetailers =
+      perItemRetailers && Object.prototype.hasOwnProperty.call(perItemRetailers, item.id)
+        ? perItemRetailers[item.id]
+        : null;
+    const activeRetailerSet =
+      itemRetailers !== null
+        ? new Set(itemRetailers.map((r) => r.trim().toLowerCase()).filter(Boolean))
+        : retailerSet;
+
+    const chosenLinks = activeRetailerSet
+      ? item.links.filter((link) => activeRetailerSet.has(link.retailer.trim().toLowerCase()))
       : item.links;
 
     if (chosenLinks.length === 0) {

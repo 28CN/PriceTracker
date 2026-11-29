@@ -280,4 +280,85 @@ describe('POST /api/catalogue/track', () => {
     expect(db.insertedProducts).toHaveLength(1);
     expect(db.insertedProducts[0]).not.toHaveProperty('image_url');
   });
+
+  it('applies perItemRetailers over retailers and leaves category null when category is null', async () => {
+    const db = createFakeSupabase();
+    const { admin } = createFakeAdmin();
+    getWritableApiAuth.mockResolvedValue({
+      ok: true,
+      auth: { supabase: db.supabase, userId: 'u1', isAdmin: false }
+    });
+    createAdminSupabaseClient.mockReturnValue(admin);
+
+    const res = await post({
+      itemIds: ['milk-2l', 'coles-milk-3l'],
+      retailers: ['Woolworths', 'Coles'],
+      perItemRetailers: {
+        'milk-2l': ['Woolworths'],
+        'coles-milk-3l': ['Coles']
+      },
+      category: null
+    });
+    expect(res.status).toBe(200);
+    const body = await res.json();
+    expect(body.added.map((a: { itemId: string }) => a.itemId)).toEqual([
+      'milk-2l',
+      'coles-milk-3l'
+    ]);
+    expect(db.insertedCategories).toHaveLength(0);
+    expect(db.insertedProducts.every((p) => p.category_id === null)).toBe(true);
+    expect(db.insertedLinks).toHaveLength(2);
+    expect(db.insertedLinks.map((l) => l.retailer)).toEqual(['Woolworths', 'Coles']);
+  });
+
+  it('rejects perItemRetailers with unknown retailers for that item', async () => {
+    const db = createFakeSupabase();
+    getWritableApiAuth.mockResolvedValue({
+      ok: true,
+      auth: { supabase: db.supabase, userId: 'u1', isAdmin: false }
+    });
+
+    const res = await post({
+      itemIds: ['coles-milk-3l'],
+      perItemRetailers: { 'coles-milk-3l': ['Woolworths'] }
+    });
+    expect(res.status).toBe(400);
+    expect(db.insertedProducts).toHaveLength(0);
+  });
+
+  it('rejects perItemRetailers with unknown item ids, non-object shape, or >60 entries', async () => {
+    const db = createFakeSupabase();
+    getWritableApiAuth.mockResolvedValue({
+      ok: true,
+      auth: { supabase: db.supabase, userId: 'u1', isAdmin: false }
+    });
+
+    const resUnknownItem = await post({
+      itemIds: ['milk-2l'],
+      perItemRetailers: { 'does-not-exist': ['Coles'] }
+    });
+    expect(resUnknownItem.status).toBe(400);
+
+    const resArray = await post({
+      itemIds: ['milk-2l'],
+      perItemRetailers: ['Woolworths']
+    });
+    expect(resArray.status).toBe(400);
+
+    const resNonString = await post({
+      itemIds: ['milk-2l'],
+      perItemRetailers: { 'milk-2l': [123] }
+    });
+    expect(resNonString.status).toBe(400);
+
+    const tooMany: Record<string, string[]> = {};
+    for (let i = 0; i < 61; i += 1) {
+      tooMany[`item-${i}`] = ['Woolworths'];
+    }
+    const resTooMany = await post({
+      itemIds: ['milk-2l'],
+      perItemRetailers: tooMany
+    });
+    expect(resTooMany.status).toBe(400);
+  });
 });

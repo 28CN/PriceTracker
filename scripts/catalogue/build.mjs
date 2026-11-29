@@ -209,7 +209,12 @@ function looksLikeBotChallenge(html) {
   );
 }
 
-async function searchShop(shopKey, query) {
+export function isShopChallenged(shopKey) {
+  return challengedShops.has(shopKey);
+}
+
+export async function searchShop(shopKey, query, options = {}) {
+  const retryColesOnChallenge = options.retryColesOnChallenge !== false;
   if (challengedShops.has(shopKey)) {
     throw new Error(`${SHOP_DISPLAY_NAMES[shopKey] || shopKey} returned an anti-bot challenge; skipping remaining searches`);
   }
@@ -238,7 +243,7 @@ async function searchShop(shopKey, query) {
         let res = await fetchColesHtml(url);
         let challenged = res.status === 403 || looksLikeBotChallenge(res.html);
 
-        if (challenged) {
+        if (challenged && retryColesOnChallenge) {
           console.warn(
             `  [coles #${seq}] challenge page for "${query}" (HTTP ${res.status}); waiting ${COLES_CHALLENGE_WAIT_MS / 1000}s before retrying once...`
           );
@@ -847,7 +852,9 @@ async function main() {
   }
 }
 
-main().catch((error) => {
-  console.error(error);
-  process.exit(1);
-});
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  main().catch((error) => {
+    console.error(error);
+    process.exit(1);
+  });
+}
