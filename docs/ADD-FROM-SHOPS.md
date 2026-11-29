@@ -54,3 +54,7 @@ Woolworths half price, Kmart catalogue, Big W deals, Target deals and the
 Chemist Warehouse catalogue. They live in `SPECIALS_LINKS`
 (`src/lib/addTools.ts`). Each one returned 200 in a real browser on 24 Nov 2026.
 Shops move these pages, so check them again if one stops opening.
+
+## Starter packs
+
+To add a ready-made list of common Australian products in one tap, see [Starter packs](./STARTER-PACKS.md).
