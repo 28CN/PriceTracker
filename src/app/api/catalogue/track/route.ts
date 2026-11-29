@@ -17,9 +17,70 @@ const MAX_ITEMS = 60;
 type TrackBody = {
   itemIds?: unknown;
   retailers?: unknown;
+  perItemRetailers?: unknown;
   category?: 'pack' | null;
   packId?: unknown;
 };
+
+const MAX_SHOPS_PER_ITEM = 50;
+
+function parsePerItemRetailers(
+  raw: unknown
+): { ok: true; value: Record<string, string[]> | undefined } | { ok: false; error: string } {
+  if (raw === undefined || raw === null) {
+    return { ok: true, value: undefined };
+  }
+  if (typeof raw !== 'object' || Array.isArray(raw)) {
+    return { ok: false, error: 'Invalid shop selection.' };
+  }
+
+  const entries = Object.entries(raw as Record<string, unknown>);
+  if (entries.length > MAX_ITEMS) {
+    return {
+      ok: false,
+      error: `You can choose shops for at most ${MAX_ITEMS} products at a time.`
+    };
+  }
+
+  const out: Record<string, string[]> = Object.create(null);
+
+  for (const [rawItemId, rawList] of entries) {
+    const itemId = rawItemId.trim();
+    if (!itemId || !Array.isArray(rawList) || rawList.length > MAX_SHOPS_PER_ITEM) {
+      return { ok: false, error: 'Invalid shop selection.' };
+    }
+
+    const item = getItems([itemId])[0];
+    if (!item) {
+      return { ok: false, error: 'Invalid shop selection.' };
+    }
+
+    const knownByLower = new Map(
+      item.links.map((link) => [link.retailer.trim().toLowerCase(), link.retailer])
+    );
+    const chosen: string[] = [];
+    const seen = new Set<string>();
+
+    for (const entry of rawList) {
+      if (typeof entry !== 'string') {
+        return { ok: false, error: 'Invalid shop selection.' };
+      }
+      const key = entry.trim().toLowerCase();
+      const canonical = key ? knownByLower.get(key) : undefined;
+      if (!canonical) {
+        return { ok: false, error: 'Invalid shop selection.' };
+      }
+      if (!seen.has(key)) {
+        seen.add(key);
+        chosen.push(canonical);
+      }
+    }
+
+    out[itemId] = chosen;
+  }
+
+  return { ok: true, value: out };
+}
 
 function candidateUrlsFor(urls: string[]): string[] {
   const out = new Set<string>();
@@ -89,6 +150,12 @@ export async function POST(request: NextRequest) {
           .filter(Boolean)
       : undefined;
 
+    const parsedPerItem = parsePerItemRetailers(body.perItemRetailers);
+    if (!parsedPerItem.ok) {
+      return NextResponse.json({ error: parsedPerItem.error }, { status: 400 });
+    }
+    const perItemRetailers = parsedPerItem.value;
+
     const packId = typeof body.packId === 'string' ? body.packId.trim() : '';
     const requestedPack = packId ? getPack(packId) : undefined;
     const usePackCategory = body.category !== null;
@@ -119,7 +186,7 @@ export async function POST(request: NextRequest) {
         .filter(Boolean);
     }
 
-    const plan = planPackAdd({ items, retailers, existingUrls });
+    const plan = planPackAdd({ items, retailers, perItemRetailers, existingUrls });
 
     const categoryCache = new Map<string, string | null>();
     async function resolveCategoryId(categoryName: string | null): Promise<string | null> {
