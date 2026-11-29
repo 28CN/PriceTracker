@@ -1,4 +1,6 @@
-import { NextResponse } from 'next/server';
+import { NextResponse, type NextRequest } from 'next/server';
+
+import { consumeAuthRateLimit } from '@/lib/auth';
 
 import { getItems, getPack, planPackAdd } from '@/lib/catalogue';
 import { getWritableApiAuth } from '@/lib/demoGuard';
@@ -43,10 +45,21 @@ function resolveProductImageUrl(raw: string | null | undefined): string | null {
     : null;
 }
 
-export async function POST(request: Request) {
+export async function POST(request: NextRequest) {
   try {
     const guard = await getWritableApiAuth();
     if (!guard.ok) return guard.response;
+    const allowed = await consumeAuthRateLimit(
+      request,
+      'write',
+      `${guard.auth.userId}:catalogue`,
+      20,
+      3600,
+      true
+    );
+    if (!allowed) {
+      return NextResponse.json({ error: 'Too many changes. Try again later.' }, { status: 429 });
+    }
     const { supabase, userId } = guard.auth;
 
     const body = (await request.json().catch(() => ({}))) as TrackBody;
