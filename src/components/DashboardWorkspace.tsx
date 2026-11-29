@@ -6,6 +6,7 @@ import { flushSync } from 'react-dom';
 
 import CategoryList from '@/components/CategoryList';
 import DashboardHero from '@/components/DashboardHero';
+import { NewInShopsDigest } from '@/components/FollowSeries';
 import ForYouDigest from '@/components/ForYouDigest';
 import HomeShortcuts from '@/components/HomeShortcuts';
 import ProductDetailPanel from '@/components/ProductDetailPanel';
@@ -234,6 +235,8 @@ export default function DashboardWorkspace({
       />
 
       <ForYouDigest />
+
+      <NewInShopsDigest readOnly={isDemo} />
 
       <HomeShortcuts signedIn />
 
