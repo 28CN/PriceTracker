@@ -9,6 +9,7 @@ import DashboardHero from '@/components/DashboardHero';
 import { NewInShopsDigest } from '@/components/FollowSeries';
 import ForYouDigest from '@/components/ForYouDigest';
 import HomeShortcuts from '@/components/HomeShortcuts';
+import PicksForYou from '@/components/PicksForYou';
 import ProductDetailPanel from '@/components/ProductDetailPanel';
 import ProductSearch from '@/components/ProductSearch';
 import StarterPacks from '@/components/StarterPacks';
@@ -289,6 +290,8 @@ export default function DashboardWorkspace({
               onToggleSelect={handleToggleSelect}
             />
           ) : null}
+
+          {products.length > 0 ? <PicksForYou readOnly={isDemo} /> : null}
         </div>
 
         <div className="dashboard-aside">
