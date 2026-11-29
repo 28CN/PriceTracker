@@ -23,6 +23,9 @@ export type PriceInsightResponse = {
     retailer: string;
     url: string;
     stockStatus: string;
+    packSize?: string | null;
+    previousPackSize?: string | null;
+    packSizeChangedAt?: string | null;
     points: PricePoint[];
     stats: LinkStats | null;
     /** v1.1: retailer promo cycle used for `periods`. */

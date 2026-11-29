@@ -3,6 +3,7 @@
 One line per change, newest first: date, who, what (PR or commit).
 Who is `owner`, `agy` (Antigravity), or `agent`. Details live in the commit/PR.
 
+- 2026-11-29 · agent+agy · "Smaller pack" flag: the crawler notes each item's pack size and flags it when the size shrinks at the same shop (chip on the card and offer row, section in Price watch). New `tracked_links` pack-size columns (migration 202611290003).
 - 2026-11-29 · agent+agy · Small fixes: /favicon.ico no longer 404s, info tips stay on screen at 390px (Compare), Flybuys/points and gift-card promos no longer show a made-up price.
 - 2026-11-29 · agent · Starter packs: catalogue build script and generated JSON (12 packs, 99 items), `POST /api/catalogue/track` with crawl job queueing, `DELETE /api/products/[id]` for 10s Undo, and pack picker UI on `/add`, empty home state, and `/manage`.
 - 2026-11-29 · agent+agy · Shop links to internal or local addresses are refused, and the crawler checks every address (and where it ends up) is public before opening or saving it.

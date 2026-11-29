@@ -1,6 +1,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 
 import { resolveCardPrice } from '@/lib/cardState';
+import { smallerPackForView } from '@/lib/packSize';
 import { MAX_DAILY_ROWS, PAGE_SIZE, type PricePoint } from '@/lib/priceInsight';
 import { fetchProducts } from '@/lib/queries';
 import type { ProductView } from '@/lib/types';
@@ -89,6 +90,17 @@ export async function loadWatch(db: SupabaseClient, userId: string, now = new Da
       if (last && last.at.slice(0, 10) === head.latestAt.slice(0, 10)) points[points.length - 1] = { at: head.latestAt, price };
       else if (!last || last.at < head.latestAt) points.push({ at: head.latestAt, price });
     }
+    const orderedLinks = head
+      ? [head, ...product.links.filter((link) => link.id !== head.id)]
+      : product.links;
+    let shrunk: { shop: string; was: string; now: string; since: string } | null = null;
+    for (const link of orderedLinks) {
+      const info = smallerPackForView(link, now.getTime());
+      if (info) {
+        shrunk = { shop: link.retailer, ...info };
+        break;
+      }
+    }
     return judgeItem(
       {
         id: product.id,
@@ -98,7 +110,8 @@ export async function loadWatch(db: SupabaseClient, userId: string, now = new Da
         price,
         points,
         allTimeLow: low,
-        backInStock: back ? { shop: back.retailer, at: back.latestAt ?? now.toISOString() } : null
+        backInStock: back ? { shop: back.retailer, at: back.latestAt ?? now.toISOString() } : null,
+        smallerPack: shrunk
       },
       now
     );

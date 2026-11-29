@@ -88,7 +88,20 @@ describe('GET /api/products/:id/price-insight', () => {
     ];
     const { db, calls } = fakeDb({
       products: { data: { id: PID, name: 'Kettle', target_price: '85' }, error: null },
-      tracked_links: { data: [{ id: LID, retailer: 'Shop', url: 'https://s.example/k', stock_status: 'in_stock' }], error: null },
+      tracked_links: {
+        data: [
+          {
+            id: LID,
+            retailer: 'Shop',
+            url: 'https://s.example/k',
+            stock_status: 'in_stock',
+            pack_size: '180 g',
+            previous_pack_size: '200 g',
+            pack_size_changed_at: day(2)
+          }
+        ],
+        error: null
+      },
       price_link_daily: { data: history, error: null },
       price_link_stats: {
         data: [{ link_id: LID, product_id: PID, current_price: '80', all_time_low: '80', all_time_low_at: day(0),
@@ -112,7 +125,14 @@ describe('GET /api/products/:id/price-insight', () => {
     expect(body.links[0].usual).toMatchObject({ currentUsual: 100, shifts: [], lowConfidence: false });
     expect(body.insight.isAllTimeLow).toBe(true);
     expect(body.insight.allTimeLow.price).toBe(80);
-    expect(body.links[0]).toMatchObject({ linkId: LID, retailer: 'Shop', stockStatus: 'in_stock' });
+    expect(body.links[0]).toMatchObject({
+      linkId: LID,
+      retailer: 'Shop',
+      stockStatus: 'in_stock',
+      packSize: '180 g',
+      previousPackSize: '200 g'
+    });
+    expect(typeof body.links[0].packSizeChangedAt).toBe('string');
     expect(body.links[0].stats).toMatchObject({ allTimeLow: 80, avg30d: 99.33, sampleCount: 31 });
     // Chart series is trimmed to `days`, but the verdict still saw 90 days.
     expect(body.links[0].points.every((p: { at: string }) => p.at >= body.range.from)).toBe(true);
