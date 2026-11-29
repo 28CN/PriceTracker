@@ -15,6 +15,7 @@ crawls them, and marks them done. A later runner can claim the same table
 without losing a request that the previous runner could not start.
 """
 
+import ipaddress
 import json
 import os
 import random
@@ -30,7 +31,7 @@ from decimal import Decimal, ROUND_HALF_UP
 from decimal import InvalidOperation as DecimalInvalidOperation
 from pathlib import Path
 from typing import Any, Iterable, Iterator, Optional, Tuple
-from urllib.parse import urlparse
+from urllib.parse import urlparse, urlunparse
 
 import httpx
 from dotenv import load_dotenv
@@ -1204,12 +1205,27 @@ def want_headless() -> bool:
     return os.getenv("CRAWL_HEADLESS", "1").strip().lower() not in {"0", "false", "no"}
 
 
+def _redact_url_userinfo(url: str) -> str:
+    """Strip any user:pass@ credentials from a URL before printing."""
+
+    try:
+        parsed = urlparse(url)
+        if parsed.netloc and "@" in parsed.netloc:
+            hostport = parsed.netloc.rsplit("@", 1)[1]
+            return urlunparse(parsed._replace(netloc=hostport))
+        if not parsed.scheme and "@" in url:
+            return url.rsplit("@", 1)[1]
+        return url
+    except Exception:
+        return "<redacted>"
+
+
 def launch_browser(playwright) -> Tuple[Any, str]:
     """Launch the most credible Chromium build available, loudly."""
 
     proxy = browser_proxy()
     if proxy:
-        print(f"[BROWSER] routing through proxy {proxy['server']}")
+        print(f"[BROWSER] routing through proxy {_redact_url_userinfo(proxy['server'])}")
 
     headless = want_headless()
     failures = []
@@ -1325,12 +1341,65 @@ def save_page_snapshot(page, *, label: str) -> None:
         print(f"[WARN] Could not save snapshot for {label}: {error}")
 
 
+_BLOCKED_HOST_SUFFIXES = (
+    ".localhost",
+    ".local",
+    ".internal",
+    ".lan",
+    ".home.arpa",
+)
+
+
+def _is_public_ip(addr: str) -> bool:
+    try:
+        ip = ipaddress.ip_address(addr.split("%", 1)[0])
+    except ValueError:
+        return False
+    if isinstance(ip, ipaddress.IPv6Address) and ip.ipv4_mapped is not None:
+        ip = ip.ipv4_mapped
+    return ip.is_global and not ip.is_multicast
+
+
+def is_public_url(url: str) -> bool:
+    """True only when url is http(s) on port 80/443 and resolves solely to public IPs."""
+
+    try:
+        parsed = urlparse(url)
+        if parsed.scheme.lower() not in ("http", "https"):
+            return False
+        if parsed.username is not None or parsed.password is not None:
+            return False
+        if parsed.port not in (None, 80, 443):
+            return False
+        host = (parsed.hostname or "").strip().lower().rstrip(".")
+        if not host:
+            return False
+        if host == "localhost" or any(host.endswith(suffix) for suffix in _BLOCKED_HOST_SUFFIXES):
+            return False
+        try:
+            ipaddress.ip_address(host.split("%", 1)[0])
+        except ValueError:
+            if "." not in host:
+                return False
+            infos = socket.getaddrinfo(host, None)
+            if not infos:
+                return False
+            return all(_is_public_ip(str(info[4][0])) for info in infos)
+        return _is_public_ip(host)
+    except Exception:
+        return False
+
+
 def _human_like_warmup(page, origin: str) -> None:
     """Visit the origin and behave like a real visitor for a few seconds."""
+    if not is_public_url(origin):
+        raise ValueError("blocked non-public address")
     try:
         page.goto(origin, wait_until="domcontentloaded", timeout=45000)
     except Exception:
         return
+    if not is_public_url(page.url):
+        raise ValueError("blocked non-public address")
 
     page.wait_for_timeout(random.randint(1500, 2500))
 
@@ -1387,6 +1456,9 @@ def goto_with_retry(page, url: str, *, attempts: int = 3):
     served a refusal page, which it may do under any status code.
     """
 
+    if not is_public_url(url):
+        raise ValueError("blocked non-public address")
+
     parsed = urlparse(url)
     origin = f"{parsed.scheme}://{parsed.hostname}"
     status: Optional[int] = None
@@ -1409,12 +1481,17 @@ def goto_with_retry(page, url: str, *, attempts: int = 3):
             time.sleep(random.uniform(2, 4))
             continue
 
+        if not is_public_url(page.url):
+            raise ValueError("blocked non-public address")
+
         status = getattr(response, "status", None)
 
         if status is None or status < 400:
             # Give JS-heavy pages a moment to render price elements, and any
             # interstitial challenge a moment to hand over the real page.
             page.wait_for_timeout(random.randint(2000, 4000))
+            if not is_public_url(page.url):
+                raise ValueError("blocked non-public address")
             block = detect_block(page)
             if block is None:
                 return status, None, None
@@ -1596,7 +1673,11 @@ def run_test_mode(test_url: str) -> None:
     retailer = infer_retailer_from_hostname(urlparse(test_url).hostname or "")
 
     def handler(page) -> None:
-        status, error, block = goto_with_retry(page, test_url)
+        try:
+            status, error, block = goto_with_retry(page, test_url)
+        except ValueError as blocked_error:
+            print(f"[TEST_NAV_FAIL] url={test_url} err={blocked_error}")
+            return
 
         if error is not None:
             print(f"[TEST_NAV_FAIL] url={test_url} err={error}")
@@ -1604,7 +1685,8 @@ def run_test_mode(test_url: str) -> None:
 
         if block:
             print(f"[TEST_BLOCKED] url={test_url} status={status} reason={block!r}")
-            save_page_snapshot(page, label=urlparse(test_url).hostname or "page")
+            if is_public_url(page.url):
+                save_page_snapshot(page, label=urlparse(test_url).hostname or "page")
             return
 
         if status and status >= 400:
@@ -1619,7 +1701,7 @@ def run_test_mode(test_url: str) -> None:
             f"candidates={len(image_candidates)}"
         )
 
-        if price is None and stock != "unavailable":
+        if price is None and stock != "unavailable" and is_public_url(page.url):
             save_page_snapshot(page, label=urlparse(test_url).hostname or "page")
 
     run_with_page(handler)
@@ -1683,7 +1765,10 @@ def run() -> None:
                     )
                     continue
 
-                status, nav_error, block = goto_with_retry(page, url)
+                try:
+                    status, nav_error, block = goto_with_retry(page, url)
+                except ValueError as blocked_error:
+                    status, nav_error, block = None, blocked_error, None
 
                 if nav_error is not None:
                     stats["failed"] += 1
@@ -1789,7 +1874,8 @@ def run() -> None:
                             "The shop may have changed its layout or the item is out of stock."
                         )
                     log_event(supabase, level="warning", message=message, link_id=link_id)
-                    save_page_snapshot(page, label=f"{retailer}-{link_id}")
+                    if is_public_url(page.url):
+                        save_page_snapshot(page, label=f"{retailer}-{link_id}")
                     time.sleep(random.uniform(2, 4))
                     continue
 
