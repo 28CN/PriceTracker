@@ -50,15 +50,28 @@ export async function getApiAuth() {
 
 export function assertSameOrigin(request: NextRequest): boolean {
   const origin = request.headers.get('origin');
-  if (!origin) return true;
-  return origin === new URL(request.url).origin;
+  if (origin) {
+    return origin === new URL(request.url).origin;
+  }
+  const fetchSite = request.headers.get('sec-fetch-site');
+  return !fetchSite || fetchSite === 'same-origin' || fetchSite === 'none';
 }
 
 export async function consumeAuthRateLimit(
   request: NextRequest,
-  action: 'login' | 'register' | 'recover' | 'demo' | 'password',
+  action:
+    | 'login'
+    | 'register'
+    | 'recover'
+    | 'demo'
+    | 'password'
+    | 'account-delete'
+    | 'verify-email'
+    | 'write',
   identifier: string,
-  attemptLimit: number
+  attemptLimit: number,
+  windowSeconds = 900,
+  failOpen = false
 ): Promise<boolean> {
   const forwarded = request.headers.get('x-forwarded-for')?.split(',')[0]?.trim();
   const address = forwarded || request.headers.get('x-real-ip') || 'unknown';
@@ -67,19 +80,24 @@ export async function consumeAuthRateLimit(
     .update(`${pepper}:${address}:${identifier}`)
     .digest('hex');
 
-  const admin = createAdminSupabaseClient();
-  const { data, error } = await admin.rpc('consume_auth_rate_limit', {
-    candidate_key_hash: keyHash,
-    candidate_action: action,
-    attempt_limit: attemptLimit,
-    window_seconds: 900
-  });
+  try {
+    const admin = createAdminSupabaseClient();
+    const { data, error } = await admin.rpc('consume_auth_rate_limit', {
+      candidate_key_hash: keyHash,
+      candidate_action: action,
+      attempt_limit: attemptLimit,
+      window_seconds: windowSeconds
+    });
 
-  if (error) {
-    console.error('[auth] rate limiter unavailable:', error.message);
-    return false;
+    if (error) {
+      console.error('[auth] rate limiter unavailable:', error.message);
+      return failOpen;
+    }
+    return data === true;
+  } catch (err) {
+    console.error('[auth] rate limiter unavailable:', err instanceof Error ? err.message : err);
+    return failOpen;
   }
-  return data === true;
 }
 
 // Shares one read when the top bar and the page ask together.

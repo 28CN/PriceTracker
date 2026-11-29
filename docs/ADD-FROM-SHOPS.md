@@ -23,6 +23,10 @@ nothing anywhere. See `bookmarkletFor` in `src/lib/addTools.ts`.
 On the add form you can also paste a link anywhere, or drag one from another
 tab and drop it on the form.
 
+Checked on 29 Nov 2026: live on the site with Supercheap Auto, Autobarn, Kmart, Target and Bunnings
+product pages, and by unit tests for Woolworths, Coles, Big W, Repco, Toyworld, The Reject Shop,
+Chemist Warehouse, Priceline and Terry White. Bunnings product links used to be refused; they work now.
+
 ## On Android: Share
 
 1. In Chrome, open the site, then **⋮ → Add to home screen → Install**.

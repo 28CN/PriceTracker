@@ -281,7 +281,10 @@ export default function EatMap({ center, here, points }: EatMapProps) {
     if (!container) return;
 
     const init = async () => {
-      const maplibregl = (await import('maplibre-gl')).default;
+      const maplibregl = await import('maplibre-gl');
+      // MapLibre 6 finds its worker from import.meta.url at runtime, which the
+      // bundler cannot see. Point it at the emitted worker file instead.
+      maplibregl.setWorkerUrl(new URL('maplibre-gl/dist/maplibre-gl-worker.mjs', import.meta.url).toString());
       if (cancelled || !containerRef.current) return;
 
       const dark = isDarkTheme();

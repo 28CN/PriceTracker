@@ -2,10 +2,12 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import { NextResponse } from 'next/server';
 
 import { getApiAuth } from '@/lib/auth';
+import { isDemoUser, type SupabaseLike } from '@/lib/demo';
+import { getWritableApiAuth } from '@/lib/demoGuard';
 import { latestTimestamp } from '@/lib/format';
 import { isResolved, isStaleNoise, needsAction, type LinkHealth } from '@/lib/notices';
 import type { CrawlEventView } from '@/lib/types';
-import { getWritableApiAuth } from '@/lib/demoGuard';
+import { isUuid } from '@/lib/validate';
 
 export const dynamic = 'force-dynamic';
 
@@ -133,7 +135,7 @@ export async function GET() {
       }
     }
 
-    if (autoRead.length > 0) {
+    if (autoRead.length > 0 && !(await isDemoUser(supabase as unknown as SupabaseLike, auth.userId))) {
       const { error: markError } = await supabase
         .from('crawl_events')
         .update({ is_read: true })
@@ -166,12 +168,15 @@ export async function POST(request: Request) {
       body = {};
     }
 
+    const hasFilter = body.id !== undefined || body.ids !== undefined;
     const ids = [
-      ...(typeof body.id === 'string' && body.id ? [body.id] : []),
-      ...((Array.isArray(body.ids) ? body.ids : []).filter(
-        (value): value is string => typeof value === 'string' && Boolean(value)
-      ))
-    ];
+      ...(isUuid(body.id) ? [body.id] : []),
+      ...(Array.isArray(body.ids) ? body.ids.filter(isUuid) : [])
+    ].slice(0, 200);
+
+    if (hasFilter && ids.length === 0) {
+      return NextResponse.json({ ok: true });
+    }
 
     let query = supabase.from('crawl_events').update({ is_read: true }).eq('is_read', false);
     if (ids.length === 1) {

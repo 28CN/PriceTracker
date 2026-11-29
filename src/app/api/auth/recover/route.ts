@@ -26,8 +26,11 @@ export async function POST(request: NextRequest) {
   const username = normalizeUsername(body?.username);
   if (!username) return NextResponse.json(GENERIC_RESPONSE);
 
-  const allowed = await consumeAuthRateLimit(request, 'recover', username, 5);
-  if (!allowed) {
+  const [allowedUser, allowedIp] = await Promise.all([
+    consumeAuthRateLimit(request, 'recover', username, 5),
+    consumeAuthRateLimit(request, 'recover', '*', 10)
+  ]);
+  if (!allowedUser || !allowedIp) {
     return NextResponse.json(
       { error: 'Too many attempts. Try again in 15 minutes.' },
       { status: 429 }

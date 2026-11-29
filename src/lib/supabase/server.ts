@@ -15,6 +15,11 @@ export async function createServerSupabaseClient() {
   const key = cookieFingerprint(cookieStore.getAll());
   return inflight(clientPromises, key, async () =>
     createServerClient(getSupabaseUrl(), getSupabasePublishableKey(), {
+      cookieOptions: {
+        secure: process.env.NODE_ENV === 'production',
+        sameSite: 'lax',
+        path: '/'
+      },
       cookies: {
         encode: 'tokens-only',
         getAll() {

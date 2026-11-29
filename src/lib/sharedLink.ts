@@ -13,14 +13,19 @@ function one(value: string | string[] | undefined): string {
 }
 
 const SHOP_SUFFIX =
-  /\s+[\u2013\u2014-]\s+(coles|woolworths|kmart(\s+australia)?|big\s*w|target(\s+australia)?|chemist\s+warehouse|toymate|jb\s+hi-fi|amazon\.com\.au)\s*$/i;
+  /\s+[\u2013\u2014-]\s+(coles|woolworths|kmart(\s+australia)?|big\s*w|target(\s+australia)?|chemist\s+warehouse|toymate|jb\s+hi-fi|amazon\.com\.au|bunnings(\s+australia)?|supercheap\s+auto|repco(\s+australia)?|autobarn|priceline(\s+pharmacy)?|terry\s+white(\s+chemmart)?|toyworld|(the\s+)?reject\s+shop|best\s*&\s*less|myer|david\s+jones)\s*$/i;
 
 /** "Bluey Plush | Toymate" -> "Bluey Plush". Shops put their name at the end. */
 export function cleanSharedTitle(raw: string): string {
   const title = raw.replace(/\s+/g, ' ').trim();
   const beforeBar = title.split(/\s+\|\s+/)[0] || '';
   const cut = beforeBar.replace(SHOP_SUFFIX, '');
-  return cut.replace(/^buy\s+/i, '').slice(0, 120).trim();
+  return cut
+    .replace(/^buy\s+/i, '')
+    .replace(/[\s*]+$/, '')
+    .slice(0, 120)
+    .replace(/[\s*]+$/, '')
+    .trim();
 }
 
 /**

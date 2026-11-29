@@ -58,3 +58,28 @@ describe('looksLikeProductPage specials pages', () => {
     expect(looksLikeProductPage('https://www.coles.com.au/on-special/meat')).toBe(false);
   });
 });
+
+describe('looksLikeProductPage real store shapes', () => {
+  it.each([
+    ['Bunnings product', 'https://www.bunnings.com.au/makita-18v-brushless-drill-driver-skin-only_p0262174', true],
+    ['Chemist Warehouse product', 'https://www.chemistwarehouse.com.au/buy/1234/panadol-tablets-20', true],
+    ['Priceline product', 'https://www.priceline.com.au/product/blackmores-fish-oil-1000mg-400-capsules', true],
+    ['Terry White Chemmart product', 'https://www.terrywhitechemmart.com.au/shop/products/panadol-tablets-20', true],
+    ['Big W product', 'https://www.bigw.com.au/product/hot-wheels-super-rig-assorted-/p/680023?store=456', true],
+    ['Repco product', 'https://www.repco.com.au/oils-fluids/additives/fuel-additives/nulon-petrol-system-extreme-clean-500ml-pec/p/A5373225', true],
+    ['Toyworld product', 'https://www.toyworld.com.au/products/lego-71052-minifigures-series-29', true],
+    ['The Reject Shop product', 'https://www.rejectshop.com.au/p/hot-wheels-car-assorted', true],
+    ['Autobarn product', 'https://autobarn.com.au/ab/p/DI03095', true],
+    ['Supercheap Auto product', 'https://www.supercheapauto.com.au/p/penrite-penrite-petrol-total-system-cleaner---375ml/598917.html', true],
+    ['Woolworths product', 'https://www.woolworths.com.au/shop/productdetails/88436/dairy-farmers-full-cream-milk-full-cream-milk', true],
+    ['Coles product', 'https://www.coles.com.au/product/vegemite-spread-380g-5998852', true],
+    ['Kmart product', 'https://www.kmart.com.au/product/hot-wheels-basic-car-assorted-5621682/', true],
+    ['Bunnings search listing', 'https://www.bunnings.com.au/search/products?q=makita', false],
+    ['Bunnings category listing', 'https://www.bunnings.com.au/tools/power-tools/drills', false],
+    ['Coles specials listing', 'https://www.coles.com.au/on-special', false],
+    ['Woolworths specials listing', 'https://www.woolworths.com.au/shop/browse/specials/half-price', false],
+    ['Target category listing', 'https://www.target.com.au/c/toys/W95169', false]
+  ])('classifies %s correctly (%s -> %s)', (_label, url, expected) => {
+    expect(looksLikeProductPage(url)).toBe(expected);
+  });
+});

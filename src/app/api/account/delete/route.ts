@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 
-import { assertSameOrigin } from '@/lib/auth';
+import { assertSameOrigin, consumeAuthRateLimit } from '@/lib/auth';
 import { createAdminSupabaseClient } from '@/lib/supabase/admin';
 import { getWritableApiAuth } from '@/lib/demoGuard';
 
@@ -33,6 +33,14 @@ export async function POST(request: NextRequest) {
     );
   }
 
+  const allowed = await consumeAuthRateLimit(request, 'account-delete', auth.userId, 5);
+  if (!allowed) {
+    return NextResponse.json(
+      { error: 'Too many attempts. Try again in 15 minutes.' },
+      { status: 429 }
+    );
+  }
+
   const { error: reauthError } = await auth.supabase.auth.signInWithPassword({
     email: account.auth_email,
     password
@@ -53,7 +61,8 @@ export async function POST(request: NextRequest) {
 
   const { error: deleteError } = await admin.auth.admin.deleteUser(auth.userId);
   if (deleteError) {
-    return NextResponse.json({ error: deleteError.message }, { status: 500 });
+    console.error('[account/delete]', deleteError.message);
+    return NextResponse.json({ error: 'Something went wrong. Try again.' }, { status: 500 });
   }
 
   await auth.supabase.auth.signOut().catch(() => undefined);
