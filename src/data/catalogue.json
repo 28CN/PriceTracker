@@ -1,0 +1,2118 @@
+{
+  "builtAt": "2026-11-29T10:42:36.858Z",
+  "builtAtByShop": {
+    "woolworths": "2026-11-29T10:34:17.094Z",
+    "coles": "2026-11-29T10:42:36.858Z",
+    "bunnings": "2026-11-29T10:34:17.094Z",
+    "repco": "2026-11-29T10:34:17.094Z",
+    "supercheapauto": "2026-11-29T10:34:17.094Z",
+    "autobarn": "2026-11-29T10:34:17.094Z",
+    "kmart": "2026-11-29T10:34:17.094Z",
+    "bigw": "2026-11-29T10:34:17.094Z",
+    "target": "2026-11-29T10:34:17.094Z",
+    "rejectshop": "2026-11-29T10:34:17.094Z",
+    "toyworld": "2026-11-29T10:34:17.094Z",
+    "toymate": "2026-11-29T10:34:17.094Z"
+  },
+  "packs": [
+    {
+      "id": "household",
+      "name": "Household",
+      "icon": "SprayCan",
+      "category": "Household",
+      "itemIds": [
+        "morning-fresh-dishwashing-liquid-900ml",
+        "finish-dishwasher-tablets",
+        "omo-laundry-liquid-2l",
+        "glad-cling-wrap",
+        "glad-garbage-bags",
+        "dettol-hand-wash",
+        "ajax-spray-n-wipe",
+        "energizer-aa-batteries",
+        "earth-choice-dish-liquid"
+      ]
+    },
+    {
+      "id": "paper",
+      "name": "Paper goods",
+      "icon": "ScrollText",
+      "category": "Paper goods",
+      "itemIds": [
+        "quilton-3-ply-toilet-tissue-24pk",
+        "kleenex-complete-clean-12pk",
+        "sorbent-toilet-tissue",
+        "viva-paper-towel",
+        "kleenex-facial-tissues-box",
+        "handee-paper-towel",
+        "quilton-3-ply-toilet-tissue-12pk",
+        "sorbent-facial-tissues"
+      ]
+    },
+    {
+      "id": "dairy",
+      "name": "Milk & dairy",
+      "icon": "Milk",
+      "category": "Dairy",
+      "itemIds": [
+        "dairy-farmers-full-cream-2l",
+        "a2-full-cream-milk-2l",
+        "a2-light-milk-2l",
+        "pauls-full-cream-milk-2l",
+        "western-star-butter-250g",
+        "bega-tasty-cheese-500g",
+        "chobani-greek-yoghurt-907g",
+        "devondale-long-life-milk-1l",
+        "woolworths-full-cream-milk-3l"
+      ]
+    },
+    {
+      "id": "snacks",
+      "name": "Snacks",
+      "icon": "Cookie",
+      "category": "Snacks",
+      "itemIds": [
+        "arnotts-tim-tam-original",
+        "arnotts-shapes-bbq",
+        "smiths-original-chips-170g",
+        "cadbury-dairy-milk-180g",
+        "doritos-cheese-supreme",
+        "kettle-sea-salt-chips",
+        "allens-snakes-alive",
+        "arnotts-scotch-finger"
+      ]
+    },
+    {
+      "id": "pantry",
+      "name": "Pantry",
+      "icon": "Wheat",
+      "category": "Pantry",
+      "itemIds": [
+        "vegemite-380g",
+        "weet-bix-1-2kg",
+        "milo-1kg",
+        "heinz-baked-beans",
+        "san-remo-spaghetti",
+        "sunrice-jasmine-rice-5kg",
+        "moccona-classic-coffee",
+        "bundaberg-sugar-2kg"
+      ]
+    },
+    {
+      "id": "garden",
+      "name": "Garden",
+      "icon": "Sprout",
+      "category": "Garden",
+      "itemIds": [
+        "osmocote-all-purpose-plant-food",
+        "seasol-seaweed-1-2l",
+        "yates-thrive-plant-food",
+        "osmocote-premium-potting-mix-25l",
+        "richgro-black-marvel-potting-mix-25l",
+        "roundup-weedkiller",
+        "pope-garden-hose-15m",
+        "ozito-trimmer-line"
+      ]
+    },
+    {
+      "id": "makita",
+      "name": "Makita tools",
+      "icon": "Wrench",
+      "category": "Tools",
+      "itemIds": [
+        "makita-18v-brushless-drill-skin",
+        "makita-18v-impact-driver-skin",
+        "makita-18v-5ah-battery",
+        "makita-18v-rapid-charger",
+        "makita-18v-circular-saw-skin",
+        "makita-18v-angle-grinder-skin",
+        "makita-18v-blower-skin",
+        "makita-18v-2-battery-kit"
+      ]
+    },
+    {
+      "id": "dewalt",
+      "name": "DeWalt tools",
+      "icon": "Hammer",
+      "category": "Tools",
+      "itemIds": [
+        "dewalt-18v-xr-drill-skin",
+        "dewalt-18v-xr-impact-driver-skin",
+        "dewalt-18v-5ah-battery",
+        "dewalt-18v-xr-charger",
+        "dewalt-18v-xr-multi-tool-skin",
+        "dewalt-18v-xr-angle-grinder-skin",
+        "dewalt-18v-xr-combo-kit"
+      ]
+    },
+    {
+      "id": "car",
+      "name": "Car care",
+      "icon": "Car",
+      "category": "Car care",
+      "itemIds": [
+        "penrite-petrol-total-system-cleaner-375ml",
+        "nulon-petrol-system-extreme-clean-500ml",
+        "castrol-10w-40-engine-oil-5l",
+        "castrol-5w-30-full-synthetic-5l",
+        "nulon-long-life-coolant",
+        "meguiars-car-wash",
+        "armor-all-protectant",
+        "rain-x-windscreen-wash",
+        "ryco-z386-oil-filter",
+        "bosch-wiper-blade-20"
+      ]
+    },
+    {
+      "id": "diecast",
+      "name": "Hot Wheels & Matchbox",
+      "icon": "CarFront",
+      "category": "Diecast",
+      "itemIds": [
+        "hot-wheels-basic-car",
+        "hot-wheels-super-rigs",
+        "hot-wheels-5-pack",
+        "hot-wheels-20-car-gift-pack",
+        "hot-wheels-premium-car-culture",
+        "hot-wheels-monster-trucks",
+        "matchbox-basic-car",
+        "matchbox-moving-parts",
+        "matchbox-power-grab"
+      ]
+    },
+    {
+      "id": "toys",
+      "name": "Toys",
+      "icon": "Blocks",
+      "category": "Toys",
+      "itemIds": [
+        "lego-classic-medium-creative-brick-box-10696",
+        "lego-minifigures-series-29-71052",
+        "lego-classic-creative-food-friends-11039",
+        "uno-card-game",
+        "play-doh-4-pack",
+        "bluey-plush",
+        "barbie-doll"
+      ]
+    },
+    {
+      "id": "health",
+      "name": "Pharmacy basics",
+      "icon": "HeartPulse",
+      "category": "Health",
+      "itemIds": [
+        "panadol-tablets-16pk",
+        "nurofen-tablets-24pk",
+        "cenovis-vitamin-c",
+        "cancer-council-spf50-sunscreen",
+        "sudocrem-healing-cream",
+        "colgate-total-toothpaste",
+        "oral-b-brush-heads",
+        "band-aid-strips"
+      ]
+    }
+  ],
+  "items": [
+    {
+      "id": "morning-fresh-dishwashing-liquid-900ml",
+      "name": "Morning Fresh Dishwashing Liquid 900mL",
+      "packIds": [
+        "household"
+      ],
+      "image": "/catalogue/morning-fresh-dishwashing-liquid-900ml.webp",
+      "links": [
+        {
+          "retailer": "Woolworths",
+          "url": "https://www.woolworths.com.au/shop/productdetails/282626/morning-fresh-summer-berries-dishwashing-liquid-washing-up-dish-wash",
+          "price": 5,
+          "size": "900mL"
+        },
+        {
+          "retailer": "Coles",
+          "url": "https://www.coles.com.au/product/morning-fresh-summer-berries-dishwashing-liquid-900ml-6318192",
+          "price": 10,
+          "size": "900mL"
+        }
+      ]
+    },
+    {
+      "id": "finish-dishwasher-tablets",
+      "name": "Finish Dishwasher Tablets",
+      "packIds": [
+        "household"
+      ],
+      "image": "/catalogue/finish-dishwasher-tablets.webp",
+      "links": [
+        {
+          "retailer": "Woolworths",
+          "url": "https://www.woolworths.com.au/shop/productdetails/1121246961/108pc-finish-powerball-quantum-dishwasher-capsules-tablets-sparkling-clean",
+          "price": 41.69,
+          "size": "108EA"
+        }
+      ]
+    },
+    {
+      "id": "omo-laundry-liquid-2l",
+      "name": "OMO Laundry Liquid 2L",
+      "packIds": [
+        "household"
+      ],
+      "image": "/catalogue/omo-laundry-liquid-2l.webp",
+      "links": [
+        {
+          "retailer": "Woolworths",
+          "url": "https://www.woolworths.com.au/shop/productdetails/468552/omo-sensitive-laundry-liquid-detergent",
+          "price": 15,
+          "size": "2L"
+        }
+      ]
+    },
+    {
+      "id": "glad-cling-wrap",
+      "name": "Glad Cling Wrap",
+      "packIds": [
+        "household"
+      ],
+      "image": "/catalogue/glad-cling-wrap.webp",
+      "links": [
+        {
+          "retailer": "Woolworths",
+          "url": "https://www.woolworths.com.au/shop/productdetails/30756/glad-cling-wrap-60m",
+          "price": 5.4,
+          "size": "each"
+        }
+      ]
+    },
+    {
+      "id": "glad-garbage-bags",
+      "name": "Glad Garbage Bags",
+      "packIds": [
+        "household"
+      ],
+      "image": null,
+      "links": [
+        {
+          "retailer": "Woolworths",
+          "url": "https://www.woolworths.com.au/shop/productdetails/1130431835/6x-16pc-glad-kitchen-tidy-bags-wave-top-extra-large-73x66cm",
+          "price": 27.05,
+          "size": null
+        }
+      ]
+    },
+    {
+      "id": "dettol-hand-wash",
+      "name": "Dettol Liquid Hand Wash",
+      "packIds": [
+        "household"
+      ],
+      "image": "/catalogue/dettol-hand-wash.webp",
+      "links": [
+        {
+          "retailer": "Woolworths",
+          "url": "https://www.woolworths.com.au/shop/productdetails/693449/dettol-antibacterial-liquid-hand-wash-hand-soap-refill-aloe-vera",
+          "price": 11,
+          "size": "950mL"
+        }
+      ]
+    },
+    {
+      "id": "ajax-spray-n-wipe",
+      "name": "Ajax Spray n' Wipe Multipurpose",
+      "packIds": [
+        "household"
+      ],
+      "image": "/catalogue/ajax-spray-n-wipe.webp",
+      "links": [
+        {
+          "retailer": "Woolworths",
+          "url": "https://www.woolworths.com.au/shop/productdetails/339361/ajax-spray-wipe-multipurpose-cleaner-lemon-citrus",
+          "price": 3.5,
+          "size": "500mL"
+        }
+      ]
+    },
+    {
+      "id": "energizer-aa-batteries",
+      "name": "Energizer Max AA Batteries",
+      "packIds": [
+        "household"
+      ],
+      "image": "/catalogue/energizer-aa-batteries.webp",
+      "links": [
+        {
+          "retailer": "Woolworths",
+          "url": "https://www.woolworths.com.au/shop/productdetails/11464/energizer-max-aa-alkaline-batteries",
+          "price": 8,
+          "size": "4 pack"
+        }
+      ]
+    },
+    {
+      "id": "earth-choice-dish-liquid",
+      "name": "Earth Choice Dishwashing Liquid",
+      "packIds": [
+        "household"
+      ],
+      "image": "/catalogue/earth-choice-dish-liquid.webp",
+      "links": [
+        {
+          "retailer": "Woolworths",
+          "url": "https://www.woolworths.com.au/shop/productdetails/10432/earth-choice-dishwashing-liquid",
+          "price": 2.65,
+          "size": "1L"
+        }
+      ]
+    },
+    {
+      "id": "quilton-3-ply-toilet-tissue-24pk",
+      "name": "Quilton 3 Ply Toilet Tissue 24 Pack",
+      "packIds": [
+        "paper"
+      ],
+      "image": "/catalogue/quilton-3-ply-toilet-tissue-24pk.webp",
+      "links": [
+        {
+          "retailer": "Woolworths",
+          "url": "https://www.woolworths.com.au/shop/productdetails/852042/quilton-prints-3-ply-toilet-paper-180-sheets",
+          "price": 13.8,
+          "size": "24 pack"
+        }
+      ]
+    },
+    {
+      "id": "kleenex-complete-clean-12pk",
+      "name": "Kleenex Complete Clean Toilet Tissue 12 Pack",
+      "packIds": [
+        "paper"
+      ],
+      "image": "/catalogue/kleenex-complete-clean-12pk.webp",
+      "links": [
+        {
+          "retailer": "Woolworths",
+          "url": "https://www.woolworths.com.au/shop/productdetails/722/kleenex-complete-clean-double-length-toilet-paper",
+          "price": 12,
+          "size": "12 pack"
+        }
+      ]
+    },
+    {
+      "id": "sorbent-toilet-tissue",
+      "name": "Sorbent Toilet Tissue",
+      "packIds": [
+        "paper"
+      ],
+      "image": "/catalogue/sorbent-toilet-tissue.webp",
+      "links": [
+        {
+          "retailer": "Woolworths",
+          "url": "https://www.woolworths.com.au/shop/productdetails/1123639329/sorbent-white-soft-strong-toilet-tissue-16-rolls",
+          "price": 25.29,
+          "size": null
+        }
+      ]
+    },
+    {
+      "id": "viva-paper-towel",
+      "name": "Viva Paper Towel",
+      "packIds": [
+        "paper"
+      ],
+      "image": "/catalogue/viva-paper-towel.webp",
+      "links": [
+        {
+          "retailer": "Woolworths",
+          "url": "https://www.woolworths.com.au/shop/productdetails/176852/viva-white-paper-towel-120-sheets",
+          "price": 4.5,
+          "size": "2 x 60 pack"
+        }
+      ]
+    },
+    {
+      "id": "kleenex-facial-tissues-box",
+      "name": "Kleenex Everyday Facial Tissues",
+      "packIds": [
+        "paper"
+      ],
+      "image": "/catalogue/kleenex-facial-tissues-box.webp",
+      "links": [
+        {
+          "retailer": "Woolworths",
+          "url": "https://www.woolworths.com.au/shop/productdetails/1126119595/kleenex-everyday-facial-tissues-200-sheets-8-pack",
+          "price": 50.99,
+          "size": null
+        }
+      ]
+    },
+    {
+      "id": "handee-paper-towel",
+      "name": "Handee Ultra Paper Towel",
+      "packIds": [
+        "paper"
+      ],
+      "image": "/catalogue/handee-paper-towel.webp",
+      "links": [
+        {
+          "retailer": "Woolworths",
+          "url": "https://www.woolworths.com.au/shop/productdetails/873596/handee-ultra-paper-towel",
+          "price": null,
+          "size": "60 x 6 pack"
+        }
+      ]
+    },
+    {
+      "id": "quilton-3-ply-toilet-tissue-12pk",
+      "name": "Quilton 3 Ply Toilet Tissue 12 Pack",
+      "packIds": [
+        "paper"
+      ],
+      "image": "/catalogue/quilton-3-ply-toilet-tissue-12pk.webp",
+      "links": [
+        {
+          "retailer": "Woolworths",
+          "url": "https://www.woolworths.com.au/shop/productdetails/1125423073/12x-10pc-quilton-180-sheet-softness-tissue-roll-3-ply-white-toilet-paper",
+          "price": 112.2,
+          "size": null
+        }
+      ]
+    },
+    {
+      "id": "sorbent-facial-tissues",
+      "name": "Sorbent Facial Tissues",
+      "packIds": [
+        "paper"
+      ],
+      "image": "/catalogue/sorbent-facial-tissues.webp",
+      "links": [
+        {
+          "retailer": "Woolworths",
+          "url": "https://www.woolworths.com.au/shop/productdetails/1120273861/sorbent-facial-tissues-thick-large-menthol-fragranced-90-pack",
+          "price": 29,
+          "size": null
+        }
+      ]
+    },
+    {
+      "id": "dairy-farmers-full-cream-2l",
+      "name": "Dairy Farmers Full Cream Milk 2L",
+      "packIds": [
+        "dairy"
+      ],
+      "image": "/catalogue/dairy-farmers-full-cream-2l.webp",
+      "links": [
+        {
+          "retailer": "Woolworths",
+          "url": "https://www.woolworths.com.au/shop/productdetails/88436/dairy-farmers-full-cream-milk-full-cream-milk",
+          "price": 4.7,
+          "size": "2L"
+        }
+      ]
+    },
+    {
+      "id": "a2-full-cream-milk-2l",
+      "name": "a2 Full Cream Milk 2L",
+      "packIds": [
+        "dairy"
+      ],
+      "image": "/catalogue/a2-full-cream-milk-2l.webp",
+      "links": [
+        {
+          "retailer": "Woolworths",
+          "url": "https://www.woolworths.com.au/shop/productdetails/208064/a2-milk-full-cream-milk",
+          "price": 7.3,
+          "size": "2L"
+        }
+      ]
+    },
+    {
+      "id": "a2-light-milk-2l",
+      "name": "a2 Light Milk 2L",
+      "packIds": [
+        "dairy"
+      ],
+      "image": "/catalogue/a2-light-milk-2l.webp",
+      "links": [
+        {
+          "retailer": "Woolworths",
+          "url": "https://www.woolworths.com.au/shop/productdetails/208066/a2-milk-light-milk",
+          "price": 7.3,
+          "size": "2L"
+        }
+      ]
+    },
+    {
+      "id": "pauls-full-cream-milk-2l",
+      "name": "Pauls Full Cream Milk 2L",
+      "packIds": [
+        "dairy"
+      ],
+      "image": "/catalogue/pauls-full-cream-milk-2l.webp",
+      "links": [
+        {
+          "retailer": "Woolworths",
+          "url": "https://www.woolworths.com.au/shop/productdetails/785722/pauls-zymil-lactose-free-full-cream-milk",
+          "price": 5.95,
+          "size": "2L"
+        }
+      ]
+    },
+    {
+      "id": "western-star-butter-250g",
+      "name": "Western Star Original Butter 250g",
+      "packIds": [
+        "dairy"
+      ],
+      "image": "/catalogue/western-star-butter-250g.webp",
+      "links": [
+        {
+          "retailer": "Woolworths",
+          "url": "https://www.woolworths.com.au/shop/productdetails/48025/western-star-salted-butter-block-butter-block",
+          "price": 4.9,
+          "size": "250g"
+        }
+      ]
+    },
+    {
+      "id": "bega-tasty-cheese-500g",
+      "name": "Bega Tasty Cheese Block 500g",
+      "packIds": [
+        "dairy"
+      ],
+      "image": "/catalogue/bega-tasty-cheese-500g.webp",
+      "links": [
+        {
+          "retailer": "Woolworths",
+          "url": "https://www.woolworths.com.au/shop/productdetails/40471/bega-tasty-cheese-block-cheese",
+          "price": 10.5,
+          "size": "500g"
+        }
+      ]
+    },
+    {
+      "id": "chobani-greek-yoghurt-907g",
+      "name": "Chobani Greek Yoghurt 907g",
+      "packIds": [
+        "dairy"
+      ],
+      "image": "/catalogue/chobani-greek-yoghurt-907g.webp",
+      "links": [
+        {
+          "retailer": "Woolworths",
+          "url": "https://www.woolworths.com.au/shop/productdetails/205017/chobani-greek-yogurt-vanilla",
+          "price": 8.8,
+          "size": "907g"
+        }
+      ]
+    },
+    {
+      "id": "devondale-long-life-milk-1l",
+      "name": "Devondale Long Life Full Cream Milk 1L",
+      "packIds": [
+        "dairy"
+      ],
+      "image": "/catalogue/devondale-long-life-milk-1l.webp",
+      "links": [
+        {
+          "retailer": "Woolworths",
+          "url": "https://www.woolworths.com.au/shop/productdetails/33557/devondale-pure-full-cream-long-life-milk",
+          "price": 2.2,
+          "size": "1L"
+        }
+      ]
+    },
+    {
+      "id": "woolworths-full-cream-milk-3l",
+      "name": "Woolworths Full Cream Milk 3L",
+      "packIds": [
+        "dairy"
+      ],
+      "image": "/catalogue/woolworths-full-cream-milk-3l.webp",
+      "links": [
+        {
+          "retailer": "Woolworths",
+          "url": "https://www.woolworths.com.au/shop/productdetails/888140/woolworths-full-cream-milk",
+          "price": 4.95,
+          "size": "3L"
+        }
+      ]
+    },
+    {
+      "id": "arnotts-tim-tam-original",
+      "name": "Arnott's Tim Tam Original",
+      "packIds": [
+        "snacks"
+      ],
+      "image": "/catalogue/arnotts-tim-tam-original.webp",
+      "links": [
+        {
+          "retailer": "Woolworths",
+          "url": "https://www.woolworths.com.au/shop/productdetails/36066/arnott-s-tim-tam-original-chocolate-biscuits",
+          "price": 3.6,
+          "size": "200g"
+        }
+      ]
+    },
+    {
+      "id": "arnotts-shapes-bbq",
+      "name": "Arnott's Shapes Barbecue",
+      "packIds": [
+        "snacks"
+      ],
+      "image": "/catalogue/arnotts-shapes-bbq.webp",
+      "links": [
+        {
+          "retailer": "Woolworths",
+          "url": "https://www.woolworths.com.au/shop/productdetails/485436/arnott-s-shapes-barbecue-cracker-biscuits",
+          "price": 4,
+          "size": "175g"
+        }
+      ]
+    },
+    {
+      "id": "smiths-original-chips-170g",
+      "name": "Smith's Original Crinkle Cut Chips 170g",
+      "packIds": [
+        "snacks"
+      ],
+      "image": "/catalogue/smiths-original-chips-170g.webp",
+      "links": [
+        {
+          "retailer": "Woolworths",
+          "url": "https://www.woolworths.com.au/shop/productdetails/826730/smith-s-crinkle-cut-potato-chips-original",
+          "price": 5,
+          "size": "170g"
+        }
+      ]
+    },
+    {
+      "id": "cadbury-dairy-milk-180g",
+      "name": "Cadbury Dairy Milk Chocolate 180g",
+      "packIds": [
+        "snacks"
+      ],
+      "image": "/catalogue/cadbury-dairy-milk-180g.webp",
+      "links": [
+        {
+          "retailer": "Woolworths",
+          "url": "https://www.woolworths.com.au/shop/productdetails/814479/cadbury-dairy-milk-chocolate-block",
+          "price": 4.8,
+          "size": "180g"
+        }
+      ]
+    },
+    {
+      "id": "doritos-cheese-supreme",
+      "name": "Doritos Cheese Supreme Corn Chips",
+      "packIds": [
+        "snacks"
+      ],
+      "image": "/catalogue/doritos-cheese-supreme.webp",
+      "links": [
+        {
+          "retailer": "Woolworths",
+          "url": "https://www.woolworths.com.au/shop/productdetails/1121205845/doritos-cheese-supreme-flamming-hot-80g-x-12",
+          "price": 51.95,
+          "size": null
+        }
+      ]
+    },
+    {
+      "id": "kettle-sea-salt-chips",
+      "name": "Kettle Sea Salt Potato Chips",
+      "packIds": [
+        "snacks"
+      ],
+      "image": "/catalogue/kettle-sea-salt-chips.webp",
+      "links": [
+        {
+          "retailer": "Woolworths",
+          "url": "https://www.woolworths.com.au/shop/productdetails/293821/kettle-sea-salt-potato-chips-multipack-school-snacks",
+          "price": 4,
+          "size": "5 pack"
+        }
+      ]
+    },
+    {
+      "id": "allens-snakes-alive",
+      "name": "Allen's Snakes Alive",
+      "packIds": [
+        "snacks"
+      ],
+      "image": "/catalogue/allens-snakes-alive.webp",
+      "links": [
+        {
+          "retailer": "Woolworths",
+          "url": "https://www.woolworths.com.au/shop/productdetails/1123745679/allens-snakes-alive-200g-3-pack",
+          "price": 16.95,
+          "size": null
+        }
+      ]
+    },
+    {
+      "id": "arnotts-scotch-finger",
+      "name": "Arnott's Scotch Finger",
+      "packIds": [
+        "snacks"
+      ],
+      "image": "/catalogue/arnotts-scotch-finger.webp",
+      "links": [
+        {
+          "retailer": "Woolworths",
+          "url": "https://www.woolworths.com.au/shop/productdetails/36013/arnott-s-scotch-finger-plain-biscuits",
+          "price": 3.3,
+          "size": "250g"
+        }
+      ]
+    },
+    {
+      "id": "vegemite-380g",
+      "name": "Vegemite 380g",
+      "packIds": [
+        "pantry"
+      ],
+      "image": "/catalogue/vegemite-380g.webp",
+      "links": [
+        {
+          "retailer": "Woolworths",
+          "url": "https://www.woolworths.com.au/shop/productdetails/796439/vegemite-spread",
+          "price": 6,
+          "size": "380g"
+        }
+      ]
+    },
+    {
+      "id": "weet-bix-1-2kg",
+      "name": "Sanitarium Weet-Bix 1.2kg",
+      "packIds": [
+        "pantry"
+      ],
+      "image": "/catalogue/weet-bix-1-2kg.webp",
+      "links": [
+        {
+          "retailer": "Woolworths",
+          "url": "https://www.woolworths.com.au/shop/productdetails/200695/weet-bix-breakfast-cereal",
+          "price": 7,
+          "size": "1.2kg"
+        }
+      ]
+    },
+    {
+      "id": "milo-1kg",
+      "name": "Milo 1kg",
+      "packIds": [
+        "pantry"
+      ],
+      "image": "/catalogue/milo-1kg.webp",
+      "links": [
+        {
+          "retailer": "Woolworths",
+          "url": "https://www.woolworths.com.au/shop/productdetails/192985/milo-malt-drinking-chocolate-powder-hot-or-cold",
+          "price": 14,
+          "size": "1kg"
+        }
+      ]
+    },
+    {
+      "id": "heinz-baked-beans",
+      "name": "Heinz Baked Beans",
+      "packIds": [
+        "pantry"
+      ],
+      "image": "/catalogue/heinz-baked-beans.webp",
+      "links": [
+        {
+          "retailer": "Woolworths",
+          "url": "https://www.woolworths.com.au/shop/productdetails/6085967/heinz-baked-beans",
+          "price": 3.5,
+          "size": "420g"
+        }
+      ]
+    },
+    {
+      "id": "san-remo-spaghetti",
+      "name": "San Remo Spaghetti 500g",
+      "packIds": [
+        "pantry"
+      ],
+      "image": "/catalogue/san-remo-spaghetti.webp",
+      "links": [
+        {
+          "retailer": "Woolworths",
+          "url": "https://www.woolworths.com.au/shop/productdetails/43974/san-remo-spaghetti-pasta-no-5",
+          "price": 2.95,
+          "size": "500g"
+        }
+      ]
+    },
+    {
+      "id": "sunrice-jasmine-rice-5kg",
+      "name": "SunRice Jasmine Rice 5kg",
+      "packIds": [
+        "pantry"
+      ],
+      "image": "/catalogue/sunrice-jasmine-rice-5kg.webp",
+      "links": [
+        {
+          "retailer": "Woolworths",
+          "url": "https://www.woolworths.com.au/shop/productdetails/803520/sunrice-jasmine-fragrant-rice",
+          "price": 27,
+          "size": "5kg"
+        }
+      ]
+    },
+    {
+      "id": "moccona-classic-coffee",
+      "name": "Moccona Classic Medium Roast Coffee 200g",
+      "packIds": [
+        "pantry"
+      ],
+      "image": "/catalogue/moccona-classic-coffee.webp",
+      "links": [
+        {
+          "retailer": "Woolworths",
+          "url": "https://www.woolworths.com.au/shop/productdetails/35681/moccona-freeze-dried-instant-coffee-classic-medium-roast",
+          "price": 23.6,
+          "size": "200g"
+        }
+      ]
+    },
+    {
+      "id": "bundaberg-sugar-2kg",
+      "name": "Bundaberg White Sugar 2kg",
+      "packIds": [
+        "pantry"
+      ],
+      "image": "/catalogue/bundaberg-sugar-2kg.webp",
+      "links": [
+        {
+          "retailer": "Woolworths",
+          "url": "https://www.woolworths.com.au/shop/productdetails/1112770891/3-pack-bundaberg-white-sugar-2kg-bag-bulk-tea-coffee",
+          "price": 32.95,
+          "size": "3EA"
+        }
+      ]
+    },
+    {
+      "id": "osmocote-all-purpose-plant-food",
+      "name": "Scotts Osmocote All Purpose Plant Food",
+      "packIds": [
+        "garden"
+      ],
+      "image": "/catalogue/osmocote-all-purpose-plant-food.webp",
+      "links": [
+        {
+          "retailer": "Bunnings",
+          "url": "https://www.bunnings.com.au/scotts-osmocote-1kg-all-purpose-controlled-release-fertiliser_p2961306",
+          "price": 16.58,
+          "size": null
+        }
+      ]
+    },
+    {
+      "id": "seasol-seaweed-1-2l",
+      "name": "Seasol Seaweed Health Treatment 1.2L",
+      "packIds": [
+        "garden"
+      ],
+      "image": "/catalogue/seasol-seaweed-1-2l.webp",
+      "links": [
+        {
+          "retailer": "Bunnings",
+          "url": "https://www.bunnings.com.au/seasol-1-2l-seaweed-health-tonic-concentrate_p2962108",
+          "price": 15.99,
+          "size": null
+        }
+      ]
+    },
+    {
+      "id": "yates-thrive-plant-food",
+      "name": "Yates Thrive All Purpose Plant Food",
+      "packIds": [
+        "garden"
+      ],
+      "image": "/catalogue/yates-thrive-plant-food.webp",
+      "links": [
+        {
+          "retailer": "Bunnings",
+          "url": "https://www.bunnings.com.au/yates-500ml-thrive-all-purpose-liquid-plant-food_p2961784",
+          "price": 14.73,
+          "size": null
+        }
+      ]
+    },
+    {
+      "id": "osmocote-premium-potting-mix-25l",
+      "name": "Scotts Osmocote Premium Potting Mix 25L",
+      "packIds": [
+        "garden"
+      ],
+      "image": "/catalogue/osmocote-premium-potting-mix-25l.webp",
+      "links": [
+        {
+          "retailer": "Bunnings",
+          "url": "https://www.bunnings.com.au/scotts-osmocote-25l-premium-potting-mix_p2962139",
+          "price": 10.35,
+          "size": null
+        }
+      ]
+    },
+    {
+      "id": "richgro-black-marvel-potting-mix-25l",
+      "name": "Richgro Black Marvel Premium Potting Mix 25L",
+      "packIds": [
+        "garden"
+      ],
+      "image": "/catalogue/richgro-black-marvel-potting-mix-25l.webp",
+      "links": [
+        {
+          "retailer": "Bunnings",
+          "url": "https://www.bunnings.com.au/richgro-25l-black-marvel-premium-potting-mix_p0289035",
+          "price": 11.79,
+          "size": null
+        }
+      ]
+    },
+    {
+      "id": "roundup-weedkiller",
+      "name": "Roundup Ready To Use Weedkiller",
+      "packIds": [
+        "garden"
+      ],
+      "image": "/catalogue/roundup-weedkiller.webp",
+      "links": [
+        {
+          "retailer": "Bunnings",
+          "url": "https://www.bunnings.com.au/roundup-total-weedkiller-concentrate-500ml_p0643341",
+          "price": 42.49,
+          "size": null
+        }
+      ]
+    },
+    {
+      "id": "pope-garden-hose-15m",
+      "name": "Pope Garden Hose 15m",
+      "packIds": [
+        "garden"
+      ],
+      "image": "/catalogue/pope-garden-hose-15m.webp",
+      "links": [
+        {
+          "retailer": "Bunnings",
+          "url": "https://www.bunnings.com.au/pope-15m-complete-hose-reel_p0822037",
+          "price": 64.77,
+          "size": null
+        }
+      ]
+    },
+    {
+      "id": "ozito-trimmer-line",
+      "name": "Ozito Line Trimmer Line",
+      "packIds": [
+        "garden"
+      ],
+      "image": "/catalogue/ozito-trimmer-line.webp",
+      "links": [
+        {
+          "retailer": "Bunnings",
+          "url": "https://www.bunnings.com.au/ozito-pxc-2-0mm-x-8-0m-bump-spool-line_p0287734",
+          "price": 12.48,
+          "size": null
+        }
+      ]
+    },
+    {
+      "id": "makita-18v-brushless-drill-skin",
+      "name": "Makita 18V LXT Brushless Drill Driver (Skin)",
+      "packIds": [
+        "makita"
+      ],
+      "image": "/catalogue/makita-18v-brushless-drill-skin.webp",
+      "links": [
+        {
+          "retailer": "Bunnings",
+          "url": "https://www.bunnings.com.au/makita-18v-brushless-heavy-duty-compact-hammer-driver-drill-dhp484z-skin-only_p6240408",
+          "price": 202,
+          "size": null
+        }
+      ]
+    },
+    {
+      "id": "makita-18v-impact-driver-skin",
+      "name": "Makita 18V LXT Brushless Impact Driver (Skin)",
+      "packIds": [
+        "makita"
+      ],
+      "image": "/catalogue/makita-18v-impact-driver-skin.webp",
+      "links": [
+        {
+          "retailer": "Bunnings",
+          "url": "https://www.bunnings.com.au/makita-18v-brushless-impact-driver-dtd153z-skin-only_p6240412",
+          "price": 175,
+          "size": null
+        }
+      ]
+    },
+    {
+      "id": "makita-18v-5ah-battery",
+      "name": "Makita 18V 5.0Ah Battery",
+      "packIds": [
+        "makita"
+      ],
+      "image": "/catalogue/makita-18v-5ah-battery.webp",
+      "links": [
+        {
+          "retailer": "Bunnings",
+          "url": "https://www.bunnings.com.au/makita-18v-5-0ah-battery-twin-pack_p0110270",
+          "price": 246,
+          "size": null
+        }
+      ]
+    },
+    {
+      "id": "makita-18v-rapid-charger",
+      "name": "Makita 18V Rapid Charger",
+      "packIds": [
+        "makita"
+      ],
+      "image": "/catalogue/makita-18v-rapid-charger.webp",
+      "links": [
+        {
+          "retailer": "Bunnings",
+          "url": "https://www.bunnings.com.au/makita-18v-rapid-charger-with-1-x-18v-4-0ah-battery-197988-4_p0565656",
+          "price": 186,
+          "size": null
+        }
+      ]
+    },
+    {
+      "id": "makita-18v-circular-saw-skin",
+      "name": "Makita 18V LXT Circular Saw (Skin)",
+      "packIds": [
+        "makita"
+      ],
+      "image": "/catalogue/makita-18v-circular-saw-skin.webp",
+      "links": [
+        {
+          "retailer": "Bunnings",
+          "url": "https://www.bunnings.com.au/makita-18v-165mm-brushless-circular-saw-dhs680z-skin-only_p6240314",
+          "price": 224,
+          "size": null
+        }
+      ]
+    },
+    {
+      "id": "makita-18v-angle-grinder-skin",
+      "name": "Makita 18V LXT Angle Grinder (Skin)",
+      "packIds": [
+        "makita"
+      ],
+      "image": "/catalogue/makita-18v-angle-grinder-skin.webp",
+      "links": [
+        {
+          "retailer": "Bunnings",
+          "url": "https://www.bunnings.com.au/makita-18v-brushless-125mm-slide-switch-angle-grinder-dga504z-skin-only_p6240307",
+          "price": 299,
+          "size": null
+        }
+      ]
+    },
+    {
+      "id": "makita-18v-blower-skin",
+      "name": "Makita 18V LXT Blower (Skin)",
+      "packIds": [
+        "makita"
+      ],
+      "image": "/catalogue/makita-18v-blower-skin.webp",
+      "links": [
+        {
+          "retailer": "Bunnings",
+          "url": "https://www.bunnings.com.au/makita-18v-blower-dub185z-skin-only_p0218000",
+          "price": 163.4,
+          "size": null
+        }
+      ]
+    },
+    {
+      "id": "makita-18v-2-battery-kit",
+      "name": "Makita 18V 2 Piece / Twin Battery Kit",
+      "packIds": [
+        "makita"
+      ],
+      "image": "/catalogue/makita-18v-2-battery-kit.webp",
+      "links": [
+        {
+          "retailer": "Bunnings",
+          "url": "https://www.bunnings.com.au/makita-18v-5-0ah-battery-twin-pack_p0110270",
+          "price": 246,
+          "size": null
+        }
+      ]
+    },
+    {
+      "id": "dewalt-18v-xr-drill-skin",
+      "name": "DeWalt 18V XR Brushless Drill Driver (Skin)",
+      "packIds": [
+        "dewalt"
+      ],
+      "image": "/catalogue/dewalt-18v-xr-drill-skin.webp",
+      "links": [
+        {
+          "retailer": "Bunnings",
+          "url": "https://www.bunnings.com.au/dewalt-18v-xr-compact-premium-hammer-drill-driver-skin-only_p0372497",
+          "price": 189,
+          "size": null
+        }
+      ]
+    },
+    {
+      "id": "dewalt-18v-xr-impact-driver-skin",
+      "name": "DeWalt 18V XR Brushless Impact Driver (Skin)",
+      "packIds": [
+        "dewalt"
+      ],
+      "image": "/catalogue/dewalt-18v-xr-impact-driver-skin.webp",
+      "links": [
+        {
+          "retailer": "Bunnings",
+          "url": "https://www.bunnings.com.au/dewalt-18v-xr-brushless-atomic-impact-driver-skin-only_p0210778",
+          "price": 191,
+          "size": null
+        }
+      ]
+    },
+    {
+      "id": "dewalt-18v-5ah-battery",
+      "name": "DeWalt 18V XR 5.0Ah Battery",
+      "packIds": [
+        "dewalt"
+      ],
+      "image": "/catalogue/dewalt-18v-5ah-battery.webp",
+      "links": [
+        {
+          "retailer": "Bunnings",
+          "url": "https://www.bunnings.com.au/dewalt-18v-5-0ah-li-ion-battery_p6260297",
+          "price": 129,
+          "size": null
+        }
+      ]
+    },
+    {
+      "id": "dewalt-18v-xr-charger",
+      "name": "DeWalt 18V XR Battery Charger",
+      "packIds": [
+        "dewalt"
+      ],
+      "image": "/catalogue/dewalt-18v-xr-charger.webp",
+      "links": [
+        {
+          "retailer": "Bunnings",
+          "url": "https://www.bunnings.com.au/dewalt-18v-5-0ah-battery-and-charger-starter-kit_p0631555",
+          "price": 171,
+          "size": null
+        }
+      ]
+    },
+    {
+      "id": "dewalt-18v-xr-multi-tool-skin",
+      "name": "DeWalt 18V XR Multi-Tool (Skin)",
+      "packIds": [
+        "dewalt"
+      ],
+      "image": "/catalogue/dewalt-18v-xr-multi-tool-skin.webp",
+      "links": [
+        {
+          "retailer": "Bunnings",
+          "url": "https://www.bunnings.com.au/dewalt-18v-xr-compact-oscillating-multi-tool-bare-unit_p1176055",
+          "price": 149,
+          "size": null
+        }
+      ]
+    },
+    {
+      "id": "dewalt-18v-xr-angle-grinder-skin",
+      "name": "DeWalt 18V XR Angle Grinder (Skin)",
+      "packIds": [
+        "dewalt"
+      ],
+      "image": "/catalogue/dewalt-18v-xr-angle-grinder-skin.webp",
+      "links": [
+        {
+          "retailer": "Bunnings",
+          "url": "https://www.bunnings.com.au/dewalt-18v-125mm-xr-brushless-slide-angle-grinder-dcg405n-xj-skin-only_p6260455",
+          "price": 224,
+          "size": null
+        }
+      ]
+    },
+    {
+      "id": "dewalt-18v-xr-combo-kit",
+      "name": "DeWalt 18V XR Combo Kit",
+      "packIds": [
+        "dewalt"
+      ],
+      "image": "/catalogue/dewalt-18v-xr-combo-kit.webp",
+      "links": [
+        {
+          "retailer": "Bunnings",
+          "url": "https://www.bunnings.com.au/dewalt-18v-xr-5-piece-combo-kit-dcz585p2-xe_p0775973",
+          "price": 801,
+          "size": null
+        }
+      ]
+    },
+    {
+      "id": "penrite-petrol-total-system-cleaner-375ml",
+      "name": "Penrite Petrol Total System Cleaner 375mL",
+      "packIds": [
+        "car"
+      ],
+      "image": null,
+      "links": [
+        {
+          "retailer": "Repco",
+          "url": "https://www.repco.com.au/oils-fluids/additives/fuel-additives/penrite-petrol-total-system-cleaner-375ml-adptsc375/p/A9672161",
+          "price": null,
+          "size": null
+        },
+        {
+          "retailer": "Supercheap Auto",
+          "url": "https://www.supercheapauto.com.au/p/penrite-penrite-petrol-total-system-cleaner---375ml/598917.html",
+          "price": null,
+          "size": null
+        },
+        {
+          "retailer": "Autobarn",
+          "url": "https://autobarn.com.au/ab/p/OA04092",
+          "price": null,
+          "size": null
+        }
+      ]
+    },
+    {
+      "id": "nulon-petrol-system-extreme-clean-500ml",
+      "name": "Nulon Petrol System Extreme Clean 500mL",
+      "packIds": [
+        "car"
+      ],
+      "image": null,
+      "links": [
+        {
+          "retailer": "Repco",
+          "url": "https://www.repco.com.au/oils-fluids/additives/fuel-additives/nulon-petrol-system-extreme-clean-500ml-pec/p/A5373225",
+          "price": null,
+          "size": null
+        },
+        {
+          "retailer": "Supercheap Auto",
+          "url": "https://www.supercheapauto.com.au/p/nulon-nulon-pro-strength-petrol-system-extreme-clean---500ml/561439.html",
+          "price": null,
+          "size": null
+        },
+        {
+          "retailer": "Autobarn",
+          "url": "https://autobarn.com.au/ab/p/DI03095",
+          "price": null,
+          "size": null
+        }
+      ]
+    },
+    {
+      "id": "castrol-10w-40-engine-oil-5l",
+      "name": "Castrol 10W-40 Engine Oil 5L",
+      "packIds": [
+        "car"
+      ],
+      "image": "/catalogue/castrol-10w-40-engine-oil-5l.webp",
+      "links": [
+        {
+          "retailer": "Supercheap Auto",
+          "url": "https://www.supercheapauto.com.au/p/castrol-castrol-magnatec-10w-40-semi-synthetic-engine-oil-api-sq-5-litre/1733.html",
+          "price": 76.99,
+          "size": "5 Litre"
+        },
+        {
+          "retailer": "Autobarn",
+          "url": "https://autobarn.com.au/ab/Autobarn-Category/Shop-our-Full-Range-by-Brand-at-Autobarn/Castrol/Castrol-Magnatec-10W-40-Semi-Synthetic-Engine-Oil-5L/p/224071",
+          "price": 47.99,
+          "size": null
+        }
+      ]
+    },
+    {
+      "id": "castrol-5w-30-full-synthetic-5l",
+      "name": "Castrol 5W-30 Full Synthetic Engine Oil 5L",
+      "packIds": [
+        "car"
+      ],
+      "image": "/catalogue/castrol-5w-30-full-synthetic-5l.webp",
+      "links": [
+        {
+          "retailer": "Supercheap Auto",
+          "url": "https://www.supercheapauto.com.au/p/castrol-castrol-edge-5w-30-full-synthetic-engine-oil-a3-b4-5-litre/299206.html",
+          "price": 110.99,
+          "size": "5 Litre"
+        },
+        {
+          "retailer": "Autobarn",
+          "url": "https://autobarn.com.au/ab/Autobarn-Category/Shop-our-Full-Range-by-Brand-at-Autobarn/Castrol/Castrol-Edge-5W-30-C3-Full-Synthetic-Engine-Oil-5L/p/168393",
+          "price": 71.99,
+          "size": null
+        }
+      ]
+    },
+    {
+      "id": "nulon-long-life-coolant",
+      "name": "Nulon Long Life Coolant",
+      "packIds": [
+        "car"
+      ],
+      "image": "/catalogue/nulon-long-life-coolant.webp",
+      "links": [
+        {
+          "retailer": "Supercheap Auto",
+          "url": "https://www.supercheapauto.com.au/p/nulon-nulon-pink-premium-long-life-coolant-premix-1-litre/678274.html",
+          "price": 27.99,
+          "size": "1 Litre"
+        },
+        {
+          "retailer": "Autobarn",
+          "url": "https://autobarn.com.au/ab/Autobarn-Category/Shop-our-Full-Range-by-Brand-at-Autobarn/Nulon/Nulon-Green-Premium-Long-Life-Premix-Coolant-5L/p/OA01367",
+          "price": 27.99,
+          "size": null
+        }
+      ]
+    },
+    {
+      "id": "meguiars-car-wash",
+      "name": "Meguiar's Car Wash",
+      "packIds": [
+        "car"
+      ],
+      "image": "/catalogue/meguiars-car-wash.webp",
+      "links": [
+        {
+          "retailer": "Supercheap Auto",
+          "url": "https://www.supercheapauto.com.au/p/meguiars-meguiars-gold-class-car-wash-1.4-litre/721981.html",
+          "price": 29.99,
+          "size": "1.4L"
+        },
+        {
+          "retailer": "Autobarn",
+          "url": "https://autobarn.com.au/ab/Autobarn-Category/Shop-our-Full-Range-by-Brand-at-Autobarn/Meguiars/Meguiar%27s-Car-Wash-Gold-Class-1-9L/p/CC02752",
+          "price": 41.99,
+          "size": null
+        }
+      ]
+    },
+    {
+      "id": "armor-all-protectant",
+      "name": "Armor All Protectant",
+      "packIds": [
+        "car"
+      ],
+      "image": "/catalogue/armor-all-protectant.webp",
+      "links": [
+        {
+          "retailer": "Supercheap Auto",
+          "url": "https://www.supercheapauto.com.au/p/armor-all-armor-all-protectant-500ml/1156.html",
+          "price": 19.99,
+          "size": "500mL"
+        },
+        {
+          "retailer": "Autobarn",
+          "url": "https://autobarn.com.au/ab/Autobarn-Category/Shop-our-Full-Range-by-Brand-at-Autobarn/Armorall/Armor-All-Protectant-Gloss-Wipes-30pk/p/121748",
+          "price": 11.99,
+          "size": null
+        }
+      ]
+    },
+    {
+      "id": "rain-x-windscreen-wash",
+      "name": "Rain-X Windscreen Water Repellent",
+      "packIds": [
+        "car"
+      ],
+      "image": "/catalogue/rain-x-windscreen-wash.webp",
+      "links": [
+        {
+          "retailer": "Supercheap Auto",
+          "url": "https://www.supercheapauto.com.au/p/rain-x-rain-x-original-repellent-treatment-207ml/372889.html",
+          "price": 21.99,
+          "size": "207mL"
+        },
+        {
+          "retailer": "Autobarn",
+          "url": "https://autobarn.com.au/ab/Autobarn-Category/Shop-our-Full-Range-by-Brand-at-Autobarn/Rain-X/Rain-X-Headlight-Restoration-Kit---800001809/p/DI05986",
+          "price": 41.99,
+          "size": null
+        }
+      ]
+    },
+    {
+      "id": "ryco-z386-oil-filter",
+      "name": "Ryco Z386 Oil Filter",
+      "packIds": [
+        "car"
+      ],
+      "image": "/catalogue/ryco-z386-oil-filter.webp",
+      "links": [
+        {
+          "retailer": "Supercheap Auto",
+          "url": "https://www.supercheapauto.com.au/p/ryco-ryco-oil-filter-z386/7900.html",
+          "price": 19.49,
+          "size": null
+        },
+        {
+          "retailer": "Autobarn",
+          "url": "https://autobarn.com.au/ab/Autobarn-Category/Shop-our-Full-Range-by-Brand-at-Autobarn/Ryco/Ryco-Oil-Filter---Z386/p/SP22257",
+          "price": 14.99,
+          "size": null
+        }
+      ]
+    },
+    {
+      "id": "bosch-wiper-blade-20",
+      "name": "Bosch Aerotwin Wiper Blade 20\"",
+      "packIds": [
+        "car"
+      ],
+      "image": "/catalogue/bosch-wiper-blade-20.webp",
+      "links": [
+        {
+          "retailer": "Supercheap Auto",
+          "url": "https://www.supercheapauto.com.au/p/bosch-bosch-clear-advantage-wiper-blade-500mm-20-single---ca500/692628.html",
+          "price": 36.99,
+          "size": null
+        },
+        {
+          "retailer": "Autobarn",
+          "url": "https://autobarn.com.au/ab/Autobarn-Category/Spare-Parts/Windscreen-Wiper-%26-Washer/Wiper-Blade-Assemblies/Bosch-WIPER-BLADE-SINGLE-200MM---H201/p/294572",
+          "price": 24.99,
+          "size": null
+        }
+      ]
+    },
+    {
+      "id": "hot-wheels-basic-car",
+      "name": "Hot Wheels Basic Car (Assorted)",
+      "packIds": [
+        "diecast"
+      ],
+      "image": "/catalogue/hot-wheels-basic-car.webp",
+      "links": [
+        {
+          "retailer": "Kmart",
+          "url": "https://www.kmart.com.au/product/hot-wheels-basic-car-assorted-5621682/",
+          "price": null,
+          "size": null
+        },
+        {
+          "retailer": "Big W",
+          "url": "https://www.bigw.com.au/product/hot-wheels-worldwide-basic-car-assorted-/p/723746",
+          "price": null,
+          "size": null
+        },
+        {
+          "retailer": "Target",
+          "url": "https://www.target.com.au/p/hot-wheels-basic-car-assorted/10439616",
+          "price": null,
+          "size": null
+        },
+        {
+          "retailer": "The Reject Shop",
+          "url": "https://www.rejectshop.com.au/p/hot-wheels-car-assorted",
+          "price": null,
+          "size": null
+        },
+        {
+          "retailer": "Woolworths",
+          "url": "https://www.woolworths.com.au/shop/productdetails/16923/hot-wheels-basic-car-assortment-basic-diecast",
+          "price": 4,
+          "size": "each"
+        },
+        {
+          "retailer": "Toyworld",
+          "url": "https://www.toyworld.com.au/products/hot-wheels-track-creator-car-track-starter-pack",
+          "price": 14.99,
+          "size": null
+        }
+      ]
+    },
+    {
+      "id": "hot-wheels-super-rigs",
+      "name": "Hot Wheels Super Rigs / Hauling Rig",
+      "packIds": [
+        "diecast"
+      ],
+      "image": null,
+      "links": [
+        {
+          "retailer": "Kmart",
+          "url": "https://www.kmart.com.au/product/hot-wheels-hauling-rig-assorted-42606147/",
+          "price": null,
+          "size": null
+        },
+        {
+          "retailer": "Big W",
+          "url": "https://www.bigw.com.au/product/hot-wheels-super-rig-assorted-/p/680023",
+          "price": null,
+          "size": null
+        },
+        {
+          "retailer": "Target",
+          "url": "https://www.target.com.au/p/hot-wheels-hauling-rig-assorted/61666467",
+          "price": null,
+          "size": null
+        },
+        {
+          "retailer": "Toymate",
+          "url": "https://toymate.com.au/hotwheels-super-rigs/",
+          "price": null,
+          "size": null
+        },
+        {
+          "retailer": "Coles",
+          "url": "https://www.coles.com.au/product/hot-wheels-super-rig-1-each-2229716",
+          "price": null,
+          "size": null
+        },
+        {
+          "retailer": "Woolworths",
+          "url": "https://www.woolworths.com.au/shop/productdetails/680023",
+          "price": null,
+          "size": null
+        },
+        {
+          "retailer": "Toyworld",
+          "url": "https://www.toyworld.com.au/products/hot-wheels-hauling-rig-asst-styles-vary",
+          "price": null,
+          "size": null
+        }
+      ]
+    },
+    {
+      "id": "hot-wheels-5-pack",
+      "name": "Hot Wheels 5-Pack",
+      "packIds": [
+        "diecast"
+      ],
+      "image": "/catalogue/hot-wheels-5-pack.webp",
+      "links": [
+        {
+          "retailer": "Target",
+          "url": "https://www.target.com.au/p/hot-wheels-5-pack-cars-assorted/10439623",
+          "price": 7.2,
+          "size": null
+        },
+        {
+          "retailer": "Toyworld",
+          "url": "https://www.toyworld.com.au/products/hot-wheels-1-64-die-cast-ferrari-5-pack",
+          "price": 17.99,
+          "size": null
+        },
+        {
+          "retailer": "Woolworths",
+          "url": "https://www.woolworths.com.au/shop/productdetails/145685/hot-wheels-street-car-toys-assorted",
+          "price": 17.5,
+          "size": "5 pack"
+        }
+      ]
+    },
+    {
+      "id": "hot-wheels-20-car-gift-pack",
+      "name": "Hot Wheels 20-Car Gift Pack",
+      "packIds": [
+        "diecast"
+      ],
+      "image": "/catalogue/hot-wheels-20-car-gift-pack.webp",
+      "links": [
+        {
+          "retailer": "Target",
+          "url": "https://www.target.com.au/p/hot-wheels-2-corvette-c8-r-building-toy-kit/73129165",
+          "price": 23.2,
+          "size": null
+        },
+        {
+          "retailer": "Toyworld",
+          "url": "https://www.toyworld.com.au/products/hot-wheels-1-64-die-cast-formula-1-2025-10-pack",
+          "price": 29.99,
+          "size": null
+        }
+      ]
+    },
+    {
+      "id": "hot-wheels-premium-car-culture",
+      "name": "Hot Wheels Premium Car Culture",
+      "packIds": [
+        "diecast"
+      ],
+      "image": "/catalogue/hot-wheels-premium-car-culture.webp",
+      "links": [
+        {
+          "retailer": "Target",
+          "url": "https://www.target.com.au/p/mattel-hot-wheels-premium-car-culture-vehicles-assorted/65532553",
+          "price": 6.4,
+          "size": null
+        },
+        {
+          "retailer": "Toyworld",
+          "url": "https://www.toyworld.com.au/products/hot-wheels-car-culture-exotic-envy-vehicle-4-5-aston-martin-v12-speedster",
+          "price": 10.99,
+          "size": null
+        }
+      ]
+    },
+    {
+      "id": "hot-wheels-monster-trucks",
+      "name": "Hot Wheels Monster Trucks 1:64",
+      "packIds": [
+        "diecast"
+      ],
+      "image": "/catalogue/hot-wheels-monster-trucks.webp",
+      "links": [
+        {
+          "retailer": "Target",
+          "url": "https://www.target.com.au/p/hot-wheels-monster-trucks-neon-crashin-slamway-playset/72794784",
+          "price": 36,
+          "size": null
+        },
+        {
+          "retailer": "Toyworld",
+          "url": "https://www.toyworld.com.au/products/hot-wheels-monster-trucks-dual-terrain-raceway-playset",
+          "price": 49.99,
+          "size": null
+        }
+      ]
+    },
+    {
+      "id": "matchbox-basic-car",
+      "name": "Matchbox Basic Car",
+      "packIds": [
+        "diecast"
+      ],
+      "image": "/catalogue/matchbox-basic-car.webp",
+      "links": [
+        {
+          "retailer": "Target",
+          "url": "https://www.target.com.au/p/matchbox-australian-cotton-t-shirt/72875667",
+          "price": 9,
+          "size": null
+        },
+        {
+          "retailer": "Toyworld",
+          "url": "https://www.toyworld.com.au/products/matchbox-basic-car",
+          "price": 3.49,
+          "size": null
+        },
+        {
+          "retailer": "Woolworths",
+          "url": "https://www.woolworths.com.au/shop/productdetails/432474/matchbox-heritage-car-toy-assorted",
+          "price": 4,
+          "size": "each"
+        }
+      ]
+    },
+    {
+      "id": "matchbox-moving-parts",
+      "name": "Matchbox Moving Parts",
+      "packIds": [
+        "diecast"
+      ],
+      "image": "/catalogue/matchbox-moving-parts.webp",
+      "links": [
+        {
+          "retailer": "Big W",
+          "url": "https://www.bigw.com.au/product/matchbox-moving-parts-vehicles-assorted-/p/855712",
+          "price": null,
+          "size": null
+        },
+        {
+          "retailer": "Toymate",
+          "url": "https://toymate.com.au/matchbox-the-movie-moving-parts-vehicle/",
+          "price": null,
+          "size": null
+        },
+        {
+          "retailer": "Coles",
+          "url": "https://www.coles.com.au/product/matchbox-moving-parts-assortment-1-each-7548609",
+          "price": null,
+          "size": null
+        },
+        {
+          "retailer": "Woolworths",
+          "url": "https://www.woolworths.com.au/shop/productdetails/855712/matchbox-moving-parts-car-toy-assorted",
+          "price": null,
+          "size": null
+        },
+        {
+          "retailer": "Toyworld",
+          "url": "https://www.toyworld.com.au/products/matchbox-the-movie-1-64-die-cast-moving-parts-assorted-styles",
+          "price": 6.99,
+          "size": null
+        }
+      ]
+    },
+    {
+      "id": "matchbox-power-grab",
+      "name": "Matchbox Power Grab",
+      "packIds": [
+        "diecast"
+      ],
+      "image": "/catalogue/matchbox-power-grab.webp",
+      "links": [
+        {
+          "retailer": "Big W",
+          "url": "https://www.bigw.com.au/product/matchbox-power-grab-assorted-/p/432474",
+          "price": null,
+          "size": null
+        },
+        {
+          "retailer": "Coles",
+          "url": "https://www.coles.com.au/product/matchbox-vehicle-power-grab-1-each-3561300",
+          "price": null,
+          "size": null
+        },
+        {
+          "retailer": "Woolworths",
+          "url": "https://www.woolworths.com.au/shop/productdetails/432474/matchbox-heritage-car-toy-assorted",
+          "price": null,
+          "size": null
+        },
+        {
+          "retailer": "Toyworld",
+          "url": "https://www.toyworld.com.au/products/matchbox-the-movie-1-64-die-cast-power-grabs-assorted-styles",
+          "price": 3.99,
+          "size": null
+        }
+      ]
+    },
+    {
+      "id": "lego-classic-medium-creative-brick-box-10696",
+      "name": "LEGO Classic Medium Creative Brick Box 10696",
+      "packIds": [
+        "toys"
+      ],
+      "image": "/catalogue/lego-classic-medium-creative-brick-box-10696.webp",
+      "links": [
+        {
+          "retailer": "Big W",
+          "url": "https://www.bigw.com.au/product/lego-classic-medium-creative-brick-box-10696/p/41222",
+          "price": null,
+          "size": null
+        },
+        {
+          "retailer": "Woolworths",
+          "url": "https://www.woolworths.com.au/shop/productdetails/1116257333",
+          "price": null,
+          "size": null
+        },
+        {
+          "retailer": "Target",
+          "url": "https://www.target.com.au/p/lego-classic-medium-creative-brick-box-1-696/57360294",
+          "price": 34.4,
+          "size": null
+        },
+        {
+          "retailer": "Toyworld",
+          "url": "https://www.toyworld.com.au/products/lego-10696-classic-medium-creative-brick-box-484-piece",
+          "price": 49.99,
+          "size": null
+        }
+      ]
+    },
+    {
+      "id": "lego-minifigures-series-29-71052",
+      "name": "LEGO Minifigures Series 29 (71052)",
+      "packIds": [
+        "toys"
+      ],
+      "image": null,
+      "links": [
+        {
+          "retailer": "Kmart",
+          "url": "https://www.kmart.com.au/product/lego-minifigures-series-29-71052-assorted-43684892/",
+          "price": null,
+          "size": null
+        },
+        {
+          "retailer": "Big W",
+          "url": "https://www.bigw.com.au/product/lego-minifigures-series-29-mystery-box-toy-71052/p/206566",
+          "price": null,
+          "size": null
+        },
+        {
+          "retailer": "Target",
+          "url": "https://www.target.com.au/p/lego-minifigures-series-29-71-52/72976333",
+          "price": null,
+          "size": null
+        },
+        {
+          "retailer": "Toymate",
+          "url": "https://toymate.com.au/lego-minifigures-series-29-71052/",
+          "price": null,
+          "size": null
+        },
+        {
+          "retailer": "Coles",
+          "url": "https://www.coles.com.au/product/lego-mini-figures-1-each-8095328",
+          "price": null,
+          "size": null
+        },
+        {
+          "retailer": "Woolworths",
+          "url": "https://www.woolworths.com.au/shop/productdetails/206566",
+          "price": null,
+          "size": null
+        },
+        {
+          "retailer": "Toyworld",
+          "url": "https://www.toyworld.com.au/products/lego-71052-minifigures-series-29",
+          "price": null,
+          "size": null
+        }
+      ]
+    },
+    {
+      "id": "lego-classic-creative-food-friends-11039",
+      "name": "LEGO Classic Creative Food Friends 11039",
+      "packIds": [
+        "toys"
+      ],
+      "image": null,
+      "links": [
+        {
+          "retailer": "Big W",
+          "url": "https://www.bigw.com.au/product/lego-classic-creative-food-friends-imaginative-pretend-play-toy-11039/p/24496",
+          "price": null,
+          "size": null
+        },
+        {
+          "retailer": "Target",
+          "url": "https://www.target.com.au/p/lego-classic-creative-food-friends-11-39/70761924",
+          "price": null,
+          "size": null
+        }
+      ]
+    },
+    {
+      "id": "uno-card-game",
+      "name": "UNO Card Game",
+      "packIds": [
+        "toys"
+      ],
+      "image": "/catalogue/uno-card-game.webp",
+      "links": [
+        {
+          "retailer": "Target",
+          "url": "https://www.target.com.au/p/uno-pop-card-game/73325253",
+          "price": 10,
+          "size": null
+        },
+        {
+          "retailer": "Toyworld",
+          "url": "https://www.toyworld.com.au/products/uno-card-game",
+          "price": 12.99,
+          "size": null
+        },
+        {
+          "retailer": "Woolworths",
+          "url": "https://www.woolworths.com.au/shop/productdetails/1131973315/giant-uno-card-game",
+          "price": 39,
+          "size": null
+        }
+      ]
+    },
+    {
+      "id": "play-doh-4-pack",
+      "name": "Play-Doh 4 Pack",
+      "packIds": [
+        "toys"
+      ],
+      "image": "/catalogue/play-doh-4-pack.webp",
+      "links": [
+        {
+          "retailer": "Toyworld",
+          "url": "https://www.toyworld.com.au/products/play-doh-fundamentals-4-pack-sweet-colours",
+          "price": 9.99,
+          "size": null
+        },
+        {
+          "retailer": "Woolworths",
+          "url": "https://www.woolworths.com.au/shop/productdetails/1126703257/4pk-play-doh-bright-delights-multicolour-kids-arts-crafts-set-3y-12-colours",
+          "price": 53.55,
+          "size": null
+        }
+      ]
+    },
+    {
+      "id": "bluey-plush",
+      "name": "Bluey Plush Toy",
+      "packIds": [
+        "toys"
+      ],
+      "image": "/catalogue/bluey-plush.webp",
+      "links": [
+        {
+          "retailer": "Target",
+          "url": "https://www.target.com.au/p/bluey-plush-single-pack-family-assorted/71277981",
+          "price": 15,
+          "size": null
+        },
+        {
+          "retailer": "Toyworld",
+          "url": "https://www.toyworld.com.au/products/bluey-mini-plush-bluey",
+          "price": 19.99,
+          "size": null
+        }
+      ]
+    },
+    {
+      "id": "barbie-doll",
+      "name": "Barbie Doll",
+      "packIds": [
+        "toys"
+      ],
+      "image": "/catalogue/barbie-doll.webp",
+      "links": [
+        {
+          "retailer": "Target",
+          "url": "https://www.target.com.au/p/barbie-fashionistas-doll-assorted/58828236",
+          "price": 10.4,
+          "size": null
+        },
+        {
+          "retailer": "Toyworld",
+          "url": "https://www.toyworld.com.au/products/barbie-deluxe-style-doll",
+          "price": 49.99,
+          "size": null
+        }
+      ]
+    },
+    {
+      "id": "panadol-tablets-16pk",
+      "name": "Panadol 500mg Tablets 16 Pack",
+      "packIds": [
+        "health"
+      ],
+      "image": "/catalogue/panadol-tablets-16pk.webp",
+      "links": [
+        {
+          "retailer": "Woolworths",
+          "url": "https://www.woolworths.com.au/shop/productdetails/916787/panadol-tablet-with-paracetamol-for-fast-pain-relief-500mg",
+          "price": 4,
+          "size": "16 pack"
+        }
+      ]
+    },
+    {
+      "id": "nurofen-tablets-24pk",
+      "name": "Nurofen Tablets 24 Pack",
+      "packIds": [
+        "health"
+      ],
+      "image": "/catalogue/nurofen-tablets-24pk.webp",
+      "links": [
+        {
+          "retailer": "Woolworths",
+          "url": "https://www.woolworths.com.au/shop/productdetails/203647/nurofen-pain-inflammation-relief-tablets-200mg-ibuprofen",
+          "price": 8,
+          "size": "24 pack"
+        }
+      ]
+    },
+    {
+      "id": "cenovis-vitamin-c",
+      "name": "Cenovis Vitamin C",
+      "packIds": [
+        "health"
+      ],
+      "image": "/catalogue/cenovis-vitamin-c.webp",
+      "links": [
+        {
+          "retailer": "Woolworths",
+          "url": "https://www.woolworths.com.au/shop/productdetails/828923/cenovis-vitamin-c-250mg-tablets-for-immune-support",
+          "price": 9.5,
+          "size": "150 pack"
+        }
+      ]
+    },
+    {
+      "id": "cancer-council-spf50-sunscreen",
+      "name": "Cancer Council SPF50+ Sunscreen",
+      "packIds": [
+        "health"
+      ],
+      "image": "/catalogue/cancer-council-spf50-sunscreen.webp",
+      "links": [
+        {
+          "retailer": "Woolworths",
+          "url": "https://www.woolworths.com.au/shop/productdetails/6037767/cancer-council-spf50-sensitive-sunscreen",
+          "price": 15.5,
+          "size": "110mL"
+        }
+      ]
+    },
+    {
+      "id": "sudocrem-healing-cream",
+      "name": "Sudocrem Healing Cream",
+      "packIds": [
+        "health"
+      ],
+      "image": "/catalogue/sudocrem-healing-cream.webp",
+      "links": [
+        {
+          "retailer": "Woolworths",
+          "url": "https://www.woolworths.com.au/shop/productdetails/341157/sudocrem-nappy-rash-cream-tube",
+          "price": 9,
+          "size": "30g"
+        }
+      ]
+    },
+    {
+      "id": "colgate-total-toothpaste",
+      "name": "Colgate Total Toothpaste",
+      "packIds": [
+        "health"
+      ],
+      "image": "/catalogue/colgate-total-toothpaste.webp",
+      "links": [
+        {
+          "retailer": "Woolworths",
+          "url": "https://www.woolworths.com.au/shop/productdetails/822391/colgate-total-active-prevention-original-toothpaste",
+          "price": 6,
+          "size": "200g"
+        }
+      ]
+    },
+    {
+      "id": "oral-b-brush-heads",
+      "name": "Oral-B Replacement Brush Heads",
+      "packIds": [
+        "health"
+      ],
+      "image": "/catalogue/oral-b-brush-heads.webp",
+      "links": [
+        {
+          "retailer": "Woolworths",
+          "url": "https://www.woolworths.com.au/shop/productdetails/1113741387/kids-electric-toothbrush-heads-for-oral-b-replacement-brush-heads-for-kids-brush-heads-compatible-with-sensitive-clean-soft-bristles-pack-of-20",
+          "price": 22.5,
+          "size": "1EA"
+        }
+      ]
+    },
+    {
+      "id": "band-aid-strips",
+      "name": "Band-Aid Adhesive Strips",
+      "packIds": [
+        "health"
+      ],
+      "image": "/catalogue/band-aid-strips.webp",
+      "links": [
+        {
+          "retailer": "Woolworths",
+          "url": "https://www.woolworths.com.au/shop/productdetails/31435/band-aid-plastic-strips",
+          "price": 8.5,
+          "size": "100 pack"
+        }
+      ]
+    }
+  ]
+}

@@ -4,6 +4,7 @@ import Link from 'next/link';
 
 import AddProductForm from '@/components/AddProductForm';
 import AddTools from '@/components/AddTools';
+import StarterPacks from '@/components/StarterPacks';
 import { requireViewer } from '@/lib/auth';
 import { cleanHttpUrl } from '@/lib/productUrl';
 import { fetchCategories, fetchProducts } from '@/lib/queries';
@@ -40,6 +41,8 @@ export default async function AddPage({ searchParams }: { searchParams: Promise<
   } catch (error) {
     loadError = error instanceof Error ? error.message : 'Failed to load data.';
   }
+
+  const trackedUrls = products.flatMap((product) => product.links.map((link) => link.url));
 
   const existing =
     shared.status === 'ok'
@@ -86,6 +89,8 @@ export default async function AddPage({ searchParams }: { searchParams: Promise<
           savedHref="/"
         />
       )}
+
+      <StarterPacks trackedUrls={trackedUrls} readOnly={viewer.isDemo} />
 
       <AddTools />
     </main>

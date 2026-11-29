@@ -7,6 +7,7 @@ import AddProductForm from '@/components/AddProductForm';
 import AddTools from '@/components/AddTools';
 import ManageProducts from '@/components/ManageProducts';
 import ProductSearch from '@/components/ProductSearch';
+import StarterPacks from '@/components/StarterPacks';
 import { toTrackedSearchItems } from '@/lib/trackedSearch';
 import type { CategoryView, ProductView } from '@/lib/types';
 
@@ -14,10 +15,12 @@ type Tab = 'products' | 'add';
 
 export default function ManageWorkspace({
   categories,
-  products
+  products,
+  readOnly = false
 }: {
   categories: CategoryView[];
   products: ProductView[];
+  readOnly?: boolean;
 }) {
   const [tab, setTab] = useState<Tab>('products');
   const [addMode, setAddMode] = useState<'search' | 'paste'>('search');
@@ -88,6 +91,8 @@ export default function ManageWorkspace({
           <AddTools />
         </section>
       )}
+
+      <StarterPacks trackedUrls={trackedUrls} readOnly={readOnly} />
     </div>
   );
 }
