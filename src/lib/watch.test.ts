@@ -84,5 +84,27 @@ describe('watchSections', () => {
     expect(sections.backInStock.map((item) => item.id)).toEqual(['back']);
     expect(sections.down.map((item) => item.id)).toEqual(['down']);
     expect(sections.up).toEqual([]);
+    expect(sections.smallerPack).toEqual([]);
+  });
+
+  it('lists smaller pack items newest first', () => {
+    const older = judgeItem(
+      {
+        ...base,
+        id: 'older',
+        smallerPack: { shop: 'Coles', was: '200 g', now: '180 g', since: day(-30) }
+      },
+      NOW
+    );
+    const newer = judgeItem(
+      {
+        ...base,
+        id: 'newer',
+        smallerPack: { shop: 'Woolworths', was: '1.25 L', now: '1 L', since: day(-5) }
+      },
+      NOW
+    );
+    const sections = watchSections([older, newer], NOW);
+    expect(sections.smallerPack.map((item) => item.id)).toEqual(['newer', 'older']);
   });
 });

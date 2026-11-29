@@ -117,6 +117,8 @@ export type WatchInput = {
   allTimeLow: { price: number; at: string } | null;
   /** A shop that was out of stock in the last two weeks and has a price again. */
   backInStock: { shop: string; at: string } | null;
+  /** A shop whose pack size shrank within the last 180 days. */
+  smallerPack?: { shop: string; was: string; now: string; since: string } | null;
 };
 
 export type WatchItem = WatchInput & {
@@ -156,6 +158,7 @@ export type WatchSections = {
   down: WatchItem[];
   up: WatchItem[];
   backInStock: WatchItem[];
+  smallerPack: WatchItem[];
 };
 
 const onSale = (item: WatchItem) => item.verdict === 'real_discount';
@@ -175,6 +178,9 @@ export function watchSections(items: WatchItem[], now = new Date(), rules = WATC
     notReal: items.filter((item) => item.verdict === 'fake_discount'),
     down: items.filter((item) => item.week && item.week.change < 0).toSorted(byMove),
     up: items.filter((item) => item.week && item.week.change > 0).toSorted(byMove),
-    backInStock: items.filter((item) => item.backInStock)
+    backInStock: items.filter((item) => item.backInStock),
+    smallerPack: items
+      .filter((item) => Boolean(item.smallerPack))
+      .toSorted((a, b) => b.smallerPack!.since.localeCompare(a.smallerPack!.since))
   };
 }

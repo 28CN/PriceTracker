@@ -138,6 +138,173 @@ def parse_price_decimal(text: Any) -> Optional[Decimal]:
         return None
 
 
+_PACK_UNIT_MAP = {
+    "g": "g",
+    "gram": "g",
+    "grams": "g",
+    "kg": "kg",
+    "kilogram": "kg",
+    "kilograms": "kg",
+    "ml": "ml",
+    "millilitre": "ml",
+    "millilitres": "ml",
+    "milliliter": "ml",
+    "milliliters": "ml",
+    "l": "L",
+    "litre": "L",
+    "litres": "L",
+    "liter": "L",
+    "liters": "L",
+    "pack": "pack",
+    "packs": "pack",
+    "pk": "pack",
+}
+
+_PACK_SIZE_RE = re.compile(
+    r"(?<![\w.])"
+    r"(?:"
+    r"(?:(?P<mult>\d+)\s*[x×]\s*)?(?P<num>\d+(?:\.\d+)?)\s*"
+    r"(?P<unit>kilograms?|kg|grams?|g|millilitres?|milliliters?|ml|litres?|liters?|l)"
+    r"|"
+    r"(?P<pack_num>\d+)\s*-?\s*(?P<pack_unit>packs?|pk)"
+    r")"
+    r"(?![\w])",
+    re.IGNORECASE,
+)
+
+_PACK_VALUE_RE = re.compile(
+    r"^\s*(?:(?P<mult>\d+)\s*[x×]\s*)?(?P<num>\d+(?:\.\d+)?)\s*(?P<unit>kg|g|ml|l|pack)\s*$",
+    re.IGNORECASE,
+)
+
+
+def _format_pack_number(raw: str) -> Optional[str]:
+    try:
+        val = Decimal(raw)
+    except (DecimalInvalidOperation, ValueError):
+        return None
+    if val <= 0:
+        return None
+    formatted = format(val.normalize(), "f")
+    if "." in formatted:
+        formatted = formatted.rstrip("0").rstrip(".")
+    return formatted or None
+
+
+def parse_pack_size(text: str) -> Optional[str]:
+    """Find the last pack size in a product title, normalised as '<number> <unit>'."""
+
+    if not text or not isinstance(text, str):
+        return None
+
+    cleaned = re.sub(r"\s+", " ", text).strip()
+    if not cleaned:
+        return None
+
+    result: Optional[str] = None
+    for match in _PACK_SIZE_RE.finditer(cleaned):
+        pack_num = match.group("pack_num")
+        if pack_num is not None:
+            num = _format_pack_number(pack_num)
+            if not num:
+                continue
+            candidate = f"{num} pack"
+        else:
+            num = _format_pack_number(match.group("num"))
+            unit = _PACK_UNIT_MAP.get(match.group("unit").lower())
+            if not num or not unit:
+                continue
+            mult_raw = match.group("mult")
+            if mult_raw is not None:
+                mult = _format_pack_number(mult_raw)
+                if not mult:
+                    continue
+                candidate = f"{mult} x {num} {unit}"
+            else:
+                candidate = f"{num} {unit}"
+
+        if len(candidate) <= 40:
+            result = candidate
+
+    return result
+
+
+def pack_size_value(size: str) -> Optional[Tuple[float, str]]:
+    """Return a comparable (base_amount, unit_family) in g, ml or pack."""
+
+    if not size or not isinstance(size, str):
+        return None
+
+    match = _PACK_VALUE_RE.match(size)
+    if not match:
+        return None
+
+    try:
+        mult = float(match.group("mult")) if match.group("mult") is not None else 1.0
+        num = float(match.group("num"))
+    except ValueError:
+        return None
+
+    if mult <= 0 or num <= 0:
+        return None
+
+    total = mult * num
+    unit = match.group("unit").lower()
+    if unit == "kg":
+        return total * 1000.0, "g"
+    if unit == "g":
+        return total, "g"
+    if unit == "l":
+        return total * 1000.0, "ml"
+    if unit == "ml":
+        return total, "ml"
+    if unit == "pack":
+        return total, "pack"
+    return None
+
+
+def decide_pack_update(
+    old: Optional[str],
+    new: Optional[str],
+    *,
+    now: Optional[str] = None,
+) -> Optional[dict]:
+    """Decide which pack_size columns to update on tracked_links, or None."""
+
+    new_clean = new.strip() if isinstance(new, str) else ""
+    if not new_clean:
+        return None
+
+    old_clean = old.strip() if isinstance(old, str) else ""
+    if not old_clean:
+        return {"pack_size": new_clean}
+
+    if old_clean == new_clean:
+        return None
+
+    old_val = pack_size_value(old_clean)
+    new_val = pack_size_value(new_clean)
+    if old_val is not None and new_val is not None and old_val[1] == new_val[1]:
+        old_amt, _ = old_val
+        new_amt, _ = new_val
+        if new_amt < old_amt * 0.99:
+            return {
+                "pack_size": new_clean,
+                "previous_pack_size": old_clean,
+                "pack_size_changed_at": now or datetime.now(timezone.utc).isoformat(),
+            }
+        if new_amt > old_amt * 1.01:
+            return _pack_reset(new_clean)
+        return None
+
+    return _pack_reset(new_clean)
+
+
+def _pack_reset(size: str) -> dict:
+    # Bigger again or a different kind of size: clear any old "Smaller pack" flag.
+    return {"pack_size": size, "previous_pack_size": None, "pack_size_changed_at": None}
+
+
 def iter_json_ld_nodes(node: Any) -> Iterator[dict]:
     """Walk a JSON-LD document, including @graph and nested item lists."""
 
@@ -877,18 +1044,25 @@ def get_active_tracked_links(
     product_id: Optional[str] = None,
     link_id: Optional[str] = None,
 ) -> list:
-    query = (
-        supabase.table("tracked_links")
-        .select("id, product_id, url, retailer, products(name, target_price)")
-        .eq("is_active", True)
-    )
+    def _run(columns: str) -> list:
+        query = (
+            supabase.table("tracked_links")
+            .select(columns)
+            .eq("is_active", True)
+        )
+        if product_id:
+            query = query.eq("product_id", product_id)
+        if link_id:
+            query = query.eq("id", link_id)
+        return response_data(query.execute())
 
-    if product_id:
-        query = query.eq("product_id", product_id)
-    if link_id:
-        query = query.eq("id", link_id)
-
-    return response_data(query.execute())
+    try:
+        return _run("id, product_id, url, retailer, pack_size, products(name, target_price)")
+    except Exception as error:
+        if "pack_size" in str(error):
+            print("[WARN] pack_size column missing; apply supabase/migrations")
+            return _run("id, product_id, url, retailer, products(name, target_price)")
+        raise
 
 
 def claim_crawl_jobs(supabase) -> list:
@@ -1052,6 +1226,57 @@ def set_link_stock_status(supabase, *, link_id: str, status: str) -> None:
             print("[WARN] stock_status column missing; apply supabase/migrations")
             return
         print(f"[WARN] could not update stock_status for {link_id}: {error}")
+
+
+def extract_page_heading(page) -> str:
+    """Read the product h1 innerText, falling back to page.title()."""
+
+    try:
+        locator = page.locator("h1")
+        if locator.count() > 0:
+            text = (locator.first.inner_text() or "").strip()
+            if text:
+                return text
+    except Exception:
+        pass
+    try:
+        return (page.title() or "").strip()
+    except Exception:
+        return ""
+
+
+def update_pack_size(
+    supabase,
+    link_id: str,
+    new_size: Optional[str],
+    old_size: Optional[str],
+) -> None:
+    """Record the pack size seen on the product page and flag shrinkflation."""
+
+    payload = decide_pack_update(old_size, new_size)
+    if not payload:
+        return
+    try:
+        supabase.table("tracked_links").update(payload).eq("id", link_id).execute()
+    except Exception as error:
+        message = str(error)
+        if (
+            "pack_size" in message
+            or "previous_pack_size" in message
+            or "pack_size_changed_at" in message
+        ):
+            print("[WARN] pack_size column missing; apply supabase/migrations")
+            return
+        print(f"[WARN] could not update pack_size for {link_id}: {error}")
+        return
+
+    if "previous_pack_size" in payload:
+        log_event(
+            supabase,
+            level="warning",
+            message=f"Pack got smaller: {old_size} to {new_size}.",
+            link_id=link_id,
+        )
 
 
 def set_link_image(supabase, *, link_id: str, image_url: str, candidates: list) -> None:
@@ -1882,6 +2107,8 @@ def run() -> None:
                 try:
                     insert_price_history(supabase, link_id=link_id, price=price)
                     set_link_stock_status(supabase, link_id=link_id, status="in_stock")
+                    pack_size = parse_pack_size(extract_page_heading(page))
+                    update_pack_size(supabase, link_id, pack_size, row.get("pack_size"))
                     stats["ok"] += 1
                     print(f"[OK] {product_name} at {retailer}: ${price} (via {source})")
                 except Exception as error:
