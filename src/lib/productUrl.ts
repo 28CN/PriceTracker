@@ -102,6 +102,9 @@ export function looksLikeProductPage(raw: string): boolean {
   if (parts.length === 1 && LISTING_SEGMENTS.has(parts[0])) return false;
   if (parts.some((part) => LISTING_ANYWHERE.has(part))) return false;
   if (/(^|\.)toymate\.com\.au$/.test(url.hostname)) return looksLikeToymateProduct(parts);
+  if (/(^|\.)bunnings\.com\.au$/.test(url.hostname)) {
+    return /_p\d{5,}$/.test(parts[parts.length - 1] || '');
+  }
   if (
     path.includes('/product') ||
     path.includes('/products/') ||
