@@ -127,6 +127,9 @@ tracked_links,retailer,text,NO
 tracked_links,stock_checked_at,timestamp with time zone,YES
 tracked_links,stock_status,text,NO
 tracked_links,url,text,NO
+tracked_links,pack_size,text,YES
+tracked_links,pack_size_changed_at,timestamp with time zone,YES
+tracked_links,previous_pack_size,text,YES
 user_preferences,key,text,NO
 user_preferences,updated_at,timestamp with time zone,NO
 user_preferences,user_id,uuid,NO

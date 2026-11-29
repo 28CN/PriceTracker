@@ -25,6 +25,9 @@ type RawLink = {
   image_url?: string | null;
   image_candidates?: unknown;
   created_at?: string | null;
+  pack_size?: string | null;
+  previous_pack_size?: string | null;
+  pack_size_changed_at?: string | null;
 };
 
 type RawPrice = {
@@ -43,6 +46,7 @@ function categoryName(value: RawProduct['categories']): string | null {
 }
 
 const LINK_SELECTS = [
+  'id, product_id, retailer, url, is_active, stock_status, stock_checked_at, image_url, image_candidates, created_at, pack_size, previous_pack_size, pack_size_changed_at',
   'id, product_id, retailer, url, is_active, stock_status, stock_checked_at, image_url, image_candidates, created_at',
   'id, product_id, retailer, url, is_active, stock_status, stock_checked_at, image_url, created_at',
   // Older databases may still lack stock columns; keep the product photo.
@@ -319,7 +323,10 @@ export async function fetchProducts(
         latestAt,
         imageUrl: link.image_url || null,
         imageCandidates: stringList(link.image_candidates),
-        createdAt: link.created_at || null
+        createdAt: link.created_at || null,
+        packSize: link.pack_size || null,
+        previousPackSize: link.previous_pack_size || null,
+        packSizeChangedAt: link.pack_size_changed_at || null
       };
     });
 

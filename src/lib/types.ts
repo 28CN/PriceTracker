@@ -13,6 +13,9 @@ export type LinkView = {
   imageUrl: string | null;
   imageCandidates: string[];
   createdAt: string | null;
+  packSize?: string | null;
+  previousPackSize?: string | null;
+  packSizeChangedAt?: string | null;
 };
 
 export type ProductView = {

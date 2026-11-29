@@ -1,10 +1,11 @@
-import { ChevronDown, Clock, PackageCheck, Tag, TrendingDown, TrendingUp, TriangleAlert } from 'lucide-react';
+import { ChevronDown, Clock, PackageCheck, PackageMinus, Tag, TrendingDown, TrendingUp, TriangleAlert } from 'lucide-react';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 
 import ProductVisual from '@/components/ProductVisual';
 import RetailerLogo from '@/components/RetailerLogo';
 import { formatMoney } from '@/lib/format';
+import { formatSmallerPackTip } from '@/lib/packSize';
 import { productThumb } from '@/lib/productImage';
 import type { ProductView } from '@/lib/types';
 import type { SaleCycle, WatchItem } from '@/lib/watch';
@@ -194,6 +195,13 @@ export default function PriceWatch({ view }: { view: WatchView }) {
       count: sections.notReal.length,
       icon: <TriangleAlert size={14} aria-hidden="true" />,
       tone: 'warn' as const
+    },
+    {
+      id: 'smaller-pack',
+      label: 'Smaller pack',
+      count: sections.smallerPack.length,
+      icon: <PackageMinus size={14} aria-hidden="true" />,
+      tone: 'warn' as const
     }
   ].filter((chip) => chip.count > 0);
 
@@ -361,6 +369,29 @@ export default function PriceWatch({ view }: { view: WatchView }) {
                   }
                 />
               ))}
+            </WatchSection>
+          ) : null}
+
+          {sections.smallerPack.length > 0 ? (
+            <WatchSection
+              id="smaller-pack"
+              title="Smaller pack"
+              count={sections.smallerPack.length}
+              icon={<PackageMinus size={16} />}
+              tone="warn"
+            >
+              {sections.smallerPack.map((item) => {
+                const shrink = item.smallerPack!;
+                return (
+                  <WatchRow
+                    key={item.id}
+                    item={item}
+                    product={productsById.get(item.id)}
+                    shopOverride={shrink.shop}
+                    meta={formatSmallerPackTip(shrink)}
+                  />
+                );
+              })}
             </WatchSection>
           ) : null}
         </>

@@ -2,9 +2,11 @@
 
 import { ExternalLink } from 'lucide-react';
 
+import InfoTip from '@/components/InfoTip';
 import RetailerLogo from '@/components/RetailerLogo';
 import { resolveCardPrice, shopGapLabel } from '@/lib/cardState';
 import { formatCheckedAt, formatLastSeen, formatMoney } from '@/lib/format';
+import { formatSmallerPackTip, smallerPackForView } from '@/lib/packSize';
 import { hasCrawlerSupport, retailerKey } from '@/lib/retailer';
 import type { ProductView } from '@/lib/types';
 
@@ -59,6 +61,7 @@ export default function ProductOfferRows({
           link.latestPrice === lowestFreshPrice;
         const showCheapestTag = saving && isCheapestFresh;
         const shopSlug = retailerKey(link.url || link.retailer);
+        const shrink = smallerPackForView(link);
 
         return (
           <div
@@ -72,6 +75,14 @@ export default function ProductOfferRows({
                 <RetailerLogo retailer={link.retailer} url={link.url} />
                 <span>{link.retailer}</span>
                 {showCheapestTag ? <span className="best-tag">Cheapest</span> : null}
+                {shrink ? (
+                  <span className="chip is-shrink">
+                    <span>Smaller pack</span>
+                    <InfoTip label={`Smaller pack at ${link.retailer}`}>
+                      {formatSmallerPackTip(shrink)}
+                    </InfoTip>
+                  </span>
+                ) : null}
                 {!hasCrawlerSupport(link.url || link.retailer) ? (
                   <span className="shop-gap">Not checked here</span>
                 ) : null}
