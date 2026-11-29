@@ -4341,8 +4341,9 @@ textarea:disabled {
   top: calc(100% + var(--space-2));
   left: 50%;
   transform: translateX(-50%);
+  translate: var(--info-tip-shift, 0px) 0;
   width: max-content;
-  max-width: 220px;
+  max-width: min(220px, calc(100vw - 16px));
   padding: var(--space-2) var(--space-3);
   border-radius: var(--radius-md);
   background: var(--surface-2);
@@ -4351,6 +4352,12 @@ textarea:disabled {
   box-shadow: var(--shadow-2);
   font-size: var(--fs-xs);
   line-height: var(--lh-xs);
+}
+
+.info-tip-bubble[data-align='right'] {
+  left: auto;
+  right: 0;
+  transform: none;
 }
 
 .info-tip-bubble[hidden] {

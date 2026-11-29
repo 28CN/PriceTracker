@@ -1,6 +1,15 @@
 'use client';
 
-import { Check, Clock, ExternalLink, LoaderCircle, RotateCcw, Search, X } from 'lucide-react';
+import {
+  Check,
+  Clock,
+  ExternalLink,
+  LoaderCircle,
+  Package,
+  RotateCcw,
+  Search,
+  X
+} from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import {
@@ -15,9 +24,13 @@ import {
   useState
 } from 'react';
 
+import InfoTip from '@/components/InfoTip';
 import ProductVisual from '@/components/ProductVisual';
 import RetailerLogo from '@/components/RetailerLogo';
+import { getCatalogue, isItemTracked, type CatalogueItem } from '@/lib/catalogue';
+import { lowestCataloguePrice, searchCatalogue } from '@/lib/catalogueSearch';
 import { formatLastSeen, formatMoney } from '@/lib/format';
+import { browserCanLoadImage } from '@/lib/productImage';
 import type { ShopHit, ShopOffer } from '@/lib/productSearch';
 import { cleanHttpUrl } from '@/lib/productUrl';
 import {
@@ -27,6 +40,8 @@ import {
   rankPreparedItems
 } from '@/lib/searchMatch';
 import { trackedSearchCandidate, type TrackedSearchItem } from '@/lib/trackedSearch';
+
+import catalogueStyles from './ProductSearchCatalogue.module.css';
 
 type Limited = 'demo' | 'off' | 'user_day' | 'user_month' | 'site_day' | 'error';
 
@@ -61,8 +76,51 @@ type FlatOption =
 
 const RECENT_STORAGE_KEY = 'pricetracker.recentSearches';
 const CACHE_DEBOUNCE_MS = 350;
+const CATALOGUE_DEBOUNCE_MS = 180;
 const MIN_CACHE_CHARS = 3;
+const MIN_CATALOGUE_CHARS = 2;
 const MAX_OWN_RESULTS = 5;
+const MAX_CATALOGUE_RESULTS = 8;
+const CATALOGUE_ITEMS = getCatalogue().items;
+
+function canShowCatalogueThumb(src: string | null | undefined): src is string {
+  if (!src) return false;
+  if (src.startsWith('/')) return true;
+  return browserCanLoadImage(src);
+}
+
+function CatalogueItemThumb({ item }: { item: CatalogueItem }) {
+  const [broken, setBroken] = useState(false);
+  const canLoad = !broken && canShowCatalogueThumb(item.image);
+  const firstLink = item.links[0];
+
+  if (canLoad && item.image) {
+    return (
+      // eslint-disable-next-line @next/next/no-img-element -- local or retailer catalogue thumbnails
+      <img
+        src={item.image}
+        alt=""
+        width={44}
+        height={44}
+        className={catalogueStyles.thumb}
+        loading="lazy"
+        decoding="async"
+        referrerPolicy="no-referrer"
+        onError={() => setBroken(true)}
+      />
+    );
+  }
+
+  return (
+    <span className={catalogueStyles.thumbFallback} aria-hidden="true">
+      {firstLink ? (
+        <RetailerLogo retailer={firstLink.retailer} url={firstLink.url} />
+      ) : (
+        <Package size={18} strokeWidth={1.7} />
+      )}
+    </span>
+  );
+}
 
 const LIMIT_TEXT: Record<Limited, string> = {
   demo: 'Make your own free list to search every shop.',
@@ -139,6 +197,7 @@ export default function ProductSearch({
   const listboxId = `${baseId}-listbox`;
   const recentHeadingId = `${baseId}-recent-heading`;
   const ownHeadingId = `${baseId}-own-heading`;
+  const catalogueHeadingId = `${baseId}-catalogue-heading`;
   const shopsHeadingId = `${baseId}-shops-heading`;
 
   const rootRef = useRef<HTMLElement>(null);
@@ -147,6 +206,7 @@ export default function ProductSearch({
   const liveAbortRef = useRef<AbortController | null>(null);
   const cacheReqIdRef = useRef(0);
   const liveReqIdRef = useRef(0);
+  const catalogueStatusTimerRef = useRef<number | null>(null);
 
   const [query, setQuery] = useState('');
   const [focused, setFocused] = useState(false);
@@ -157,16 +217,26 @@ export default function ProductSearch({
   const [liveState, setLiveState] = useState<LiveState>(EMPTY_LIVE);
   const [openId, setOpenId] = useState<string | null>(null);
   const [doneIds, setDoneIds] = useState<Map<string, string>>(() => new Map());
+  const [catalogueQuery, setCatalogueQuery] = useState('');
+  const [checkedCatalogueIds, setCheckedCatalogueIds] = useState<Set<string>>(() => new Set());
+  const [shopsByItemId, setShopsByItemId] = useState<Record<string, string[]>>({});
+  const [addedCatalogueUrls, setAddedCatalogueUrls] = useState<string[]>([]);
+  const [catalogueSaving, setCatalogueSaving] = useState(false);
+  const [catalogueStatus, setCatalogueStatus] = useState<string | null>(null);
+  const [catalogueError, setCatalogueError] = useState<string | null>(null);
 
   useEffect(() => {
     setRecentSearches(readRecentSearches());
   }, []);
 
-  // Cleanup in-flight requests on unmount.
+  // Cleanup in-flight requests and timers on unmount.
   useEffect(() => {
     return () => {
       cacheAbortRef.current?.abort();
       liveAbortRef.current?.abort();
+      if (catalogueStatusTimerRef.current !== null) {
+        window.clearTimeout(catalogueStatusTimerRef.current);
+      }
     };
   }, []);
 
@@ -215,6 +285,15 @@ export default function ProductSearch({
     return new Set(urls.map(urlKey));
   }, [trackedUrls, trackedItems]);
 
+  const effectiveTrackedUrlSet = useMemo(() => {
+    if (addedCatalogueUrls.length === 0) return trackedUrlSet;
+    const next = new Set(trackedUrlSet);
+    for (const url of addedCatalogueUrls) {
+      next.add(urlKey(url));
+    }
+    return next;
+  }, [trackedUrlSet, addedCatalogueUrls]);
+
   const urlToProductId = useMemo(() => {
     const map = new Map<string, string>();
     for (const item of trackedItems) {
@@ -244,6 +323,71 @@ export default function ProductSearch({
     return rankPreparedItems(deferredTrimmed, preparedTracked, MAX_OWN_RESULTS).map((entry) => entry.item);
   }, [deferredTrimmed, preparedTracked]);
 
+  // 1b. Local catalogue search once user types >= 2 chars (debounced, no quota).
+  useEffect(() => {
+    if (trimmed.length < MIN_CATALOGUE_CHARS) {
+      setCatalogueQuery('');
+      return;
+    }
+
+    const timer = window.setTimeout(() => {
+      setCatalogueQuery(trimmed);
+    }, CATALOGUE_DEBOUNCE_MS);
+
+    return () => {
+      window.clearTimeout(timer);
+    };
+  }, [trimmed]);
+
+  const catalogueMatches = useMemo(() => {
+    if (catalogueQuery.length < MIN_CATALOGUE_CHARS) return [];
+    return searchCatalogue(catalogueQuery, CATALOGUE_ITEMS, MAX_CATALOGUE_RESULTS);
+  }, [catalogueQuery]);
+
+  const selectedCatalogueItems = useMemo(
+    () =>
+      catalogueMatches.filter(
+        (item) =>
+          checkedCatalogueIds.has(item.id) && !isItemTracked(item, effectiveTrackedUrlSet)
+      ),
+    [catalogueMatches, checkedCatalogueIds, effectiveTrackedUrlSet]
+  );
+
+  const toggleCatalogueItem = useCallback(
+    (itemId: string) => {
+      if (isDemo || catalogueSaving) return;
+      setCatalogueError(null);
+      setCheckedCatalogueIds((prev) => {
+        const next = new Set(prev);
+        if (next.has(itemId)) next.delete(itemId);
+        else next.add(itemId);
+        return next;
+      });
+    },
+    [isDemo, catalogueSaving]
+  );
+
+  const toggleCatalogueShop = useCallback(
+    (item: CatalogueItem, retailer: string) => {
+      if (isDemo || catalogueSaving) return;
+      setCatalogueError(null);
+      setShopsByItemId((prev) => {
+        const current = prev[item.id] ?? item.links.map((link) => link.retailer);
+        const has = current.includes(retailer);
+        if (has) {
+          if (current.length <= 1) return prev;
+          return { ...prev, [item.id]: current.filter((r) => r !== retailer) };
+        }
+        const nextSet = new Set([...current, retailer]);
+        const ordered = item.links
+          .map((link) => link.retailer)
+          .filter((r) => nextSet.has(r));
+        return { ...prev, [item.id]: ordered };
+      });
+    },
+    [isDemo, catalogueSaving]
+  );
+
   const recordRecent = useCallback((term: string) => {
     const clean = term.trim();
     if (clean.length < 2) return;
@@ -253,6 +397,98 @@ export default function ProductSearch({
       return next;
     });
   }, []);
+
+  const handleTrackCatalogue = useCallback(async () => {
+    if (isDemo || catalogueSaving || selectedCatalogueItems.length === 0) return;
+    setCatalogueSaving(true);
+    setCatalogueError(null);
+    setCatalogueStatus(null);
+
+    const itemIds = selectedCatalogueItems.map((item) => item.id);
+    const perItemRetailers: Record<string, string[]> = {};
+    const retailerUnion = new Set<string>();
+
+    for (const item of selectedCatalogueItems) {
+      const chosen = shopsByItemId[item.id] ?? item.links.map((link) => link.retailer);
+      const safeChosen =
+        chosen.length > 0 ? chosen : item.links.slice(0, 1).map((link) => link.retailer);
+      perItemRetailers[item.id] = safeChosen;
+      for (const shop of safeChosen) {
+        retailerUnion.add(shop);
+      }
+    }
+
+    try {
+      const response = await fetch('/api/catalogue/track', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          itemIds,
+          retailers: [...retailerUnion],
+          perItemRetailers,
+          category: null
+        })
+      });
+      const data = (await response.json().catch(() => ({}))) as {
+        added?: Array<{ itemId: string; productId: string }>;
+        skipped?: Array<{ itemId: string; reason: string }>;
+        error?: string;
+      };
+      if (!response.ok) {
+        throw new Error(data.error || 'Could not add products.');
+      }
+
+      const added = data.added || [];
+      const trackedItemIds = new Set<string>([
+        ...added.map((entry) => entry.itemId),
+        ...(data.skipped || [])
+          .filter((entry) => entry.reason === 'tracked')
+          .map((entry) => entry.itemId)
+      ]);
+
+      const newUrls = selectedCatalogueItems
+        .filter((item) => trackedItemIds.has(item.id))
+        .flatMap((item) => item.links.map((link) => link.url));
+
+      if (newUrls.length > 0) {
+        setAddedCatalogueUrls((prev) => [...prev, ...newUrls]);
+      }
+
+      setCheckedCatalogueIds((prev) => {
+        const next = new Set(prev);
+        for (const id of trackedItemIds) next.delete(id);
+        return next;
+      });
+
+      if (trimmed.length >= 2) {
+        recordRecent(trimmed);
+      }
+
+      if (added.length > 0) {
+        setCatalogueStatus(`Added ${added.length}`);
+        if (catalogueStatusTimerRef.current !== null) {
+          window.clearTimeout(catalogueStatusTimerRef.current);
+        }
+        catalogueStatusTimerRef.current = window.setTimeout(() => {
+          catalogueStatusTimerRef.current = null;
+          setCatalogueStatus(null);
+        }, 6000);
+        router.refresh();
+      }
+    } catch (error) {
+      setCatalogueError(error instanceof Error ? error.message : 'Could not add products.');
+    } finally {
+      setCatalogueSaving(false);
+    }
+  }, [
+    isDemo,
+    catalogueSaving,
+    selectedCatalogueItems,
+    shopsByItemId,
+    trimmed,
+    recordRecent,
+    router
+  ]);
 
   const clearRecent = useCallback(() => {
     setRecentSearches([]);
@@ -502,6 +738,10 @@ export default function ProductSearch({
     cacheReqIdRef.current += 1;
     liveReqIdRef.current += 1;
     setQuery('');
+    setCatalogueQuery('');
+    setCheckedCatalogueIds(new Set());
+    setCatalogueStatus(null);
+    setCatalogueError(null);
     setCacheState(EMPTY_CACHE);
     setLiveState(EMPTY_LIVE);
     setOpenId(null);
@@ -594,6 +834,9 @@ export default function ProductSearch({
     if (ownMatches.length > 0) {
       parts.push(`${ownMatches.length} on your list`);
     }
+    if (catalogueMatches.length > 0) {
+      parts.push(`${catalogueMatches.length} from our shop list`);
+    }
     if (shops.length > 0) {
       parts.push(`${shops.length} from other shops`);
     }
@@ -609,11 +852,22 @@ export default function ProductSearch({
 
     if (parts.length > 0) return parts.join(', ');
     return 'No matches on your list';
-  }, [isLiveLoading, trimmed, listDismissed, errorSource, ownMatches.length, shops.length, limited, isCacheLoading]);
+  }, [
+    isLiveLoading,
+    trimmed,
+    listDismissed,
+    errorSource,
+    ownMatches.length,
+    catalogueMatches.length,
+    shops.length,
+    limited,
+    isCacheLoading
+  ]);
 
   const showEmptyOwnState =
     showResultsPanel &&
     ownMatches.length === 0 &&
+    catalogueMatches.length === 0 &&
     shops.length === 0 &&
     !isLiveLoading &&
     !isCacheLoading &&
@@ -800,6 +1054,100 @@ export default function ProductSearch({
             </div>
           ) : null}
 
+          {showResultsPanel && catalogueMatches.length > 0 ? (
+            <div role="group" aria-labelledby={catalogueHeadingId} className="product-search-group">
+              <div className="product-search-group-head">
+                <div className={catalogueStyles.groupTitle}>
+                  <span id={catalogueHeadingId} className="product-search-group-label">
+                    From our shop list
+                  </span>
+                  <InfoTip label="About our shop list">
+                    Products we already know at several shops. Pick the shops to watch.
+                  </InfoTip>
+                </div>
+                {catalogueStatus ? (
+                  <span className={catalogueStyles.statusBadge} role="status">
+                    <Check size={13} aria-hidden="true" />
+                    {catalogueStatus}
+                  </span>
+                ) : null}
+              </div>
+
+              {catalogueError ? (
+                <p className={catalogueStyles.error} role="alert">
+                  {catalogueError}
+                </p>
+              ) : null}
+
+              <div className={catalogueStyles.list}>
+                {catalogueMatches.map((item) => {
+                  const alreadyTracked = isItemTracked(item, effectiveTrackedUrlSet);
+                  const checked = !alreadyTracked && checkedCatalogueIds.has(item.id);
+                  const chosenShops =
+                    shopsByItemId[item.id] ?? item.links.map((link) => link.retailer);
+                  const chosenSet = new Set(chosenShops);
+                  const lowest = lowestCataloguePrice(item);
+
+                  return (
+                    <div
+                      key={item.id}
+                      className={`${catalogueStyles.row}${checked ? ` ${catalogueStyles.rowChecked}` : ''}`}
+                    >
+                      <CatalogueItemThumb item={item} />
+                      <div className={catalogueStyles.info}>
+                        <span className={catalogueStyles.name}>{item.name}</span>
+                        {lowest ? (
+                          <span className={catalogueStyles.price}>
+                            from {formatMoney(lowest.price)} at {lowest.retailer}
+                          </span>
+                        ) : null}
+                      </div>
+                      <div className={catalogueStyles.action}>
+                        {alreadyTracked ? (
+                          <span className={catalogueStyles.onList}>
+                            <Check size={12} aria-hidden="true" />
+                            On your list
+                          </span>
+                        ) : (
+                          <label
+                            className={`${catalogueStyles.checkWrap}${isDemo || catalogueSaving ? ` ${catalogueStyles.checkWrapDisabled}` : ''}`}
+                          >
+                            <input
+                              type="checkbox"
+                              className={catalogueStyles.checkbox}
+                              checked={checked}
+                              disabled={isDemo || catalogueSaving}
+                              aria-label={`Select ${item.name}`}
+                              onChange={() => toggleCatalogueItem(item.id)}
+                            />
+                          </label>
+                        )}
+                      </div>
+                      <div className={catalogueStyles.chips} role="group" aria-label={`Shops for ${item.name}`}>
+                        {item.links.map((link) => {
+                          const active = chosenSet.has(link.retailer);
+                          return (
+                            <button
+                              key={link.url}
+                              type="button"
+                              className={`${catalogueStyles.shopChip}${active ? ` ${catalogueStyles.shopChipActive}` : ''}`}
+                              aria-pressed={active}
+                              disabled={alreadyTracked || isDemo || catalogueSaving}
+                              onClick={() => toggleCatalogueShop(item, link.retailer)}
+                            >
+                              <RetailerLogo retailer={link.retailer} url={link.url} />
+                              <span>{link.retailer}</span>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          ) : null}
+
           {showResultsPanel && (shops.length > 0 || isLiveLoading || isCacheLoading) ? (
             <div role="group" aria-labelledby={shopsHeadingId} className="product-search-group">
               <div className="product-search-group-head">
@@ -905,6 +1253,22 @@ export default function ProductSearch({
               >
                 Search Google Shopping <ExternalLink size={14} aria-hidden="true" />
               </a>
+            </div>
+          ) : null}
+
+          {showResultsPanel && !isDemo && selectedCatalogueItems.length > 0 ? (
+            <div className={catalogueStyles.stickyBar}>
+              <button
+                type="button"
+                className={`button primary ${catalogueStyles.trackButton}`}
+                disabled={catalogueSaving}
+                onClick={() => void handleTrackCatalogue()}
+              >
+                {catalogueSaving ? (
+                  <LoaderCircle className="spin" size={16} aria-hidden="true" />
+                ) : null}
+                {catalogueSaving ? 'Adding…' : `Track ${selectedCatalogueItems.length}`}
+              </button>
             </div>
           ) : null}
         </div>

@@ -86,6 +86,22 @@ describe('planPackAdd', () => {
       { itemId: 'butter-250g', reason: 'no_shop' }
     ]);
   });
+
+  it('prefers perItemRetailers over retailers for matching items', () => {
+    const plan = planPackAdd({
+      items: sampleItems,
+      retailers: ['Woolworths', 'Coles'],
+      perItemRetailers: {
+        'milk-2l': ['Coles'],
+        'butter-250g': []
+      },
+      existingUrls: []
+    });
+    expect(plan.toInsert.map((p) => p.item.id)).toEqual(['milk-2l', 'coles-milk-3l']);
+    expect(plan.toInsert[0].links.map((l) => l.retailer)).toEqual(['Coles']);
+    expect(plan.toInsert[1].links.map((l) => l.retailer)).toEqual(['Coles']);
+    expect(plan.skipped).toEqual([{ itemId: 'butter-250g', reason: 'no_shop' }]);
+  });
 });
 
 describe('catalogue helpers', () => {
