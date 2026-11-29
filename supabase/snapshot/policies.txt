@@ -64,3 +64,4 @@ deal_brand_prefs | demo users cannot update | UPDATE | RESTRICTIVE | authenticat
 deal_brand_prefs | demo users cannot delete | DELETE | RESTRICTIVE | authenticated | (NOT ( SELECT is_demo_user() AS is_demo_user)) | -
 eat_deals | eat deals are public | SELECT | PERMISSIVE | anon,authenticated | true | -
 eat_feed_status | eat feed status is public | SELECT | PERMISSIVE | anon,authenticated | true | -
+series_finds | users read finds for followed keys | SELECT | PERMISSIVE | authenticated | (EXISTS ( SELECT 1 FROM deal_brand_prefs p WHERE ((p.user_id = ( SELECT auth.uid() AS uid)) AND (p.state = 'follow'::text) AND (p.brand_key = series_finds.follow_key)))) | -

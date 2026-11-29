@@ -1,0 +1,32 @@
+name: Find new series in shops
+
+# Checks Woolworths, Toyworld, Target, Bunnings, Supercheap Auto and Coles
+# once a day for every followed series/keyword in deal_brand_prefs, saves
+# matches to series_finds, and auto-adds opted-in new finds.
+on:
+  schedule:
+    - cron: '17 21 * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: find-series
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  find:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+      SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci --omit=dev
+      - run: node scripts/finds/run.mjs

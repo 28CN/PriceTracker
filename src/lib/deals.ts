@@ -87,18 +87,20 @@ export function postedAgoLabel(postedAt: string, now: number): string {
 // "$10 off", "$5 cashback", "spend $50" are conditions, not the price.
 const NOT_A_PRICE_AFTER = /^\s*(off|cash\s?back|bonus|credit|gift|back|voucher|e?gift|store credit)\b/i;
 const NOT_A_PRICE_BEFORE = /(spend|over|min\.?|minimum|orders?|first|of)\s*$/i;
+const POINTS_PROMO = /^\s*(earn\s+)?[\d,]+x?\s+(bonus\s+)?(flybuys|edr|everyday rewards|qantas|velocity)?\s*points\b/i;
+const DENOMINATION_LIST_AFTER = /^(?:\s+and\s+\$|,\s*\$)/i;
 
 /** The deal price from a title such as "Vegemite 380g $5.50 (Was $8) @ Coles". */
 export function priceFromTitle(title: string): string | null {
-  // Cashback offers carry caps and minimum spends, never an item price.
-  if (/cash\s?back/i.test(title)) return null;
+  // Cashback and loyalty-points promos carry caps, spends or gift-card tiers, not an item price.
+  if (/cash\s?back/i.test(title) || POINTS_PROMO.test(title)) return null;
   const pattern = /\$\s?(\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?|\d+(?:\.\d{1,2})?)/g;
   for (const match of title.matchAll(pattern)) {
     const index = match.index ?? 0;
     const before = title.slice(Math.max(0, index - 12), index);
     const after = title.slice(index + match[0].length, index + match[0].length + 30);
-    // A "$10 off" or "$5 cashback" deal has no single price.
-    if (NOT_A_PRICE_AFTER.test(after)) return null;
+    // A "$10 off", "$5 cashback" or "$25 and $40" gift-card list has no single price.
+    if (NOT_A_PRICE_AFTER.test(after) || DENOMINATION_LIST_AFTER.test(after)) return null;
     if (NOT_A_PRICE_BEFORE.test(before)) continue;
     // US$ prices: use the A$ figure that usually follows.
     if (/US\s*$/.test(before)) continue;

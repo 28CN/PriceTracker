@@ -1,3 +1,5 @@
+import { isBlockedHostname } from './net/privateHost';
+
 export type RetailerEntry = {
   match: RegExp;
   name: string;
@@ -186,12 +188,25 @@ export function retailerLogoSource(retailerOrUrl: string): RetailerLogoSource | 
 }
 
 export function isValidHttpUrl(rawUrl: string): boolean {
+  let parsed: URL;
   try {
-    const parsed = new URL(rawUrl.trim());
-    return parsed.protocol === 'http:' || parsed.protocol === 'https:';
+    parsed = new URL(rawUrl.trim());
   } catch {
     return false;
   }
+  if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
+    return false;
+  }
+  if (parsed.username || parsed.password) {
+    return false;
+  }
+  if (parsed.port && parsed.port !== '80' && parsed.port !== '443') {
+    return false;
+  }
+  if (isBlockedHostname(parsed.hostname)) {
+    return false;
+  }
+  return true;
 }
 
 /** Canonical slug for per-shop CSS colour tokens, or null for unknown shops. */

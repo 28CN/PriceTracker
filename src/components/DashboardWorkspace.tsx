@@ -6,10 +6,12 @@ import { flushSync } from 'react-dom';
 
 import CategoryList from '@/components/CategoryList';
 import DashboardHero from '@/components/DashboardHero';
+import { NewInShopsDigest } from '@/components/FollowSeries';
 import ForYouDigest from '@/components/ForYouDigest';
 import HomeShortcuts from '@/components/HomeShortcuts';
 import ProductDetailPanel from '@/components/ProductDetailPanel';
 import ProductSearch from '@/components/ProductSearch';
+import StarterPacks from '@/components/StarterPacks';
 import ThisWeekPanel from '@/components/ThisWeekPanel';
 import type { CategoryLayout } from '@/lib/categoryLayout';
 import { prefersReducedMotion } from '@/lib/motion';
@@ -126,6 +128,7 @@ export default function DashboardWorkspace({
   );
   const [isWide, setIsWide] = useState(false);
   const [selectedProductId, setSelectedProductId] = useState<string | null>(null);
+  const [packsOffered] = useState(products.length === 0);
   const lastTriggerRef = useRef<HTMLElement | null>(null);
   // Read through refs so the select handler stays the same between renders
   // and the memoised cards do not all re-render when one is picked.
@@ -234,6 +237,8 @@ export default function DashboardWorkspace({
 
       <ForYouDigest />
 
+      <NewInShopsDigest readOnly={isDemo} />
+
       <HomeShortcuts signedIn />
 
       <div className="dashboard-mobile-week">
@@ -264,16 +269,16 @@ export default function DashboardWorkspace({
         <div className="dashboard-main">
           {!loadError && products.length === 0 ? (
             <div className="card empty">
-              <svg className="empty-illustration" viewBox="0 0 180 120" aria-hidden="true">
-                <path d="M34 94 52 45h76l18 49" fill="var(--brand-soft)" stroke="var(--line)" strokeWidth="2" />
-                <path d="M62 45c0-17 11-29 28-29s28 12 28 29" fill="none" stroke="var(--brand)" strokeWidth="5" strokeLinecap="round" />
-                <circle cx="65" cy="76" r="6" fill="var(--brand)" opacity=".35" />
-                <circle cx="115" cy="76" r="6" fill="var(--brand)" opacity=".35" />
-              </svg>
               <h2>Nothing tracked yet</h2>
               <Link className="button" href="/manage">Add a product</Link>
             </div>
-          ) : (
+          ) : null}
+
+          {packsOffered ? (
+            <StarterPacks trackedUrls={trackedUrls} readOnly={isDemo} compact />
+          ) : null}
+
+          {loadError || products.length > 0 ? (
             <CategoryList
               groups={groups}
               savedLayout={savedLayout}
@@ -283,7 +288,7 @@ export default function DashboardWorkspace({
               selectedProductId={selectedProductId}
               onToggleSelect={handleToggleSelect}
             />
-          )}
+          ) : null}
         </div>
 
         <div className="dashboard-aside">
