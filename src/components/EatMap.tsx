@@ -281,7 +281,7 @@ export default function EatMap({ center, here, points }: EatMapProps) {
     if (!container) return;
 
     const init = async () => {
-      const maplibregl = (await import('maplibre-gl')).default;
+      const maplibregl = await import('maplibre-gl');
       if (cancelled || !containerRef.current) return;
 
       const dark = isDarkTheme();
