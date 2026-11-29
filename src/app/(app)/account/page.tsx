@@ -2,6 +2,7 @@ import { Bell, CheckCircle2, Clock, Eye, Mail, Settings } from 'lucide-react';
 import AccountSettings, { type AccountSettingsData } from '@/components/AccountSettings';
 import AdminMfaPanel from '@/components/AdminMfaPanel';
 import CategoryPrivacyControls from '@/components/CategoryPrivacyControls';
+import type { ShareLinkStatus } from '@/components/PartnerLinkSection';
 import { requireViewer } from '@/lib/auth';
 import { fetchCategories } from '@/lib/queries';
 import { createAdminSupabaseClient } from '@/lib/supabase/admin';
@@ -37,29 +38,49 @@ export default async function AccountPage() {
   // Demo is read-only: no settings to change.
   if (viewer.isDemo) redirect('/');
   const supabase = await createServerSupabaseClient();
-  const [{ data: profile }, { data: privateAccount }, { data: preferences }, categories] =
-    await Promise.all([
-      supabase
-        .from('profiles')
-        .select('username, display_name, bio, avatar_path, watchlist_visibility, public_slug')
-        .eq('id', viewer.id)
-        .single(),
-      supabase
-        .from('account_private')
-        .select(
-          'contact_email, contact_email_verified_at, phone_e164, phone_country, allow_product_improvement'
-        )
-        .eq('user_id', viewer.id)
-        .single(),
-      supabase
-        .from('notification_preferences')
-        .select(
-          'target_price_email, popular_deals_email, personalised_recommendations_email, digest_frequency, timezone'
-        )
-        .eq('user_id', viewer.id)
-        .single(),
-      fetchCategories(supabase, viewer.id).catch(() => [])
-    ]);
+  const [
+    { data: profile },
+    { data: privateAccount },
+    { data: preferences },
+    categories,
+    shareLinkResult
+  ] = await Promise.all([
+    supabase
+      .from('profiles')
+      .select('username, display_name, bio, avatar_path, watchlist_visibility, public_slug')
+      .eq('id', viewer.id)
+      .single(),
+    supabase
+      .from('account_private')
+      .select(
+        'contact_email, contact_email_verified_at, phone_e164, phone_country, allow_product_improvement'
+      )
+      .eq('user_id', viewer.id)
+      .single(),
+    supabase
+      .from('notification_preferences')
+      .select(
+        'target_price_email, popular_deals_email, personalised_recommendations_email, digest_frequency, timezone'
+      )
+      .eq('user_id', viewer.id)
+      .single(),
+    fetchCategories(supabase, viewer.id).catch(() => []),
+    supabase
+      .from('share_links')
+      .select('created_at, last_viewed_at')
+      .eq('owner_id', viewer.id)
+      .is('revoked_at', null)
+      .maybeSingle()
+  ]);
+
+  const initialShareLink: ShareLinkStatus =
+    !shareLinkResult.error && shareLinkResult.data
+      ? {
+          active: true,
+          createdAt: shareLinkResult.data.created_at ?? null,
+          lastViewedAt: shareLinkResult.data.last_viewed_at ?? null
+        }
+      : { active: false, createdAt: null, lastViewedAt: null };
 
   if (!profile || !privateAccount || !preferences) {
     throw new Error('Account setup is incomplete. Run the latest Supabase migration.');
@@ -155,7 +176,11 @@ export default async function AccountPage() {
           </ul>
         </section>
       </div>
-      <AccountSettings initial={initial} />
+      <AccountSettings
+        initial={initial}
+        initialShareLink={initialShareLink}
+        isDemo={viewer.isDemo}
+      />
       {categories.length > 0 ? (
         <div className="account-settings">
           <section className="settings-section">

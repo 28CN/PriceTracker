@@ -2936,6 +2936,60 @@ select {
   margin-bottom: 14px;
 }
 
+.partner-link-heading {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 6px 0 18px;
+}
+
+.partner-link-heading h2 {
+  margin: 0;
+}
+
+.partner-link-status {
+  display: grid;
+  gap: 4px;
+  margin: 0 0 14px;
+}
+
+.partner-link-status strong {
+  font-size: 14px;
+}
+
+.partner-link-meta {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.partner-link-url-row {
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.partner-link-url-row input {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.partner-link-url-row .button {
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+
+.partner-link-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+}
+
+.partner-link-section .form-error {
+  margin-top: 12px;
+}
+
 .category-privacy-compact {
   display: grid;
   gap: 10px;
