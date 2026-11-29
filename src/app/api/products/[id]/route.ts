@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 
 import { getWritableApiAuth } from '@/lib/demoGuard';
+import { clampText, isUuid } from '@/lib/validate';
 
 export const dynamic = 'force-dynamic';
 
@@ -12,6 +13,9 @@ export async function PATCH(request: Request, { params }: RouteContext) {
     const guard = await getWritableApiAuth();
     if (!guard.ok) return guard.response;
     const auth = guard.auth;
+    if (!isUuid(id)) {
+      return NextResponse.json({ error: 'Not found.' }, { status: 404 });
+    }
     const body = (await request.json().catch(() => ({}))) as {
       name?: string;
       targetPrice?: string | number | null;
@@ -23,6 +27,9 @@ export async function PATCH(request: Request, { params }: RouteContext) {
     if (body.imageUrl !== undefined) {
       const raw = body.imageUrl === null ? '' : String(body.imageUrl).trim();
       if (raw) {
+        if (raw.length > 2048) {
+          return NextResponse.json({ error: 'Image URL must be 2048 characters or less.' }, { status: 400 });
+        }
         let parsed: URL | null = null;
         try {
           parsed = new URL(raw);
@@ -37,9 +44,13 @@ export async function PATCH(request: Request, { params }: RouteContext) {
     }
 
     if (body.name !== undefined) {
-      const name = String(body.name).trim();
-      if (!name) {
+      const rawName = String(body.name).trim();
+      if (!rawName) {
         return NextResponse.json({ error: 'Product name is required.' }, { status: 400 });
+      }
+      const name = clampText(rawName, 200);
+      if (!name) {
+        return NextResponse.json({ error: 'Product name must be 200 characters or less.' }, { status: 400 });
       }
       patch.name = name;
     }
@@ -52,8 +63,11 @@ export async function PATCH(request: Request, { params }: RouteContext) {
       if (targetPrice !== null && !Number.isFinite(targetPrice)) {
         return NextResponse.json({ error: 'Goal price must be a number.' }, { status: 400 });
       }
-      if (targetPrice !== null && targetPrice < 0) {
-        return NextResponse.json({ error: 'Goal price cannot be negative.' }, { status: 400 });
+      if (targetPrice !== null && (targetPrice < 0 || targetPrice > 1_000_000)) {
+        return NextResponse.json(
+          { error: 'Goal price must be between 0 and 1,000,000.' },
+          { status: 400 }
+        );
       }
       patch.target_price = targetPrice;
     }
@@ -69,18 +83,13 @@ export async function PATCH(request: Request, { params }: RouteContext) {
       .eq('owner_id', auth.userId);
 
     if (error) {
-      if (/image_url/.test(error.message) && /does not exist|42703|schema cache/.test(error.message)) {
-        return NextResponse.json(
-          { error: 'Apply supabase/migrations first: products.image_url is missing.' },
-          { status: 500 }
-        );
-      }
-      return NextResponse.json({ error: error.message }, { status: 500 });
+      console.error('[products/[id]]', error.message);
+      return NextResponse.json({ error: 'Something went wrong. Try again.' }, { status: 500 });
     }
 
     return NextResponse.json({ ok: true });
   } catch (error) {
-    const message = error instanceof Error ? error.message : 'Unknown server error.';
-    return NextResponse.json({ error: message }, { status: 500 });
+    console.error('[products/[id]]', error instanceof Error ? error.message : error);
+    return NextResponse.json({ error: 'Something went wrong. Try again.' }, { status: 500 });
   }
 }

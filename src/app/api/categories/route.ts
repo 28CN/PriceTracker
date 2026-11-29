@@ -1,6 +1,8 @@
 import { NextResponse } from 'next/server';
 
 import { getWritableApiAuth } from '@/lib/demoGuard';
+import { escapeLike } from '@/lib/escapeLike';
+import { clampText } from '@/lib/validate';
 
 export const dynamic = 'force-dynamic';
 
@@ -10,10 +12,14 @@ export async function POST(request: Request) {
     if (!guard.ok) return guard.response;
     const auth = guard.auth;
     const body = (await request.json().catch(() => ({}))) as { name?: string };
-    const name = (body.name || '').trim();
+    const rawName = typeof body.name === 'string' ? body.name.trim() : '';
 
-    if (!name) {
+    if (!rawName) {
       return NextResponse.json({ error: 'Category name is required.' }, { status: 400 });
+    }
+    const name = clampText(rawName, 60);
+    if (!name) {
+      return NextResponse.json({ error: 'Category name must be 60 characters or less.' }, { status: 400 });
     }
 
     const { supabase, userId } = auth;
@@ -21,7 +27,8 @@ export async function POST(request: Request) {
     const { data: existing } = await supabase
       .from('categories')
       .select('id, name')
-      .ilike('name', name)
+      .eq('owner_id', userId)
+      .ilike('name', escapeLike(name))
       .maybeSingle();
 
     if (existing) {
@@ -35,12 +42,13 @@ export async function POST(request: Request) {
       .single();
 
     if (error) {
-      return NextResponse.json({ error: error.message }, { status: 500 });
+      console.error('[categories]', error.message);
+      return NextResponse.json({ error: 'Something went wrong. Try again.' }, { status: 500 });
     }
 
     return NextResponse.json({ category: data, created: true });
   } catch (error) {
-    const message = error instanceof Error ? error.message : 'Unknown server error.';
-    return NextResponse.json({ error: message }, { status: 500 });
+    console.error('[categories]', error instanceof Error ? error.message : error);
+    return NextResponse.json({ error: 'Something went wrong. Try again.' }, { status: 500 });
   }
 }

@@ -1,7 +1,8 @@
 import { NextResponse } from 'next/server';
 
-import { detectRetailer, isValidHttpUrl } from '@/lib/retailer';
 import { getWritableApiAuth } from '@/lib/demoGuard';
+import { detectRetailer, isValidHttpUrl } from '@/lib/retailer';
+import { clampText, isUuid } from '@/lib/validate';
 
 export const dynamic = 'force-dynamic';
 
@@ -13,6 +14,9 @@ export async function PATCH(request: Request, { params }: RouteContext) {
     const guard = await getWritableApiAuth();
     if (!guard.ok) return guard.response;
     const auth = guard.auth;
+    if (!isUuid(id)) {
+      return NextResponse.json({ error: 'Not found.' }, { status: 404 });
+    }
     const body = (await request.json().catch(() => ({}))) as {
       isActive?: boolean;
       url?: string;
@@ -27,6 +31,9 @@ export async function PATCH(request: Request, { params }: RouteContext) {
 
     if (body.url !== undefined) {
       const url = String(body.url).trim();
+      if (url.length > 2048) {
+        return NextResponse.json({ error: 'Link URL must be 2048 characters or less.' }, { status: 400 });
+      }
       if (!isValidHttpUrl(url)) {
         return NextResponse.json({ error: `Not a valid link: ${url}` }, { status: 400 });
       }
@@ -38,6 +45,9 @@ export async function PATCH(request: Request, { params }: RouteContext) {
 
     if (body.retailer !== undefined) {
       const retailer = String(body.retailer).trim();
+      if (retailer && !clampText(retailer, 80)) {
+        return NextResponse.json({ error: 'Retailer name must be 80 characters or less.' }, { status: 400 });
+      }
       patch.retailer = retailer || 'Unknown shop';
     }
 
@@ -55,7 +65,8 @@ export async function PATCH(request: Request, { params }: RouteContext) {
     const { error } = await supabase.from('tracked_links').update(patch).eq('id', id);
 
     if (error) {
-      return NextResponse.json({ error: error.message }, { status: 500 });
+      console.error('[links/[id]]', error.message);
+      return NextResponse.json({ error: 'Something went wrong. Try again.' }, { status: 500 });
     }
 
     // A replaced or disabled link makes its old problem notices moot.
@@ -74,8 +85,8 @@ export async function PATCH(request: Request, { params }: RouteContext) {
 
     return NextResponse.json({ ok: true });
   } catch (error) {
-    const message = error instanceof Error ? error.message : 'Unknown server error.';
-    return NextResponse.json({ error: message }, { status: 500 });
+    console.error('[links/[id]]', error instanceof Error ? error.message : error);
+    return NextResponse.json({ error: 'Something went wrong. Try again.' }, { status: 500 });
   }
 }
 
@@ -85,15 +96,19 @@ export async function DELETE(_request: Request, { params }: RouteContext) {
     const guard = await getWritableApiAuth();
     if (!guard.ok) return guard.response;
     const auth = guard.auth;
+    if (!isUuid(id)) {
+      return NextResponse.json({ error: 'Not found.' }, { status: 404 });
+    }
     const { error } = await auth.supabase.from('tracked_links').delete().eq('id', id);
 
     if (error) {
-      return NextResponse.json({ error: error.message }, { status: 500 });
+      console.error('[links/[id]]', error.message);
+      return NextResponse.json({ error: 'Something went wrong. Try again.' }, { status: 500 });
     }
 
     return NextResponse.json({ ok: true });
   } catch (error) {
-    const message = error instanceof Error ? error.message : 'Unknown server error.';
-    return NextResponse.json({ error: message }, { status: 500 });
+    console.error('[links/[id]]', error instanceof Error ? error.message : error);
+    return NextResponse.json({ error: 'Something went wrong. Try again.' }, { status: 500 });
   }
 }
