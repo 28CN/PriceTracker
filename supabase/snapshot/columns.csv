@@ -202,3 +202,9 @@ eat_feed_status,etag,text,YES
 eat_feed_status,last_modified,text,YES
 eat_feed_status,last_status,integer,YES
 eat_deals,category,text,YES
+share_links,created_at,timestamp with time zone,NO
+share_links,id,uuid,NO
+share_links,last_viewed_at,timestamp with time zone,YES
+share_links,owner_id,uuid,NO
+share_links,revoked_at,timestamp with time zone,YES
+share_links,token_hash,text,NO

@@ -64,3 +64,4 @@ deal_brand_prefs | demo users cannot update | UPDATE | RESTRICTIVE | authenticat
 deal_brand_prefs | demo users cannot delete | DELETE | RESTRICTIVE | authenticated | (NOT ( SELECT is_demo_user() AS is_demo_user)) | -
 eat_deals | eat deals are public | SELECT | PERMISSIVE | anon,authenticated | true | -
 eat_feed_status | eat feed status is public | SELECT | PERMISSIVE | anon,authenticated | true | -
+share_links | users read own share links | SELECT | PERMISSIVE | authenticated | (owner_id = ( SELECT auth.uid() AS uid)) | -

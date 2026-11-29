@@ -59,3 +59,7 @@ scheduled_tasks | scheduled_tasks_pkey | CREATE UNIQUE INDEX scheduled_tasks_pke
 eat_deals | eat_deals_pkey | CREATE UNIQUE INDEX eat_deals_pkey ON public.eat_deals USING btree (node_id)
 eat_deals | eat_deals_posted | CREATE INDEX eat_deals_posted ON public.eat_deals USING btree (posted_at DESC)
 eat_feed_status | eat_feed_status_pkey | CREATE UNIQUE INDEX eat_feed_status_pkey ON public.eat_feed_status USING btree (feed)
+share_links | share_links_one_live_per_owner | CREATE UNIQUE INDEX share_links_one_live_per_owner ON public.share_links USING btree (owner_id) WHERE (revoked_at IS NULL)
+share_links | share_links_owner_id_idx | CREATE INDEX share_links_owner_id_idx ON public.share_links USING btree (owner_id)
+share_links | share_links_pkey | CREATE UNIQUE INDEX share_links_pkey ON public.share_links USING btree (id)
+share_links | share_links_token_hash_key | CREATE UNIQUE INDEX share_links_token_hash_key ON public.share_links USING btree (token_hash)
