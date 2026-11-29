@@ -4,6 +4,10 @@ One line per change, newest first: date, who, what (PR or commit).
 Who is `owner`, `agy` (Antigravity), or `agent`. Details live in the commit/PR.
 
 - 2026-11-29 · agent · Starter packs: catalogue build script and generated JSON (12 packs, 99 items), `POST /api/catalogue/track` with crawl job queueing, `DELETE /api/products/[id]` for 10s Undo, and pack picker UI on `/add`, empty home state, and `/manage`.
+- 2026-11-29 · agent · Shop links and product images must be web addresses in the database too (blocks javascript: links written through the API).
+- 2026-11-29 · agent · Dependency security updates: Next.js 15.5.29, MapLibre 6, Vitest 4; npm audit clean.
+- 2026-11-29 · agent · Add from shops: Bunnings product links now work; strip trailing shop names and asterisks from shared titles.
+- 2026-11-29 · agent · Database hardening: visitors can no longer call owner-only helpers, price views are read-only, users can only mark their events read, new tables get no access by default, quota function has a fixed search path, foreign keys indexed.
 - 2026-11-27 · agent · Install questions: how to uninstall the app; Eat leaves out cashback offers (#66).
 - 2026-11-27 · agent+agy · Eat tab: warmer colours and a brighter map, chain logos on cards and map pins (clustered), type-to-search suburb, clearer Near me when location is blocked, app buttons open the app on phones, short tab labels on phones (#65).
 - 2026-11-27 · agent+agy · Eat moved into Deals as a third tab (also for guests on phones); /eat now opens it; Eat left the top bar and account menu (#64).
