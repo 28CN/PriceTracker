@@ -3,6 +3,7 @@
 One line per change, newest first: date, who, what (PR or commit).
 Who is `owner`, `agy` (Antigravity), or `agent`. Details live in the commit/PR.
 
+- 2026-11-29 · agent+agy · Partner link: a private, read-only link to your list (Account → Partner link), without making the list public; one live link, turn off any time. New `share_links` table, token stored only as a hash (migration 202611290004).
 - 2026-11-29 · agent+agy · Small fixes: /favicon.ico no longer 404s, info tips stay on screen at 390px (Compare), Flybuys/points and gift-card promos no longer show a made-up price.
 - 2026-11-29 · agent · Starter packs: catalogue build script and generated JSON (12 packs, 99 items), `POST /api/catalogue/track` with crawl job queueing, `DELETE /api/products/[id]` for 10s Undo, and pack picker UI on `/add`, empty home state, and `/manage`.
 - 2026-11-29 · agent+agy · Shop links to internal or local addresses are refused, and the crawler checks every address (and where it ends up) is public before opening or saving it.

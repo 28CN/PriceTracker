@@ -43,7 +43,13 @@ const nextConfig = {
     return [{ source: '/favicon.ico', destination: '/favicon.svg', permanent: true }];
   },
   async headers() {
-    return [{ source: '/:path*', headers: securityHeaders }];
+    return [
+      { source: '/:path*', headers: securityHeaders },
+      {
+        source: '/s/:path*',
+        headers: [{ key: 'Referrer-Policy', value: 'no-referrer' }]
+      }
+    ];
   }
 };
 
