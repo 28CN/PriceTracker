@@ -4,6 +4,7 @@ One line per change, newest first: date, who, what (PR or commit).
 Who is `owner`, `agy` (Antigravity), or `agent`. Details live in the commit/PR.
 
 - 2026-11-29 · agent+agy · Partner link: a private, read-only link to your list (Account → Partner link), without making the list public; one live link, turn off any time. New `share_links` table, token stored only as a hash (migration 202611290004).
+- 2026-11-29 · agent+agy · "Smaller pack" flag: the crawler notes each item's pack size and flags it when the size shrinks at the same shop (chip on the card and offer row, section in Price watch). New `tracked_links` pack-size columns (migration 202611290003).
 - 2026-11-29 · agent · Follow a series: `series_finds` table and `deal_brand_prefs.auto_add`, daily shop finder (`scripts/finds/run.mjs` + workflow), `/api/follows` and `/api/follows/track` routes, and FollowSeries UI on `/add` and signed-in home.
 - 2026-11-29 · agent · Search to track: local catalogue search (`From our shop list`) in `ProductSearch` with per-item shop chips and batch tracking (`perItemRetailers` on `POST /api/catalogue/track`, uncategorised).
 - 2026-11-29 · agent+agy · Small fixes: /favicon.ico no longer 404s, info tips stay on screen at 390px (Compare), Flybuys/points and gift-card promos no longer show a made-up price.

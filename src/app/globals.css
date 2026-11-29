@@ -53,6 +53,8 @@
   --danger-soft: #fdecea;
   --warn: #92600a;
   --warn-soft: #fdf3e2;
+  --shrink-fg: #7c4a03;
+  --shrink-bg: #faf0dd;
   --info: #1f4f73;
   --info-soft: #e8f1f7;
   --blocked: #5b4570;
@@ -105,6 +107,8 @@
     --danger-soft: #3b211d;
     --warn: #e3bd72;
     --warn-soft: #352d1a;
+    --shrink-fg: #eab86c;
+    --shrink-bg: #352a18;
     --info: #8bc1ad;
     --info-soft: #192d26;
     --blocked: #c4ab91;
@@ -1039,6 +1043,7 @@ button {
 
 .row-shop {
   display: inline-flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 7px;
   font-size: 14px;
@@ -1324,6 +1329,8 @@ html[data-theme='light'] {
   --danger-soft: #f8e9ea;
   --warn: #936a2c;
   --warn-soft: #f7f0e2;
+  --shrink-fg: #7c4a03;
+  --shrink-bg: #faf0dd;
   --info: #4f7391;
   --info-soft: #e9f0f5;
   --blocked: #715d88;
@@ -1374,6 +1381,8 @@ html[data-theme='dark'] {
   --danger-soft: #3b211d;
   --warn: #e3bd72;
   --warn-soft: #352d1a;
+  --shrink-fg: #eab86c;
+  --shrink-bg: #352a18;
   --info: #8bc1ad;
   --info-soft: #192d26;
   --blocked: #c4ab91;
@@ -3567,6 +3576,39 @@ select {
 .chip.warn {
   background: var(--warn-soft);
   color: var(--warn);
+}
+
+.chip.is-shrink {
+  margin-top: 0;
+  gap: 3px;
+  padding-right: 4px;
+  background: var(--shrink-bg);
+  color: var(--shrink-fg);
+  border-color: color-mix(in srgb, var(--shrink-fg) 22%, transparent);
+}
+
+.chip.is-shrink .info-tip-button {
+  width: 18px;
+  height: 18px;
+  color: inherit;
+}
+
+.chip.is-shrink .info-tip-button:hover {
+  color: inherit;
+  background: color-mix(in srgb, var(--shrink-fg) 14%, transparent);
+}
+
+.price-rail .chip.is-shrink .info-tip-bubble {
+  left: auto;
+  right: 0;
+  transform: none;
+  text-align: left;
+}
+
+.row-shop .chip.is-shrink .info-tip-bubble {
+  left: 0;
+  transform: none;
+  text-align: left;
 }
 
 @keyframes roo-route-start {

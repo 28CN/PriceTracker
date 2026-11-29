@@ -70,11 +70,36 @@ export async function GET(request: Request, { params }: RouteContext) {
   if (productError) return NextResponse.json({ error: 'Could not load product.' }, { status: 500 });
   if (!product) return NextResponse.json({ error: 'Product not found.' }, { status: 404 });
 
-  const { data: links, error: linksError } = await db
-    .from('tracked_links')
-    .select('id, retailer, url, stock_status')
-    .eq('product_id', id)
-    .order('created_at', { ascending: true });
+  type LinkRow = {
+    id: string;
+    retailer: string | null;
+    url: string | null;
+    stock_status: string | null;
+    pack_size?: string | null;
+    previous_pack_size?: string | null;
+    pack_size_changed_at?: string | null;
+  };
+  let links: LinkRow[] | null = null;
+  let linksError: { message: string } | null = null;
+  {
+    const res = await db
+      .from('tracked_links')
+      .select('id, retailer, url, stock_status, pack_size, previous_pack_size, pack_size_changed_at')
+      .eq('product_id', id)
+      .order('created_at', { ascending: true });
+    if (res.error && /does not exist|42703/.test(res.error.message)) {
+      const fallback = await db
+        .from('tracked_links')
+        .select('id, retailer, url, stock_status')
+        .eq('product_id', id)
+        .order('created_at', { ascending: true });
+      links = (fallback.data ?? null) as LinkRow[] | null;
+      linksError = fallback.error;
+    } else {
+      links = (res.data ?? null) as LinkRow[] | null;
+      linksError = res.error;
+    }
+  }
   if (linksError) return NextResponse.json({ error: 'Could not load links.' }, { status: 500 });
 
   const linkIds = (links ?? []).map((l: { id: string }) => l.id as string);
@@ -188,7 +213,7 @@ export async function GET(request: Request, { params }: RouteContext) {
     range: { days, from: chartFrom, to: toIso },
     lowest: lowestAll.filter(inChart),
     leadingLinkId,
-    links: (links ?? []).map((l: { id: string; retailer: string | null; url: string | null; stock_status: string | null }) => {
+    links: (links ?? []).map((l) => {
       const s = statsByLink.get(l.id);
       const promo = resolveCycle(l.retailer ?? '', cycleRows);
       const { periods, coverage } = buildPromoPeriods(rawByLink.get(l.id) ?? [], promo, chartFrom, toIso);
@@ -214,6 +239,9 @@ export async function GET(request: Request, { params }: RouteContext) {
         retailer: l.retailer ?? '',
         url: l.url ?? '',
         stockStatus: l.stock_status ?? 'unknown',
+        packSize: l.pack_size ?? null,
+        previousPackSize: l.previous_pack_size ?? null,
+        packSizeChangedAt: l.pack_size_changed_at ?? null,
         points: (seriesByLink.get(l.id) ?? []).filter(inChart),
         stats,
         promo,
