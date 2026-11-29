@@ -32,7 +32,16 @@ describe('priceFromTitle', () => {
     ['Insta360 Luna Ultra Bundle $1248 + Delivery @ JB Hi-Fi', '$1248'],
     ['Chemist Warehouse: 50% Cashback (Capped at $9 per Member)', null],
     ['Up to 40% off Selected LEGO Sets + $8 Delivery @ Target', null],
-    ['FiiO KA13 DAC US$51.13 (A$77.52) Delivered @ FiiO', '$77.52']
+    ['FiiO KA13 DAC US$51.13 (A$77.52) Delivered @ FiiO', '$77.52'],
+    ['1,000 Bonus Flybuys Points $25 and $40 TCN Party, $50 TCN Kids ... @ Coles', null],
+    ['Earn 20x Bonus Flybuys Points on Apple Gift Cards ...', null],
+    ['TCN Gift Cards $25 and $50 @ Coles', null],
+    ['Apple Gift Cards $50, $100 @ Woolworths', null],
+    [
+      'Breville Bambino BES450 Coffee Machine $399 Shipped (+ Bonus 5000 EDR Points) @ Breville via Woolworths Everyday Market',
+      '$399'
+    ],
+    ['DeLonghi Eletta Explore ... + 10000 EDR Points $999 Del @ DeLonghi Woolworths', '$999']
   ])('%s', (title, expected) => {
     expect(priceFromTitle(title)).toBe(expected);
   });
@@ -116,6 +125,8 @@ describe('savingFromTitle', () => {
     ['½ Price: Suntory Boss Iced Coffee $7.35 @ Woolworths', '$7.35', { was: null, percent: 50 }],
     ['PlayStation 5 Disc Console $999 + Delivery', '$999', null],
     ['Up to 40% off Selected LEGO Sets', null, null],
+    ['1,000 Bonus Flybuys Points $25 and $40 TCN Party, $50 TCN Kids ... @ Coles', null, null],
+    ['Earn 20x Bonus Flybuys Points on Apple Gift Cards ...', null, null],
     ['Odd title $20 (Was $15)', '$20', null]
   ])('%s', (title, price, expected) => {
     expect(savingFromTitle(title, price)).toEqual(expected);
