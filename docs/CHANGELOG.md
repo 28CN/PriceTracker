@@ -3,6 +3,7 @@
 One line per change, newest first: date, who, what (PR or commit).
 Who is `owner`, `agy` (Antigravity), or `agent`. Details live in the commit/PR.
 
+- 2026-11-29 · agent+agy · Shop links to internal or local addresses are refused, and the crawler checks every address (and where it ends up) is public before opening or saving it.
 - 2026-11-29 · agent · Shop links and product images must be web addresses in the database too (blocks javascript: links written through the API).
 - 2026-11-29 · agent · Dependency security updates: Next.js 15.5.29, MapLibre 6, Vitest 4; npm audit clean.
 - 2026-11-29 · agent · Add from shops: Bunnings product links now work; strip trailing shop names and asterisks from shared titles.
