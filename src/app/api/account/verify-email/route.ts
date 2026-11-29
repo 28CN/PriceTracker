@@ -60,8 +60,9 @@ export async function POST(request: NextRequest) {
       .is('consumed_at', null)
   ]);
   if (accountError || tokenError) {
+    console.error('[account/verify-email]', accountError?.message || tokenError?.message);
     return NextResponse.json(
-      { error: accountError?.message || tokenError?.message },
+      { error: 'Something went wrong. Try again.' },
       { status: 500 }
     );
   }
