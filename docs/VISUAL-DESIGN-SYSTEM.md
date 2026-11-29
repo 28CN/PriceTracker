@@ -1,7 +1,7 @@
 # PriceTracker visual design system
 
 Status: active source of truth  
-Last updated: 2026-10-15
+Last updated: 2026-11-29
 
 ## 1. Product character
 
@@ -157,9 +157,82 @@ simple hover, focus and press feedback.
 
 ## 10. Theme and accessibility
 
-The theme control cycles light/dark and persists the explicit choice. When no
-choice exists, follow the operating system. Set `color-scheme` to keep native
-controls consistent.
+The theme control in the top bar opens a popover menu (`role="menu"` with
+`role="menuitemradio"` options) that persists the chosen theme under
+`pricetracker.theme`. When no choice exists, follow the operating system
+(`Auto`). Set `color-scheme` and `<meta name="color-scheme">` to keep native
+controls consistent, and sync `<meta name="theme-color">` to `--canvas` while
+an opt-in palette is active.
+
+### Opt-in themes
+
+**Approved defaults rule:** `Auto` (`system`), `Light` (`light`), and `Dark`
+(`dark`) are the approved default looks and must remain pixel-identical. New
+opt-in themes only activate when `html[data-palette='<id>']` is present and
+never alter the default themes.
+
+**Base + palette mechanism:**
+
+- `src/lib/theme.ts` defines `THEMES` (`system`, `light`, `dark`, `explore`,
+  `reef`, `pop`) plus `parseTheme`, `baseOf`, and `paletteOf`.
+- Selecting an opt-in theme sets `data-theme` to its base mode (`light` or
+  `dark`) and sets `data-palette` to the palette ID. Selecting `Auto`, `Light`,
+  or `Dark` removes `data-palette`.
+- The inline script in `src/app/layout.tsx` applies the same attributes before
+  first paint so saved palettes do not flash.
+- All palette tokens and CSS-only layout overrides live in the `Opt-in themes`
+  section at the end of `src/app/globals.css`, using
+  `html[data-palette='<id>'][data-theme]` selectors so they cleanly override
+  base mode rules without modifying them.
+- All foreground/background pairs are checked against WCAG AA (>= 4.5:1 for
+  normal text) in `src/lib/theme.test.ts` via `PALETTE_CONTRAST`.
+
+**Palette tokens:**
+
+| Token | Explore (`light`) | Reef (`dark`) | Pop (`light`) |
+| --- | --- | --- | --- |
+| `--canvas` | `#f4ead8` | `#07131f` | `#fffdf5` |
+| `--surface-2` (`--surface-strong`) | `#fffaf0` | `#0e2233` | `#ffffff` |
+| `--bg-accent` | `#eadbc3` | `#13304a` | `#f4f0de` |
+| `--text` | `#2a2118` | `#e6f3f7` | `#111111` |
+| `--muted` | `#5c4d3c` | `#93b6c7` | `#4d4d4d` |
+| `--brand` | `#a84420` | `#3fd5c8` | `#1f4fff` (`--pop-yellow`: `#ffd400` on primary buttons) |
+| `--brand-soft` | `#f8e4da` | `#0e323d` | `#fff2a6` |
+| `--accent` | `#2f6b55` | `#ff7a66` | `#c4006b` |
+| `--accent-soft` | `#e2efe9` | `#3a1d22` | `#fde6f2` |
+| `--success` / `--success-soft` | `#236048` / `#e2f0e9` | `#5ce0b6` / `#0e322a` | `#0d6b3d` / `#e0f7eb` |
+| `--danger` / `--danger-soft` | `#a42d22` / `#fae5e2` | `#ff7a66` / `#3a1d22` | `#b81d18` / `#ffe6e5` |
+| `--warn` / `--warn-soft` | `#7c4f0a` / `#f8ebd2` | `#f0c56c` / `#302714` | `#7d4d00` / `#fff2cc` |
+| `--info` / `--info-soft` | `#23556d` / `#e2eef4` | `#76ccf0` / `#0f2c3d` | `#14499e` / `#e5efff` |
+| `--blocked` / `--blocked-soft` | `#5e466b` / `#eee6f2` | `#c4a9e8` / `#261e38` | `#5d348a` / `#f1e6ff` |
+| `--stock` / `--stock-soft` | `#665419` / `#f3ebd2` | `#e6cc78` / `#2d2815` | `#695200` / `#f7f0cc` |
+| `--radius-lg` / `--radius-md` / `--radius-sm` | `24px` / `16px` / `10px` | `14px` / `10px` / `6px` | `6px` / `4px` / `4px` |
+
+**Layout and decorative differences (CSS only, DOM order preserved):**
+
+- **Explore ("outback field guide"):** Roomier padding, larger rounded corners,
+  subtle topographic contour tile (`public/themes/explore/contours.svg`), taller
+  desktop guest hero with an outback horizon strip
+  (`public/themes/explore/horizon.svg`), eucalyptus-accented field-guide
+  overview with larger summary figures, and a dashed ticket-stub divider before
+  product prices.
+- **Reef ("night dive"):** Denser product cards, tighter radii, faint aqua glow
+  on hover and selected cards, subtle top light rays
+  (`public/themes/reef/rays.svg`) and slowly drifting bubbles
+  (`public/themes/reef/bubbles.svg`, static under `prefers-reduced-motion`). On
+  desktop (`>= 1100px`), the dashboard aside moves to the left column and
+  product cards display in a 2-column grid.
+- **Pop ("bold poster"):** Crisp 2px `#111111` borders, hard offset shadows
+  (`4px 4px 0 #111111`, shifting `translate(-2px, -2px)` on hover when motion is
+  enabled), electric yellow `#ffd400` primary buttons with `#111111` text,
+  cobalt links and hot-pink accents, halftone dot tile
+  (`public/themes/pop/dots.svg`), heavier `800` weight headings and larger
+  prices, uppercase section headings with yellow highlighter underlines, thick
+  borders on Deals and Compare tables, and a 2px top border on the mobile bottom
+  nav.
+- **Mobile (`<= 520px`):** Keeps layout lean with no horizontal scroll, hiding
+  heavy decorative strips/rays/bubbles while retaining subtle tiles and theme
+  colours, radii, and borders.
 
 All interactive elements need keyboard focus, at least a 40 px target where space
 allows, and visible hover/focus/disabled states. Decorative images use empty alt
