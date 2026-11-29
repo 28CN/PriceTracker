@@ -337,7 +337,7 @@ export default function EatMap({ center, here, points }: EatMapProps) {
     };
 
     const observer = new MutationObserver(syncStyle);
-    observer.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+    observer.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'data-palette'] });
 
     const media = window.matchMedia('(prefers-color-scheme: dark)');
     media.addEventListener('change', syncStyle);

@@ -1,7 +1,7 @@
 # PriceTracker visual design system
 
 Status: active source of truth  
-Last updated: 2026-10-15
+Last updated: 2026-11-29
 
 ## 1. Product character
 
@@ -157,9 +157,110 @@ simple hover, focus and press feedback.
 
 ## 10. Theme and accessibility
 
-The theme control cycles light/dark and persists the explicit choice. When no
-choice exists, follow the operating system. Set `color-scheme` to keep native
-controls consistent.
+The theme control in the top bar opens a popover menu (`role="menu"` with
+`role="menuitemradio"` options) that persists the chosen theme under
+`pricetracker.theme`. When no choice exists, follow the operating system
+(`Auto`). Set `color-scheme` and `<meta name="color-scheme">` to keep native
+controls consistent, and sync `<meta name="theme-color">` to `--canvas` while
+an opt-in palette is active.
+
+### Opt-in themes
+
+**Approved defaults rule:** `Auto` (`system`), `Light` (`light`), and `Dark`
+(`dark`) are the approved default looks and must remain pixel-identical. New
+opt-in themes only activate when `html[data-palette='<id>']` is present and
+never alter the default themes.
+
+**Base + palette mechanism:**
+
+- `src/lib/theme.ts` defines `THEMES` (`system`, `light`, `dark`, `explore`,
+  `reef`, `pop`, `dusk`) plus `parseTheme`, `baseOf`, and `paletteOf`.
+- Selecting an opt-in theme sets `data-theme` to its base mode (`light` or
+  `dark`) and sets `data-palette` to the palette ID. Selecting `Auto`, `Light`,
+  or `Dark` removes `data-palette`.
+- The inline script in `src/app/layout.tsx` applies the same attributes before
+  first paint so saved palettes do not flash.
+- All palette tokens and CSS-only layout overrides live in the `Opt-in themes`
+  section at the end of `src/app/globals.css`, using
+  `html[data-palette='<id>'][data-theme]` selectors so they cleanly override
+  base mode rules without modifying them.
+- All foreground/background pairs are checked against WCAG AA (>= 4.5:1 for
+  normal text) in `src/lib/theme.test.ts` via `PALETTE_CONTRAST`.
+
+**Banner usage rule:**
+
+- Opt-in theme banners (`public/themes/{explore,reef,dusk}/banner.webp`) are
+  AI-generated, self-hosted `1280×720` WebP illustrations.
+- Banners are loaded purely via CSS `background-image` inside
+  `@media (min-width: 960px)` on `.guest-hero` and `.dashboard-overview::before`
+  (a `138–144px` band across the top of the overview section), so viewports
+  under `960px` never download them.
+- Each banner uses `background-position: center bottom`, `background-size: cover`,
+  and a top-left `var(--surface-2)`-to-transparent `linear-gradient` overlay so
+  headings keep WCAG AA contrast. `Pop` uses no banner and keeps its halftone
+  dots.
+
+**Palette tokens:**
+
+| Token | Explore (`light`) | Reef (`dark`) | Pop (`light`) | Dusk (`dark`) |
+| --- | --- | --- | --- | --- |
+| `--canvas` | `#f4ead8` | `#07131f` | `#fffdf5` | `#1a1226` |
+| `--surface-2` (`--surface-strong`) | `#fffaf0` | `#0e2233` | `#ffffff` | `#241a33` |
+| `--bg-accent` (`--surface-3`) | `#eadbc3` | `#13304a` | `#f4f0de` | `#2e2242` |
+| `--text` | `#2a2118` | `#e6f3f7` | `#111111` | `#f6eefc` |
+| `--muted` | `#5c4d3c` | `#93b6c7` | `#4d4d4d` | `#c3b3d6` |
+| `--brand` | `#a84420` | `#3fd5c8` | `#1f4fff` (`--pop-yellow`: `#ffd400` on primary buttons) | `#f2a65a` (`#1a1226` text on primary buttons) |
+| `--brand-soft` | `#f8e4da` | `#0e323d` | `#fff2a6` | `#3b2530` |
+| `--accent` | `#2f6b55` | `#ff7a66` | `#c4006b` | `#b79cff` |
+| `--accent-soft` | `#e2efe9` | `#3a1d22` | `#fde6f2` | `#2d2148` |
+| `--success` / `--success-soft` | `#236048` / `#e2f0e9` | `#5ce0b6` / `#0e322a` | `#0d6b3d` / `#e0f7eb` | `#7fe0b0` / `#193530` |
+| `--danger` / `--danger-soft` | `#a42d22` / `#fae5e2` | `#ff7a66` / `#3a1d22` | `#b81d18` / `#ffe6e5` | `#ff8a8a` / `#3f1f2b` |
+| `--warn` / `--warn-soft` | `#7c4f0a` / `#f8ebd2` | `#f0c56c` / `#302714` | `#7d4d00` / `#fff2cc` | `#f5c77a` / `#382a1e` |
+| `--info` / `--info-soft` | `#23556d` / `#e2eef4` | `#76ccf0` / `#0f2c3d` | `#14499e` / `#e5efff` | `#8cc8ff` / `#1c2c46` |
+| `--blocked` / `--blocked-soft` | `#5e466b` / `#eee6f2` | `#c4a9e8` / `#261e38` | `#5d348a` / `#f1e6ff` | `#d4b3ff` / `#302147` |
+| `--stock` / `--stock-soft` | `#665419` / `#f3ebd2` | `#e6cc78` / `#2d2815` | `#695200` / `#f7f0cc` | `#ebd384` / `#332b1c` |
+| `--radius-lg` / `--radius-md` / `--radius-sm` | `24px` / `16px` / `10px` | `14px` / `10px` / `6px` | `6px` / `4px` / `4px` | `20px` / `14px` / `10px` |
+
+**Layout and decorative differences (CSS only, DOM order preserved):**
+
+- **Explore ("outback field guide"):** Roomier padding, larger rounded corners,
+  subtle topographic contour tile (`public/themes/explore/contours.svg`),
+  eucalyptus-accented field-guide overview with larger summary figures, and a
+  dashed ticket-stub divider before product prices. On desktop (`>= 960px`),
+  uses `public/themes/explore/banner.webp` on the guest hero (with wider copy
+  column) and dashboard overview band, turns `HomeShortcuts` into a single
+  horizontal bordered strip of field-guide tabs, and places the `This week`
+  panel full-width above the product list via CSS grid areas.
+- **Reef ("night dive"):** Tighter radii, subtle top light rays
+  (`public/themes/reef/rays.svg`), slowly drifting bubbles
+  (`public/themes/reef/bubbles.svg`, static under `prefers-reduced-motion`),
+  and subtle aqua inner glow on hovered deal cards. On desktop (`>= 960px`),
+  uses `public/themes/reef/banner.webp` on the guest hero and dashboard overview
+  band with denser card spacing; at `>= 1100px`, moves the dashboard aside to
+  the left column, renders product cards in a 2-column grid, and turns
+  `HomeShortcuts` into a compact 4-up icon row (descriptions visually hidden for
+  screen readers); at `>= 1280px`, expands the Deals grid to 4 columns.
+- **Pop ("bold poster"):** Crisp 2px `#111111` borders, hard offset shadows
+  (`4px 4px 0 #111111`, shifting `translate(-2px, -2px)` on hover when motion is
+  enabled), electric yellow `#ffd400` primary buttons with `#111111` text,
+  halftone dot tile (`public/themes/pop/dots.svg`, no banner), `HomeShortcuts`
+  with coloured block backgrounds (yellow, pink-soft, cobalt-soft, white) that
+  become 2×2 poster tiles on desktop (`>= 960px`), giant weight-900 overview
+  numbers on desktop, ink (`var(--text)`) deal titles with cobalt underline only
+  on hover/focus, uppercase section headings with yellow highlighter underlines,
+  thick borders on Deals and Compare tables, and a 2px top border on the mobile
+  bottom nav.
+- **Dusk ("Perth sunset over the ocean"):** Deep plum canvas (`#1a1226`),
+  peach-gold brand (`#f2a65a`) with dark button ink (`#1a1226`), soft violet
+  secondary accent (`#b79cff`), warm glow hover shadows, and brand-coloured
+  overview figures. On desktop (`>= 960px`), uses
+  `public/themes/dusk/banner.webp` on the guest hero and dashboard overview
+  band, glassy cards (`color-mix` surface transparency + `backdrop-filter: blur(10px)`
+  with `@supports not` solid fallback), and the standard 3-column Deals grid.
+- **Mobile (`< 960px`):** Keeps every palette lean with no horizontal scroll at
+  390px—retaining theme colours, radii, borders, shadows, and subtle tiles while
+  omitting desktop banners and layout shifts (and hiding heavy ambient layers
+  below `520px`).
 
 All interactive elements need keyboard focus, at least a 40 px target where space
 allows, and visible hover/focus/disabled states. Decorative images use empty alt

@@ -3,6 +3,7 @@
 One line per change, newest first: date, who, what (PR or commit).
 Who is `owner`, `agy` (Antigravity), or `agent`. Details live in the commit/PR.
 
+- 2026-11-29 · agent+agy · Theme picker: Explore, Reef, Pop and Dusk themes (opt-in; Light, Dark and Auto unchanged), desktop banners and per-theme layouts.
 - 2026-11-29 · agent · Picked for you: rule-based catalogue picks (`src/lib/picks.ts`), optional Vercel AI Gateway reranking behind `AI_PICKS_ENABLED`, `GET /api/catalogue/picks`, and `PicksForYou` cards on `/add` and non-empty home pages.
 - 2026-11-29 · agent+agy · Partner link: a private, read-only link to your list (Account → Partner link), without making the list public; one live link, turn off any time. New `share_links` table, token stored only as a hash (migration 202611290004).
 - 2026-11-29 · agent+agy · "Smaller pack" flag: the crawler notes each item's pack size and flags it when the size shrinks at the same shop (chip on the card and offer row, section in Price watch). New `tracked_links` pack-size columns (migration 202611290003).
