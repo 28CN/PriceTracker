@@ -10,7 +10,14 @@ export function createBrowserSupabaseClient() {
   browserClient ??= createBrowserClient(
     getSupabaseUrl(),
     getSupabasePublishableKey(),
-    { cookies: { encode: 'tokens-only' } }
+    {
+      cookies: { encode: 'tokens-only' },
+      cookieOptions: {
+        secure: typeof window !== 'undefined' && window.location.protocol === 'https:',
+        sameSite: 'lax',
+        path: '/'
+      }
+    }
   );
   return browserClient;
 }

@@ -68,11 +68,17 @@ describe('safeNextPath', () => {
     expect(safeNextPath('/add?url=https%3A%2F%2Fwww.coles.com.au%2Fproduct%2Fx')).toBe(
       '/add?url=https%3A%2F%2Fwww.coles.com.au%2Fproduct%2Fx'
     );
+    expect(safeNextPath('/deals?tab=eat')).toBe('/deals?tab=eat');
+    expect(safeNextPath('/%09/evil.com')).toBe('/%09/evil.com');
   });
 
-  test('refuses other sites', () => {
+  test('refuses other sites, control characters and backslashes', () => {
+    expect(safeNextPath('/\t/evil.com')).toBe('/');
+    expect(safeNextPath('//evil.com')).toBe('/');
     expect(safeNextPath('//evil.example')).toBe('/');
+    expect(safeNextPath('/\\evil.com')).toBe('/');
     expect(safeNextPath('/\\evil.example')).toBe('/');
+    expect(safeNextPath('https://evil.com')).toBe('/');
     expect(safeNextPath('https://evil.example')).toBe('/');
     expect(safeNextPath(undefined)).toBe('/');
   });

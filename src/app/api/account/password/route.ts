@@ -4,6 +4,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { assertSameOrigin, consumeAuthRateLimit } from '@/lib/auth';
 import { getWritableApiAuth } from '@/lib/demoGuard';
 import { resolveUserAuthEmail, validatePasswordChange } from '@/lib/passwordChange';
+import { isPwnedPassword, PWNED_PASSWORD_MESSAGE } from '@/lib/pwned';
 import { createAdminSupabaseClient } from '@/lib/supabase/admin';
 import { getSupabasePublishableKey, getSupabaseUrl } from '@/lib/supabase/config';
 
@@ -24,6 +25,9 @@ export async function POST(request: NextRequest) {
   const validationError = validatePasswordChange({ currentPassword, newPassword });
   if (validationError) {
     return NextResponse.json({ error: validationError }, { status: 400 });
+  }
+  if (await isPwnedPassword(newPassword)) {
+    return NextResponse.json({ error: PWNED_PASSWORD_MESSAGE }, { status: 400 });
   }
 
   const allowed = await consumeAuthRateLimit(
@@ -98,6 +102,18 @@ export async function POST(request: NextRequest) {
       last_password_change_at: new Date().toISOString()
     })
     .eq('user_id', auth.userId);
+
+  try {
+    const { error: signOutError } = await auth.supabase.auth.signOut({ scope: 'others' });
+    if (signOutError) {
+      console.warn('[account/password] could not sign out other sessions:', signOutError.message);
+    }
+  } catch (err) {
+    console.warn(
+      '[account/password] could not sign out other sessions:',
+      err instanceof Error ? err.message : err
+    );
+  }
 
   return NextResponse.json(
     { ok: true },
