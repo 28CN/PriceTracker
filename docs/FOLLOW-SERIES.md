@@ -18,6 +18,8 @@ Follow a series or keyword (for example `Hot Wheels Premium`, `Car Culture`, `Ma
 - Supercheap Auto
 - Coles (searched last, paced between 6–12 seconds per request, and stopped for the rest of the run if an anti-bot challenge is returned)
 
+Bunnings blocks GitHub's servers, so the daily check skips it; Bunnings prices still come from the price crawler run on the PC.
+
 ## Schedule
 
 `.github/workflows/find-series.yml` runs once a day at **21:17 UTC** (07:17 Sydney AEST / 08:17 AEDT) and can also be started manually with `workflow_dispatch`.

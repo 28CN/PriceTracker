@@ -59,19 +59,24 @@ function createServiceClient() {
 async function searchOneShop(shopKey, label) {
   const retailer = SHOP_DISPLAY_NAMES[shopKey] || shopKey;
   if (isShopChallenged(shopKey)) {
-    return { shopKey, retailer, items: [], skipped: true, error: null };
+    return { shopKey, retailer, items: [], skipped: true, challenged: true, error: null };
   }
   try {
     const raw = await searchShop(shopKey, label, { retryColesOnChallenge: false });
     const items = (raw || []).map((item) => ({ ...item, retailer }));
-    return { shopKey, retailer, items, skipped: false, error: null };
+    return { shopKey, retailer, items, skipped: false, challenged: false, error: null };
   } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+    if (isShopChallenged(shopKey)) {
+      return { shopKey, retailer, items: [], skipped: true, challenged: true, error: message };
+    }
     return {
       shopKey,
       retailer,
       items: [],
       skipped: false,
-      error: error instanceof Error ? error.message : String(error)
+      challenged: false,
+      error: message
     };
   }
 }
@@ -158,6 +163,22 @@ async function main() {
   );
   let totalRawResults = 0;
 
+  const recordShopFailure = (res, label) => {
+    if (res.challenged) {
+      if (!shopStats[res.shopKey].challenged) {
+        shopStats[res.shopKey].challenged = true;
+        const statusMatch = res.error?.match(/HTTP \d+/);
+        const detail = statusMatch ? ` (${statusMatch[0]})` : '';
+        console.warn(`  [${res.shopKey}] blocked by the shop${detail}; skipped for this run.`);
+      }
+      return;
+    }
+    if (res.error) {
+      shopStats[res.shopKey].errors += 1;
+      console.warn(`  [${res.shopKey}] "${label}": ${res.error}`);
+    }
+  };
+
   // Phase 1: fast shops (concurrent across shops; build.mjs enforces per-shop serial pacing).
   for (const target of targets) {
     const results = await Promise.all(FAST_SHOPS.map((shopKey) => searchOneShop(shopKey, target.label)));
@@ -165,11 +186,7 @@ async function main() {
     for (const res of results) {
       totalRawResults += res.items.length;
       shopStats[res.shopKey].results += res.items.length;
-      if (res.error) {
-        shopStats[res.shopKey].errors += 1;
-        if (isShopChallenged(res.shopKey)) shopStats[res.shopKey].challenged = true;
-        console.warn(`  [${res.shopKey}] "${target.label}": ${res.error}`);
-      }
+      recordShopFailure(res, target.label);
       bucket.push(...res.items);
     }
   }
@@ -184,11 +201,7 @@ async function main() {
       const res = await searchOneShop(shopKey, target.label);
       totalRawResults += res.items.length;
       shopStats[shopKey].results += res.items.length;
-      if (res.error) {
-        shopStats[shopKey].errors += 1;
-        if (isShopChallenged(shopKey)) shopStats[shopKey].challenged = true;
-        console.warn(`  [${shopKey}] "${target.label}": ${res.error}`);
-      }
+      recordShopFailure(res, target.label);
       candidatesByKey.get(target.key).push(...res.items);
     }
   }
@@ -356,7 +369,7 @@ async function main() {
   console.log('\nShop breakdown:');
   for (const shopKey of ALL_SHOPS) {
     const stat = shopStats[shopKey];
-    const note = stat.challenged ? ' (challenged, stopped)' : stat.errors > 0 ? ` (errors=${stat.errors})` : '';
+    const note = stat.challenged ? ' (blocked, skipped)' : stat.errors > 0 ? ` (errors=${stat.errors})` : '';
     console.log(`  ${(SHOP_DISPLAY_NAMES[shopKey] || shopKey).padEnd(16)} results=${stat.results}${note}`);
   }
 
