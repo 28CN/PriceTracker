@@ -45,7 +45,7 @@ function syncThemeColorMeta(root: HTMLElement, palette: PaletteId | null) {
   }
 }
 
-function applyTheme(id: ThemeId) {
+function applyTheme(id: ThemeId, persist = true) {
   const root = document.documentElement;
   const base = baseOf(id);
   const palette = paletteOf(id);
@@ -75,10 +75,12 @@ function applyTheme(id: ThemeId) {
 
   syncThemeColorMeta(root, palette);
 
-  try {
-    window.localStorage.setItem(THEME_STORAGE_KEY, id);
-  } catch {
-    // Ignore storage restrictions.
+  if (persist) {
+    try {
+      window.localStorage.setItem(THEME_STORAGE_KEY, id);
+    } catch {
+      // Ignore storage restrictions.
+    }
   }
 }
 
@@ -90,30 +92,92 @@ function readSavedTheme(): ThemeId {
   }
 }
 
-export default function ThemeToggle() {
+function readAppliedTheme(): ThemeId {
+  const root = document.documentElement;
+  return parseTheme(root.dataset.palette ?? root.dataset.theme ?? null);
+}
+
+function readInitialTheme(): ThemeId {
+  const root = document.documentElement;
+  if (root.dataset.palette || root.dataset.theme) {
+    return readAppliedTheme();
+  }
+  return readSavedTheme();
+}
+
+function saveThemeToAccount(id: ThemeId) {
+  void fetch('/api/preferences/theme', {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ theme: id }),
+    keepalive: true
+  }).catch(() => {
+    // Ignore sync failures; localStorage already holds the choice.
+  });
+}
+
+export default function ThemeToggle({ accountSync = false }: { accountSync?: boolean }) {
   const [theme, setTheme] = useState<ThemeId>('system');
   const [open, setOpen] = useState(false);
   const [focusedIndex, setFocusedIndex] = useState(0);
   const wrapRef = useRef<HTMLDivElement>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
   const itemRefs = useRef<Array<HTMLButtonElement | null>>([]);
+  const userChoseRef = useRef(false);
+  const syncedRef = useRef(false);
   const menuId = useId();
   const headingId = useId();
 
   useEffect(() => {
-    const initial = readSavedTheme();
+    const initial = readInitialTheme();
     setTheme(initial);
-    applyTheme(initial);
+    applyTheme(initial, false);
 
     const media = window.matchMedia('(prefers-color-scheme: dark)');
     const syncSystem = () => {
-      if (readSavedTheme() === 'system') {
-        applyTheme('system');
+      if (readAppliedTheme() === 'system') {
+        applyTheme('system', false);
       }
     };
     media.addEventListener('change', syncSystem);
     return () => media.removeEventListener('change', syncSystem);
   }, []);
+
+  useEffect(() => {
+    if (!accountSync || syncedRef.current) return;
+    let cancelled = false;
+
+    void (async () => {
+      try {
+        const response = await fetch('/api/preferences/theme');
+        if (cancelled || !response.ok) return;
+        const data = (await response.json().catch(() => null)) as { theme?: unknown } | null;
+        if (cancelled || userChoseRef.current) return;
+        syncedRef.current = true;
+
+        const raw = data?.theme;
+        const serverTheme =
+          typeof raw === 'string' && THEMES.some((option) => option.id === raw)
+            ? (raw as ThemeId)
+            : null;
+
+        const applied = readAppliedTheme();
+        if (serverTheme) {
+          if (serverTheme !== applied) {
+            setTheme(serverTheme);
+            applyTheme(serverTheme, true);
+          }
+        }
+        // No saved account theme: keep what this browser shows; the next pick saves it to the account.
+      } catch {
+        // Ignore network failures.
+      }
+    })();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [accountSync]);
 
   const closeMenu = useCallback((returnFocus: boolean) => {
     setOpen(false);
@@ -166,8 +230,12 @@ export default function ThemeToggle() {
   }
 
   function chooseTheme(id: ThemeId) {
+    userChoseRef.current = true;
     setTheme(id);
-    applyTheme(id);
+    applyTheme(id, true);
+    if (accountSync) {
+      saveThemeToAccount(id);
+    }
     closeMenu(true);
   }
 
