@@ -213,6 +213,11 @@ export function isShopChallenged(shopKey) {
   return challengedShops.has(shopKey);
 }
 
+export function isBlockedStatusError(error) {
+  if (!(error instanceof Error)) return false;
+  return /^HTTP (?:403|429|503)\b/.test(error.message);
+}
+
 export async function searchShop(shopKey, query, options = {}) {
   const retryColesOnChallenge = options.retryColesOnChallenge !== false;
   if (challengedShops.has(shopKey)) {
@@ -267,7 +272,17 @@ export async function searchShop(shopKey, query, options = {}) {
     if (shopKey === 'bunnings') {
       return scheduleForShop('bunnings', async () => {
         if (challengedShops.has(shopKey)) throw new Error('Skipped after anti-bot challenge');
-        const html = await fetchText(`https://www.bunnings.com.au/search/products?q=${q}`);
+        let html;
+        try {
+          html = await fetchText(`https://www.bunnings.com.au/search/products?q=${q}`);
+        } catch (error) {
+          if (isBlockedStatusError(error)) {
+            challengedShops.add('bunnings');
+            const status = error.message.match(/^HTTP (\d+)/)?.[1] || '403';
+            throw new Error(`Bunnings blocked the search (HTTP ${status})`);
+          }
+          throw error;
+        }
         if (looksLikeBotChallenge(html)) {
           challengedShops.add('bunnings');
           throw new Error('Bunnings returned anti-bot challenge page');

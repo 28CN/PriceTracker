@@ -3,6 +3,7 @@
 One line per change, newest first: date, who, what (PR or commit).
 Who is `owner`, `agy` (Antigravity), or `agent`. Details live in the commit/PR.
 
+- 2026-12-04 · agent+agy · Follow-series daily check: when Bunnings blocks GitHub (HTTP 403), skip it for the rest of the run and log it once as blocked instead of an error per search.
 - 2026-12-04 · agent+agy · Theme follows your account: the chosen theme is saved in `user_preferences` and applied before paint on every device; this browser's saved theme stays as the fallback (signed out, demo, or nothing saved yet).
 - 2026-11-29 · agent+agy · Kmart prices are back: priced from Kmart's public Constructor.io search API instead of the bot-walled site, and stop skipping Kmart SKU links in CI.
 - 2026-11-29 · agent+agy · Theme picker: Explore, Reef, Pop and Dusk themes (opt-in; Light, Dark and Auto unchanged), desktop banners and per-theme layouts.
