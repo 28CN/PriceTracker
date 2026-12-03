@@ -1,14 +1,25 @@
-import { ChevronDown, Clock, PackageCheck, PackageMinus, Tag, TrendingDown, TrendingUp, TriangleAlert } from 'lucide-react';
+import {
+  CalendarDays,
+  ChevronDown,
+  Clock,
+  PackageCheck,
+  PackageMinus,
+  Tag,
+  TrendingDown,
+  TrendingUp,
+  TriangleAlert
+} from 'lucide-react';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 
+import InfoTip from '@/components/InfoTip';
 import ProductVisual from '@/components/ProductVisual';
 import RetailerLogo from '@/components/RetailerLogo';
 import { formatMoney } from '@/lib/format';
 import { formatSmallerPackTip } from '@/lib/packSize';
 import { productThumb } from '@/lib/productImage';
 import type { ProductView } from '@/lib/types';
-import type { SaleCycle, WatchItem } from '@/lib/watch';
+import type { PricePosition, SaleCycle, WatchItem } from '@/lib/watch';
 import type { WatchView } from '@/lib/watchData';
 
 const perthShortDateFormatter = new Intl.DateTimeFormat('en-AU', {
@@ -36,7 +47,13 @@ function formatMovePct(pct: number): string {
   return pct < 0 ? `−${amount}%` : `+${amount}%`;
 }
 
-function CycleMeta({ cycle }: { cycle: SaleCycle }) {
+function CycleMeta({
+  cycle,
+  datePrefix = 'next ~'
+}: {
+  cycle: Pick<SaleCycle, 'everyDays' | 'next' | 'depth'>;
+  datePrefix?: string;
+}) {
   const depth = cycle.depth >= 0.45 ? 'half price' : `−${Math.round(cycle.depth * 100)}%`;
   const cadence =
     cycle.everyDays < 14
@@ -52,11 +69,27 @@ function CycleMeta({ cycle }: { cycle: SaleCycle }) {
       Usually {depth} every {cadence}
       {nextLabel ? (
         <>
-          {' · next ~'}
+          {` · ${datePrefix}`}
           <time dateTime={cycle.next}>{nextLabel}</time>
         </>
       ) : null}
     </>
+  );
+}
+
+const POSITION_META: Record<PricePosition['level'], { label: string; tone: string }> = {
+  low: { label: 'Low', tone: 'is-success' },
+  middle: { label: 'Typical', tone: 'is-neutral' },
+  high: { label: 'High', tone: 'is-warn' }
+};
+
+function PositionTag({ position }: { position: PricePosition }) {
+  const { label, tone } = POSITION_META[position.level];
+  return (
+    <span className={`watch-tag ${tone}`}>
+      <span className="watch-tag-dot" aria-hidden="true" />
+      <span>{label}</span>
+    </span>
   );
 }
 
@@ -120,38 +153,47 @@ function WatchRow({
 function WatchSection({
   id,
   title,
+  tip,
   count,
   icon,
   tone,
+  asList = true,
   children
 }: {
   id: string;
   title: string;
+  tip?: ReactNode;
   count: number;
   icon: ReactNode;
   tone: 'success' | 'brand' | 'danger' | 'info' | 'warn';
+  asList?: boolean;
   children: ReactNode;
 }) {
   const headingId = `watch-heading-${id}`;
   return (
     <section className="watch-section glass-surface" id={id} aria-labelledby={headingId}>
       <header className="watch-section-head">
-        <h2 id={headingId} className="watch-section-title">
-          <span className={`watch-section-icon is-${tone}`} aria-hidden="true">
-            {icon}
-          </span>
-          <span>{title}</span>
-        </h2>
+        <div className="watch-section-heading">
+          <h2 id={headingId} className="watch-section-title">
+            <span className={`watch-section-icon is-${tone}`} aria-hidden="true">
+              {icon}
+            </span>
+            <span>{title}</span>
+          </h2>
+          {tip}
+        </div>
         <span className="watch-count">{count}</span>
       </header>
-      <ul className="watch-list">{children}</ul>
+      {asList ? <ul className="watch-list">{children}</ul> : children}
     </section>
   );
 }
 
 export default function PriceWatch({ view }: { view: WatchView }) {
-  const { products, items, sections } = view;
+  const { products, items, sections, calendar } = view;
   const productsById = new Map(products.map((product) => [product.id, product]));
+  const itemsById = new Map(items.map((item) => [item.id, item]));
+  const calendarCount = calendar.reduce((sum, week) => sum + week.entries.length, 0);
 
   const chips = [
     {
@@ -166,6 +208,13 @@ export default function PriceWatch({ view }: { view: WatchView }) {
       label: 'Wait for sale',
       count: sections.wait.length,
       icon: <Clock size={14} aria-hidden="true" />,
+      tone: 'brand' as const
+    },
+    {
+      id: 'calendar',
+      label: 'Sale calendar',
+      count: calendarCount,
+      icon: <CalendarDays size={14} aria-hidden="true" />,
       tone: 'brand' as const
     },
     {
@@ -279,6 +328,45 @@ export default function PriceWatch({ view }: { view: WatchView }) {
                   meta={item.cycle ? <CycleMeta cycle={item.cycle} /> : null}
                 />
               ))}
+            </WatchSection>
+          ) : null}
+
+          {calendarCount > 0 ? (
+            <WatchSection
+              id="calendar"
+              title="Sale calendar"
+              tip={
+                <InfoTip label="About Sale calendar">
+                  Expected sale weeks from each item&apos;s past sale rhythm. Only items with a steady rhythm appear.
+                </InfoTip>
+              }
+              count={calendarCount}
+              icon={<CalendarDays size={16} />}
+              tone="brand"
+              asList={false}
+            >
+              <div className="watch-calendar">
+                {calendar.map((week) => (
+                  <div key={week.start} className="watch-calendar-week">
+                    <h3 className="watch-calendar-week-label">{week.label}</h3>
+                    <ul className="watch-list">
+                      {week.entries.map((entry) => {
+                        const item = itemsById.get(entry.id);
+                        if (!item) return null;
+                        return (
+                          <WatchRow
+                            key={entry.id}
+                            item={item}
+                            product={productsById.get(entry.id)}
+                            shopOverride={entry.shop}
+                            meta={<CycleMeta cycle={entry} datePrefix="around " />}
+                          />
+                        );
+                      })}
+                    </ul>
+                  </div>
+                ))}
+              </div>
             </WatchSection>
           ) : null}
 
@@ -421,6 +509,14 @@ export default function PriceWatch({ view }: { view: WatchView }) {
                     <th scope="col" className="is-num">
                       Lowest ever
                     </th>
+                    <th scope="col" className="is-num watch-col-position">
+                      <span className="watch-th-with-tip">
+                        <span>Price lately</span>
+                        <InfoTip label="About Price lately">
+                          Where today&apos;s price sits among the last 90 days of checks for this shop.
+                        </InfoTip>
+                      </span>
+                    </th>
                   </tr>
                 </thead>
                 <tbody>
@@ -465,6 +561,13 @@ export default function PriceWatch({ view }: { view: WatchView }) {
                             </span>
                           ) : (
                             <span className="is-muted">—</span>
+                          )}
+                        </td>
+                        <td className="is-num watch-col-position">
+                          {item.position ? (
+                            <PositionTag position={item.position} />
+                          ) : (
+                            <span className="is-muted">–</span>
                           )}
                         </td>
                       </tr>
@@ -513,6 +616,12 @@ export default function PriceWatch({ view }: { view: WatchView }) {
                             '—'
                           )}
                         </span>
+                        {item.position ? (
+                          <>
+                            <span aria-hidden="true">·</span>
+                            <PositionTag position={item.position} />
+                          </>
+                        ) : null}
                       </div>
                     </div>
                   </li>
