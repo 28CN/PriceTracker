@@ -42,7 +42,7 @@ export default async function TopBar() {
               Sign in
             </Link>
           )}
-          <ThemeToggle />
+          <ThemeToggle accountSync={Boolean(viewer && !viewer.isDemo)} />
           {viewer ? <NotificationsBell /> : null}
           {viewer?.isAdmin ? <RefreshButton /> : null}
           {viewer ? (

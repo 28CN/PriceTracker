@@ -1,9 +1,18 @@
 import type { Metadata, Viewport } from 'next';
 import { Figtree } from 'next/font/google';
+import { headers } from 'next/headers';
 
 import AmbientBackground from '@/components/AmbientBackground';
 import TopBar from '@/components/TopBar';
+import { getViewer } from '@/lib/auth';
 import { INSTALL_CAPTURE_SCRIPT } from '@/lib/installCapture';
+import { createServerSupabaseClient } from '@/lib/supabase/server';
+import type { ThemeId } from '@/lib/theme';
+import {
+  fetchThemePreference,
+  themeBootstrapScript,
+  themeOwnerMarker
+} from '@/lib/themePreference';
 
 import './globals.css';
 
@@ -76,18 +85,33 @@ export const viewport: Viewport = {
   ]
 };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  let accountTheme: ThemeId | null = null;
+  let owner: string | null = null;
+
+  try {
+    const marker = (await headers()).get('x-pt-auth');
+    const userId = marker && marker !== 'anon' ? marker : null;
+    if (userId) {
+      const viewer = await getViewer();
+      if (viewer && !viewer.isDemo) {
+        owner = themeOwnerMarker(viewer.id);
+        const supabase = await createServerSupabaseClient();
+        accountTheme = await fetchThemePreference(supabase, viewer.id);
+      }
+    }
+  } catch {
+    // Treat any lookup error as no account theme so the layout never fails.
+  }
+
+  const themeScript = themeBootstrapScript(accountTheme, owner);
+
   return (
     <html lang="en-AU" className={figtree.variable} suppressHydrationWarning>
       <head>
         <style dangerouslySetInnerHTML={{ __html: criticalFallbackCss }} />
         {/* Keep theme-to-base mapping in sync with src/lib/theme.ts */}
-        <script
-          dangerouslySetInnerHTML={{
-            __html:
-              "try{var s=localStorage.getItem('pricetracker.theme');var m={system:'system',light:'light',dark:'dark',explore:'light',reef:'dark',pop:'light',dusk:'dark'};var t=s&&Object.prototype.hasOwnProperty.call(m,s)?s:'system';var b=m[t];var r=document.documentElement;r.dataset.theme=b;if(t!==b){r.dataset.palette=t;}else{delete r.dataset.palette;}r.style.colorScheme=b==='system'?(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'):b;var c=document.querySelector('meta[name=\"color-scheme\"]');if(!c){c=document.createElement('meta');c.name='color-scheme';document.head.appendChild(c);}c.content=b==='system'?'light dark':b;}catch(e){}"
-          }}
-        />
+        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
         <script dangerouslySetInnerHTML={{ __html: INSTALL_CAPTURE_SCRIPT }} />
       </head>
       <body>
