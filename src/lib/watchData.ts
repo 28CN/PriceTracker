@@ -5,7 +5,14 @@ import { smallerPackForView } from '@/lib/packSize';
 import { MAX_DAILY_ROWS, PAGE_SIZE, type PricePoint } from '@/lib/priceInsight';
 import { fetchProducts } from '@/lib/queries';
 import type { ProductView } from '@/lib/types';
-import { judgeItem, watchSections, type WatchItem, type WatchSections } from '@/lib/watch';
+import {
+  judgeItem,
+  saleCalendar,
+  watchSections,
+  type SaleCalendarWeek,
+  type WatchItem,
+  type WatchSections
+} from '@/lib/watch';
 
 const DAY_MS = 86_400_000;
 const HISTORY_DAYS = 180;
@@ -33,13 +40,18 @@ async function loadDaily(db: SupabaseClient, linkIds: string[], fromDay: string)
   return rows;
 }
 
-export type WatchView = { products: ProductView[]; items: WatchItem[]; sections: WatchSections };
+export type WatchView = {
+  products: ProductView[];
+  items: WatchItem[];
+  sections: WatchSections;
+  calendar: SaleCalendarWeek[];
+};
 
 /** Everything the Price watch page needs for one person, read-only. */
 export async function loadWatch(db: SupabaseClient, userId: string, now = new Date()): Promise<WatchView> {
   const products = await fetchProducts(db, userId);
   const linkIds = products.flatMap((product) => product.links.map((link) => link.id));
-  if (linkIds.length === 0) return { products, items: [], sections: watchSections([], now) };
+  if (linkIds.length === 0) return { products, items: [], sections: watchSections([], now), calendar: [] };
 
   const fromDay = new Date(now.getTime() - HISTORY_DAYS * DAY_MS).toISOString().slice(0, 10);
   const since = new Date(now.getTime() - BACK_IN_STOCK_DAYS * DAY_MS).toISOString();
@@ -116,5 +128,5 @@ export async function loadWatch(db: SupabaseClient, userId: string, now = new Da
       now
     );
   });
-  return { products, items, sections: watchSections(items, now) };
+  return { products, items, sections: watchSections(items, now), calendar: saleCalendar(items, now) };
 }
