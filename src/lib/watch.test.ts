@@ -1,7 +1,16 @@
 import { describe, expect, it } from 'vitest';
 
 import type { PricePoint } from './priceInsight';
-import { judgeItem, saleCycle, watchSections, weekMove, type WatchInput } from './watch';
+import {
+  judgeItem,
+  pricePosition,
+  saleCalendar,
+  saleCycle,
+  watchSections,
+  weekMove,
+  type WatchInput,
+  type WatchItem
+} from './watch';
 
 const NOW = new Date('2026-11-26T04:00:00Z');
 const day = (offset: number) => new Date(NOW.getTime() + offset * 86_400_000).toISOString();
@@ -106,5 +115,135 @@ describe('watchSections', () => {
     );
     const sections = watchSections([older, newer], NOW);
     expect(sections.smallerPack.map((item) => item.id)).toEqual(['newer', 'older']);
+  });
+});
+
+describe('pricePosition', () => {
+  // 10 distinct days within the last 90 days: 2 low ($5), 3 mid ($8), 5 high ($10).
+  const spread: PricePoint[] = [
+    { at: day(-50), price: 5 },
+    { at: day(-45), price: 5 },
+    { at: day(-40), price: 8 },
+    { at: day(-35), price: 8 },
+    { at: day(-30), price: 8 },
+    { at: day(-25), price: 10 },
+    { at: day(-20), price: 10 },
+    { at: day(-15), price: 10 },
+    { at: day(-10), price: 10 },
+    { at: day(-5), price: 10 }
+  ];
+
+  it('classifies low, middle and high prices with cheaperThanPct', () => {
+    expect(pricePosition(spread, 5, NOW)).toEqual({ level: 'low', days: 10, cheaperThanPct: 80 });
+    expect(pricePosition(spread, 9, NOW)).toEqual({ level: 'middle', days: 10, cheaperThanPct: 50 });
+    expect(pricePosition(spread, 10, NOW)).toEqual({ level: 'high', days: 10, cheaperThanPct: 0 });
+  });
+
+  it('applies the half-cent tolerance when comparing prices', () => {
+    // 5.004 is within 0.005 of 5.00 so $5 days are not strictly cheaper.
+    expect(pricePosition(spread, 5.004, NOW)).toEqual({ level: 'low', days: 10, cheaperThanPct: 80 });
+    // 9.996 is within 0.005 of 10.00 so $10 days are not strictly dearer.
+    expect(pricePosition(spread, 9.996, NOW)).toEqual({ level: 'high', days: 10, cheaperThanPct: 0 });
+  });
+
+  it('returns null for null current or fewer than 8 distinct days', () => {
+    expect(pricePosition(spread, null, NOW)).toBeNull();
+    const sevenDays = spread.slice(0, 7);
+    expect(pricePosition(sevenDays, 8, NOW)).toBeNull();
+    // Duplicate checks on the same day do not inflate the distinct day count.
+    const dupDays = [...sevenDays, { at: day(-50), price: 5 }, { at: day(-45), price: 5 }];
+    expect(pricePosition(dupDays, 8, NOW)).toBeNull();
+  });
+
+  it('ignores points older than 90 days and includes day -90', () => {
+    const olderPoints = Array.from({ length: 10 }, (_, i) => ({ at: day(-120 + i), price: 2 }));
+    const recentSeven = Array.from({ length: 7 }, (_, i) => ({ at: day(-20 + i * 2), price: 10 }));
+    expect(pricePosition([...olderPoints, ...recentSeven], 10, NOW)).toBeNull();
+
+    // Adding a point at exactly 90 days ago reaches 8 distinct days; older $2 points stay ignored.
+    const withDay90 = [...olderPoints, { at: day(-90), price: 12 }, ...recentSeven];
+    expect(pricePosition(withDay90, 10, NOW)).toEqual({ level: 'low', days: 8, cheaperThanPct: 13 });
+  });
+
+  it('attaches position in judgeItem', () => {
+    const item = judgeItem(
+      {
+        id: 'pos',
+        name: 'Coffee',
+        shop: 'Coles',
+        url: null,
+        price: 5,
+        points: spread,
+        allTimeLow: { price: 5, at: day(-50) },
+        backInStock: null
+      },
+      NOW
+    );
+    expect(item.position).toEqual({ level: 'low', days: 10, cheaperThanPct: 80 });
+  });
+});
+
+describe('saleCalendar', () => {
+  // NOW is Thu 2026-11-26 (UTC Monday of this week is 2026-11-23).
+  function makeItem(id: string, name: string, next: string | null, extra: Partial<WatchItem> = {}): WatchItem {
+    const base = judgeItem(
+      {
+        id,
+        name,
+        shop: 'Woolworths',
+        url: null,
+        price: 10,
+        points: [],
+        allTimeLow: null,
+        backInStock: null
+      },
+      NOW
+    );
+    return {
+      ...base,
+      cycle: next ? { everyDays: 28, next, depth: 0.5, sales: 4 } : null,
+      ...extra
+    };
+  }
+
+  it('groups upcoming sales by UTC week and sorts weeks and entries by date', () => {
+    const items = [
+      makeItem('later', 'Biscuits', '2026-12-10'), // Week of 7 Dec
+      makeItem('next-late', 'Pasta', '2026-12-05'), // Next week (Sat)
+      makeItem('this-sun', 'Coffee', '2026-11-29'), // This week (Sun)
+      makeItem('next-mon', 'Tea', '2026-11-30'), // Next week (Mon)
+      makeItem('this-today', 'Cereal', '2026-11-26'), // This week (Thu, today)
+      makeItem('on-sale', 'Chips', '2026-12-08', { verdict: 'real_discount' }) // Still included
+    ];
+
+    const weeks = saleCalendar(items, NOW);
+    expect(weeks.map((w) => ({ start: w.start, label: w.label }))).toEqual([
+      { start: '2026-11-23', label: 'This week' },
+      { start: '2026-11-30', label: 'Next week' },
+      { start: '2026-12-07', label: 'Week of 7 Dec' }
+    ]);
+    expect(weeks[0].entries.map((e) => e.id)).toEqual(['this-today', 'this-sun']);
+    expect(weeks[1].entries.map((e) => e.id)).toEqual(['next-mon', 'next-late']);
+    expect(weeks[2].entries.map((e) => e.id)).toEqual(['on-sale', 'later']);
+  });
+
+  it('respects horizonDays and ignores past dates or missing cycles', () => {
+    const items = [
+      makeItem('none', 'Milk', null),
+      makeItem('past', 'Bread', '2026-11-25'),
+      makeItem('edge-in', 'Soap', '2027-01-21'), // +56 days
+      makeItem('edge-out', 'Juice', '2027-01-22') // +57 days
+    ];
+
+    const weeks = saleCalendar(items, NOW, 56);
+    expect(weeks).toHaveLength(1);
+    expect(weeks[0].start).toBe('2027-01-18');
+    expect(weeks[0].label).toBe('Week of 18 Jan');
+    expect(weeks[0].entries.map((e) => e.id)).toEqual(['edge-in']);
+  });
+
+  it('returns an empty list when no items have upcoming cycles in the horizon', () => {
+    expect(saleCalendar([], NOW)).toEqual([]);
+    expect(saleCalendar([makeItem('none', 'Milk', null), makeItem('far', 'Soap', '2027-03-01')], NOW)).toEqual([]);
   });
 });

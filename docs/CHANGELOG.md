@@ -3,6 +3,7 @@
 One line per change, newest first: date, who, what (PR or commit).
 Who is `owner`, `agy` (Antigravity), or `agent`. Details live in the commit/PR.
 
+- 2026-12-04 · agent+agy · Price watch: "Price lately" column (Low / Typical / High against the last 90 days of checks) and a "Sale calendar" of expected sale weeks from each item's sale rhythm.
 - 2026-12-04 · agent · Brighter Reef and Dusk desktop banners (same 1280×720 webp artwork, lifted shadows and a touch more colour).
 - 2026-12-04 · agent+agy · Follow-series daily check: when Bunnings blocks GitHub (HTTP 403), skip it for the rest of the run and log it once as blocked instead of an error per search.
 - 2026-12-04 · agent+agy · Theme follows your account: the chosen theme is saved in `user_preferences` and applied before paint on every device; this browser's saved theme stays as the fallback (signed out, demo, or nothing saved yet).
