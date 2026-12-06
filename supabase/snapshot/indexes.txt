@@ -68,3 +68,5 @@ series_finds | series_finds_follow_key_url_key | CREATE UNIQUE INDEX series_find
 series_finds | series_finds_pkey | CREATE UNIQUE INDEX series_finds_pkey ON public.series_finds USING btree (id)
 purchases | purchases_owner_bought_idx | CREATE INDEX purchases_owner_bought_idx ON public.purchases USING btree (owner_id, bought_on DESC)
 purchases | purchases_pkey | CREATE UNIQUE INDEX purchases_pkey ON public.purchases USING btree (id)
+collection_marks | collection_marks_pkey | CREATE UNIQUE INDEX collection_marks_pkey ON public.collection_marks USING btree (owner_id, product_id)
+collection_marks | collection_marks_product_idx | CREATE INDEX collection_marks_product_idx ON public.collection_marks USING btree (product_id)
