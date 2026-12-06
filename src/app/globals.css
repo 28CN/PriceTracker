@@ -12930,3 +12930,90 @@ html[data-palette='dusk'] .product-card.is-selected {
     opacity: 0.5;
   }
 }
+
+/* Bought it: log a purchase, and the Bought section in Price watch. */
+.bought {
+  margin-top: var(--space-3);
+}
+
+.bought-open {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.bought-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-2) var(--space-3);
+}
+
+.bought-field {
+  display: grid;
+  gap: 4px;
+  font-size: var(--fs-xs);
+  color: var(--muted);
+}
+
+.bought-field input {
+  width: 8.5rem;
+}
+
+.bought-qty input {
+  width: 4.5rem;
+}
+
+.bought-actions {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.bought-note,
+.bought-error,
+.bought-saved {
+  flex-basis: 100%;
+  margin: 0;
+  font-size: var(--fs-xs);
+}
+
+.bought-note {
+  color: var(--muted);
+}
+
+.bought-error {
+  color: var(--danger);
+}
+
+.bought-saved {
+  margin-top: var(--space-3);
+  color: var(--success);
+}
+
+.bought-summary {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
+  margin: 0 0 var(--space-3);
+}
+
+.bought-summary dt {
+  font-size: var(--fs-xs);
+  color: var(--muted);
+}
+
+.bought-summary dd {
+  margin: 0;
+  font-weight: 700;
+}
+
+.bought-summary .bought-saved-amount {
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  color: var(--success);
+}
+
+.bought-remove {
+  width: 28px;
+  height: 28px;
+}

@@ -2,6 +2,7 @@
 
 import { ExternalLink } from 'lucide-react';
 
+import BoughtButton from '@/components/BoughtButton';
 import InfoTip from '@/components/InfoTip';
 import RetailerLogo from '@/components/RetailerLogo';
 import { resolveCardPrice, shopGapLabel } from '@/lib/cardState';
@@ -133,6 +134,13 @@ export default function ProductOfferRows({
           </div>
         );
       })}
+      <BoughtButton
+        productId={product.id}
+        productName={product.name}
+        shop={cheapestFreshLink?.retailer ?? null}
+        price={lowestFreshPrice}
+        readOnly={readOnly}
+      />
     </>
   );
 }

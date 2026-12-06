@@ -3,6 +3,7 @@ import type { Metadata } from 'next';
 import InfoTip from '@/components/InfoTip';
 import PriceWatch from '@/components/PriceWatch';
 import { requireViewer } from '@/lib/auth';
+import { loadPurchases, type Purchase } from '@/lib/purchases';
 import { createServerSupabaseClient } from '@/lib/supabase/server';
 import { loadWatch, type WatchView } from '@/lib/watchData';
 
@@ -26,6 +27,9 @@ export default async function WatchPage() {
     loadError = true;
   }
 
+  // The sample list has no purchase log.
+  const purchases: Purchase[] = viewer.isDemo ? [] : await loadPurchases(supabase, viewer.id);
+
   return (
     <main className="watch-page">
       <header className="watch-head">
@@ -42,7 +46,7 @@ export default async function WatchPage() {
           Could not load prices. Try again.
         </div>
       ) : (
-        <PriceWatch view={view} />
+        <PriceWatch view={view} purchases={purchases} />
       )}
     </main>
   );
