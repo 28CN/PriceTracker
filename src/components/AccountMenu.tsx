@@ -1,6 +1,17 @@
 'use client';
 
-import { BookOpen, Download, Fuel, LogOut, Settings, Store, UserRound } from 'lucide-react';
+import {
+  Bookmark,
+  BookOpen,
+  Clock,
+  Download,
+  Fuel,
+  LogOut,
+  Settings,
+  Store,
+  TrendingDown,
+  UserRound
+} from 'lucide-react';
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 
@@ -18,6 +29,7 @@ export default function AccountMenu({
   const [open, setOpen] = useState(false);
   const [pending, setPending] = useState(false);
   const wrapRef = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     if (!open) return;
@@ -30,7 +42,10 @@ export default function AccountMenu({
     }
 
     function onKeyDown(event: KeyboardEvent) {
-      if (event.key === 'Escape') setOpen(false);
+      if (event.key === 'Escape') {
+        setOpen(false);
+        triggerRef.current?.focus();
+      }
     }
 
     document.addEventListener('mousedown', onPointerDown);
@@ -50,6 +65,7 @@ export default function AccountMenu({
   return (
     <div className="account-menu panel-wrap" ref={wrapRef}>
       <button
+        ref={triggerRef}
         type="button"
         className={`icon-button account-trigger${open ? ' is-open' : ''}`}
         aria-label="Open account menu"
@@ -65,6 +81,18 @@ export default function AccountMenu({
             <strong>{displayName || username}</strong>
             <span>@{username}</span>
           </div>
+          <Link href="/watch" onClick={() => setOpen(false)}>
+            <TrendingDown size={15} aria-hidden="true" />
+            Price watch
+          </Link>
+          <Link href="/activity" onClick={() => setOpen(false)}>
+            <Clock size={15} aria-hidden="true" />
+            Activity
+          </Link>
+          <Link href="/collection" onClick={() => setOpen(false)}>
+            <Bookmark size={15} aria-hidden="true" />
+            Collection
+          </Link>
           <Link href="/today" onClick={() => setOpen(false)}>
             <Store size={15} aria-hidden="true" />
             At a shop
@@ -73,6 +101,7 @@ export default function AccountMenu({
             <Fuel size={15} aria-hidden="true" />
             Perth fuel
           </Link>
+          <hr className="account-menu-divider" />
           {hideSettings ? null : (
             <Link href="/account" onClick={() => setOpen(false)}>
               <Settings size={15} aria-hidden="true" />
