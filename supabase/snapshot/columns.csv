@@ -221,3 +221,13 @@ series_finds,name,text,NO
 series_finds,price,numeric,YES
 series_finds,retailer,text,NO
 series_finds,url,text,NO
+purchases,bought_on,date,NO
+purchases,created_at,timestamp with time zone,NO
+purchases,id,uuid,NO
+purchases,owner_id,uuid,NO
+purchases,price,numeric,NO
+purchases,product_id,uuid,YES
+purchases,product_name,text,NO
+purchases,quantity,integer,NO
+purchases,shop,text,YES
+purchases,usual_price,numeric,YES

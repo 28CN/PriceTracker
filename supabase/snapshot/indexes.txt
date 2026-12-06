@@ -66,3 +66,5 @@ share_links | share_links_token_hash_key | CREATE UNIQUE INDEX share_links_token
 series_finds | series_finds_follow_first_seen_idx | CREATE INDEX series_finds_follow_first_seen_idx ON public.series_finds USING btree (follow_key, first_seen_at DESC)
 series_finds | series_finds_follow_key_url_key | CREATE UNIQUE INDEX series_finds_follow_key_url_key ON public.series_finds USING btree (follow_key, url)
 series_finds | series_finds_pkey | CREATE UNIQUE INDEX series_finds_pkey ON public.series_finds USING btree (id)
+purchases | purchases_owner_bought_idx | CREATE INDEX purchases_owner_bought_idx ON public.purchases USING btree (owner_id, bought_on DESC)
+purchases | purchases_pkey | CREATE UNIQUE INDEX purchases_pkey ON public.purchases USING btree (id)
