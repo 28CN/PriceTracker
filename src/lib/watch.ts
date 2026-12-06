@@ -2,6 +2,7 @@
 // Pure helpers over a link's daily prices; the page loads the data.
 import { judgeDiscount, type PricePoint, type Verdict } from '@/lib/priceInsight';
 import { computeUsualPrice } from '@/lib/usualPrice';
+import { predictWoolworthsHalfPrice, type WoolworthsHalfPriceCycle } from '@/lib/woolworthsCycle';
 
 const DAY_MS = 86_400_000;
 
@@ -203,6 +204,8 @@ export type WatchItem = WatchInput & {
   cycle: SaleCycle | null;
   /** Two-sale guess, set only when `cycle` is null. */
   earlyCycle: SaleCycle | null;
+  /** Conservative Woolworths half-price cycle hint (Woolworths links only). */
+  woolworthsHalfPrice?: WoolworthsHalfPriceCycle | null;
   week: WeekMove | null;
   position: PricePosition | null;
 };
@@ -223,6 +226,10 @@ export function judgeItem(input: WatchInput, now = new Date(), rules = WATCH_RUL
     nearLow: Boolean(low && price !== null && price <= low.price * (1 + rules.nearLowPct)),
     cycle,
     earlyCycle: cycle ? null : saleCycleEarly(input.points, now, rules),
+    woolworthsHalfPrice: predictWoolworthsHalfPrice(
+      { shop: input.shop, url: input.url, points: input.points, usual },
+      now
+    ),
     week: weekMove(input.points, price, now, rules),
     position: pricePosition(input.points, price, now, rules)
   };

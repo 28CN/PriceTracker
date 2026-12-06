@@ -282,3 +282,39 @@ describe('saleCycleEarly', () => {
     expect(saleCycleEarly(cycled(170, 28), NOW)).toBeNull();
   });
 });
+
+describe('judgeItem woolworthsHalfPrice', () => {
+  it('attaches a Woolworths half-price prediction only for Woolworths items', () => {
+    const points = cycled(112, 28);
+    const woolworths = judgeItem(
+      {
+        id: 'ww',
+        name: 'Tim Tam',
+        shop: 'Woolworths',
+        url: 'https://www.woolworths.com.au/shop/productdetails/36066',
+        price: 10,
+        points,
+        allTimeLow: { price: 5, at: day(-28) },
+        backInStock: null
+      },
+      NOW
+    );
+    const coles = judgeItem(
+      {
+        id: 'coles',
+        name: 'Tim Tam',
+        shop: 'Coles',
+        url: 'https://www.coles.com.au/product/36066',
+        price: 10,
+        points,
+        allTimeLow: { price: 5, at: day(-28) },
+        backInStock: null
+      },
+      NOW
+    );
+
+    expect(woolworths.woolworthsHalfPrice).not.toBeNull();
+    expect(woolworths.woolworthsHalfPrice!.cycleWeeks).toBe(4);
+    expect(coles.woolworthsHalfPrice).toBeNull();
+  });
+});
