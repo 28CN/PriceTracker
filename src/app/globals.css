@@ -14532,3 +14532,340 @@ html[data-palette='dusk'] .product-card.is-selected {
     transition: none;
   }
 }
+
+/* Weekend trip run picker & read-only Partner view tabs */
+button.compare-view {
+  background: transparent;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+button.compare-view.is-active {
+  background: var(--brand-soft);
+}
+
+.trip-run-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  border-radius: var(--radius-lg);
+  padding: var(--space-3) clamp(var(--space-4), 3vw, var(--space-5));
+  min-width: 0;
+}
+
+.trip-run-bar-main {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.trip-run-heading {
+  font-size: var(--fs-sm);
+  font-weight: 650;
+  color: var(--text);
+}
+
+.trip-run-shared {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px var(--space-2);
+  border-radius: 999px;
+  background: var(--success-soft);
+  color: var(--success);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.trip-run-share-link {
+  color: var(--brand);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.trip-run-share-link:hover {
+  text-decoration: underline;
+}
+
+.trip-run-share-link:focus-visible {
+  outline: none;
+  box-shadow: var(--ring);
+  border-radius: var(--radius-sm);
+}
+
+.trip-run-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.trip-run-btn {
+  min-height: 36px;
+  padding: 0 var(--space-3);
+  font-size: var(--fs-sm);
+}
+
+.trip-picker {
+  display: grid;
+  gap: var(--space-3);
+  border-radius: var(--radius-lg);
+  padding: clamp(var(--space-4), 3vw, var(--space-5));
+  min-width: 0;
+}
+
+.trip-picker-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding-bottom: var(--space-3);
+  border-bottom: 1px solid var(--line);
+}
+
+.trip-picker-quick {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.trip-quick-chip {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  padding: 0 var(--space-3);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface-1);
+  color: var(--text);
+  font: inherit;
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 140ms ease, border-color 140ms ease;
+}
+
+.trip-quick-chip:hover:not(:disabled) {
+  border-color: var(--brand);
+  background: var(--brand-soft);
+}
+
+.trip-quick-chip:focus-visible {
+  outline: none;
+  box-shadow: var(--ring);
+}
+
+.trip-quick-chip:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.trip-picker-count {
+  color: var(--muted);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.trip-pick-list {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.trip-pick-item {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface-1);
+  transition: border-color 140ms ease, background-color 140ms ease;
+}
+
+.trip-pick-item.is-selected {
+  border-color: var(--brand);
+  background: color-mix(in srgb, var(--brand-soft) 55%, var(--surface-2));
+}
+
+.trip-pick-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  cursor: pointer;
+  min-width: 0;
+}
+
+.trip-pick-row input[type='checkbox'] {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: var(--brand);
+  cursor: pointer;
+}
+
+.trip-pick-main {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.trip-pick-main .product-thumb {
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+}
+
+.trip-pick-text {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+
+.trip-pick-name {
+  color: var(--text);
+  font-size: var(--fs-sm);
+  font-weight: 550;
+  overflow-wrap: anywhere;
+}
+
+.trip-pick-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+}
+
+.trip-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 7px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 650;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+.trip-tag.is-brand {
+  background: var(--brand-soft);
+  color: var(--brand);
+}
+
+.trip-tag.is-success,
+.trip-tag.is-done {
+  background: var(--success-soft);
+  color: var(--success);
+}
+
+.trip-tag.is-warn {
+  background: var(--warn-soft);
+  color: var(--warn);
+}
+
+.trip-pick-price {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 1px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.trip-picker-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--line);
+}
+
+.trip-picker-total {
+  color: var(--muted);
+  font-size: var(--fs-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.trip-picker-total b {
+  color: var(--text);
+  font-size: var(--fs-base);
+}
+
+.trip-picker-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.trip-item-name {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.trip-item.is-checked .trip-item-name > span:first-child {
+  color: var(--muted);
+  text-decoration: line-through;
+}
+
+.partner-page {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.partner-tabs-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.partner-trips {
+  display: grid;
+  gap: var(--space-5);
+}
+
+.partner-trip-group {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.partner-trip-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.partner-trip-head h2 {
+  margin: 0;
+  font-size: var(--fs-md);
+  line-height: var(--lh-md);
+  color: var(--text);
+}
+
+.partner-trip-updated {
+  color: var(--muted);
+  font-size: var(--fs-xs);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .trip-quick-chip,
+  .trip-pick-item {
+    transition: none;
+  }
+}

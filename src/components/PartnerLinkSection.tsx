@@ -146,7 +146,7 @@ export default function PartnerLinkSection({
           Partner link
         </h2>
         <InfoTip label="About partner link">
-          Anyone with this link can see your list, but cannot change it.
+          Anyone with this link can see your list, saved trip, and wanted items, but cannot change anything.
         </InfoTip>
       </div>
 

@@ -242,6 +242,17 @@ collection_marks,product_id,uuid,NO
 collection_marks,quantity,integer,NO
 collection_marks,status,text,NO
 collection_marks,updated_at,timestamp with time zone,NO
+trip_runs,created_at,timestamp with time zone,NO
+trip_runs,id,uuid,NO
+trip_runs,owner_id,uuid,NO
+trip_runs,shop_group,text,NO
+trip_runs,status,text,NO
+trip_runs,updated_at,timestamp with time zone,NO
+trip_run_items,checked_at,timestamp with time zone,YES
+trip_run_items,checked_by_label,text,YES
+trip_run_items,product_id,uuid,NO
+trip_run_items,shop_key,text,NO
+trip_run_items,trip_id,uuid,NO
 fuel_prices,address,text,NO
 fuel_prices,brand,text,NO
 fuel_prices,day,date,NO

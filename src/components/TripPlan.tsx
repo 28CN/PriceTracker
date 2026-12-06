@@ -1,186 +1,422 @@
-import Link from "next/link";
+'use client';
 
-import DisplayMoney from "@/components/DisplayMoney";
-import ProductVisual from "@/components/ProductVisual";
-import RetailerLogo from "@/components/RetailerLogo";
+import Link from 'next/link';
+import { useMemo, useState } from 'react';
+
+import DisplayMoney from '@/components/DisplayMoney';
+import InfoTip from '@/components/InfoTip';
+import ProductVisual from '@/components/ProductVisual';
+import TripStops from '@/components/TripStops';
 import {
   newestStaleOffer,
+  planTrip,
   type GroupRow,
   type GroupSummary,
-  type TripPlan as TripPlanData,
-  type TripSingleShop,
-} from "@/lib/basket";
-import { formatLastSeen } from "@/lib/format";
-import { productThumb } from "@/lib/productImage";
-import { formatUnitPrice } from "@/lib/unitPrice";
+  type TripPlan as TripPlanData
+} from '@/lib/basket';
+import { formatLastSeen } from '@/lib/format';
+import { productThumb } from '@/lib/productImage';
+import {
+  filterSummaryForTrip,
+  isRowBelowGoal,
+  type TripRun,
+  type TripSuggestions
+} from '@/lib/tripRun';
 
-function countLabel(count: number, singular: string, plural: string): string {
-  return `${count} ${count === 1 ? singular : plural}`;
-}
-
-function SingleShopLine({ singleShop }: { singleShop: TripSingleShop }) {
-  const { shop, extra, missing } = singleShop;
-  return (
-    <p className="trip-single">
-      <span className="trip-single-shop">
-        <RetailerLogo retailer={shop.name} url={shop.url} />
-        <span>All at {shop.name}:</span>
-      </span>{" "}
-      {extra > 0 ? (
-        <>
-          <b><DisplayMoney value={extra} /> more</b>
-          {missing > 0 ? <>, {countLabel(missing, "item", "items")} not there</> : null}
-        </>
-      ) : extra < 0 ? (
-        <>
-          <b><DisplayMoney value={Math.abs(extra)} /> less</b> (smaller packs)
-          {missing > 0 ? <>, {countLabel(missing, "item", "items")} not there</> : null}
-        </>
-      ) : missing > 0 ? (
-        <>same price, {countLabel(missing, "item", "items")} not there</>
-      ) : (
-        <>already cheapest</>
-      )}
-    </p>
-  );
-}
-
-function UnpricedState({ row, summary }: { row: GroupRow; summary: GroupSummary }) {
+function bestOfferMeta(row: GroupRow, summary: GroupSummary): {
+  kind: 'fresh' | 'stale' | 'unavailable' | 'no_price';
+  shopName?: string;
+  price?: number;
+  at?: string | null;
+} {
+  let cheapestFresh: { shopName: string; price: number } | null = null;
+  for (const shop of summary.group.shops) {
+    const cell = row.cells[shop.key];
+    if (cell?.kind === 'fresh') {
+      if (!cheapestFresh || cell.price < cheapestFresh.price) {
+        cheapestFresh = { shopName: shop.name, price: cell.price };
+      }
+    }
+  }
+  if (cheapestFresh) {
+    return { kind: 'fresh', shopName: cheapestFresh.shopName, price: cheapestFresh.price };
+  }
   const stale = newestStaleOffer(row, summary.group.shops);
   if (stale) {
-    const seen = formatLastSeen(stale.at);
-    return (
-      <span className="trip-unpriced-state">
-        <span className="trip-unpriced-price"><DisplayMoney value={stale.price} /></span>
-        <small className="trip-unpriced-meta">
-          {stale.shop.name}
-          {seen && stale.at ? (
-            <>
-              {" · Last seen "}
-              <time dateTime={stale.at}>{seen}</time>
-            </>
-          ) : null}
-        </small>
-      </span>
-    );
+    return { kind: 'stale', shopName: stale.shop.name, price: stale.price, at: stale.at };
   }
-
-  const outOfStock = summary.group.shops.some(({ key }) => row.cells[key]?.kind === "unavailable");
-  return (
-    <span className="trip-unpriced-state">
-      <small className="trip-unpriced-meta">{outOfStock ? "Out of stock" : "No price yet"}</small>
-    </span>
-  );
+  const out = summary.group.shops.some(({ key }) => row.cells[key]?.kind === 'unavailable');
+  return { kind: out ? 'unavailable' : 'no_price' };
 }
 
 export default function TripPlan({
   summary,
   plan,
+  initialRun = null,
+  suggestions,
+  hasPartnerLink = false,
+  readOnly = false
 }: {
   summary: GroupSummary;
   plan: TripPlanData;
+  initialRun?: TripRun | null;
+  suggestions?: TripSuggestions;
+  hasPartnerLink?: boolean;
+  readOnly?: boolean;
 }) {
-  const smallByShop = new Map(plan.smallStops.map((stop) => [stop.shop.key, stop]));
-  const totalItems = plan.stops.reduce((sum, stop) => sum + stop.items.length, 0);
-  const stopCols = Math.min(plan.stops.length, 3);
+  const validGroupIds = useMemo(
+    () => new Set(summary.rows.map((row) => row.product.id)),
+    [summary.rows]
+  );
+
+  const initialSavedIds = useMemo(
+    () =>
+      (initialRun?.items ?? [])
+        .map((item) => item.productId)
+        .filter((id) => validGroupIds.has(id)),
+    [initialRun, validGroupIds]
+  );
+
+  const [savedIds, setSavedIds] = useState<string[]>(initialSavedIds);
+  const [scope, setScope] = useState<'trip' | 'all'>(
+    initialSavedIds.length > 0 ? 'trip' : 'all'
+  );
+  const [editing, setEditing] = useState(false);
+  const [draftIds, setDraftIds] = useState<string[]>(initialSavedIds);
+  const [busy, setBusy] = useState<'save' | 'clear' | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  const buyNowSet = useMemo(
+    () => new Set(suggestions?.buyNowIds ?? []),
+    [suggestions]
+  );
+  const restockSet = useMemo(
+    () => new Set(suggestions?.restockDueIds ?? []),
+    [suggestions]
+  );
+  const recommendedIds = suggestions?.recommendedIds ?? [];
+
+  const activeSummary = useMemo(() => {
+    if (savedIds.length === 0 || scope === 'all') return summary;
+    return filterSummaryForTrip(summary, savedIds);
+  }, [savedIds, scope, summary]);
+
+  const activePlan = useMemo(() => {
+    if (savedIds.length === 0 || scope === 'all') return plan;
+    return planTrip(activeSummary, summary.compareBy);
+  }, [activeSummary, plan, savedIds.length, scope, summary.compareBy]);
+
+  const draftPreview = useMemo(() => {
+    if (!editing || draftIds.length === 0) return null;
+    const sub = filterSummaryForTrip(summary, draftIds);
+    return planTrip(sub, summary.compareBy);
+  }, [draftIds, editing, summary]);
+
+  const draftSet = useMemo(() => new Set(draftIds), [draftIds]);
+
+  function openPicker(preselect?: string[]) {
+    setError(null);
+    if (preselect) {
+      setDraftIds(preselect);
+    } else if (savedIds.length > 0) {
+      setDraftIds(savedIds);
+    } else {
+      setDraftIds([]);
+    }
+    setEditing(true);
+  }
+
+  function toggleItem(productId: string) {
+    setError(null);
+    setDraftIds((current) =>
+      current.includes(productId)
+        ? current.filter((id) => id !== productId)
+        : [...current, productId]
+    );
+  }
+
+  async function saveTrip() {
+    if (draftIds.length === 0) {
+      setError('Pick at least one item for your trip.');
+      return;
+    }
+    setBusy('save');
+    setError(null);
+    try {
+      const response = await fetch('/api/trip-run', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          shopGroup: summary.group.key,
+          productIds: draftIds
+        })
+      });
+      const result = (await response.json().catch(() => null)) as
+        | { run?: TripRun; error?: string }
+        | null;
+      if (!response.ok || !result?.run) {
+        setError(result?.error || 'Could not save this trip.');
+        return;
+      }
+      const nextIds = result.run.items
+        .map((item) => item.productId)
+        .filter((id) => validGroupIds.has(id));
+      setSavedIds(nextIds);
+      setScope('trip');
+      setEditing(false);
+    } catch {
+      setError('Could not connect. Try again.');
+    } finally {
+      setBusy(null);
+    }
+  }
+
+  async function markTripDone() {
+    setBusy('clear');
+    setError(null);
+    try {
+      const response = await fetch(
+        `/api/trip-run?group=${encodeURIComponent(summary.group.key)}`,
+        { method: 'DELETE' }
+      );
+      const result = (await response.json().catch(() => null)) as { error?: string } | null;
+      if (!response.ok) {
+        setError(result?.error || 'Could not clear this trip.');
+        return;
+      }
+      setSavedIds([]);
+      setDraftIds([]);
+      setScope('all');
+      setEditing(false);
+    } catch {
+      setError('Could not connect. Try again.');
+    } finally {
+      setBusy(null);
+    }
+  }
 
   return (
     <div className="trip-plan">
-      {plan.stops.length > 0 ? (
-        <>
-          <section className="trip-overview glass-surface" aria-label="Trip total">
-            <p className="trip-total-line">
-              <span className="trip-total-label">Total</span>
-              <b className="trip-total-amount"><DisplayMoney value={plan.total} /></b>
-              <span className="trip-total-meta">
-                {countLabel(totalItems, "item", "items")} · {countLabel(plan.stops.length, "shop", "shops")}
-              </span>
-            </p>
-            {plan.singleShop ? <SingleShopLine singleShop={plan.singleShop} /> : null}
-          </section>
-
-          <div className={`trip-stops is-${stopCols}`}>
-            {plan.stops.map((stop) => {
-              const small = smallByShop.get(stop.shop.key);
-              return (
-                <article key={stop.shop.key} className="trip-stop glass-surface">
-                  <header className="trip-stop-head">
-                    <div className="trip-stop-shop">
-                      <RetailerLogo retailer={stop.shop.name} url={stop.shop.url} />
-                      <div className="trip-stop-title">
-                        <h2>{stop.shop.name}</h2>
-                        <span className="trip-stop-count">{countLabel(stop.items.length, "item", "items")}</span>
-                      </div>
-                    </div>
-                    <span className="trip-stop-subtotal"><DisplayMoney value={stop.subtotal} /></span>
-                  </header>
-
-                  {small ? (
-                    <p className="trip-stop-hint">Saves <DisplayMoney value={small.saving} />. Skip?</p>
-                  ) : null}
-
-                  <ul className="trip-items">
-                    {stop.items.map((item) => {
-                      const cell = item.row.cells[stop.shop.key];
-                      const showUnit =
-                        summary.compareBy === "unit" &&
-                        cell?.kind === "fresh" &&
-                        (cell.packSize || cell.unitPrice);
-                      return (
-                        <li key={item.row.product.id} className="trip-item">
-                          <Link className="compare-item" href={`/#p-${item.row.product.id}`}>
-                            <ProductVisual
-                              source={productThumb(item.row.product)}
-                              name={item.row.product.name}
-                              category={item.row.product.categoryName}
-                            />
-                            <span>{item.row.product.name}</span>
-                          </Link>
-                          <span className="trip-item-price-wrap">
-                            <span className="trip-item-price"><DisplayMoney value={item.price} /></span>
-                            {showUnit && cell.kind === "fresh" ? (
-                              <small className="trip-item-unit">
-                                {cell.packSize ? `${cell.packSize}` : null}
-                                {cell.packSize && cell.unitPrice ? " · " : null}
-                                {cell.unitPrice ? formatUnitPrice(cell.unitPrice) : null}
-                              </small>
-                            ) : null}
-                          </span>
-                        </li>
-                      );
-                    })}
-                  </ul>
-                </article>
-              );
-            })}
-          </div>
-        </>
-      ) : (
-        <section className="trip-empty glass-surface">
-          <p>No fresh prices in this group yet.</p>
-        </section>
-      )}
-
-      {plan.unpriced.length > 0 ? (
-        <section className="trip-unpriced glass-surface" aria-labelledby="trip-unpriced-title">
-          <h2 id="trip-unpriced-title">Unpriced</h2>
-          <ul className="trip-unpriced-list">
-            {plan.unpriced.map((row) => (
-              <li key={row.product.id} className="trip-unpriced-row">
-                <Link className="compare-item" href={`/#p-${row.product.id}`}>
-                  <ProductVisual
-                    source={productThumb(row.product)}
-                    name={row.product.name}
-                    category={row.product.categoryName}
-                  />
-                  <span>{row.product.name}</span>
+      {!readOnly && summary.rows.length > 0 ? (
+        <section className="trip-run-bar glass-surface" aria-label="Weekend trip">
+          <div className="trip-run-bar-main">
+            {savedIds.length > 0 && !editing ? (
+              <div className="compare-views" role="group" aria-label="Trip items shown">
+                <button
+                  type="button"
+                  className={`compare-view${scope === 'trip' ? ' is-active' : ''}`}
+                  aria-pressed={scope === 'trip'}
+                  onClick={() => setScope('trip')}
+                >
+                  This trip ({savedIds.length})
+                </button>
+                <button
+                  type="button"
+                  className={`compare-view${scope === 'all' ? ' is-active' : ''}`}
+                  aria-pressed={scope === 'all'}
+                  onClick={() => setScope('all')}
+                >
+                  All items ({summary.rows.length})
+                </button>
+              </div>
+            ) : (
+              <span className="trip-run-heading">Weekend trip</span>
+            )}
+            <InfoTip label="About weekend trip">
+              Pick tracked items you plan to buy this weekend. Your saved trip shows read-only on your Partner link.
+            </InfoTip>
+            {savedIds.length > 0 && !editing ? (
+              hasPartnerLink ? (
+                <span className="trip-run-shared">On Partner link</span>
+              ) : (
+                <Link className="trip-run-share-link" href="/account#partner-link">
+                  Partner link
                 </Link>
-                <UnpricedState row={row} summary={summary} />
-              </li>
-            ))}
-          </ul>
+              )
+            ) : null}
+          </div>
+
+          {!editing ? (
+            <div className="trip-run-actions">
+              {savedIds.length === 0 && recommendedIds.length > 0 ? (
+                <button
+                  type="button"
+                  className="button secondary trip-run-btn"
+                  onClick={() => openPicker(recommendedIds)}
+                  disabled={busy !== null}
+                >
+                  Buy now &amp; due ({recommendedIds.length})
+                </button>
+              ) : null}
+              <button
+                type="button"
+                className="button secondary trip-run-btn"
+                onClick={() => openPicker()}
+                disabled={busy !== null}
+              >
+                {savedIds.length > 0 ? 'Edit picks' : 'Pick items'}
+              </button>
+              {savedIds.length > 0 ? (
+                <button
+                  type="button"
+                  className="button secondary trip-run-btn"
+                  onClick={markTripDone}
+                  disabled={busy !== null}
+                >
+                  {busy === 'clear' ? 'Clearing…' : 'Mark done'}
+                </button>
+              ) : null}
+            </div>
+          ) : null}
         </section>
       ) : null}
+
+      {error ? (
+        <div className="alert" role="alert">
+          {error}
+        </div>
+      ) : null}
+
+      {editing ? (
+        <section className="trip-picker glass-surface" aria-label="Pick items for this trip">
+          <div className="trip-picker-head">
+            <div className="trip-picker-quick">
+              {recommendedIds.length > 0 ? (
+                <button
+                  type="button"
+                  className="trip-quick-chip"
+                  onClick={() => setDraftIds(recommendedIds)}
+                  disabled={busy !== null}
+                >
+                  Buy now &amp; due ({recommendedIds.length})
+                </button>
+              ) : null}
+              <button
+                type="button"
+                className="trip-quick-chip"
+                onClick={() => setDraftIds(summary.rows.map((row) => row.product.id))}
+                disabled={busy !== null}
+              >
+                All ({summary.rows.length})
+              </button>
+              <button
+                type="button"
+                className="trip-quick-chip"
+                onClick={() => setDraftIds([])}
+                disabled={busy !== null}
+              >
+                None
+              </button>
+            </div>
+            <span className="trip-picker-count">
+              {draftIds.length} picked
+            </span>
+          </div>
+
+          <ul className="trip-pick-list">
+            {summary.rows.map((row) => {
+              const id = row.product.id;
+              const checked = draftSet.has(id);
+              const offer = bestOfferMeta(row, summary);
+              const buyNow = buyNowSet.has(id);
+              const restock = restockSet.has(id);
+              const belowGoal = isRowBelowGoal(row);
+              const seen = offer.kind === 'stale' ? formatLastSeen(offer.at ?? null) : '';
+
+              return (
+                <li key={id} className={`trip-pick-item${checked ? ' is-selected' : ''}`}>
+                  <label className="trip-pick-row">
+                    <input
+                      type="checkbox"
+                      checked={checked}
+                      onChange={() => toggleItem(id)}
+                      disabled={busy !== null}
+                    />
+                    <span className="trip-pick-main">
+                      <ProductVisual
+                        source={productThumb(row.product)}
+                        name={row.product.name}
+                        category={row.product.categoryName}
+                      />
+                      <span className="trip-pick-text">
+                        <span className="trip-pick-name">{row.product.name}</span>
+                        {buyNow || restock || belowGoal ? (
+                          <span className="trip-pick-tags">
+                            {belowGoal ? <span className="trip-tag is-success">Below goal</span> : null}
+                            {buyNow ? <span className="trip-tag is-brand">Buy now</span> : null}
+                            {restock ? <span className="trip-tag is-warn">Restock due</span> : null}
+                          </span>
+                        ) : null}
+                      </span>
+                    </span>
+                    <span className="trip-pick-price">
+                      {offer.kind === 'fresh' && offer.price !== undefined ? (
+                        <>
+                          <span className="trip-item-price">
+                            <DisplayMoney value={offer.price} />
+                          </span>
+                          <small className="trip-item-unit">{offer.shopName}</small>
+                        </>
+                      ) : offer.kind === 'stale' && offer.price !== undefined ? (
+                        <>
+                          <span className="trip-unpriced-price">
+                            <DisplayMoney value={offer.price} />
+                          </span>
+                          <small className="trip-unpriced-meta">
+                            {seen ? `Last seen ${seen}` : offer.shopName}
+                          </small>
+                        </>
+                      ) : (
+                        <small className="trip-unpriced-meta">
+                          {offer.kind === 'unavailable' ? 'Out of stock' : 'No price yet'}
+                        </small>
+                      )}
+                    </span>
+                  </label>
+                </li>
+              );
+            })}
+          </ul>
+
+          <div className="trip-picker-foot">
+            <span className="trip-picker-total">
+              {draftPreview && draftPreview.stops.length > 0 ? (
+                <>
+                  Est.{' '}
+                  <b>
+                    <DisplayMoney value={draftPreview.total} />
+                  </b>
+                </>
+              ) : (
+                <span>{draftIds.length === 0 ? 'Nothing picked yet' : 'No fresh prices picked'}</span>
+              )}
+            </span>
+            <div className="trip-picker-buttons">
+              <button
+                type="button"
+                className="button secondary trip-run-btn"
+                onClick={() => {
+                  setError(null);
+                  setEditing(false);
+                }}
+                disabled={busy !== null}
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                className="button primary trip-run-btn"
+                onClick={saveTrip}
+                disabled={busy !== null || draftIds.length === 0}
+              >
+                {busy === 'save' ? 'Saving…' : 'Save trip'}
+              </button>
+            </div>
+          </div>
+        </section>
+      ) : (
+        <TripStops summary={activeSummary} plan={activePlan} />
+      )}
     </div>
   );
 }

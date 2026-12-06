@@ -20,10 +20,15 @@ import {
 } from "@/lib/basket";
 import { formatLastSeen } from "@/lib/format";
 import { productThumb } from "@/lib/productImage";
+import { loadPurchases, type Purchase } from "@/lib/purchases";
 import { fetchProducts } from "@/lib/queries";
+import { restockSuggestions } from "@/lib/restock";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
+import { suggestTripProductIds, type TripRun, type TripSuggestions } from "@/lib/tripRun";
+import { loadActiveTripRuns } from "@/lib/tripRunData";
 import type { ProductView } from "@/lib/types";
 import { formatUnitPrice } from "@/lib/unitPrice";
+import { loadWatch } from "@/lib/watchData";
 
 export const dynamic = "force-dynamic";
 export const fetchCache = "force-no-store";
@@ -177,26 +182,74 @@ export default async function ComparePage({ searchParams }: { searchParams: Sear
   const viewer = await requireViewer("/compare");
   const params = await searchParams;
   const supabase = await createServerSupabaseClient();
-  let products: ProductView[] = [];
-  let loadError: string | null = null;
-  try {
-    products = await fetchProducts(supabase, viewer.id);
-  } catch (error) {
-    loadError = error instanceof Error ? error.message : "Failed to load data.";
-  }
-
-  const available = groupsWithItems(products);
   const requested = Array.isArray(params.group) ? params.group[0] : params.group;
   const rawView = Array.isArray(params.view) ? params.view[0] : params.view;
   const rawBy = Array.isArray(params.by) ? params.by[0] : params.by;
   const view: CompareView = rawView === "trip" ? "trip" : "prices";
   const compareBy: CompareBy = rawBy === "unit" ? "unit" : "price";
+
+  let products: ProductView[] = [];
+  let loadError: string | null = null;
+  let buyNowProductIds = new Set<string>();
+  let purchases: Purchase[] = [];
+  let activeRuns: TripRun[] = [];
+  let hasPartnerLink = false;
+
+  if (view === "trip" && !viewer.isDemo) {
+    const [watchOutcome, loadedPurchases, loadedRuns, shareLinkResult] = await Promise.all([
+      loadWatch(supabase, viewer.id)
+        .then((watch) => ({ ok: true as const, watch }))
+        .catch(() => ({ ok: false as const, watch: null })),
+      loadPurchases(supabase, viewer.id),
+      loadActiveTripRuns(supabase, viewer.id),
+      supabase
+        .from("share_links")
+        .select("id")
+        .eq("owner_id", viewer.id)
+        .is("revoked_at", null)
+        .maybeSingle()
+    ]);
+
+    if (watchOutcome.ok && watchOutcome.watch) {
+      products = watchOutcome.watch.products;
+      buyNowProductIds = new Set(watchOutcome.watch.sections.buyNow.map((item) => item.id));
+    } else {
+      try {
+        products = await fetchProducts(supabase, viewer.id);
+      } catch (error) {
+        loadError = error instanceof Error ? error.message : "Failed to load data.";
+      }
+    }
+    purchases = loadedPurchases;
+    activeRuns = loadedRuns;
+    hasPartnerLink = !shareLinkResult.error && Boolean(shareLinkResult.data);
+  } else {
+    try {
+      products = await fetchProducts(supabase, viewer.id);
+    } catch (error) {
+      loadError = error instanceof Error ? error.message : "Failed to load data.";
+    }
+  }
+
+  const available = groupsWithItems(products);
   const group = pickGroup(available, requested);
   const summary = summariseGroup(products, group, compareBy);
   const compared = summary.rows.filter((row) => row.compared);
   const leftOut = summary.rows.filter((row) => !row.compared);
   const shopByKey = new Map(group.shops.map((entry) => [entry.key, entry]));
   const trip = view === "trip" ? planTrip(summary, compareBy) : null;
+  const activeRun =
+    view === "trip"
+      ? activeRuns.find((run) => run.shopGroup === group.key) ?? null
+      : null;
+  const tripSuggestions: TripSuggestions | undefined =
+    view === "trip" && !viewer.isDemo
+      ? suggestTripProductIds({
+          rows: summary.rows,
+          buyNowProductIds,
+          restockSuggestions: restockSuggestions(purchases)
+        })
+      : undefined;
 
   return (
     <main className="compare-page">
@@ -314,7 +367,15 @@ export default async function ComparePage({ searchParams }: { searchParams: Sear
           </div>
 
           {trip ? (
-            <TripPlan summary={summary} plan={trip} />
+            <TripPlan
+              key={group.key}
+              summary={summary}
+              plan={trip}
+              initialRun={activeRun}
+              suggestions={tripSuggestions}
+              hasPartnerLink={hasPartnerLink}
+              readOnly={viewer.isDemo}
+            />
           ) : (
             <>
               {summary.elsewhere.length > 0 ? (
