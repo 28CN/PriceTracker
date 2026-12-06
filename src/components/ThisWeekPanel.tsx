@@ -159,6 +159,19 @@ export default function ThisWeekPanel({
     </div>
   );
 
+  const footer = (
+    <div className="tw-footer">
+      <Link className="tw-more" href="/watch">
+        Price watch
+        <ArrowRight size={14} aria-hidden="true" />
+      </Link>
+      <Link className="tw-more" href="/activity">
+        See all activity
+        <ArrowRight size={14} aria-hidden="true" />
+      </Link>
+    </div>
+  );
+
   if (collapsible) {
     return (
       <section className="this-week-panel is-collapsible" aria-label="This week">
@@ -183,10 +196,7 @@ export default function ThisWeekPanel({
         {open ? (
           <>
             {body}
-            <Link className="tw-more" href="/watch">
-              Price watch
-              <ArrowRight size={14} aria-hidden="true" />
-            </Link>
+            {footer}
           </>
         ) : null}
       </section>
@@ -204,10 +214,7 @@ export default function ThisWeekPanel({
         </InfoTip>
       </header>
       {body}
-      <Link className="tw-more" href="/watch">
-        Price watch
-        <ArrowRight size={14} aria-hidden="true" />
-      </Link>
+      {footer}
     </aside>
   );
 }

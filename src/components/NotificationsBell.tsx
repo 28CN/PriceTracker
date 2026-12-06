@@ -1,6 +1,7 @@
 'use client';
 
-import { Bell, CheckCheck, ChevronDown } from 'lucide-react';
+import { ArrowRight, Bell, CheckCheck, ChevronDown } from 'lucide-react';
+import Link from 'next/link';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import { formatWhen } from '@/lib/format';
@@ -322,6 +323,17 @@ export default function NotificationsBell() {
               {earlierOpen ? earlierGroups.map(renderGroup) : null}
             </div>
           ) : null}
+
+          <div className="panel-footer">
+            <Link
+              href="/activity"
+              className="panel-footer-link"
+              onClick={() => setIsOpen(false)}
+            >
+              See all activity
+              <ArrowRight size={14} aria-hidden="true" />
+            </Link>
+          </div>
         </div>
       ) : null}
     </div>

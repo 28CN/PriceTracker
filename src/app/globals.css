@@ -517,6 +517,32 @@ button {
   text-align: left;
 }
 
+.panel-footer {
+  border-top: 1px solid var(--border);
+  margin-top: var(--space-2);
+  padding: var(--space-2) 4px 2px;
+}
+
+.panel-footer-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--brand);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.panel-footer-link:hover {
+  text-decoration: underline;
+}
+
+.panel-footer-link:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
 /* Category sections ------------------------------------------------------ */
 
 .category-board {
@@ -9463,6 +9489,12 @@ a.deal-shop:focus-visible,
   box-shadow: var(--ring);
 }
 
+.watch-chip.is-active {
+  border-color: var(--brand);
+  background: var(--brand-soft);
+  color: var(--text);
+}
+
 .watch-chip-icon {
   display: inline-flex;
   flex: none;
@@ -9808,6 +9840,11 @@ a.deal-shop:focus-visible,
   color: var(--warn);
 }
 
+.watch-tag.is-info {
+  background: var(--info-soft);
+  color: var(--info);
+}
+
 .watch-tag.is-neutral {
   background: var(--surface-1);
   border: 1px solid var(--line);
@@ -10111,7 +10148,16 @@ a.deal-shop:focus-visible,
   }
 }
 
-/* This week: link to Price watch */
+/* This week: links to Price watch and Activity */
+.tw-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-4);
+  margin: 0 var(--space-4) var(--space-4);
+}
+
 .tw-more {
   display: inline-flex;
   align-items: center;
@@ -10121,6 +10167,10 @@ a.deal-shop:focus-visible,
   font-size: var(--fs-sm);
   font-weight: 600;
   text-decoration: none;
+}
+
+.tw-footer .tw-more {
+  margin: 0;
 }
 
 .tw-more:hover {
