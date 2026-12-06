@@ -13,7 +13,9 @@
     "logs": "node --env-file=.env.local scripts/read-crawl-logs.mjs",
     "test": "vitest run",
     "test:demo": "node scripts/test-demo-readonly.mjs",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "e2e": "playwright test",
+    "e2e:report": "playwright show-report node_modules/.cache/pricetracker-e2e/report"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",
@@ -32,6 +34,8 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "^1.65.2",
     "@types/node": "^20.14.10",
     "@types/react": "^18.3.3",
     "@types/react-dom": "^18.3.0",

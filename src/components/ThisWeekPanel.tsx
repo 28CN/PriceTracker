@@ -118,7 +118,7 @@ export default function ThisWeekPanel({
   const body = (
     <div className="tw-body">
       {status === 'loading' ? (
-        <div className="tw-skel-stack" aria-busy="true" aria-label="Loading this week">
+        <div className="tw-skel-stack" role="status" aria-busy="true" aria-label="Loading this week">
           <span className="tw-skel-row" />
           <span className="tw-skel-row" />
           <span className="tw-skel-row" />

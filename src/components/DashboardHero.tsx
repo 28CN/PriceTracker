@@ -209,7 +209,7 @@ export default function DashboardHero({
               </div>
               <div className="summary-tile-body">
                 {isLoadingOverview ? (
-                  <span className="summary-value-skel" aria-busy="true" aria-label="Loading" />
+                  <span className="summary-value-skel" role="status" aria-busy="true" aria-label="Loading" />
                 ) : (
                   <strong className="summary-tile-value">
                     <CountUp value={overview?.droppedThisWeekCount ?? 0} />
