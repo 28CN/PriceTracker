@@ -3,6 +3,7 @@
 One line per change, newest first: date, who, what (PR or commit).
 Who is `owner`, `agy` (Antigravity), or `agent`. Details live in the commit/PR.
 
+- 2026-12-06 · agent · Keyboard accessibility fixes from signed-in click-through: make the CSV import preview table keyboard-scrollable on mobile (`ListCsvSection.tsx`) and restore focus rings on text, URL, number, and search inputs (`globals.css`).
 - 2026-12-06 · agy · Catalogue highlights in Price watch: lists this week's specials from Woolworths, Kmart, Target and Big W matching tracked items or brands from saved deals (`src/lib/catalogueHighlights.ts`, `#catalogue`).
 - 2026-12-06 · agent · Coles price source investigation (`docs/COLES.md`): confirmed no unblocked public API or feed exists for Coles SKUs (all Coles endpoints including legacy `shop.coles.com.au` sit behind Imperva); no crawler changes made.
 - 2026-12-06 · agent · E2E fixes: Light contrast for Price watch pills, single robots meta on 404, valid chart-loading ARIA role, and retry-once tolerance for transient E2E navigation timeouts.

@@ -2238,6 +2238,15 @@ select {
   box-shadow: none;
 }
 
+input[type='text']:focus-visible,
+input[type='url']:focus-visible,
+input[type='number']:focus-visible,
+input[type='search']:focus-visible,
+select:focus-visible {
+  border-color: var(--brand);
+  box-shadow: var(--ring);
+}
+
 .empty {
   margin-top: 18px;
   padding: 30px 18px;
@@ -2583,6 +2592,11 @@ select {
   color: var(--text);
   font: inherit;
   font-size: 16px;
+}
+
+.auth-form input:focus-visible,
+.auth-form select:focus-visible {
+  border-color: var(--brand);
 }
 
 .input-with-icon {
@@ -3072,6 +3086,11 @@ select {
   border: 1px solid var(--line);
   border-radius: var(--radius-sm);
   background: var(--surface-1);
+}
+
+.list-csv-table-wrap:focus-visible {
+  outline: none;
+  box-shadow: var(--ring);
 }
 
 .list-csv-table {
