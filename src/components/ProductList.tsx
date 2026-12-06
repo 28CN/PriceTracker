@@ -51,7 +51,7 @@ function GoalBurst({ onDone }: { onDone: () => void }) {
 
 const PriceChart = dynamic(() => import('@/components/PriceChart'), {
   loading: () => (
-    <div className="price-chart is-loading" aria-busy="true" aria-label="Loading price history">
+    <div className="price-chart is-loading" role="status" aria-busy="true" aria-label="Loading price history">
       <div className="pc-plot">
         <div className="pc-canvas pc-skel" />
       </div>

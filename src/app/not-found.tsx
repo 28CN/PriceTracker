@@ -4,8 +4,7 @@ import Link from 'next/link';
 import styles from './not-found.module.css';
 
 export const metadata: Metadata = {
-  title: 'Page not found · PriceTracker',
-  robots: { index: false, follow: false }
+  title: 'Page not found · PriceTracker'
 };
 
 export default function NotFound() {

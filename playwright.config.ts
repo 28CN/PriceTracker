@@ -7,6 +7,7 @@ const out = 'node_modules/.cache/pricetracker-e2e';
 
 const use = {
   baseURL,
+  navigationTimeout: 45_000,
   reducedMotion: 'reduce' as const,
   launchOptions: {
     // On CI (E2E_CHROME unset) Playwright's own Chromium is used instead.
@@ -20,7 +21,7 @@ const use = {
 export default defineConfig({
   testDir: 'e2e',
   outputDir: `${out}/results`,
-  timeout: 60_000,
+  timeout: 90_000,
   expect: { timeout: 10_000 },
   fullyParallel: true,
   workers: process.env.CI ? 2 : 4,

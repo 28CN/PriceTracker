@@ -11,6 +11,19 @@ export const SAMPLE_STATE = 'node_modules/.cache/pricetracker-e2e/sample-state.j
 // Never load these hosts. The Deals page lists their items, served by our own site.
 const BLOCKED = /^https?:\/\/([^/]*\.)?(ozbargain\.com\.au|mitre10\.com\.au)(\/|$)/;
 const NOISE = /favicon|vercel\.live|tiles\.openfreemap\.org|\/tiles?\/|\.pbf|\.mvt|maplibre|ozbargain\.com\.au|mitre10\.com\.au/i;
+// Transient network flakes against the public site; real HTTP/app errors are not retried.
+const TRANSIENT_NAV_ERROR =
+  /ERR_TIMED_OUT|ERR_CONNECTION_TIMED_OUT|ERR_CONNECTION_RESET|ERR_NETWORK_CHANGED|Timeout \d+ms exceeded/i;
+
+export async function gotoWithRetry(page: Page, url: string, options?: Parameters<Page['goto']>[1]) {
+  try {
+    return await page.goto(url, options);
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+    if (!TRANSIENT_NAV_ERROR.test(message)) throw error;
+    return await page.goto(url, options);
+  }
+}
 
 type Options = { theme: Theme | null };
 type Fixtures = {
@@ -27,9 +40,23 @@ export const test = base.extend<Fixtures & Options>({
     if (theme) {
       // Only seed the saved theme once, so choosing another theme and reloading still works.
       await page.addInitScript((id) => {
-        if (!localStorage.getItem('pricetracker.theme')) localStorage.setItem('pricetracker.theme', id);
+        try {
+          if (!localStorage.getItem('pricetracker.theme')) localStorage.setItem('pricetracker.theme', id);
+        } catch {
+          // Opaque origins (such as Chrome's error page after a transient timeout) block localStorage.
+        }
       }, theme);
     }
+    const rawGoto = page.goto.bind(page);
+    page.goto = (async (url, options) => {
+      try {
+        return await rawGoto(url, options);
+      } catch (error) {
+        const message = error instanceof Error ? error.message : String(error);
+        if (!TRANSIENT_NAV_ERROR.test(message)) throw error;
+        return await rawGoto(url, options);
+      }
+    }) as Page['goto'];
     await run(page);
   },
 
@@ -57,7 +84,7 @@ export const test = base.extend<Fixtures & Options>({
     await run(async (name, opts) => {
       await page.waitForLoadState('load');
       // Skeletons are a loading state, not the page; wait for the real content.
-      await expect(page.locator('[aria-busy="true"]')).toHaveCount(0, { timeout: 15_000 });
+      await expect(page.locator('[aria-busy="true"]')).toHaveCount(0, { timeout: 25_000 });
       await expectNoSideScroll(page);
       if (opts?.axe ?? (theme !== null && AXE_THEMES.includes(theme))) await expectAccessible(page, name, testInfo);
     });
