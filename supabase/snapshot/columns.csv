@@ -231,3 +231,9 @@ purchases,product_name,text,NO
 purchases,quantity,integer,NO
 purchases,shop,text,YES
 purchases,usual_price,numeric,YES
+collection_marks,note,text,YES
+collection_marks,owner_id,uuid,NO
+collection_marks,product_id,uuid,NO
+collection_marks,quantity,integer,NO
+collection_marks,status,text,NO
+collection_marks,updated_at,timestamp with time zone,NO

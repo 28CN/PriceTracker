@@ -71,3 +71,10 @@ purchases | demo users cannot insert | INSERT | RESTRICTIVE | authenticated | - 
 purchases | users add own purchases | INSERT | PERMISSIVE | authenticated | - | (owner_id = ( SELECT auth.uid() AS uid))
 purchases | users delete own purchases | DELETE | PERMISSIVE | authenticated | (owner_id = ( SELECT auth.uid() AS uid)) | -
 purchases | users read own purchases | SELECT | PERMISSIVE | authenticated | (owner_id = ( SELECT auth.uid() AS uid)) | -
+collection_marks | demo users cannot delete | DELETE | RESTRICTIVE | authenticated | (NOT ( SELECT is_demo_user() AS is_demo_user)) | -
+collection_marks | demo users cannot insert | INSERT | RESTRICTIVE | authenticated | - | (NOT ( SELECT is_demo_user() AS is_demo_user))
+collection_marks | demo users cannot update | UPDATE | RESTRICTIVE | authenticated | (NOT ( SELECT is_demo_user() AS is_demo_user)) | (NOT ( SELECT is_demo_user() AS is_demo_user))
+collection_marks | users add own collection marks | INSERT | PERMISSIVE | authenticated | - | (owner_id = ( SELECT auth.uid() AS uid))
+collection_marks | users delete own collection marks | DELETE | PERMISSIVE | authenticated | (owner_id = ( SELECT auth.uid() AS uid)) | -
+collection_marks | users read own collection marks | SELECT | PERMISSIVE | authenticated | (owner_id = ( SELECT auth.uid() AS uid)) | -
+collection_marks | users update own collection marks | UPDATE | PERMISSIVE | authenticated | (owner_id = ( SELECT auth.uid() AS uid)) | (owner_id = ( SELECT auth.uid() AS uid))
