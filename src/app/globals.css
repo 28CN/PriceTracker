@@ -9535,6 +9535,12 @@ a.deal-shop:focus-visible,
   min-width: 0;
 }
 
+/* Let InfoTip bubbles spill out of watch cards. */
+.watch-section,
+.watch-all {
+  overflow: visible;
+}
+
 .watch-section {
   display: grid;
   gap: var(--space-3);
@@ -9549,6 +9555,22 @@ a.deal-shop:focus-visible,
   gap: var(--space-2);
   padding-bottom: var(--space-2);
   border-bottom: 1px solid var(--line);
+}
+
+.watch-section-heading {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.watch-section-head .info-tip-bubble,
+.watch-all-table .info-tip-bubble {
+  white-space: normal;
+  text-align: left;
+  font-weight: 400;
+  text-transform: none;
+  letter-spacing: normal;
 }
 
 .watch-section-title {
@@ -9629,6 +9651,31 @@ a.deal-shop:focus-visible,
   padding: 0;
   list-style: none;
   min-width: 0;
+}
+
+.watch-calendar {
+  display: grid;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.watch-calendar-week {
+  display: grid;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.watch-calendar-week + .watch-calendar-week {
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--line);
+}
+
+.watch-calendar-week-label {
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  line-height: var(--lh-xs);
 }
 
 .watch-row {
@@ -9728,6 +9775,7 @@ a.deal-shop:focus-visible,
 .watch-tag {
   display: inline-flex;
   align-items: center;
+  gap: 5px;
   flex-shrink: 0;
   padding: 1px 6px;
   border-radius: 999px;
@@ -9735,6 +9783,14 @@ a.deal-shop:focus-visible,
   font-weight: 600;
   line-height: 1.3;
   white-space: nowrap;
+}
+
+.watch-tag-dot {
+  width: 6px;
+  height: 6px;
+  flex-shrink: 0;
+  border-radius: 999px;
+  background: currentColor;
 }
 
 .watch-tag.is-success {
@@ -9745,6 +9801,17 @@ a.deal-shop:focus-visible,
 .watch-tag.is-brand {
   background: var(--brand-soft);
   color: var(--brand);
+}
+
+.watch-tag.is-warn {
+  background: var(--warn-soft);
+  color: var(--warn);
+}
+
+.watch-tag.is-neutral {
+  background: var(--surface-1);
+  border: 1px solid var(--line);
+  color: var(--muted);
 }
 
 .watch-meta-sep {
@@ -9890,7 +9957,14 @@ a.deal-shop:focus-visible,
 .watch-all-table tbody th {
   font-weight: 500;
   max-width: 0;
-  width: 52%;
+  width: 42%;
+}
+
+.watch-th-with-tip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 2px;
 }
 
 .watch-all-table .is-num {
@@ -9964,18 +10038,20 @@ a.deal-shop:focus-visible,
 }
 
 .watch-all-row-meta {
-  display: block;
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 5px;
   color: var(--muted);
   font-size: var(--fs-xs);
   line-height: var(--lh-xs);
   font-variant-numeric: tabular-nums;
 }
 
-.watch-all-row-meta > span + span {
-  margin-left: 5px;
+@media (max-width: 480px) {
+  .watch-col-position {
+    display: none;
+  }
 }
 
 @media (max-width: 560px) {

@@ -24,7 +24,12 @@ export const WATCH_RULES = {
   minMovePct: 0.01,
   minMoveDollars: 0.05,
   /** "Near lowest ever" margin. */
-  nearLowPct: 0.02
+  nearLowPct: 0.02,
+  /** Price position window and thresholds. */
+  positionWindowDays: 90,
+  positionMinDays: 8,
+  positionEdgeShare: 0.2,
+  priceTolerance: 0.005
 } as const;
 
 export type SaleCycle = {
@@ -39,6 +44,11 @@ export type SaleCycle = {
 
 const dayOf = (at: string) => at.slice(0, 10);
 const daysBetween = (a: string, b: string) => Math.round((Date.parse(dayOf(b)) - Date.parse(dayOf(a))) / DAY_MS);
+const utcShortDateFormatter = new Intl.DateTimeFormat('en-AU', {
+  day: 'numeric',
+  month: 'short',
+  timeZone: 'UTC'
+});
 const median = (values: number[]) => {
   const sorted = values.toSorted((a, b) => a - b);
   const mid = Math.floor(sorted.length / 2);
@@ -106,6 +116,51 @@ export function weekMove(points: PricePoint[], current: number | null, now = new
   return { from: before.price, to: current, change, pct };
 }
 
+export type PricePositionLevel = 'low' | 'middle' | 'high';
+
+export type PricePosition = {
+  level: PricePositionLevel;
+  days: number;
+  cheaperThanPct: number;
+};
+
+/** Where today's price sits among the last 90 days of daily checks for one shop. */
+export function pricePosition(
+  points: PricePoint[],
+  current: number | null,
+  now = new Date(),
+  rules = WATCH_RULES
+): PricePosition | null {
+  if (current === null || !Number.isFinite(current)) return null;
+  const today = dayOf(now.toISOString());
+  const byDay = new Map<string, { at: string; price: number }>();
+  for (const point of points) {
+    if (!Number.isFinite(point.price)) continue;
+    const day = dayOf(point.at);
+    const age = daysBetween(day, today);
+    if (Number.isNaN(age) || age < 0 || age > rules.positionWindowDays) continue;
+    const prev = byDay.get(day);
+    if (!prev || point.at >= prev.at) byDay.set(day, { at: point.at, price: point.price });
+  }
+  const days = byDay.size;
+  if (days < rules.positionMinDays) return null;
+  let cheaper = 0;
+  let dearer = 0;
+  for (const { price } of byDay.values()) {
+    if (price < current - rules.priceTolerance) cheaper += 1;
+    else if (price > current + rules.priceTolerance) dearer += 1;
+  }
+  const shareCheaper = cheaper / days;
+  const shareDearer = dearer / days;
+  const level: PricePositionLevel =
+    shareCheaper <= rules.positionEdgeShare
+      ? 'low'
+      : shareDearer <= rules.positionEdgeShare && shareCheaper > rules.positionEdgeShare
+        ? 'high'
+        : 'middle';
+  return { level, days, cheaperThanPct: Math.round(shareDearer * 100) };
+}
+
 export type WatchInput = {
   id: string;
   name: string;
@@ -131,6 +186,7 @@ export type WatchItem = WatchInput & {
   nearLow: boolean;
   cycle: SaleCycle | null;
   week: WeekMove | null;
+  position: PricePosition | null;
 };
 
 export function judgeItem(input: WatchInput, now = new Date(), rules = WATCH_RULES): WatchItem {
@@ -147,7 +203,8 @@ export function judgeItem(input: WatchInput, now = new Date(), rules = WATCH_RUL
     isLow: Boolean(low && price !== null && price <= low.price),
     nearLow: Boolean(low && price !== null && price <= low.price * (1 + rules.nearLowPct)),
     cycle: saleCycle(input.points, now, rules),
-    week: weekMove(input.points, price, now, rules)
+    week: weekMove(input.points, price, now, rules),
+    position: pricePosition(input.points, price, now, rules)
   };
 }
 
@@ -183,4 +240,66 @@ export function watchSections(items: WatchItem[], now = new Date(), rules = WATC
       .filter((item) => Boolean(item.smallerPack))
       .toSorted((a, b) => b.smallerPack!.since.localeCompare(a.smallerPack!.since))
   };
+}
+
+export type SaleCalendarEntry = {
+  id: string;
+  name: string;
+  shop: string | null;
+  next: string;
+  everyDays: number;
+  depth: number;
+};
+
+export type SaleCalendarWeek = {
+  /** ISO Monday date (UTC). */
+  start: string;
+  label: string;
+  entries: SaleCalendarEntry[];
+};
+
+function utcMondayOf(isoDay: string): string {
+  const date = new Date(`${dayOf(isoDay)}T00:00:00Z`);
+  const offset = (date.getUTCDay() + 6) % 7;
+  return new Date(date.getTime() - offset * DAY_MS).toISOString().slice(0, 10);
+}
+
+function weekLabel(start: string, thisMonday: string): string {
+  const diff = daysBetween(thisMonday, start);
+  if (diff === 0) return 'This week';
+  if (diff === 7) return 'Next week';
+  return `Week of ${utcShortDateFormatter.format(new Date(`${start}T00:00:00Z`))}`;
+}
+
+/** Upcoming expected sales grouped by UTC week (Monday start). */
+export function saleCalendar(items: WatchItem[], now = new Date(), horizonDays = 56): SaleCalendarWeek[] {
+  const today = dayOf(now.toISOString());
+  const thisMonday = utcMondayOf(today);
+  const byWeek = new Map<string, SaleCalendarEntry[]>();
+
+  for (const item of items) {
+    if (!item.cycle) continue;
+    const next = dayOf(item.cycle.next);
+    const delta = daysBetween(today, next);
+    if (Number.isNaN(delta) || delta < 0 || delta > horizonDays) continue;
+    const start = utcMondayOf(next);
+    const list = byWeek.get(start) ?? [];
+    list.push({
+      id: item.id,
+      name: item.name,
+      shop: item.shop,
+      next,
+      everyDays: item.cycle.everyDays,
+      depth: item.cycle.depth
+    });
+    byWeek.set(start, list);
+  }
+
+  return [...byWeek.entries()]
+    .toSorted(([a], [b]) => a.localeCompare(b))
+    .map(([start, entries]) => ({
+      start,
+      label: weekLabel(start, thisMonday),
+      entries: entries.toSorted((a, b) => a.next.localeCompare(b.next) || a.name.localeCompare(b.name))
+    }));
 }
