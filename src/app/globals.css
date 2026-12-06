@@ -10276,6 +10276,107 @@ a.deal-shop:focus-visible,
   }
 }
 
+.catalogue-highlight-shop {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.catalogue-highlight-shop .retailer-logo {
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+}
+
+.catalogue-highlight-thumb {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-sm);
+  background: var(--surface-1);
+  border: 1px solid var(--line);
+  color: var(--muted);
+  overflow: hidden;
+}
+
+.catalogue-highlight-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+
+.catalogue-highlight-row {
+  align-items: start;
+}
+
+.catalogue-highlight-title {
+  display: inline;
+  white-space: normal;
+  overflow: visible;
+  text-overflow: clip;
+  overflow-wrap: anywhere;
+}
+
+.catalogue-highlight-ext {
+  display: inline;
+  margin-left: 4px;
+  vertical-align: -1px;
+  color: var(--muted);
+  flex-shrink: 0;
+}
+
+.catalogue-highlight-meta {
+  flex-wrap: wrap;
+  overflow: visible;
+  gap: 4px 6px;
+}
+
+.catalogue-highlight-time.is-soon {
+  color: var(--warn);
+  font-weight: 600;
+}
+
+.catalogue-highlight-compare {
+  color: var(--muted);
+}
+
+.catalogue-highlights-foot {
+  display: flex;
+  justify-content: flex-end;
+  padding-top: var(--space-2);
+  border-top: 1px solid var(--line);
+}
+
+.catalogue-highlights-more {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  border-radius: var(--radius-sm);
+  color: var(--brand);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.catalogue-highlights-more:hover {
+  text-decoration: underline;
+}
+
+.catalogue-highlights-more:focus-visible {
+  outline: none;
+  box-shadow: var(--ring);
+}
+
+@media (max-width: 560px) {
+  .catalogue-highlight-thumb {
+    width: 32px;
+    height: 32px;
+  }
+}
+
 @media (prefers-reduced-motion: no-preference) {
   .watch-chip {
     transition: transform 140ms ease, opacity 140ms ease;
@@ -10287,6 +10388,14 @@ a.deal-shop:focus-visible,
 
   .watch-all-chevron {
     transition: transform 160ms ease;
+  }
+
+  .catalogue-highlights-more svg {
+    transition: transform 140ms ease;
+  }
+
+  .catalogue-highlights-more:hover svg {
+    transform: translateX(2px);
   }
 }
 

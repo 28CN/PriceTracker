@@ -3,6 +3,8 @@ import type { Metadata } from 'next';
 import InfoTip from '@/components/InfoTip';
 import PriceWatch from '@/components/PriceWatch';
 import { requireViewer } from '@/lib/auth';
+import { buildCatalogueHighlights, emptyCatalogueHighlights } from '@/lib/catalogueHighlights';
+import { loadCatalogueDealInputs } from '@/lib/catalogueHighlightsData';
 import { loadPurchases, type Purchase } from '@/lib/purchases';
 import { createServerSupabaseClient } from '@/lib/supabase/server';
 import { loadWatch, type WatchView } from '@/lib/watchData';
@@ -19,16 +21,25 @@ export default async function WatchPage() {
   const viewer = await requireViewer('/watch');
   const supabase = await createServerSupabaseClient();
 
-  let view: WatchView | null = null;
-  let loadError = false;
-  try {
-    view = await loadWatch(supabase, viewer.id);
-  } catch {
-    loadError = true;
-  }
+  const [watchOutcome, purchases, catalogueInputs] = await Promise.all([
+    loadWatch(supabase, viewer.id).then(
+      (data): { view: WatchView; loadError: false } => ({ view: data, loadError: false }),
+      (): { view: null; loadError: true } => ({ view: null, loadError: true })
+    ),
+    // The sample list has no purchase log.
+    viewer.isDemo ? Promise.resolve([] as Purchase[]) : loadPurchases(supabase, viewer.id),
+    loadCatalogueDealInputs(supabase, viewer.id).catch(() => ({ deals: [], prefs: [] }))
+  ]);
 
-  // The sample list has no purchase log.
-  const purchases: Purchase[] = viewer.isDemo ? [] : await loadPurchases(supabase, viewer.id);
+  const { view, loadError } = watchOutcome;
+  const catalogueHighlights = view
+    ? buildCatalogueHighlights({
+        deals: catalogueInputs.deals,
+        products: view.products,
+        prefs: catalogueInputs.prefs,
+        watchItems: view.items
+      })
+    : emptyCatalogueHighlights();
 
   return (
     <main className="watch-page">
@@ -46,7 +57,7 @@ export default async function WatchPage() {
           Could not load prices. Try again.
         </div>
       ) : (
-        <PriceWatch view={view} purchases={purchases} />
+        <PriceWatch view={view} purchases={purchases} catalogueHighlights={catalogueHighlights} />
       )}
     </main>
   );
