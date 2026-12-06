@@ -6,6 +6,7 @@ import {
   pricePosition,
   saleCalendar,
   saleCycle,
+  saleCycleEarly,
   watchSections,
   weekMove,
   type WatchInput,
@@ -202,6 +203,7 @@ describe('saleCalendar', () => {
     return {
       ...base,
       cycle: next ? { everyDays: 28, next, depth: 0.5, sales: 4 } : null,
+      earlyCycle: null,
       ...extra
     };
   }
@@ -245,5 +247,38 @@ describe('saleCalendar', () => {
   it('returns an empty list when no items have upcoming cycles in the horizon', () => {
     expect(saleCalendar([], NOW)).toEqual([]);
     expect(saleCalendar([makeItem('none', 'Milk', null), makeItem('far', 'Soap', '2027-03-01')], NOW)).toEqual([]);
+  });
+
+  it('puts early guesses in the calendar flagged as maybe', () => {
+    const early = makeItem('e', 'Tea', null, {
+      earlyCycle: { everyDays: 28, next: '2026-12-02', depth: 0.5, sales: 2, early: true }
+    });
+    const weeks = saleCalendar([early, makeItem('s', 'Pasta', '2026-12-03')], NOW);
+    const entries = weeks.flatMap((week) => week.entries);
+    expect(entries.find((entry) => entry.id === 'e')?.early).toBe(true);
+    expect(entries.find((entry) => entry.id === 's')?.early).toBe(false);
+  });
+});
+
+describe('saleCycleEarly', () => {
+  it('guesses from two sales one gap apart', () => {
+    const points = cycled(45, 28);
+    expect(saleCycle(points, NOW)).toBeNull();
+    const guess = saleCycleEarly(points, NOW);
+    expect(guess).not.toBeNull();
+    expect(guess!.early).toBe(true);
+    expect(guess!.sales).toBe(2);
+    expect(guess!.everyDays).toBeGreaterThanOrEqual(26);
+    expect(guess!.next >= NOW.toISOString().slice(0, 10)).toBe(true);
+  });
+
+  it('stays quiet for one sale or a flat price', () => {
+    expect(saleCycleEarly(cycled(20, 28), NOW)).toBeNull();
+    const flat = Array.from({ length: 40 }, (_, i) => ({ at: day(-i * 3), price: 10 }));
+    expect(saleCycleEarly(flat, NOW)).toBeNull();
+  });
+
+  it('defers to the steady rhythm when there is one', () => {
+    expect(saleCycleEarly(cycled(170, 28), NOW)).toBeNull();
   });
 });
