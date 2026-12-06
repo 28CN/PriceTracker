@@ -253,3 +253,21 @@ trip_run_items,checked_by_label,text,YES
 trip_run_items,product_id,uuid,NO
 trip_run_items,shop_key,text,NO
 trip_run_items,trip_id,uuid,NO
+fuel_prices,address,text,NO
+fuel_prices,brand,text,NO
+fuel_prices,day,date,NO
+fuel_prices,fetched_at,timestamp with time zone,NO
+fuel_prices,fuel_type,smallint,NO
+fuel_prices,lat,double precision,NO
+fuel_prices,lon,double precision,NO
+fuel_prices,price_cpl,numeric,NO
+fuel_prices,station_key,text,NO
+fuel_prices,suburb,text,NO
+fuel_prices,trading_name,text,NO
+fuel_refresh_state,etags,jsonb,NO
+fuel_refresh_state,id,boolean,NO
+fuel_refresh_state,last_attempt_at,timestamp with time zone,YES
+fuel_refresh_state,last_dispatch_at,timestamp with time zone,YES
+fuel_refresh_state,last_morning_day,date,YES
+fuel_refresh_state,last_ok_at,timestamp with time zone,YES
+fuel_refresh_state,last_tomorrow_day,date,YES

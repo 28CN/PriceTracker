@@ -24,6 +24,7 @@ type EatMapProps = {
   center: LatLon;
   here: LatLon | null;
   points: EatMapPoint[];
+  ariaLabel?: string;
 };
 
 type MapLibreModule = typeof import('maplibre-gl');
@@ -126,7 +127,12 @@ function buildClusterPopupNode(items: EatMapPoint[]): HTMLDivElement {
   return wrap;
 }
 
-export default function EatMap({ center, here, points }: EatMapProps) {
+export default function EatMap({
+  center,
+  here,
+  points,
+  ariaLabel = 'Nearby fast-food stores map'
+}: EatMapProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<MapLibreMap | null>(null);
   const libRef = useRef<MapLibreModule | null>(null);
@@ -394,7 +400,7 @@ export default function EatMap({ center, here, points }: EatMapProps) {
 
   return (
     <div className="eat-map-wrap">
-      <div ref={containerRef} className="eat-map-canvas" role="region" aria-label="Nearby fast-food stores map" />
+      <div ref={containerRef} className="eat-map-canvas" role="region" aria-label={ariaLabel} />
     </div>
   );
 }

@@ -17,9 +17,10 @@ describe('runScheduledWork', () => {
       release,
       dispatchDeals,
       dispatchPrices,
+      syncFuel: async () => 'started',
       refreshFx
     });
-    expect(result).toEqual({ deals: 'started', prices: 'not_due', fx: 'started' });
+    expect(result).toEqual({ deals: 'started', prices: 'not_due', fuel: 'started', fx: 'started' });
     expect(dispatchDeals).toHaveBeenCalledTimes(1);
     expect(dispatchPrices).not.toHaveBeenCalled();
     expect(release).not.toHaveBeenCalled();
@@ -33,9 +34,10 @@ describe('runScheduledWork', () => {
       claim: async () => ({ deals: false, prices: true, at }),
       release,
       dispatchDeals: ok,
-      dispatchPrices: refused
+      dispatchPrices: refused,
+      syncFuel: async () => 'not_due'
     });
-    expect(result).toEqual({ deals: 'not_due', prices: 'failed', fx: 'not_due' });
+    expect(result).toEqual({ deals: 'not_due', prices: 'failed', fuel: 'not_due', fx: 'not_due' });
     expect(release).toHaveBeenCalledWith('prices', at);
   });
 
@@ -49,7 +51,7 @@ describe('runScheduledWork', () => {
       dispatchDeals: ok,
       dispatchPrices: ok
     });
-    expect(result).toEqual({ deals: 'failed', prices: 'failed', fx: 'not_due' });
+    expect(result).toEqual({ deals: 'failed', prices: 'failed', fuel: 'failed', fx: 'not_due' });
   });
 });
 

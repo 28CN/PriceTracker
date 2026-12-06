@@ -13896,6 +13896,531 @@ html[data-palette='dusk'] .product-card.is-selected {
   }
 }
 
+/* ==========================================================================
+   Perth Fuel (/fuel) — WA FuelWatch locked prices
+   Uses only root theme variables so Light, Dark, and all palettes stay cohesive.
+   ========================================================================== */
+
+.fuel-page {
+  --eat-bg: var(--canvas);
+  --eat-card: var(--surface-2);
+  --eat-surface-soft: var(--surface-1);
+  --eat-line: var(--line);
+  --eat-ink: var(--text);
+  --eat-muted: var(--muted);
+  --eat-accent: var(--brand);
+  --eat-accent-soft: var(--brand-soft);
+  --eat-chip-bg: var(--surface-1);
+  --eat-pin-bg: var(--surface-strong);
+  --eat-pin-ring: var(--brand);
+  --eat-pin-ink: var(--surface-strong);
+  --eat-pin-fallback-ink: var(--text);
+  --eat-shadow: var(--shadow-1);
+  --eat-shadow-2: var(--shadow-2);
+  --eat-ring: var(--ring);
+  max-width: var(--page-max-wide);
+}
+
+.fuel-board {
+  display: grid;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+.fuel-controls {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border-radius: var(--radius-lg);
+  min-width: 0;
+}
+
+.fuel-controls.glass-surface {
+  overflow: visible;
+  z-index: 5;
+}
+
+.fuel-loc-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.fuel-near-btn,
+.fuel-map-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 38px;
+  padding: 0 var(--space-3);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface-1);
+  color: var(--text);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 140ms ease, border-color 140ms ease;
+}
+
+.fuel-near-btn {
+  border-color: color-mix(in srgb, var(--brand) 42%, var(--line));
+  background: var(--brand-soft);
+  color: var(--brand);
+}
+
+.fuel-near-btn:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.fuel-map-toggle[aria-expanded='true'] {
+  border-color: var(--brand);
+  background: var(--brand-soft);
+  color: var(--brand);
+}
+
+.fuel-type-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.fuel-type-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.fuel-type-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 34px;
+  padding: 0 var(--space-3);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface-2);
+  color: var(--text);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+}
+
+.fuel-type-pill.is-active {
+  border-color: var(--brand);
+  background: var(--brand);
+  color: var(--surface-strong);
+}
+
+.fuel-status-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--fs-xs);
+}
+
+.fuel-place-chip {
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.fuel-saved {
+  color: var(--success);
+  font-weight: 700;
+}
+
+.fuel-save-err {
+  color: var(--danger);
+  font-weight: 600;
+}
+
+.fuel-muted {
+  color: var(--muted);
+}
+
+.fuel-verdict {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding: var(--space-4) var(--space-5);
+  border-radius: var(--radius-lg);
+}
+
+.fuel-verdict.is-fill_today {
+  border-color: color-mix(in srgb, var(--warn) 42%, var(--line));
+  background: color-mix(in srgb, var(--warn-soft) 72%, var(--surface-2));
+}
+
+.fuel-verdict.is-wait {
+  border-color: color-mix(in srgb, var(--success) 42%, var(--line));
+  background: color-mix(in srgb, var(--success-soft) 72%, var(--surface-2));
+}
+
+.fuel-verdict.is-either,
+.fuel-verdict.is-today_only {
+  border-color: color-mix(in srgb, var(--info) 32%, var(--line));
+}
+
+.fuel-verdict-main {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.fuel-verdict-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius-md);
+  background: var(--brand-soft);
+  color: var(--brand);
+  flex-shrink: 0;
+}
+
+.fuel-verdict.is-fill_today .fuel-verdict-badge {
+  background: var(--warn-soft);
+  color: var(--warn);
+}
+
+.fuel-verdict.is-wait .fuel-verdict-badge {
+  background: var(--success-soft);
+  color: var(--success);
+}
+
+.fuel-verdict-copy {
+  min-width: 0;
+}
+
+.fuel-verdict-headline {
+  margin: 0;
+  font-size: var(--fs-lg);
+  line-height: var(--lh-lg);
+  letter-spacing: -0.02em;
+  color: var(--text);
+}
+
+.fuel-verdict-delta {
+  margin: 2px 0 0;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.fuel-verdict.is-fill_today .fuel-verdict-delta {
+  color: var(--warn);
+}
+
+.fuel-verdict.is-wait .fuel-verdict-delta {
+  color: var(--success);
+}
+
+.fuel-verdict-tank {
+  color: var(--muted);
+  font-weight: 500;
+}
+
+.fuel-verdict-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+.fuel-stat {
+  display: grid;
+  gap: 2px;
+  min-width: 112px;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface-2);
+}
+
+.fuel-stat-label {
+  font-size: var(--fs-xs);
+  color: var(--muted);
+}
+
+.fuel-stat-value {
+  font-size: var(--fs-md);
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
+}
+
+.fuel-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+.fuel-main {
+  display: grid;
+  gap: var(--space-3);
+  align-content: start;
+  min-width: 0;
+}
+
+.fuel-list-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.fuel-day-tabs {
+  display: inline-flex;
+  gap: 4px;
+  padding: 3px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface-1);
+}
+
+.fuel-day-tab {
+  min-height: 32px;
+  padding: 0 var(--space-3);
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.fuel-day-tab.is-active {
+  background: var(--surface-2);
+  color: var(--text);
+  box-shadow: var(--shadow-1);
+}
+
+.fuel-day-tab:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.fuel-updated {
+  font-size: var(--fs-xs);
+  color: var(--muted);
+}
+
+.fuel-station-list {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.fuel-station {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
+}
+
+.fuel-station.is-best {
+  border-color: color-mix(in srgb, var(--success) 44%, var(--line));
+}
+
+.fuel-station-price {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 1px;
+  padding: 6px 10px;
+  border-radius: var(--radius-sm);
+  background: var(--brand-soft);
+  color: var(--brand);
+  font-variant-numeric: tabular-nums;
+}
+
+.fuel-station.is-best .fuel-station-price {
+  background: var(--success-soft);
+  color: var(--success);
+}
+
+.fuel-station-price strong {
+  font-size: var(--fs-md);
+  line-height: 1.1;
+}
+
+.fuel-station-price span {
+  font-size: var(--fs-xs);
+  font-weight: 600;
+}
+
+.fuel-station-body {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.fuel-station-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px;
+}
+
+.fuel-station-name {
+  font-size: var(--fs-base);
+  font-weight: 700;
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+
+.fuel-station-brand {
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.fuel-station-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  font-size: var(--fs-xs);
+  color: var(--muted);
+}
+
+.fuel-station-addr {
+  overflow-wrap: anywhere;
+}
+
+.fuel-directions {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 36px;
+  padding: 0 var(--space-3);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface-1);
+  color: var(--text);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.fuel-directions:hover {
+  border-color: var(--brand);
+  color: var(--brand);
+}
+
+.fuel-empty {
+  display: grid;
+  gap: 4px;
+  padding: var(--space-5);
+  border-radius: var(--radius-lg);
+  color: var(--muted);
+  font-size: var(--fs-sm);
+}
+
+.fuel-empty strong {
+  color: var(--text);
+  font-size: var(--fs-base);
+}
+
+.fuel-aside {
+  display: none;
+  min-width: 0;
+}
+
+.fuel-aside.is-open {
+  display: block;
+}
+
+.fuel-near-btn:focus-visible,
+.fuel-map-toggle:focus-visible,
+.fuel-type-pill:focus-visible,
+.fuel-day-tab:focus-visible,
+.fuel-directions:focus-visible {
+  outline: none;
+  box-shadow: var(--ring);
+}
+
+.fuel-spin {
+  animation: fuel-rotate 900ms linear infinite;
+}
+
+@keyframes fuel-rotate {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fuel-spin {
+    animation: none;
+  }
+  .fuel-near-btn,
+  .fuel-map-toggle,
+  .fuel-type-pill {
+    transition: none;
+  }
+}
+
+@media (min-width: 960px) {
+  .fuel-map-toggle {
+    display: none;
+  }
+
+  .fuel-layout {
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+    align-items: start;
+  }
+
+  .fuel-aside {
+    display: block;
+    position: sticky;
+    top: 76px;
+  }
+}
+
+@media (max-width: 520px) {
+  .fuel-verdict {
+    padding: var(--space-4);
+  }
+
+  .fuel-verdict-stats {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .fuel-stat {
+    min-width: 0;
+  }
+
+  .fuel-station {
+    grid-template-columns: auto minmax(0, 1fr);
+    padding: var(--space-3);
+  }
+
+  .fuel-directions {
+    grid-column: 1 / -1;
+    justify-self: start;
+  }
+}
+
 /* Display currency toggle (AUD / ~RMB) ------------------------------------ */
 .currency-toggle-topbar {
   display: inline-flex;
