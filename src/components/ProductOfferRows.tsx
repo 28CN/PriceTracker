@@ -11,6 +11,7 @@ import { formatCheckedAt, formatLastSeen, formatMoney } from '@/lib/format';
 import { formatSmallerPackTip, smallerPackForView } from '@/lib/packSize';
 import { hasCrawlerSupport, retailerKey } from '@/lib/retailer';
 import type { ProductView } from '@/lib/types';
+import { formatUnitPrice, linkUnitPrice } from '@/lib/unitPrice';
 
 function CheckedOn({ iso }: { iso: string }) {
   const label = formatCheckedAt(iso);
@@ -64,6 +65,11 @@ export default function ProductOfferRows({
         const showCheapestTag = saving && isCheapestFresh;
         const shopSlug = retailerKey(link.url || link.retailer);
         const shrink = smallerPackForView(link);
+        const rowUnit =
+          link.stockStatus !== 'unavailable' && link.latestPrice !== null
+            ? linkUnitPrice(link, product.name)
+            : null;
+        const rowPack = link.packSize?.trim() || null;
 
         return (
           <div
@@ -105,7 +111,23 @@ export default function ProductOfferRows({
               {isStalePrice ? (
                 <span className="row-price-stale">
                   <span className="row-price is-stale">{formatMoney(link.latestPrice)}</span>
+                  {rowUnit ? (
+                    <span className="row-unit">
+                      {rowPack ? `${rowPack} · ` : ''}
+                      {formatUnitPrice(rowUnit)}
+                    </span>
+                  ) : null}
                   <LastSeen iso={link.latestAt} />
+                </span>
+              ) : rowUnit ? (
+                <span className="row-price-stack">
+                  <span className={`row-price ${isCheapestFresh ? 'best' : ''}`}>
+                    {formatMoney(link.latestPrice)}
+                  </span>
+                  <span className="row-unit">
+                    {rowPack ? `${rowPack} · ` : ''}
+                    {formatUnitPrice(rowUnit)}
+                  </span>
                 </span>
               ) : (
                 <span

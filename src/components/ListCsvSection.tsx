@@ -188,7 +188,12 @@ export default function ListCsvSection({ isDemo = false }: { isDemo?: boolean })
             </button>
           </div>
 
-          <div className="list-csv-table-wrap">
+          <div
+            className="list-csv-table-wrap"
+            tabIndex={0}
+            role="region"
+            aria-label="CSV import preview"
+          >
             <table className="list-csv-table">
               <thead>
                 <tr>
