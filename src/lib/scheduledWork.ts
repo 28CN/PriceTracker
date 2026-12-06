@@ -1,5 +1,6 @@
 import { dispatchCrawl, type DispatchResult } from '@/lib/github/dispatch';
 import { DEALS_WORKFLOW } from '@/lib/dealsRefresh';
+import { syncFuelPricesIfDue } from '@/lib/fuelSync';
 import { createAdminSupabaseClient } from '@/lib/supabase/admin';
 
 export const PRICES_WORKFLOW = 'crawl-prices.yml';
@@ -12,6 +13,7 @@ type Deps = {
   release: (task: 'prices', at: string) => Promise<void>;
   dispatchDeals: () => Promise<DispatchResult>;
   dispatchPrices: () => Promise<DispatchResult>;
+  syncFuel?: () => Promise<Outcome>;
 };
 
 const defaultDeps: Deps = {
@@ -29,17 +31,22 @@ const defaultDeps: Deps = {
   },
   // The crawler re-checks should_run('schedule'), so a late or doubled tick only fetches when due.
   dispatchDeals: () => dispatchCrawl({ mode: 'schedule' }, { workflowId: DEALS_WORKFLOW }),
-  dispatchPrices: () => dispatchCrawl({}, { workflowId: PRICES_WORKFLOW })
+  dispatchPrices: () => dispatchCrawl({}, { workflowId: PRICES_WORKFLOW }),
+  syncFuel: () => syncFuelPricesIfDue()
 };
 
 /** One hourly tick: start whatever the database says is due. Never throws. */
-export async function runScheduledWork(deps: Deps = defaultDeps): Promise<{ deals: Outcome; prices: Outcome }> {
+export async function runScheduledWork(
+  deps: Deps = defaultDeps
+): Promise<{ deals: Outcome; prices: Outcome; fuel: Outcome }> {
+  const fuelRunner = deps.syncFuel ?? (async () => 'not_due' as const);
+
   let claim: Claim;
   try {
     claim = await deps.claim();
   } catch (error) {
     console.warn(`[scheduled] claim failed: ${error instanceof Error ? error.message : 'unknown error'}`);
-    return { deals: 'failed', prices: 'failed' };
+    return { deals: 'failed', prices: 'failed', fuel: 'failed' };
   }
 
   const start = async (due: boolean, dispatch: () => Promise<DispatchResult>, name: string): Promise<Outcome> => {
@@ -50,13 +57,17 @@ export async function runScheduledWork(deps: Deps = defaultDeps): Promise<{ deal
     return 'failed';
   };
 
-  const [deals, prices] = await Promise.all([
+  const [deals, prices, fuel] = await Promise.all([
     start(claim.deals, deps.dispatchDeals, 'deals'),
-    start(claim.prices, deps.dispatchPrices, 'prices')
+    start(claim.prices, deps.dispatchPrices, 'prices'),
+    fuelRunner().catch((error) => {
+      console.warn(`[scheduled] fuel failed: ${error instanceof Error ? error.message : 'unknown error'}`);
+      return 'failed' as const;
+    })
   ]);
   if (prices === 'failed') {
     // Let the next hour (until 05:00 UTC) try again.
     await deps.release('prices', claim.at).catch(() => {});
   }
-  return { deals, prices };
+  return { deals, prices, fuel };
 }
