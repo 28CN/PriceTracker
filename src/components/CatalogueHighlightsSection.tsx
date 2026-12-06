@@ -4,10 +4,10 @@ import { ArrowRight, ExternalLink, Newspaper, Tag } from 'lucide-react';
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 
+import { useCurrency } from '@/components/CurrencyProvider';
 import InfoTip from '@/components/InfoTip';
 import RetailerLogo from '@/components/RetailerLogo';
 import type { CatalogueHighlight, CatalogueHighlightsResult } from '@/lib/catalogueHighlights';
-import { formatMoney } from '@/lib/format';
 
 function HighlightThumb({ src }: { src: string | null }) {
   const [failed, setFailed] = useState(false);
@@ -41,11 +41,12 @@ function HighlightThumb({ src }: { src: string | null }) {
 }
 
 function HighlightRow({ item }: { item: CatalogueHighlight }) {
+  const { formatPrice } = useCurrency();
   const timing = item.startsLabel ?? item.timeLeft ?? item.posted;
   const compare = item.saving?.was
     ? `was ${item.saving.was}`
     : item.usualPrice !== null
-      ? `usual ${formatMoney(item.usualPrice)}`
+      ? `usual ${formatPrice(item.usualPrice)}`
       : null;
 
   return (

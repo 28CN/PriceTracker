@@ -4,8 +4,8 @@ import { ShoppingBag, X } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 
+import { useCurrency } from '@/components/CurrencyProvider';
 import InfoTip from '@/components/InfoTip';
-import { formatMoney } from '@/lib/format';
 import { summarisePurchases, type Purchase } from '@/lib/purchases';
 
 const dateFormatter = new Intl.DateTimeFormat('en-AU', { day: 'numeric', month: 'short', timeZone: 'UTC' });
@@ -16,6 +16,7 @@ function formatDay(iso: string): string {
 }
 
 export default function BoughtSection({ purchases }: { purchases: Purchase[] }) {
+  const { formatPrice } = useCurrency();
   const router = useRouter();
   const [removing, setRemoving] = useState<string | null>(null);
   const [error, setError] = useState('');
@@ -60,13 +61,13 @@ export default function BoughtSection({ purchases }: { purchases: Purchase[] }) 
       <dl className="bought-summary">
         <div>
           <dt>This month</dt>
-          <dd>{formatMoney(summary.thisMonth.spent)}</dd>
-          {summary.thisMonth.saved > 0 ? <dd className="bought-saved-amount">Saved {formatMoney(summary.thisMonth.saved)}</dd> : null}
+          <dd>{formatPrice(summary.thisMonth.spent)}</dd>
+          {summary.thisMonth.saved > 0 ? <dd className="bought-saved-amount">Saved {formatPrice(summary.thisMonth.saved)}</dd> : null}
         </div>
         <div>
           <dt>Last 12 months</dt>
-          <dd>{formatMoney(summary.last12.spent)}</dd>
-          {summary.last12.saved > 0 ? <dd className="bought-saved-amount">Saved {formatMoney(summary.last12.saved)}</dd> : null}
+          <dd>{formatPrice(summary.last12.spent)}</dd>
+          {summary.last12.saved > 0 ? <dd className="bought-saved-amount">Saved {formatPrice(summary.last12.saved)}</dd> : null}
         </div>
       </dl>
 
@@ -88,7 +89,7 @@ export default function BoughtSection({ purchases }: { purchases: Purchase[] }) 
             <div className="watch-row-end">
               <span className="watch-price">
                 {purchase.quantity > 1 ? `${purchase.quantity} × ` : ''}
-                {formatMoney(purchase.price)}
+                {formatPrice(purchase.price)}
               </span>
               <button
                 type="button"

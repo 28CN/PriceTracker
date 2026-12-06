@@ -1,5 +1,6 @@
 import Link from "next/link";
 
+import DisplayMoney from "@/components/DisplayMoney";
 import ProductVisual from "@/components/ProductVisual";
 import RetailerLogo from "@/components/RetailerLogo";
 import {
@@ -9,7 +10,7 @@ import {
   type TripPlan as TripPlanData,
   type TripSingleShop,
 } from "@/lib/basket";
-import { formatLastSeen, formatMoney } from "@/lib/format";
+import { formatLastSeen } from "@/lib/format";
 import { productThumb } from "@/lib/productImage";
 import { formatUnitPrice } from "@/lib/unitPrice";
 
@@ -27,12 +28,12 @@ function SingleShopLine({ singleShop }: { singleShop: TripSingleShop }) {
       </span>{" "}
       {extra > 0 ? (
         <>
-          <b>{formatMoney(extra)} more</b>
+          <b><DisplayMoney value={extra} /> more</b>
           {missing > 0 ? <>, {countLabel(missing, "item", "items")} not there</> : null}
         </>
       ) : extra < 0 ? (
         <>
-          <b>{formatMoney(Math.abs(extra))} less</b> (smaller packs)
+          <b><DisplayMoney value={Math.abs(extra)} /> less</b> (smaller packs)
           {missing > 0 ? <>, {countLabel(missing, "item", "items")} not there</> : null}
         </>
       ) : missing > 0 ? (
@@ -50,7 +51,7 @@ function UnpricedState({ row, summary }: { row: GroupRow; summary: GroupSummary 
     const seen = formatLastSeen(stale.at);
     return (
       <span className="trip-unpriced-state">
-        <span className="trip-unpriced-price">{formatMoney(stale.price)}</span>
+        <span className="trip-unpriced-price"><DisplayMoney value={stale.price} /></span>
         <small className="trip-unpriced-meta">
           {stale.shop.name}
           {seen && stale.at ? (
@@ -90,7 +91,7 @@ export default function TripPlan({
           <section className="trip-overview glass-surface" aria-label="Trip total">
             <p className="trip-total-line">
               <span className="trip-total-label">Total</span>
-              <b className="trip-total-amount">{formatMoney(plan.total)}</b>
+              <b className="trip-total-amount"><DisplayMoney value={plan.total} /></b>
               <span className="trip-total-meta">
                 {countLabel(totalItems, "item", "items")} · {countLabel(plan.stops.length, "shop", "shops")}
               </span>
@@ -111,11 +112,11 @@ export default function TripPlan({
                         <span className="trip-stop-count">{countLabel(stop.items.length, "item", "items")}</span>
                       </div>
                     </div>
-                    <span className="trip-stop-subtotal">{formatMoney(stop.subtotal)}</span>
+                    <span className="trip-stop-subtotal"><DisplayMoney value={stop.subtotal} /></span>
                   </header>
 
                   {small ? (
-                    <p className="trip-stop-hint">Saves {formatMoney(small.saving)}. Skip?</p>
+                    <p className="trip-stop-hint">Saves <DisplayMoney value={small.saving} />. Skip?</p>
                   ) : null}
 
                   <ul className="trip-items">
@@ -136,7 +137,7 @@ export default function TripPlan({
                             <span>{item.row.product.name}</span>
                           </Link>
                           <span className="trip-item-price-wrap">
-                            <span className="trip-item-price">{formatMoney(item.price)}</span>
+                            <span className="trip-item-price"><DisplayMoney value={item.price} /></span>
                             {showUnit && cell.kind === "fresh" ? (
                               <small className="trip-item-unit">
                                 {cell.packSize ? `${cell.packSize}` : null}

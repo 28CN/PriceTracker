@@ -4,6 +4,7 @@ import { ExternalLink } from 'lucide-react';
 
 import BoughtButton from '@/components/BoughtButton';
 import CollectionControl from '@/components/CollectionControl';
+import { useCurrency } from '@/components/CurrencyProvider';
 import InfoTip from '@/components/InfoTip';
 import RetailerLogo from '@/components/RetailerLogo';
 import { resolveCardPrice, shopGapLabel } from '@/lib/cardState';
@@ -40,6 +41,7 @@ export default function ProductOfferRows({
   product: ProductView;
   readOnly?: boolean;
 }) {
+  const { formatPrice } = useCurrency();
   const { cheapestFreshLink, freshOffers } = resolveCardPrice({
     links: product.links,
     checkState: product.checkState
@@ -110,7 +112,7 @@ export default function ProductOfferRows({
             <div className="row-side">
               {isStalePrice ? (
                 <span className="row-price-stale">
-                  <span className="row-price is-stale">{formatMoney(link.latestPrice)}</span>
+                  <span className="row-price is-stale">{formatPrice(link.latestPrice)}</span>
                   {rowUnit ? (
                     <span className="row-unit">
                       {rowPack ? `${rowPack} · ` : ''}
@@ -122,7 +124,7 @@ export default function ProductOfferRows({
               ) : rowUnit ? (
                 <span className="row-price-stack">
                   <span className={`row-price ${isCheapestFresh ? 'best' : ''}`}>
-                    {formatMoney(link.latestPrice)}
+                    {formatPrice(link.latestPrice)}
                   </span>
                   <span className="row-unit">
                     {rowPack ? `${rowPack} · ` : ''}
@@ -145,7 +147,7 @@ export default function ProductOfferRows({
                     ? 'Unavailable'
                     : link.latestPrice === null
                       ? 'No price yet'
-                      : formatMoney(link.latestPrice)}
+                      : formatPrice(link.latestPrice)}
                 </span>
               )}
               {link.url ? (
