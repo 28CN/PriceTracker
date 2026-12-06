@@ -75,7 +75,11 @@ export default function InfoTip({ label, children }: { label: string; children: 
         onFocus={show}
         onBlur={() => setOpen(false)}
         onKeyDown={(e) => {
-          if (e.key === 'Escape') setOpen(false);
+          if (e.key === 'Escape' && open) {
+            e.stopPropagation();
+            e.nativeEvent.stopPropagation();
+            setOpen(false);
+          }
         }}
       >
         <Info size={14} aria-hidden="true" />

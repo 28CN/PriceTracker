@@ -3,6 +3,7 @@
 One line per change, newest first: date, who, what (PR or commit).
 Who is `owner`, `agy` (Antigravity), or `agent`. Details live in the commit/PR.
 
+- 2026-12-07 · agy · Client-hook regression guard (`src/lib/clientDirectiveGuard.ts`), secret-free Playwright smoke (`e2e/smoke.spec.ts`) for signed-in pages, cleaned-up signed-in click-through suite (`e2e/signed-clickthrough.spec.ts`) with RMB/Collection/Partner Turn-off fixes, and `InfoTip` Escape propagation fix inside the detail panel.
 - 2026-12-07 · agent · Price watch was blank for signed-in users: `PriceWatch` uses `useCurrency` and is now a client component.
 - 2026-12-07 · agent · The login form uses `method="post"`, so a click before JavaScript is ready does not put the password in the address bar.
 - 2026-12-07 · agy · Woolworths half-price cycle predictor on Price watch: conservative 3–5 week half-price rhythm detector (`src/lib/woolworthsCycle.ts`) surfaced as a Woolworths-only chip with `InfoTip` alongside existing Price watch sections.

@@ -9,8 +9,9 @@ export const AXE_THEMES: readonly Theme[] = ['light', 'dark', 'pop'];
 export const SAMPLE_STATE = 'node_modules/.cache/pricetracker-e2e/sample-state.json';
 
 // Never load these hosts. The Deals page lists their items, served by our own site.
-const BLOCKED = /^https?:\/\/([^/]*\.)?(ozbargain\.com\.au|mitre10\.com\.au)(\/|$)/;
-const NOISE = /favicon|vercel\.live|tiles\.openfreemap\.org|\/tiles?\/|\.pbf|\.mvt|maplibre|ozbargain\.com\.au|mitre10\.com\.au/i;
+export const BLOCKED = /^https?:\/\/([^/]*\.)?(ozbargain\.com\.au|mitre10\.com\.au)(\/|$)/;
+const NOISE =
+  /favicon|vercel\.live|tiles\.openfreemap\.org|\/tiles?\/|\.pbf|\.mvt|maplibre|ozbargain\.com\.au|mitre10\.com\.au|shop\.coles\.com\.au/i;
 // Transient network flakes against the public site; real HTTP/app errors are not retried.
 const TRANSIENT_NAV_ERROR =
   /ERR_TIMED_OUT|ERR_CONNECTION_TIMED_OUT|ERR_CONNECTION_RESET|ERR_NETWORK_CHANGED|Timeout \d+ms exceeded/i;
@@ -72,6 +73,19 @@ export const test = base.extend<Fixtures & Options>({
         if (NOISE.test(msg.text()) || NOISE.test(where)) return;
         // The not-found page is meant to answer 404; the browser logs that for the page itself.
         if (where === page.url() && /status of 404/.test(msg.text())) return;
+        // External retailer image CDNs (e.g. Shopify, Coles) occasionally drop connections;
+        // ProductThumb falls back to the placeholder, so ignore third-party network resets.
+        if (
+          /Failed to load resource: net::ERR_(CONNECTION_CLOSED|CONNECTION_RESET|TIMED_OUT|FAILED)/i.test(msg.text()) &&
+          where &&
+          page.url()
+        ) {
+          try {
+            if (new URL(where).origin !== new URL(page.url()).origin) return;
+          } catch {
+            // Keep unparseable URLs as real errors.
+          }
+        }
         errors.push(`console: ${msg.text()} (${where})`);
       });
       await run(errors);
