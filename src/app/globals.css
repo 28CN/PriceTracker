@@ -2990,6 +2990,148 @@ select {
   margin-top: 12px;
 }
 
+.list-csv-file-label {
+  position: relative;
+  cursor: pointer;
+}
+
+.list-csv-file-label:focus-within {
+  box-shadow: var(--ring);
+}
+
+.list-csv-file-input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  opacity: 0;
+}
+
+.list-csv-preview {
+  display: grid;
+  gap: var(--space-3);
+  min-width: 0;
+  margin-top: var(--space-4);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--line);
+}
+
+.list-csv-preview-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.list-csv-summary {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.list-csv-summary strong {
+  font-size: var(--fs-sm);
+  overflow-wrap: anywhere;
+}
+
+.list-csv-clear {
+  padding: 6px 10px;
+  font-size: var(--fs-xs);
+}
+
+.list-csv-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--surface-1);
+}
+
+.list-csv-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--fs-xs);
+  line-height: var(--lh-xs);
+}
+
+.list-csv-table th,
+.list-csv-table td {
+  padding: var(--space-2) var(--space-3);
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  vertical-align: top;
+}
+
+.list-csv-table th {
+  background: var(--surface-3);
+  color: var(--muted);
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+.list-csv-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.list-csv-row-bad {
+  background: var(--danger-soft);
+}
+
+.list-csv-num {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.list-csv-status-ok,
+.list-csv-status-bad {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+}
+
+.list-csv-status-ok {
+  color: var(--success);
+}
+
+.list-csv-status-bad {
+  color: var(--danger);
+  white-space: normal;
+}
+
+.list-csv-extra-errors {
+  margin: 0;
+  padding-left: var(--space-5);
+  color: var(--danger);
+  font-size: var(--fs-xs);
+  line-height: var(--lh-sm);
+}
+
+.list-csv-submit-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.list-csv-result,
+.list-csv-error {
+  margin-top: var(--space-3);
+  margin-bottom: 0;
+}
+
+.list-csv-result p {
+  margin: 0;
+}
+
+.list-csv-result-failed {
+  margin: var(--space-2) 0 0;
+  padding-left: var(--space-5);
+  color: var(--danger);
+  font-size: var(--fs-xs);
+  line-height: var(--lh-sm);
+}
+
 .category-privacy-compact {
   display: grid;
   gap: 10px;
