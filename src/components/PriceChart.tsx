@@ -220,7 +220,7 @@ export default function PriceChart({ productId, days = 180 }: { productId: strin
 
   if (state.status === 'loading') {
     return (
-      <div className="price-chart is-loading" aria-busy="true" aria-label="Loading price history">
+      <div className="price-chart is-loading" role="status" aria-busy="true" aria-label="Loading price history">
         <div className="pc-skel-head">
           <span className="pc-skel" />
           <span className="pc-skel" />
