@@ -66,6 +66,11 @@ email_verification_tokens,id,uuid,NO
 email_verification_tokens,purpose,text,NO
 email_verification_tokens,token_hash,text,NO
 email_verification_tokens,user_id,uuid,NO
+fx_rates,as_of,date,NO
+fx_rates,fetched_at,timestamp with time zone,NO
+fx_rates,pair,text,NO
+fx_rates,rate,numeric,NO
+fx_rates,source,text,NO
 notification_preferences,digest_frequency,text,NO
 notification_preferences,personalised_recommendations_email,boolean,NO
 notification_preferences,popular_deals_email,boolean,NO

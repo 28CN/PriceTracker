@@ -17,11 +17,11 @@ import type { ReactNode } from 'react';
 
 import BoughtSection from '@/components/BoughtSection';
 import CatalogueHighlightsSection from '@/components/CatalogueHighlightsSection';
+import { useCurrency } from '@/components/CurrencyProvider';
 import InfoTip from '@/components/InfoTip';
 import ProductVisual from '@/components/ProductVisual';
 import RetailerLogo from '@/components/RetailerLogo';
 import { emptyCatalogueHighlights, type CatalogueHighlightsResult } from '@/lib/catalogueHighlights';
-import { formatMoney } from '@/lib/format';
 import { formatSmallerPackTip } from '@/lib/packSize';
 import { productThumb } from '@/lib/productImage';
 import type { Purchase } from '@/lib/purchases';
@@ -42,8 +42,11 @@ function formatShortDate(iso: string): string {
   return perthShortDateFormatter.format(date);
 }
 
-function formatPrice(value: number | null): string {
-  return value === null ? '—' : formatMoney(value);
+function formatWatchPrice(
+  value: number | null,
+  formatDisplay: (amount: number | null | undefined) => string
+): string {
+  return value === null ? '—' : formatDisplay(value);
 }
 
 function formatSavingPct(saving: number): string {
@@ -153,6 +156,7 @@ function WatchRow({
   meta?: ReactNode;
   badge?: ReactNode;
 }) {
+  const { formatPrice: formatDisplay } = useCurrency();
   const shopName = item.shop ?? shopOverride ?? null;
 
   return (
@@ -188,7 +192,7 @@ function WatchRow({
       </div>
 
       <div className="watch-row-end">
-        <span className="watch-price">{formatPrice(item.price)}</span>
+        <span className="watch-price">{formatWatchPrice(item.price, formatDisplay)}</span>
         {badge}
       </div>
     </li>
@@ -243,6 +247,7 @@ export default function PriceWatch({
   purchases?: Purchase[];
   catalogueHighlights?: CatalogueHighlightsResult;
 }) {
+  const { formatPrice: formatDisplay } = useCurrency();
   const { products, items, sections, calendar } = view;
   const productsById = new Map(products.map((product) => [product.id, product]));
   const itemsById = new Map(items.map((item) => [item.id, item]));
@@ -386,7 +391,7 @@ export default function PriceWatch({
                         {item.isLow ? <span className="watch-tag is-brand">Lowest ever</span> : null}
                       </>
                     }
-                    meta={isRealSale && item.usual !== null ? `usual ${formatMoney(item.usual)}` : null}
+                    meta={isRealSale && item.usual !== null ? `usual ${formatDisplay(item.usual)}` : null}
                     badge={
                       isRealSale && item.saving !== null && item.saving > 0 ? (
                         <span className="watch-pct is-down">{formatSavingPct(item.saving)}</span>
@@ -473,7 +478,7 @@ export default function PriceWatch({
                       key={item.id}
                       item={item}
                       product={productsById.get(item.id)}
-                      meta={item.week ? `${formatMoney(item.week.from)} → ${formatMoney(item.week.to)}` : null}
+                      meta={item.week ? `${formatDisplay(item.week.from)} → ${formatDisplay(item.week.to)}` : null}
                       badge={
                         item.week ? <span className="watch-pct is-down">{formatMovePct(item.week.pct)}</span> : null
                       }
@@ -495,7 +500,7 @@ export default function PriceWatch({
                       key={item.id}
                       item={item}
                       product={productsById.get(item.id)}
-                      meta={item.week ? `${formatMoney(item.week.from)} → ${formatMoney(item.week.to)}` : null}
+                      meta={item.week ? `${formatDisplay(item.week.from)} → ${formatDisplay(item.week.to)}` : null}
                       badge={item.week ? <span className="watch-pct is-up">{formatMovePct(item.week.pct)}</span> : null}
                     />
                   ))}
@@ -541,7 +546,7 @@ export default function PriceWatch({
                   item={item}
                   product={productsById.get(item.id)}
                   meta={
-                    item.raise ? `Raised to ${formatMoney(item.raise.to)} before the drop` : 'Raised before the drop'
+                    item.raise ? `Raised to ${formatDisplay(item.raise.to)} before the drop` : 'Raised before the drop'
                   }
                 />
               ))}
@@ -683,12 +688,12 @@ export default function PriceWatch({
                             </div>
                           </div>
                         </th>
-                        <td className="is-num">{formatPrice(item.price)}</td>
-                        <td className="is-num is-muted">{formatPrice(item.usual)}</td>
+                        <td className="is-num">{formatWatchPrice(item.price, formatDisplay)}</td>
+                        <td className="is-num is-muted">{formatWatchPrice(item.usual, formatDisplay)}</td>
                         <td className="is-num">
                           {item.allTimeLow ? (
                             <span className="watch-low-cell">
-                              <span>{formatMoney(item.allTimeLow.price)}</span>
+                              <span>{formatDisplay(item.allTimeLow.price)}</span>
                               {lowDate ? (
                                 <time className="watch-low-date" dateTime={item.allTimeLow.at}>
                                   {lowDate}
@@ -731,16 +736,16 @@ export default function PriceWatch({
                         <Link className="watch-item-name" href={`/#p-${item.id}`}>
                           {item.name}
                         </Link>
-                        <span className="watch-price">{formatPrice(item.price)}</span>
+                        <span className="watch-price">{formatWatchPrice(item.price, formatDisplay)}</span>
                       </div>
                       <div className="watch-all-row-meta">
-                        <span>Usual {formatPrice(item.usual)}</span>
+                        <span>Usual {formatWatchPrice(item.usual, formatDisplay)}</span>
                         <span aria-hidden="true">·</span>
                         <span>
                           Lowest{' '}
                           {item.allTimeLow ? (
                             <>
-                              {formatMoney(item.allTimeLow.price)}
+                              {formatDisplay(item.allTimeLow.price)}
                               {lowDate ? (
                                 <>
                                   {' '}

@@ -3,8 +3,15 @@ import { Figtree } from 'next/font/google';
 import { headers } from 'next/headers';
 
 import AmbientBackground from '@/components/AmbientBackground';
+import CurrencyProvider from '@/components/CurrencyProvider';
 import TopBar from '@/components/TopBar';
 import { getViewer } from '@/lib/auth';
+import {
+  fetchCurrencyPreference,
+  fetchLatestFxRate,
+  type DisplayCurrency,
+  type FxRate
+} from '@/lib/fx';
 import { INSTALL_CAPTURE_SCRIPT } from '@/lib/installCapture';
 import { createServerSupabaseClient } from '@/lib/supabase/server';
 import type { ThemeId } from '@/lib/theme';
@@ -87,21 +94,31 @@ export const viewport: Viewport = {
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   let accountTheme: ThemeId | null = null;
+  let accountCurrency: DisplayCurrency | null = null;
+  let fxRate: FxRate | null = null;
   let owner: string | null = null;
 
   try {
     const marker = (await headers()).get('x-pt-auth');
     const userId = marker && marker !== 'anon' ? marker : null;
+    const supabase = await createServerSupabaseClient();
     if (userId) {
       const viewer = await getViewer();
       if (viewer && !viewer.isDemo) {
         owner = themeOwnerMarker(viewer.id);
-        const supabase = await createServerSupabaseClient();
-        accountTheme = await fetchThemePreference(supabase, viewer.id);
+        [accountTheme, accountCurrency, fxRate] = await Promise.all([
+          fetchThemePreference(supabase, viewer.id),
+          fetchCurrencyPreference(supabase, viewer.id),
+          fetchLatestFxRate(supabase)
+        ]);
+      } else {
+        fxRate = await fetchLatestFxRate(supabase);
       }
+    } else {
+      fxRate = await fetchLatestFxRate(supabase);
     }
   } catch {
-    // Treat any lookup error as no account theme so the layout never fails.
+    // Treat any lookup error as defaults so the layout never fails.
   }
 
   const themeScript = themeBootstrapScript(accountTheme, owner);
@@ -115,11 +132,17 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <script dangerouslySetInnerHTML={{ __html: INSTALL_CAPTURE_SCRIPT }} />
       </head>
       <body>
-        <div className="app-shell">
-          <AmbientBackground />
-          <TopBar />
-          <div className="page">{children}</div>
-        </div>
+        <CurrencyProvider
+          initialCurrency={accountCurrency}
+          fxRate={fxRate}
+          accountSync={Boolean(owner)}
+        >
+          <div className="app-shell">
+            <AmbientBackground />
+            <TopBar />
+            <div className="page">{children}</div>
+          </div>
+        </CurrencyProvider>
       </body>
     </html>
   );

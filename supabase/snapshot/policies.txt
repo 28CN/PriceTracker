@@ -79,3 +79,4 @@ collection_marks | users delete own collection marks | DELETE | PERMISSIVE | aut
 collection_marks | users read own collection marks | SELECT | PERMISSIVE | authenticated | (owner_id = ( SELECT auth.uid() AS uid)) | -
 collection_marks | users update own collection marks | UPDATE | PERMISSIVE | authenticated | (owner_id = ( SELECT auth.uid() AS uid)) | (owner_id = ( SELECT auth.uid() AS uid))
 fuel_prices | fuel prices are public | SELECT | PERMISSIVE | anon,authenticated | true | -
+fx_rates | fx rates are public | SELECT | PERMISSIVE | anon,authenticated | true | -

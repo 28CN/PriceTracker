@@ -18,7 +18,7 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401, headers: { 'Cache-Control': 'no-store' } });
   }
   const result = await runScheduledWork();
-  console.info(`[scheduled] deals=${result.deals} prices=${result.prices} fuel=${result.fuel}`);
+  console.info(`[scheduled] deals=${result.deals} prices=${result.prices} fuel=${result.fuel} fx=${result.fx}`);
   const failed = result.deals === 'failed' || result.prices === 'failed' || result.fuel === 'failed';
   return NextResponse.json(result, { status: failed ? 502 : 200, headers: { 'Cache-Control': 'no-store' } });
 }
