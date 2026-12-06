@@ -13551,12 +13551,10 @@ html[data-palette='dusk'] .product-card.is-selected {
   }
 }
 
-<<<<<<< HEAD
 /* Display currency toggle (AUD / ~RMB) ------------------------------------ */
 .currency-toggle-topbar {
   display: inline-flex;
   align-items: center;
-=======
 /* In-Store Pocket View (/today) */
 .pocket-body {
   display: grid;
@@ -13727,12 +13725,10 @@ html[data-palette='dusk'] .product-card.is-selected {
 .pocket-row-price {
   display: grid;
   justify-items: end;
->>>>>>> origin/main
   gap: 2px;
   flex-shrink: 0;
 }
 
-<<<<<<< HEAD
 .currency-toggle-btn {
   display: inline-flex;
   align-items: center;
@@ -13761,7 +13757,6 @@ html[data-palette='dusk'] .product-card.is-selected {
 }
 
 .currency-toggle-btn:focus-visible {
-=======
 .pocket-price {
   color: var(--text);
   font-size: var(--fs-base);
@@ -13842,12 +13837,10 @@ html[data-palette='dusk'] .product-card.is-selected {
 }
 
 .pocket-action-btn:focus-visible {
->>>>>>> origin/main
   outline: none;
   box-shadow: var(--ring);
 }
 
-<<<<<<< HEAD
 .currency-toggle-btn.is-rmb {
   border-color: var(--brand);
   background: var(--brand-soft);
@@ -13925,7 +13918,6 @@ html[data-palette='dusk'] .product-card.is-selected {
 }
 
 .currency-seg-btn:focus-visible {
-=======
 .pocket-action-btn:disabled {
   opacity: 0.55;
   cursor: not-allowed;
@@ -13987,17 +13979,14 @@ html[data-palette='dusk'] .product-card.is-selected {
 }
 
 .pocket-bought-field input:focus-visible {
->>>>>>> origin/main
   outline: none;
   box-shadow: var(--ring);
 }
 
-<<<<<<< HEAD
 @media (prefers-reduced-motion: reduce) {
   .currency-toggle-btn,
   .currency-seg-btn {
     transition: none;
-=======
 .pocket-error {
   margin: 0;
   padding-left: 44px;
@@ -14017,6 +14006,5 @@ html[data-palette='dusk'] .product-card.is-selected {
   .pocket-actions,
   .pocket-error {
     padding-left: 0;
->>>>>>> origin/main
   }
 }
