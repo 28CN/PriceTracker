@@ -62,7 +62,7 @@ export default async function PublicWatchlistPage({ params }: PageProps) {
   const isOwner = viewer?.id === profile.id;
   let products: ProductView[] = [];
   try {
-    products = await fetchProducts(supabase, profile.id);
+    products = await fetchProducts(supabase, profile.id, { includeOwnerMetadata: isOwner });
   } catch (error) {
     console.error('[public watchlist] could not load products:', error);
   }

@@ -1,6 +1,7 @@
 import { createClient } from '@supabase/supabase-js';
 
 import { getSupabaseSecretKey, getSupabaseUrl } from './config';
+import { resilientFetch } from './fetch';
 
 export function createAdminSupabaseClient() {
   return createClient(getSupabaseUrl(), getSupabaseSecretKey(), {
@@ -10,7 +11,7 @@ export function createAdminSupabaseClient() {
       persistSession: false
     },
     global: {
-      fetch: (input, init) => fetch(input, { ...init, cache: 'no-store' })
+      fetch: resilientFetch
     }
   });
 }
