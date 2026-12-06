@@ -12,17 +12,27 @@ export type UnitSize =
 export type UnitPrice = { value: number; per: "100g" | "L" | "each" };
 
 const NUM = String.raw`(\d+(?:[.,]\d+)?)`;
+const COUNT_UNITS =
+  "pack|pk|packs|count|ct|each|ea|pieces|pcs|pods|capsules|caps|tablets|tabs|rolls|sheets|wipes|bags|sachets|nappies|cans|bottles|bars|batteries";
 // A unit must end the word: "200g", "2 L", "900mL". "4 levels" or "Size 4" never match.
 const WEIGHT_OR_VOLUME = new RegExp(
-  String.raw`(?:^|[^\w.])${NUM}\s?(kg|g|grams?|ml|millilitres?|l|litres?|liters?)(?![\w-])`,
+  String.raw`(?:^|[^\w.])${NUM}\s?(kg|g|grams?|ml|millilitres?|milliliters?|l|litres?|liters?)(?![\w-])`,
   "gi",
 );
 const MULTIPACK = new RegExp(
-  String.raw`(?:^|[^\w.])(\d+)\s?[x×]\s?${NUM}\s?(kg|g|ml|l|litres?)(?![\w-])`,
+  String.raw`(?:^|[^\w.])(\d+)\s?[x×]\s?${NUM}\s?(kg|g|grams?|ml|millilitres?|milliliters?|l|litres?|liters?)(?![\w-])`,
+  "i",
+);
+const MULTIPACK_COUNT = new RegExp(
+  String.raw`(?:^|[^\w.])(\d+)\s?[x×]\s?(\d+)\s?(?:-\s?)?(?:${COUNT_UNITS})(?![\w-])`,
+  "i",
+);
+const MULTIPACK_AH = new RegExp(
+  String.raw`(?:^|[^\w.])(\d+)\s?[x×]\s?${NUM}\s?ah(?![\w-])`,
   "i",
 );
 const COUNT = new RegExp(
-  String.raw`(?:^|[^\w.])(\d+)\s?(?:-\s?)?(pack|pk|packs|count|ct|each|ea|pieces|pcs|pods|capsules|caps|tablets|tabs|rolls|sheets|wipes|bags|sachets|nappies)(?![\w-])`,
+  String.raw`(?:^|[^\w.])(\d+)\s?(?:-\s?)?(${COUNT_UNITS})(?![\w-])`,
   "i",
 );
 const PACK_OF = /\bpack of (\d+)\b/i;
@@ -65,6 +75,38 @@ export function parseUnitSize(name: string): UnitSize | null {
   }
   if (size) return size;
 
+  const multiCount = MULTIPACK_COUNT.exec(text);
+  if (multiCount) {
+    const packs = Number(multiCount[1]);
+    const perPack = Number(multiCount[2]);
+    const items = packs * perPack;
+    if (
+      Number.isInteger(packs) &&
+      Number.isInteger(perPack) &&
+      packs > 0 &&
+      perPack > 0 &&
+      items > 1 &&
+      items <= 1000
+    ) {
+      return { kind: "count", items };
+    }
+  }
+
+  const multiAh = MULTIPACK_AH.exec(text);
+  if (multiAh) {
+    const packs = Number(multiAh[1]);
+    const rating = toNumber(multiAh[2]);
+    if (
+      Number.isInteger(packs) &&
+      packs > 1 &&
+      packs <= 1000 &&
+      Number.isFinite(rating) &&
+      rating > 0
+    ) {
+      return { kind: "count", items: packs };
+    }
+  }
+
   const count = COUNT.exec(text) ?? PACK_OF.exec(text);
   if (count) {
     const items = Number(count[1]);
@@ -72,6 +114,32 @@ export function parseUnitSize(name: string): UnitSize | null {
       return { kind: "count", items };
   }
   return null;
+}
+
+export function unitKindFor(unit: UnitPrice): UnitSize["kind"] {
+  if (unit.per === "100g") return "weight";
+  if (unit.per === "L") return "volume";
+  return "count";
+}
+
+export type LinkUnitPriceInput = {
+  latestPrice: number | null;
+  packSize?: string | null;
+};
+
+/**
+ * Unit price for a tracked link: parses `link.packSize` first, falling back to `productName`.
+ */
+export function linkUnitPrice(
+  link: LinkUnitPriceInput,
+  productName: string,
+): UnitPrice | null {
+  const pack = link.packSize?.trim();
+  if (pack) {
+    const fromPack = unitPriceFor(pack, link.latestPrice);
+    if (fromPack) return fromPack;
+  }
+  return unitPriceFor(productName, link.latestPrice);
 }
 
 export function unitPriceFor(

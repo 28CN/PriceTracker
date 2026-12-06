@@ -1,5 +1,8 @@
 import { retailerKey } from "./retailer";
 import type { LinkView, ProductView } from "./types";
+import { linkUnitPrice, unitKindFor, type UnitPrice } from "./unitPrice";
+
+export type CompareBy = "price" | "unit";
 
 export type GroupShop = { key: string; name: string; url: string };
 export type ShopGroup = {
@@ -68,24 +71,51 @@ export const SHOP_GROUPS: readonly ShopGroup[] = [
 /** What one shop says about one product. */
 export type ShopCell =
   | { kind: "not_tracked" }
-  | { kind: "fresh"; price: number; at: string | null; url: string }
-  | { kind: "stale"; price: number; at: string | null; url: string }
+  | {
+      kind: "fresh";
+      price: number;
+      at: string | null;
+      url: string;
+      packSize: string | null;
+      unitPrice: UnitPrice | null;
+    }
+  | {
+      kind: "stale";
+      price: number;
+      at: string | null;
+      url: string;
+      packSize: string | null;
+      unitPrice: UnitPrice | null;
+    }
   | { kind: "unavailable"; url: string }
   | { kind: "no_price"; url: string };
 
 const cents = (value: number) => Math.round(value * 100);
+const unitKey = (value: number) => Math.round(value * 10_000);
+
+function canCompareUnits(units: readonly (UnitPrice | null)[]): boolean {
+  if (units.length === 0) return false;
+  const first = units[0];
+  if (!first) return false;
+  const kind = unitKindFor(first);
+  return units.every((unit) => unit !== null && unitKindFor(unit) === kind);
+}
 
 function timestamp(iso: string | null): number {
   const value = iso ? Date.parse(iso) : NaN;
   return Number.isNaN(value) ? 0 : value;
 }
 
-/** Best answer from one shop's links: cheapest fresh, else newest stale, else unavailable, else no price. */
-export function shopCellFor(links: LinkView[]): ShopCell {
+/** Best answer from one shop's links: cheapest fresh, else unavailable, else newest stale, else no price. */
+export function shopCellFor(
+  links: LinkView[],
+  productName = "",
+  compareBy: CompareBy = "price",
+): ShopCell {
   const active = links.filter((link) => link.isActive);
   if (active.length === 0) return { kind: "not_tracked" };
 
-  let fresh: LinkView | null = null;
+  const freshLinks: LinkView[] = [];
   let stale: LinkView | null = null;
   let unavailable: LinkView | null = null;
 
@@ -97,20 +127,53 @@ export function shopCellFor(links: LinkView[]): ShopCell {
     if (link.latestPrice === null || !Number.isFinite(link.latestPrice))
       continue;
     if (!link.priceStale) {
-      if (!fresh || link.latestPrice < (fresh.latestPrice as number))
-        fresh = link;
+      freshLinks.push(link);
     } else if (!stale || timestamp(link.latestAt) > timestamp(stale.latestAt)) {
       stale = link;
     }
   }
 
-  if (fresh)
+  if (freshLinks.length > 0) {
+    const resolved = freshLinks.map((link) => ({
+      link,
+      unitPrice: linkUnitPrice(link, productName),
+    }));
+    const useUnit =
+      compareBy === "unit" &&
+      resolved.length > 1 &&
+      canCompareUnits(resolved.map((entry) => entry.unitPrice));
+
+    let best = resolved[0];
+    for (let i = 1; i < resolved.length; i += 1) {
+      const candidate = resolved[i];
+      if (useUnit && candidate.unitPrice && best.unitPrice) {
+        const candScore = unitKey(candidate.unitPrice.value);
+        const bestScore = unitKey(best.unitPrice.value);
+        if (
+          candScore < bestScore ||
+          (candScore === bestScore &&
+            (candidate.link.latestPrice as number) <
+              (best.link.latestPrice as number))
+        ) {
+          best = candidate;
+        }
+      } else if (
+        (candidate.link.latestPrice as number) <
+        (best.link.latestPrice as number)
+      ) {
+        best = candidate;
+      }
+    }
+
     return {
       kind: "fresh",
-      price: fresh.latestPrice as number,
-      at: fresh.latestAt,
-      url: fresh.url,
+      price: best.link.latestPrice as number,
+      at: best.link.latestAt,
+      url: best.link.url,
+      packSize: best.link.packSize?.trim() || null,
+      unitPrice: best.unitPrice,
     };
+  }
   if (unavailable) return { kind: "unavailable", url: unavailable.url };
   if (stale)
     return {
@@ -118,6 +181,8 @@ export function shopCellFor(links: LinkView[]): ShopCell {
       price: stale.latestPrice as number,
       at: stale.latestAt,
       url: stale.url,
+      packSize: stale.packSize?.trim() || null,
+      unitPrice: linkUnitPrice(stale, productName),
     };
   return { kind: "no_price", url: active[0].url };
 }
@@ -130,6 +195,8 @@ export type GroupRow = {
   freshCount: number;
   /** True when 2+ shops in the group have a fresh price, so it counts. */
   compared: boolean;
+  /** True when unit price decided this row's ranking (all fresh shops share a unit kind). */
+  comparedByUnit: boolean;
   /** Cheapest fresh shop when it is strictly cheaper than the rest; null on a tie. */
   cheapest: { shop: string; price: number } | null;
 };
@@ -145,6 +212,7 @@ export type ShopStanding = GroupShop & {
 
 export type GroupSummary = {
   group: ShopGroup;
+  compareBy: CompareBy;
   /** Compared items first, then the rest; list order inside each. */
   rows: GroupRow[];
   /** Shops in the group with at least one tracked link. */
@@ -171,6 +239,7 @@ const keyOf = (link: LinkView) =>
 export function groupRowFor(
   product: ProductView,
   group: ShopGroup,
+  compareBy: CompareBy = "price",
 ): GroupRow | null {
   const byShop = new Map<string, LinkView[]>(
     group.shops.map(({ key }) => [key, []]),
@@ -182,31 +251,51 @@ export function groupRowFor(
 
   const cells: Record<string, ShopCell> = {};
   for (const { key } of group.shops)
-    cells[key] = shopCellFor(byShop.get(key) ?? []);
+    cells[key] = shopCellFor(byShop.get(key) ?? [], product.name, compareBy);
   if (Object.values(cells).every((cell) => cell.kind === "not_tracked"))
     return null;
 
   const fresh = group.shops.flatMap(({ key }) => {
     const cell = cells[key];
-    return cell.kind === "fresh" ? [{ shop: key, price: cell.price }] : [];
+    return cell.kind === "fresh"
+      ? [{ shop: key, price: cell.price, unitPrice: cell.unitPrice }]
+      : [];
   });
   const compared = fresh.length >= 2;
+  const comparedByUnit =
+    compareBy === "unit" &&
+    compared &&
+    canCompareUnits(fresh.map((offer) => offer.unitPrice));
+
   let cheapest: GroupRow["cheapest"] = null;
   if (compared) {
-    const low = Math.min(...fresh.map((offer) => cents(offer.price)));
-    const atLow = fresh.filter((offer) => cents(offer.price) === low);
-    if (atLow.length === 1) cheapest = atLow[0];
+    const score = (offer: (typeof fresh)[number]) =>
+      comparedByUnit && offer.unitPrice
+        ? unitKey(offer.unitPrice.value)
+        : cents(offer.price);
+    const low = Math.min(...fresh.map(score));
+    const atLow = fresh.filter((offer) => score(offer) === low);
+    if (atLow.length === 1)
+      cheapest = { shop: atLow[0].shop, price: atLow[0].price };
   }
 
-  return { product, cells, freshCount: fresh.length, compared, cheapest };
+  return {
+    product,
+    cells,
+    freshCount: fresh.length,
+    compared,
+    comparedByUnit,
+    cheapest,
+  };
 }
 
 export function summariseGroup(
   products: ProductView[],
   group: ShopGroup,
+  compareBy: CompareBy = "price",
 ): GroupSummary {
   const rows = products
-    .map((product) => groupRowFor(product, group))
+    .map((product) => groupRowFor(product, group, compareBy))
     .filter((row): row is GroupRow => row !== null);
   rows.sort((a, b) => Number(b.compared) - Number(a.compared));
 
@@ -227,12 +316,27 @@ export function summariseGroup(
       if (cell.kind !== "fresh") continue;
       compared += 1;
       if (row.cheapest?.shop === entry.key) wins += 1;
-      const low = Math.min(
-        ...Object.values(row.cells).flatMap((other) =>
-          other.kind === "fresh" ? [cents(other.price)] : [],
-        ),
-      );
-      extra += cents(cell.price) - low;
+      if (row.comparedByUnit && cell.unitPrice) {
+        const lowUnit = Math.min(
+          ...Object.values(row.cells).flatMap((other) =>
+            other.kind === "fresh" && other.unitPrice
+              ? [other.unitPrice.value]
+              : [],
+          ),
+        );
+        if (unitKey(cell.unitPrice.value) > unitKey(lowUnit)) {
+          extra += Math.round(
+            cell.price * (1 - lowUnit / cell.unitPrice.value) * 100,
+          );
+        }
+      } else {
+        const low = Math.min(
+          ...Object.values(row.cells).flatMap((other) =>
+            other.kind === "fresh" ? [cents(other.price)] : [],
+          ),
+        );
+        extra += cents(cell.price) - low;
+      }
     }
     return { ...entry, compared, wins, extra: extra / 100 };
   });
@@ -250,14 +354,20 @@ export function summariseGroup(
     for (const row of comparedRows) {
       if (!row.cheapest || row.cheapest.shop === best) continue;
       const atBest = row.cells[best];
+      const diffCents =
+        atBest.kind === "fresh"
+          ? cents(atBest.price) - cents(row.cheapest.price)
+          : null;
       elsewhere.push({
         row,
         shop: row.cheapest.shop,
         price: row.cheapest.price,
         saving:
-          atBest.kind === "fresh"
-            ? (cents(atBest.price) - cents(row.cheapest.price)) / 100
-            : null,
+          diffCents === null
+            ? null
+            : row.comparedByUnit
+              ? Math.max(0, diffCents) / 100
+              : diffCents / 100,
       });
     }
     elsewhere.sort((a, b) => (b.saving ?? 0) - (a.saving ?? 0));
@@ -265,6 +375,7 @@ export function summariseGroup(
 
   return {
     group,
+    compareBy,
     rows,
     shops,
     missingShops,
@@ -356,10 +467,13 @@ export function newestStaleOffer(
 }
 
 /**
- * Split a group's items across shops for the lowest total.
+ * Split a group's items across shops for the lowest total (or lowest unit price when `compareBy === "unit"`).
  * Ties go to summary.best, then the shop already holding more items, then group order.
  */
-export function planTrip(summary: GroupSummary): TripPlan {
+export function planTrip(
+  summary: GroupSummary,
+  compareBy: CompareBy = summary.compareBy,
+): TripPlan {
   const groupShops = summary.group.shops;
   const shopByKey = new Map(groupShops.map((entry) => [entry.key, entry]));
   const assigned = new Map<number, { shop: string; price: number }>();
@@ -376,15 +490,28 @@ export function planTrip(summary: GroupSummary): TripPlan {
   summary.rows.forEach((row, index) => {
     const fresh = groupShops.flatMap(({ key }) => {
       const cell = row.cells[key];
-      return cell?.kind === "fresh" ? [{ shop: key, price: cell.price }] : [];
+      return cell?.kind === "fresh"
+        ? [{ shop: key, price: cell.price, unitPrice: cell.unitPrice }]
+        : [];
     });
     if (fresh.length === 0) {
       unpriced.push(row);
       return;
     }
 
-    const low = Math.min(...fresh.map((offer) => cents(offer.price)));
-    const atLow = fresh.filter((offer) => cents(offer.price) === low);
+    const useUnit =
+      compareBy === "unit" &&
+      fresh.length >= 2 &&
+      canCompareUnits(fresh.map((offer) => offer.unitPrice));
+    const score = (offer: (typeof fresh)[number]) =>
+      useUnit && offer.unitPrice
+        ? unitKey(offer.unitPrice.value)
+        : cents(offer.price);
+
+    const low = Math.min(...fresh.map(score));
+    const atLow = fresh
+      .filter((offer) => score(offer) === low)
+      .map(({ shop, price }) => ({ shop, price }));
     if (atLow.length === 1) {
       record(index, atLow[0].shop, atLow[0].price);
       return;
@@ -479,7 +606,7 @@ export function planTrip(summary: GroupSummary): TripPlan {
         }
         savingCents += cents(atBest.price) - cents(item.price);
       }
-      if (allAtBest && savingCents < SMALL_STOP_LIMIT_CENTS) {
+      if (allAtBest && savingCents >= 0 && savingCents < SMALL_STOP_LIMIT_CENTS) {
         smallStops.push({ ...stop, saving: savingCents / 100 });
       }
     }

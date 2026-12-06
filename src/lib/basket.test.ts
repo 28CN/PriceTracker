@@ -385,3 +385,147 @@ describe("planTrip", () => {
     });
   });
 });
+
+describe("pack-aware unit comparison", () => {
+  it("carries packSize and resolved unitPrice on ShopCell and prefers better unit price within a shop", () => {
+    const cell = shopCellFor(
+      [
+        link("Coles", 4.0, { packSize: "450 g" }),
+        link("Coles", 4.2, { packSize: "500 g" }),
+      ],
+      "Biscuits",
+      "unit",
+    );
+    expect(cell).toMatchObject({
+      kind: "fresh",
+      price: 4.2,
+      packSize: "500 g",
+      unitPrice: { value: expect.closeTo(0.84, 6), per: "100g" },
+    });
+
+    const stale = shopCellFor(
+      [link("Coles", 5.0, { priceStale: true, packSize: "250 g" })],
+      "Biscuits",
+      "unit",
+    );
+    expect(stale).toMatchObject({
+      kind: "stale",
+      price: 5.0,
+      packSize: "250 g",
+      unitPrice: { value: 2.0, per: "100g" },
+    });
+  });
+
+  it("lets 500g @ $4.20 beat a shrunk 450g @ $4.00 pack in unit mode, but not in price mode", () => {
+    const biscuits = product("Arnott's Biscuits 500g", [
+      link("Coles", 4.0, { packSize: "450 g" }),
+      link("Woolworths", 4.2, { packSize: "500 g" }),
+    ]);
+
+    const byPrice = groupRowFor(biscuits, supermarkets, "price")!;
+    expect(byPrice.comparedByUnit).toBe(false);
+    expect(byPrice.cheapest).toEqual({ shop: "coles", price: 4.0 });
+
+    const byUnit = groupRowFor(biscuits, supermarkets, "unit")!;
+    expect(byUnit.comparedByUnit).toBe(true);
+    expect(byUnit.cheapest).toEqual({ shop: "woolworths", price: 4.2 });
+    expect(byUnit.cells.coles).toMatchObject({ kind: "fresh", packSize: "450 g" });
+    expect(byUnit.cells.woolworths).toMatchObject({
+      kind: "fresh",
+      packSize: "500 g",
+      unitPrice: { value: expect.closeTo(0.84, 6), per: "100g" },
+    });
+  });
+
+  it("treats identical unit rates across different pack sizes as a tie", () => {
+    const item = product("Oats", [
+      link("Coles", 4.2, { packSize: "500 g" }),
+      link("Woolworths", 8.4, { packSize: "1 kg" }),
+    ]);
+    const row = groupRowFor(item, supermarkets, "unit")!;
+    expect(row.comparedByUnit).toBe(true);
+    expect(row.cheapest).toBeNull();
+  });
+
+  it("falls back cleanly to sticker price when fresh shops have mixed unit kinds or missing sizes", () => {
+    const weightVsVolume = product("Sauce", [
+      link("Coles", 3.5, { packSize: "500 g" }),
+      link("Woolworths", 4.0, { packSize: "500 mL" }),
+    ]);
+    const mixedRow = groupRowFor(weightVsVolume, supermarkets, "unit")!;
+    expect(mixedRow.comparedByUnit).toBe(false);
+    expect(mixedRow.cheapest).toEqual({ shop: "coles", price: 3.5 });
+
+    const weightVsCount = product("Coffee", [
+      link("Coles", 10, { packSize: "200 g" }),
+      link("Woolworths", 8, { packSize: "10 pack" }),
+    ]);
+    const countRow = groupRowFor(weightVsCount, supermarkets, "unit")!;
+    expect(countRow.comparedByUnit).toBe(false);
+    expect(countRow.cheapest).toEqual({ shop: "woolworths", price: 8 });
+
+    const oneMissing = product("Mystery Snack", [
+      link("Coles", 3.0, { packSize: null }),
+      link("Woolworths", 3.5, { packSize: "500 g" }),
+    ]);
+    const missingRow = groupRowFor(oneMissing, supermarkets, "unit")!;
+    expect(missingRow.comparedByUnit).toBe(false);
+    expect(missingRow.cheapest).toEqual({ shop: "coles", price: 3.0 });
+  });
+
+  it("assigns trips by unit price when comparable and computes exact checkout subtotals", () => {
+    const products = [
+      // Shrunk pack at Coles (450g @ $4.00 = $0.889/100g) loses to Woolworths (500g @ $4.20 = $0.84/100g).
+      product("Biscuits 500g", [
+        link("Coles", 4.0, { packSize: "450 g" }),
+        link("Woolworths", 4.2, { packSize: "500 g" }),
+      ]),
+      // Same pack size: Coles cheaper ($3.00 vs $3.50).
+      product("Milk 2L", [
+        link("Coles", 3.0, { packSize: "2 L" }),
+        link("Woolworths", 3.5, { packSize: "2 L" }),
+      ]),
+      // Mixed dimensions: falls back to sticker price -> Coles ($5.00 vs $6.00).
+      product("Cleaner", [
+        link("Coles", 5.0, { packSize: "500 g" }),
+        link("Woolworths", 6.0, { packSize: "1 L" }),
+      ]),
+    ];
+
+    const summary = summariseGroup(products, supermarkets, "unit");
+    expect(summary.compareBy).toBe("unit");
+    expect(summary.best).toBe("coles");
+    // Woolworths wins Biscuits by unit price; saving must not be negative.
+    expect(summary.elsewhere).toHaveLength(1);
+    expect(summary.elsewhere[0]).toMatchObject({
+      shop: "woolworths",
+      price: 4.2,
+      saving: 0,
+    });
+
+    const plan = planTrip(summary);
+    expect(plan.stops.map((stop) => [stop.shop.key, stop.subtotal])).toEqual([
+      ["coles", 8.0],
+      ["woolworths", 4.2],
+    ]);
+    expect(
+      plan.stops[0].items.map((item) => [item.row.product.name, item.price]),
+    ).toEqual([
+      ["Milk 2L", 3.0],
+      ["Cleaner", 5.0],
+    ]);
+    expect(
+      plan.stops[1].items.map((item) => [item.row.product.name, item.price]),
+    ).toEqual([["Biscuits 500g", 4.2]]);
+    expect(plan.total).toBe(12.2);
+    // Woolworths stop has higher sticker price ($4.20 vs $4.00 at Coles), so never flagged as negative saving.
+    expect(plan.smallStops).toEqual([]);
+
+    // Explicit compareBy override on planTrip also works.
+    const byPricePlan = planTrip(summary, "price");
+    expect(byPricePlan.stops.map((stop) => [stop.shop.key, stop.subtotal])).toEqual([
+      ["coles", 12.0],
+    ]);
+    expect(byPricePlan.total).toBe(12.0);
+  });
+});
