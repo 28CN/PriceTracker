@@ -94,6 +94,7 @@ export default function CategoryList({
   groups,
   savedLayout,
   readOnly = false,
+  directImages = false,
   singleColumnBoard = false,
   sidePanelActive = false,
   selectedProductId = null,
@@ -102,6 +103,7 @@ export default function CategoryList({
   groups: CategoryGroup[];
   savedLayout: CategoryLayout | null;
   readOnly?: boolean;
+  directImages?: boolean;
   singleColumnBoard?: boolean;
   sidePanelActive?: boolean;
   selectedProductId?: string | null;
@@ -469,6 +471,7 @@ export default function CategoryList({
         isReordering={isReordering}
         isDragging={dragging === group.category}
         readOnly={readOnly}
+        directImages={directImages}
         sidePanelActive={sidePanelActive}
         selectedProductId={
           selectedProductId && group.products.some((product) => product.id === selectedProductId)

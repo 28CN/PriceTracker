@@ -49,6 +49,7 @@ export default function CategorySection({
   isReordering = false,
   isDragging = false,
   readOnly = false,
+  directImages = false,
   dragHandleProps,
   sidePanelActive = false,
   selectedProductId = null,
@@ -62,6 +63,7 @@ export default function CategorySection({
   isReordering?: boolean;
   isDragging?: boolean;
   readOnly?: boolean;
+  directImages?: boolean;
   dragHandleProps?: HTMLAttributes<HTMLElement>;
   sidePanelActive?: boolean;
   selectedProductId?: string | null;
@@ -196,6 +198,7 @@ export default function CategorySection({
             <ProductList
               products={sortedProducts}
               readOnly={readOnly}
+              directImages={directImages}
               hideCategoryChip
               sidePanelActive={sidePanelActive}
               selectedProductId={selectedProductId}

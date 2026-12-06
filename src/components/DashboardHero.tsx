@@ -99,7 +99,8 @@ export default function DashboardHero({
   title = 'Your tracked prices',
   showSummaryStrip = false,
   overview = null,
-  overviewStatus = 'ready'
+  overviewStatus = 'ready',
+  directImages = false
 }: {
   products: ProductView[];
   accountHref: string | null;
@@ -107,6 +108,7 @@ export default function DashboardHero({
   showSummaryStrip?: boolean;
   overview?: OverviewResponse | null;
   overviewStatus?: 'loading' | 'ready' | 'error';
+  directImages?: boolean;
 }) {
   const deals = useMemo(() => {
     return products.flatMap((product) => {
@@ -281,7 +283,7 @@ export default function DashboardHero({
 
         <div className="deal-list">
           {deals.map(({ product, bestLink, price }) => {
-            const thumb = productThumb(product, bestLink.id);
+            const thumb = productThumb(product, bestLink.id, { direct: directImages });
             return (
               <article className="deal-row" key={product.id}>
                 <ProductVisual

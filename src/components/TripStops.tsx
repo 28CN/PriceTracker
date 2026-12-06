@@ -84,12 +84,14 @@ export default function TripStops({
   summary,
   plan,
   itemHrefBase = '/#p-',
-  checkedByProduct
+  checkedByProduct,
+  directImages = false
 }: {
   summary: GroupSummary;
   plan: TripPlanData;
   itemHrefBase?: string;
   checkedByProduct?: Record<string, { checkedAt: string; checkedByLabel: string | null }>;
+  directImages?: boolean;
 }) {
   const smallByShop = new Map(plan.smallStops.map((stop) => [stop.shop.key, stop]));
   const totalItems = plan.stops.reduce((sum, stop) => sum + stop.items.length, 0);
@@ -151,7 +153,7 @@ export default function TripStops({
                         >
                           <Link className="compare-item" href={`${itemHrefBase}${item.row.product.id}`}>
                             <ProductVisual
-                              source={productThumb(item.row.product)}
+                              source={productThumb(item.row.product, null, { direct: directImages })}
                               name={item.row.product.name}
                               category={item.row.product.categoryName}
                             />
@@ -195,7 +197,7 @@ export default function TripStops({
               <li key={row.product.id} className="trip-unpriced-row">
                 <Link className="compare-item" href={`${itemHrefBase}${row.product.id}`}>
                   <ProductVisual
-                    source={productThumb(row.product)}
+                    source={productThumb(row.product, null, { direct: directImages })}
                     name={row.product.name}
                     category={row.product.categoryName}
                   />

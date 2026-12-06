@@ -15,23 +15,32 @@ const BLOCKED_IMAGE_HOST = /(^|\.)woolworths\.media$|(^|\.)woolworths\.com\.au$|
 
 export function browserCanLoadImage(url: string): boolean {
   try {
-    return !BLOCKED_IMAGE_HOST.test(new URL(url).hostname.toLowerCase());
+    const parsed = new URL(url);
+    if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') return false;
+    return !BLOCKED_IMAGE_HOST.test(parsed.hostname.toLowerCase());
   } catch {
     return false;
   }
 }
 
 export type ThumbSource = {
-  /** Resized, trimmed copy served by /api/thumb. */
+  /** Resized, trimmed copy served by /api/thumb (or raw URL when direct). */
   proxied: string;
   /** Original shop URL, used when the proxy fails in the browser. */
   raw: string;
 };
 
-export function productThumb(product: ProductView, pricedLinkId?: string | null): ThumbSource | null {
+export function productThumb(
+  product: ProductView,
+  pricedLinkId?: string | null,
+  options?: { direct?: boolean }
+): ThumbSource | null {
+  const direct = options?.direct === true;
   if (product.imageUrl) {
     return {
-      proxied: `/api/thumb?product=${encodeURIComponent(product.id)}&v=${urlVersion(product.imageUrl)}`,
+      proxied: direct
+        ? product.imageUrl
+        : `/api/thumb?product=${encodeURIComponent(product.id)}&v=${urlVersion(product.imageUrl)}`,
       raw: product.imageUrl
     };
   }
@@ -40,7 +49,9 @@ export function productThumb(product: ProductView, pricedLinkId?: string | null)
     return null;
   }
   return {
-    proxied: `/api/thumb?link=${encodeURIComponent(link.id)}&v=${urlVersion(link.imageUrl)}`,
+    proxied: direct
+      ? link.imageUrl
+      : `/api/thumb?link=${encodeURIComponent(link.id)}&v=${urlVersion(link.imageUrl)}`,
     raw: link.imageUrl
   };
 }
