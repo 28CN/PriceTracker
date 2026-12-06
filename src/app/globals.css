@@ -13696,42 +13696,6 @@ html[data-palette='dusk'] .product-card.is-selected {
 }
 
 .pocket-item-name:focus-visible {
-/* Display currency toggle (AUD / ~RMB) ------------------------------------ */
-.currency-toggle-topbar {
-  display: inline-flex;
-  align-items: center;
-  gap: 2px;
-  flex-shrink: 0;
-}
-
-.currency-toggle-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  height: 40px;
-  min-width: 54px;
-  padding: 0 var(--space-3);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-md);
-  background: var(--surface-2);
-  color: var(--text);
-  font: inherit;
-  font-size: var(--fs-xs);
-  font-weight: 650;
-  letter-spacing: 0.01em;
-  line-height: 1;
-  white-space: nowrap;
-  cursor: pointer;
-  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
-}
-
-.currency-toggle-btn:hover {
-  border-color: color-mix(in srgb, var(--text) 18%, var(--line));
-  background: var(--surface-3);
-  box-shadow: var(--shadow-1);
-}
-
-.currency-toggle-btn:focus-visible {
   outline: none;
   box-shadow: var(--ring);
 }
@@ -13929,36 +13893,69 @@ html[data-palette='dusk'] .product-card.is-selected {
   .pocket-actions,
   .pocket-error {
     padding-left: 0;
+  }
+}
+
+/* Display currency toggle (AUD / ~RMB) ------------------------------------ */
+.currency-toggle-topbar {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  flex-shrink: 0;
+}
+.currency-toggle-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 40px;
+  min-width: 54px;
+  padding: 0 var(--space-3);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface-2);
+  color: var(--text);
+  font: inherit;
+  font-size: var(--fs-xs);
+  font-weight: 650;
+  letter-spacing: 0.01em;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+}
+.currency-toggle-btn:hover {
+  border-color: color-mix(in srgb, var(--text) 18%, var(--line));
+  background: var(--surface-3);
+  box-shadow: var(--shadow-1);
+}
+.currency-toggle-btn:focus-visible {
+  outline: none;
+  box-shadow: var(--ring);
+}
 .currency-toggle-btn.is-rmb {
   border-color: var(--brand);
   background: var(--brand-soft);
   color: var(--text);
 }
-
 .currency-label-short {
   display: none;
 }
-
 @media (max-width: 520px) {
   .currency-toggle-btn {
     min-width: 40px;
     width: 40px;
     padding: 0;
   }
-
   .currency-label-full {
     display: none;
   }
-
   .currency-label-short {
     display: inline;
   }
-
   .currency-toggle-topbar .info-tip {
     display: none;
   }
 }
-
 .currency-segmented {
   display: inline-flex;
   align-items: center;
@@ -13970,7 +13967,6 @@ html[data-palette='dusk'] .product-card.is-selected {
   border-radius: 999px;
   background: var(--surface-1);
 }
-
 .currency-seg-btn {
   display: inline-flex;
   align-items: center;
@@ -13988,28 +13984,23 @@ html[data-palette='dusk'] .product-card.is-selected {
   cursor: pointer;
   transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
 }
-
 .currency-seg-btn:hover:not(:disabled) {
   color: var(--text);
 }
-
 .currency-seg-btn.is-active {
   border-color: var(--brand);
   background: var(--brand-soft);
   color: var(--text);
   font-weight: 650;
 }
-
 .currency-seg-btn:disabled {
   opacity: 0.48;
   cursor: not-allowed;
 }
-
 .currency-seg-btn:focus-visible {
   outline: none;
   box-shadow: var(--ring);
 }
-
 @media (prefers-reduced-motion: reduce) {
   .currency-toggle-btn,
   .currency-seg-btn {
