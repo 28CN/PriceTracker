@@ -13551,14 +13551,188 @@ html[data-palette='dusk'] .product-card.is-selected {
   }
 }
 
+<<<<<<< HEAD
 /* Display currency toggle (AUD / ~RMB) ------------------------------------ */
 .currency-toggle-topbar {
   display: inline-flex;
   align-items: center;
+=======
+/* In-Store Pocket View (/today) */
+.pocket-body {
+  display: grid;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.pocket-shops {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: var(--space-2);
+  max-width: 100%;
+  min-width: 0;
+  overflow-x: auto;
+  padding: 2px 2px var(--space-1);
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+
+.pocket-shops::-webkit-scrollbar {
+  display: none;
+}
+
+.pocket-shop-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+  min-height: 38px;
+  padding: 0 var(--space-3);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface-2);
+  box-shadow: var(--shadow-1);
+  color: var(--text);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .pocket-shop-pill,
+  .pocket-action-btn {
+    transition: border-color 140ms ease, background-color 140ms ease, color 140ms ease;
+  }
+}
+
+.pocket-shop-pill:hover {
+  border-color: color-mix(in srgb, var(--shop-accent) 48%, var(--line));
+}
+
+.pocket-shop-pill:focus-visible {
+  outline: none;
+  box-shadow: var(--ring);
+}
+
+.pocket-shop-pill.is-active {
+  border-color: var(--shop-accent);
+  background: color-mix(in srgb, var(--shop-accent) 14%, var(--surface-2));
+  color: var(--text);
+}
+
+.pocket-shop-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--surface-1);
+  color: var(--muted);
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.pocket-shop-pill.is-active .pocket-shop-count {
+  background: color-mix(in srgb, var(--shop-accent) 20%, var(--surface-2));
+  color: var(--text);
+}
+
+.pocket-section {
+  border-radius: var(--radius-lg);
+  padding: var(--space-2) clamp(var(--space-3), 3vw, var(--space-5));
+  min-width: 0;
+}
+
+.pocket-list {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  min-width: 0;
+}
+
+.pocket-row {
+  display: grid;
+  gap: 6px;
+  padding: var(--space-3) 0;
+  border-bottom: 1px solid color-mix(in srgb, var(--line) 65%, transparent);
+  min-width: 0;
+}
+
+.pocket-row:last-child {
+  border-bottom: 0;
+}
+
+.pocket-row-top {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: start;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.pocket-row-main {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+
+.pocket-item-name {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  border-radius: 4px;
+  color: var(--text);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  line-height: 1.3;
+  text-decoration: none;
+}
+
+.pocket-item-name:hover {
+  color: var(--brand);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.pocket-item-name:focus-visible {
+  outline: none;
+  box-shadow: var(--ring);
+}
+
+.pocket-tags {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 6px;
+  min-width: 0;
+}
+
+.pocket-note {
+  color: var(--muted);
+  font-size: var(--fs-xs);
+  line-height: var(--lh-xs);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 100%;
+}
+
+.pocket-row-price {
+  display: grid;
+  justify-items: end;
+>>>>>>> origin/main
   gap: 2px;
   flex-shrink: 0;
 }
 
+<<<<<<< HEAD
 .currency-toggle-btn {
   display: inline-flex;
   align-items: center;
@@ -13587,10 +13761,93 @@ html[data-palette='dusk'] .product-card.is-selected {
 }
 
 .currency-toggle-btn:focus-visible {
+=======
+.pocket-price {
+  color: var(--text);
+  font-size: var(--fs-base);
+  font-weight: 700;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.pocket-price.is-goal {
+  color: var(--success);
+}
+
+.pocket-price.is-stale,
+.pocket-price.is-muted {
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.pocket-last-seen {
+  color: var(--muted);
+  font-size: var(--fs-xs);
+  line-height: var(--lh-xs);
+  white-space: nowrap;
+}
+
+.pocket-facts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 6px;
+  padding-left: 44px;
+  color: var(--muted);
+  font-size: var(--fs-xs);
+  line-height: var(--lh-xs);
+  font-variant-numeric: tabular-nums;
+}
+
+.pocket-fact {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.pocket-fact-sep {
+  opacity: 0.6;
+}
+
+.pocket-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  padding-left: 44px;
+  min-width: 0;
+}
+
+.pocket-action-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 32px;
+  padding: 0 11px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface-2);
+  color: var(--text);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.pocket-action-btn:hover:not(:disabled) {
+  border-color: color-mix(in srgb, var(--brand) 48%, var(--line));
+  background: var(--surface-3);
+}
+
+.pocket-action-btn:focus-visible {
+>>>>>>> origin/main
   outline: none;
   box-shadow: var(--ring);
 }
 
+<<<<<<< HEAD
 .currency-toggle-btn.is-rmb {
   border-color: var(--brand);
   background: var(--brand-soft);
@@ -13668,13 +13925,98 @@ html[data-palette='dusk'] .product-card.is-selected {
 }
 
 .currency-seg-btn:focus-visible {
+=======
+.pocket-action-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.pocket-action-btn.is-primary {
+  border-color: var(--brand);
+  background: var(--brand);
+  color: var(--surface-strong);
+}
+
+.pocket-action-btn.is-primary:hover:not(:disabled) {
+  background: var(--accent-bright);
+  border-color: var(--accent-bright);
+  color: var(--surface-strong);
+}
+
+.pocket-done {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 32px;
+  padding: 0 10px;
+  border-radius: 999px;
+  background: var(--success-soft);
+  color: var(--success);
+  font-size: var(--fs-xs);
+  font-weight: 700;
+}
+
+.pocket-bought-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+}
+
+.pocket-bought-field {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--muted);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+}
+
+.pocket-bought-field input {
+  width: 84px;
+  min-height: 32px;
+  padding: 0 8px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  color: var(--text);
+  font: inherit;
+  font-size: var(--fs-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.pocket-bought-field input:focus-visible {
+>>>>>>> origin/main
   outline: none;
   box-shadow: var(--ring);
 }
 
+<<<<<<< HEAD
 @media (prefers-reduced-motion: reduce) {
   .currency-toggle-btn,
   .currency-seg-btn {
     transition: none;
+=======
+.pocket-error {
+  margin: 0;
+  padding-left: 44px;
+  color: var(--danger);
+  font-size: var(--fs-xs);
+}
+
+.pocket-empty-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+}
+
+@media (max-width: 440px) {
+  .pocket-facts,
+  .pocket-actions,
+  .pocket-error {
+    padding-left: 0;
+>>>>>>> origin/main
   }
 }
