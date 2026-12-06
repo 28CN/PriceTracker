@@ -5,6 +5,7 @@ import {
   PackageCheck,
   PackageMinus,
   ShoppingBag,
+  ShoppingBasket,
   Tag,
   TrendingDown,
   TrendingUp,
@@ -21,6 +22,7 @@ import { formatMoney } from '@/lib/format';
 import { formatSmallerPackTip } from '@/lib/packSize';
 import { productThumb } from '@/lib/productImage';
 import type { Purchase } from '@/lib/purchases';
+import { restockSuggestions, type Suggestion } from '@/lib/restock';
 import type { ProductView } from '@/lib/types';
 import type { PricePosition, SaleCycle, WatchItem } from '@/lib/watch';
 import type { WatchView } from '@/lib/watchData';
@@ -101,6 +103,34 @@ function PositionTag({ position }: { position: PricePosition }) {
     <span className={`watch-tag ${tone}`}>
       <span className="watch-tag-dot" aria-hidden="true" />
       <span>{label}</span>
+    </span>
+  );
+}
+
+function RestockMeta({ suggestion }: { suggestion: Suggestion }) {
+  const lastLabel = formatShortDate(suggestion.lastBoughtOn);
+  return (
+    <>
+      Usually every ~{suggestion.everyDays} days
+      {lastLabel ? (
+        <>
+          {' · last bought '}
+          <time dateTime={suggestion.lastBoughtOn}>{lastLabel}</time>
+        </>
+      ) : null}
+    </>
+  );
+}
+
+function RestockTag({ suggestion }: { suggestion: Suggestion }) {
+  if (suggestion.daysOverdue > 0) {
+    const label = suggestion.daysOverdue === 1 ? '1 day over' : `${suggestion.daysOverdue} days over`;
+    return <span className="watch-tag is-warn">{label}</span>;
+  }
+  const dueLabel = formatShortDate(suggestion.dueOn);
+  return (
+    <span className="watch-tag is-info">
+      Due {dueLabel ? <time dateTime={suggestion.dueOn}>{dueLabel}</time> : suggestion.dueOn}
     </span>
   );
 }
@@ -206,6 +236,7 @@ export default function PriceWatch({ view, purchases = [] }: { view: WatchView; 
   const productsById = new Map(products.map((product) => [product.id, product]));
   const itemsById = new Map(items.map((item) => [item.id, item]));
   const calendarCount = calendar.reduce((sum, week) => sum + week.entries.length, 0);
+  const restock = restockSuggestions(purchases);
 
   const chips = [
     {
@@ -265,10 +296,10 @@ export default function PriceWatch({ view, purchases = [] }: { view: WatchView; 
       tone: 'warn' as const
     }
   ].filter((chip) => chip.count > 0);
-  const navChips =
-    purchases.length > 0
+  const navChips = [
+    ...chips,
+    ...(purchases.length > 0
       ? [
-          ...chips,
           {
             id: 'bought',
             label: 'Bought',
@@ -277,7 +308,19 @@ export default function PriceWatch({ view, purchases = [] }: { view: WatchView; 
             tone: 'info' as const
           }
         ]
-      : chips;
+      : []),
+    ...(restock.length > 0
+      ? [
+          {
+            id: 'restock',
+            label: 'Restock',
+            count: restock.length,
+            icon: <ShoppingBasket size={14} aria-hidden="true" />,
+            tone: 'info' as const
+          }
+        ]
+      : [])
+  ];
 
   const hasMoves = sections.down.length > 0 || sections.up.length > 0;
   const hasBothMoves = sections.down.length > 0 && sections.up.length > 0;
@@ -511,6 +554,52 @@ export default function PriceWatch({ view, purchases = [] }: { view: WatchView; 
       )}
 
       {purchases.length > 0 ? <BoughtSection purchases={purchases} /> : null}
+
+      {restock.length > 0 ? (
+        <WatchSection
+          id="restock"
+          title="Restock"
+          tip={
+            <InfoTip label="About Restock">
+              Based on how often you log buying it. Needs three purchases.
+            </InfoTip>
+          }
+          count={restock.length}
+          icon={<ShoppingBasket size={16} />}
+          tone="info"
+        >
+          {restock.map((suggestion) => {
+            const item = suggestion.productId ? itemsById.get(suggestion.productId) : undefined;
+            const meta = <RestockMeta suggestion={suggestion} />;
+            const badge = <RestockTag suggestion={suggestion} />;
+            if (item) {
+              return (
+                <WatchRow
+                  key={suggestion.key}
+                  item={item}
+                  product={productsById.get(item.id)}
+                  meta={meta}
+                  badge={badge}
+                />
+              );
+            }
+            return (
+              <li key={suggestion.key} className="watch-row">
+                <div className="watch-thumb" aria-hidden="true">
+                  <ProductVisual source={null} name={suggestion.name} />
+                </div>
+                <div className="watch-row-main">
+                  <span className="watch-item-name">{suggestion.name}</span>
+                  <div className="watch-meta">
+                    <span className="watch-meta-text">{meta}</span>
+                  </div>
+                </div>
+                <div className="watch-row-end">{badge}</div>
+              </li>
+            );
+          })}
+        </WatchSection>
+      ) : null}
 
       <details className="watch-all glass-surface">
         <summary className="watch-all-summary">
