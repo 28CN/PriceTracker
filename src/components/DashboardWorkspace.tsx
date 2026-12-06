@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 
 import CategoryList from '@/components/CategoryList';
@@ -9,6 +9,7 @@ import DashboardHero from '@/components/DashboardHero';
 import { NewInShopsDigest } from '@/components/FollowSeries';
 import ForYouDigest from '@/components/ForYouDigest';
 import HomeShortcuts from '@/components/HomeShortcuts';
+import InfoTip from '@/components/InfoTip';
 import PicksForYou from '@/components/PicksForYou';
 import ProductDetailPanel from '@/components/ProductDetailPanel';
 import ProductSearch from '@/components/ProductSearch';
@@ -17,11 +18,23 @@ import ThisWeekPanel from '@/components/ThisWeekPanel';
 import type { CategoryLayout } from '@/lib/categoryLayout';
 import { prefersReducedMotion } from '@/lib/motion';
 import type { OverviewResponse } from '@/lib/overview';
-import type { CategoryGroup } from '@/lib/productSort';
+import {
+  metricsFromOverview,
+  parseProductSortMode,
+  PRODUCT_SORT_STORAGE_KEY,
+  type CategoryGroup,
+  type ProductSortMode
+} from '@/lib/productSort';
 import { toTrackedSearchItems } from '@/lib/trackedSearch';
 import type { ProductView } from '@/lib/types';
 
 type DetailTransitionMode = 'open' | 'close' | 'switch';
+
+const SORT_OPTIONS: ReadonlyArray<{ value: ProductSortMode; label: string }> = [
+  { value: 'default', label: 'Default' },
+  { value: 'biggest-drop', label: 'Biggest drop' },
+  { value: 'vs-usual', label: 'Lowest price vs usual' }
+];
 
 function setCardTransitionNames(productId: string | null, enabled: boolean) {
   if (!productId || typeof document === 'undefined') return;
@@ -129,7 +142,9 @@ export default function DashboardWorkspace({
   );
   const [isWide, setIsWide] = useState(false);
   const [selectedProductId, setSelectedProductId] = useState<string | null>(null);
+  const [sortMode, setSortMode] = useState<ProductSortMode>('default');
   const [packsOffered] = useState(products.length === 0);
+  const sortLabelId = useId();
   const lastTriggerRef = useRef<HTMLElement | null>(null);
   // Read through refs so the select handler stays the same between renders
   // and the memoised cards do not all re-render when one is picked.
@@ -171,6 +186,28 @@ export default function DashboardWorkspace({
       });
     return () => controller.abort();
   }, [products.length, initialOverview]);
+
+  useEffect(() => {
+    try {
+      const saved = parseProductSortMode(window.localStorage.getItem(PRODUCT_SORT_STORAGE_KEY));
+      if (saved !== 'default') {
+        setSortMode(saved);
+      }
+    } catch {
+      // Ignore restricted storage (e.g. private browsing).
+    }
+  }, []);
+
+  const handleSortChange = useCallback((next: ProductSortMode) => {
+    setSortMode(next);
+    try {
+      window.localStorage.setItem(PRODUCT_SORT_STORAGE_KEY, next);
+    } catch {
+      // Ignore restricted storage (e.g. private browsing).
+    }
+  }, []);
+
+  const priceMetrics = useMemo(() => metricsFromOverview(overview), [overview]);
 
   const selectedProduct = useMemo(
     () => (selectedProductId ? products.find((p) => p.id === selectedProductId) ?? null : null),
@@ -279,6 +316,39 @@ export default function DashboardWorkspace({
             <StarterPacks trackedUrls={trackedUrls} readOnly={isDemo} compact />
           ) : null}
 
+          {products.length > 0 ? (
+            <div className="dashboard-sort-bar">
+              <span className="dashboard-sort-head">
+                <span id={sortLabelId} className="dashboard-sort-label">
+                  Sort
+                </span>
+                <InfoTip label="About sorting">
+                  Default puts items below your goal first, then A–Z. Biggest drop compares
+                  today&apos;s lowest price with its previous price. Lowest price vs usual ranks
+                  items furthest below their usual price. Items without price history stay at the
+                  end.
+                </InfoTip>
+              </span>
+              <div
+                className="dashboard-sort-segmented"
+                role="group"
+                aria-labelledby={sortLabelId}
+              >
+                {SORT_OPTIONS.map((option) => (
+                  <button
+                    key={option.value}
+                    type="button"
+                    className={`dashboard-sort-btn${sortMode === option.value ? ' is-active' : ''}`}
+                    aria-pressed={sortMode === option.value}
+                    onClick={() => handleSortChange(option.value)}
+                  >
+                    {option.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+          ) : null}
+
           {loadError || products.length > 0 ? (
             <CategoryList
               groups={groups}
@@ -288,6 +358,8 @@ export default function DashboardWorkspace({
               sidePanelActive={isWide}
               selectedProductId={selectedProductId}
               onToggleSelect={handleToggleSelect}
+              sortMode={sortMode}
+              priceMetrics={priceMetrics}
             />
           ) : null}
 

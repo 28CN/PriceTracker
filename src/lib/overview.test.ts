@@ -53,7 +53,8 @@ describe('computeOverview', () => {
       },
       biggestDrops: [],
       newlyBelowGoal: [],
-      usualPriceRises: []
+      usualPriceRises: [],
+      productMetrics: {}
     });
 
     const noHistory = computeOverview(
@@ -254,5 +255,63 @@ describe('computeOverview', () => {
     const res = computeOverview(products, rows, { now: NOW });
     expect(res.sparklines.tracked).toEqual([100, 100, 90, 90, 80, 80, 100, 70]);
     expect(res.sparklines.dropped).toEqual([0, 0, 1, 0, 1, 0, 0, 1]);
+  });
+
+  it('computes per-product dropPct and discountVsUsual metrics while omitting stale/unpriced items', () => {
+    const products: OverviewProduct[] = [
+      product('drop-and-usual', 'Coffee', 20, [{ id: 'l1', retailer: 'Coles' }]),
+      product('two-week-sale', 'Toothpaste', 5, [{ id: 'l2', retailer: 'Woolworths' }]),
+      product('same-week-new', 'Toaster', 25, [{ id: 'l3', retailer: 'Kmart' }]),
+      product('stale', 'Batteries', 18, [{ id: 'l4', retailer: 'Target' }]),
+      product('single-check', 'Soap', 4, [{ id: 'l5', retailer: 'Coles' }])
+    ];
+
+    const rows: OverviewDailyRow[] = [
+      // drop-and-usual: $20 usual, $20 last week -> $14 this week (30% drop, 30% below usual)
+      row('l1', 28, 20),
+      row('l1', 21, 20),
+      row('l1', 14, 20),
+      row('l1', 9, 20),
+      row('l1', 1, 14),
+      // two-week-sale: $10 usual, $5 last week and $5 this week (0% drop vs last week, 50% below usual)
+      row('l2', 35, 10),
+      row('l2', 28, 10),
+      row('l2', 21, 10),
+      row('l2', 9, 5),
+      row('l2', 1, 5),
+      // same-week-new: added 4 days ago at $40, dropped to $30 yesterday (25% drop, usual low confidence)
+      row('l3', 4, 40),
+      row('l3', 1, 30),
+      // stale: only checks older than 7 days -> omitted from productMetrics
+      row('l4', 20, 20),
+      row('l4', 12, 12),
+      // single-check: only 1 observation -> no previous price, usual low confidence -> omitted
+      row('l5', 1, 5)
+    ];
+
+    const res = computeOverview(products, rows, { now: NOW });
+    expect(res.productMetrics?.['drop-and-usual']).toEqual({
+      currentPrice: 14,
+      previousPrice: 20,
+      dropPct: 0.3,
+      usualPrice: 20,
+      discountVsUsual: 0.3
+    });
+    expect(res.productMetrics?.['two-week-sale']).toEqual({
+      currentPrice: 5,
+      previousPrice: 5,
+      dropPct: 0,
+      usualPrice: 10,
+      discountVsUsual: 0.5
+    });
+    expect(res.productMetrics?.['same-week-new']).toEqual({
+      currentPrice: 30,
+      previousPrice: 40,
+      dropPct: 0.25,
+      usualPrice: null,
+      discountVsUsual: null
+    });
+    expect(res.productMetrics?.['stale']).toBeUndefined();
+    expect(res.productMetrics?.['single-check']).toBeUndefined();
   });
 });

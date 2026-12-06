@@ -1,4 +1,5 @@
 import { PRICE_FRESH_DAYS } from './priceAge';
+import { lowestPriceSeries, type LinkSeries } from './priceInsight';
 import type { StockStatus } from './types';
 import { computeUsualPrice, type PriceObservation } from './usualPrice';
 
@@ -60,6 +61,19 @@ export type OverviewSparklines = {
   dropped: number[];
 };
 
+export type OverviewProductMetric = {
+  /** Current cheapest fresh price from this week, or null when stale/unavailable. */
+  currentPrice: number | null;
+  /** Previous lowest price (last week, or earlier observation when last week is missing). */
+  previousPrice: number | null;
+  /** (previousPrice - currentPrice) / previousPrice, e.g. 0.25 = 25% drop. Null when unknown. */
+  dropPct: number | null;
+  /** Current usual price for the cheapest fresh shop (from computeUsualPrice), null when low confidence. */
+  usualPrice: number | null;
+  /** (usualPrice - currentPrice) / usualPrice, e.g. 0.25 = 25% below usual. Null when unknown. */
+  discountVsUsual: number | null;
+};
+
 export type OverviewResponse = {
   trackedCount: number;
   belowGoalCount: number;
@@ -68,6 +82,8 @@ export type OverviewResponse = {
   biggestDrops: OverviewEntry[];
   newlyBelowGoal: OverviewEntry[];
   usualPriceRises: OverviewUsualRiseEntry[];
+  /** Per-product drop and usual-price metrics keyed by productId. */
+  productMetrics?: Record<string, OverviewProductMetric>;
 };
 
 type ParsedObs = {
@@ -85,6 +101,10 @@ type WeeklyBest = {
 
 function roundMoney(value: number): number {
   return Math.round(value * 100) / 100;
+}
+
+function roundRatio(value: number): number {
+  return Math.round(value * 10_000) / 10_000;
 }
 
 function parseTimestamp(row: OverviewDailyRow): number {
@@ -146,7 +166,8 @@ export function computeOverview(
       },
       biggestDrops: [],
       newlyBelowGoal: [],
-      usualPriceRises: []
+      usualPriceRises: [],
+      productMetrics: {}
     };
   }
 
@@ -187,6 +208,7 @@ export function computeOverview(
   const dropCandidates: ScoredDrop[] = [];
   const newlyBelowCandidates: Array<{ entry: OverviewEntry; pctDrop: number; goalMargin: number }> = [];
   const usualRiseCandidates: Array<{ entry: OverviewUsualRiseEntry; pctRise: number; absRise: number }> = [];
+  const productMetrics: Record<string, OverviewProductMetric> = {};
 
 
   for (const product of products) {
@@ -280,8 +302,10 @@ export function computeOverview(
       });
     }
 
-    // Recent usual-price rises that still hold (src/lib/usualPrice.ts per shop).
+    // Recent usual-price rises that still hold (src/lib/usualPrice.ts per shop),
+    // plus the leading (cheapest fresh) shop's current usual price for sorting.
     let bestRise: { entry: OverviewUsualRiseEntry; pctRise: number; absRise: number } | null = null;
+    let leadingUsualPrice: number | null = null;
     for (const link of activeLinks) {
       const obs = obsByLink.get(link.id);
       if (!obs || obs.length < 3) continue;
@@ -289,7 +313,18 @@ export function computeOverview(
       const allObs: PriceObservation[] = obs.map((o) => ({ at: o.at, price: o.price }));
 
       const nowUsual = computeUsualPrice(allObs, { now: nowMs });
-      if (nowUsual.lowConfidence || nowUsual.shifts.length === 0) continue;
+      if (nowUsual.lowConfidence) continue;
+
+      if (
+        thisWeek &&
+        link.id === thisWeek.linkId &&
+        nowUsual.currentUsual !== null &&
+        nowUsual.currentUsual > 0
+      ) {
+        leadingUsualPrice = nowUsual.currentUsual;
+      }
+
+      if (nowUsual.shifts.length === 0) continue;
 
       const latestShift = nowUsual.shifts[nowUsual.shifts.length - 1];
       if (latestShift.direction !== 'up') continue;
@@ -324,6 +359,58 @@ export function computeOverview(
 
     if (bestRise) {
       usualRiseCandidates.push(bestRise);
+    }
+
+    if (thisWeek) {
+      let previousPrice: number | null = lastWeek?.price ?? null;
+      if (previousPrice === null) {
+        for (let b = totalBuckets - 3; b >= 0; b -= 1) {
+          if (weeklyBest[b]) {
+            previousPrice = weeklyBest[b]!.price;
+            break;
+          }
+        }
+      }
+      if (previousPrice === null) {
+        const series: LinkSeries[] = [];
+        for (const link of activeLinks) {
+          if (link.stockStatus === 'unavailable') continue;
+          const obs = obsByLink.get(link.id);
+          if (!obs || obs.length === 0) continue;
+          series.push({
+            linkId: link.id,
+            points: obs.map((o) => ({ at: o.at, price: o.price }))
+          });
+        }
+        const collapsed = lowestPriceSeries(series, { collapse: true });
+        if (collapsed.length >= 2) {
+          previousPrice = collapsed[collapsed.length - 2].price;
+        } else {
+          const uncollapsed = lowestPriceSeries(series, { collapse: false });
+          if (uncollapsed.length >= 2) {
+            previousPrice = uncollapsed[uncollapsed.length - 2].price;
+          }
+        }
+      }
+
+      const dropPct =
+        previousPrice !== null && previousPrice > 0
+          ? roundRatio((previousPrice - thisWeek.price) / previousPrice)
+          : null;
+      const discountVsUsual =
+        leadingUsualPrice !== null && leadingUsualPrice > 0
+          ? roundRatio((leadingUsualPrice - thisWeek.price) / leadingUsualPrice)
+          : null;
+
+      if (dropPct !== null || discountVsUsual !== null) {
+        productMetrics[product.id] = {
+          currentPrice: thisWeek.price,
+          previousPrice,
+          dropPct,
+          usualPrice: leadingUsualPrice,
+          discountVsUsual
+        };
+      }
     }
   }
 
@@ -369,6 +456,7 @@ export function computeOverview(
     },
     biggestDrops: dropCandidates.slice(0, maxPerGroup).map((c) => c.entry),
     newlyBelowGoal: newlyBelowCandidates.slice(0, maxPerGroup).map((c) => c.entry),
-    usualPriceRises: usualRiseCandidates.slice(0, maxPerGroup).map((c) => c.entry)
+    usualPriceRises: usualRiseCandidates.slice(0, maxPerGroup).map((c) => c.entry),
+    productMetrics
   };
 }

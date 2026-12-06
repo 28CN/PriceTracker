@@ -14869,3 +14869,104 @@ button.compare-view.is-active {
     transition: none;
   }
 }
+
+/* Signed-in dashboard product sort control */
+.dashboard-sort-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+  margin-top: var(--space-3);
+  margin-bottom: var(--space-3);
+}
+
+.dashboard-main > .dashboard-sort-bar + .category-board,
+.dashboard-main > .dashboard-sort-bar + .category-stack {
+  margin-top: 0;
+}
+
+.dashboard-sort-head {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.dashboard-sort-label {
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.dashboard-sort-segmented {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1);
+  max-width: 100%;
+  padding: 3px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface-1);
+}
+
+.dashboard-sort-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 36px;
+  padding: 0 var(--space-3);
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: var(--fs-sm);
+  font-weight: 550;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+}
+
+.dashboard-sort-btn:hover {
+  color: var(--text);
+}
+
+.dashboard-sort-btn.is-active {
+  border-color: var(--brand);
+  background: var(--brand-soft);
+  color: var(--text);
+  font-weight: 650;
+}
+
+.dashboard-sort-btn:focus-visible {
+  outline: none;
+  box-shadow: var(--ring);
+}
+
+@media (max-width: 520px) {
+  .dashboard-sort-bar {
+    gap: var(--space-2);
+  }
+
+  .dashboard-sort-btn {
+    padding: 0 10px;
+  }
+}
+
+@media (min-width: 1200px) {
+  .dashboard-main > .dashboard-sort-bar {
+    margin-top: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dashboard-sort-btn {
+    transition: none;
+  }
+
+  .dashboard-sort-btn:active {
+    transform: none;
+  }
+}

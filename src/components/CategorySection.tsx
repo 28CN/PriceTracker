@@ -22,7 +22,13 @@ import { useEffect, useMemo, useRef, useState, type HTMLAttributes } from 'react
 
 import ProductList from '@/components/ProductList';
 import { categoryIconKey, type CategoryIconKey } from '@/lib/categoryIcon';
-import { categoryTone, hitsTarget } from '@/lib/productSort';
+import {
+  categoryTone,
+  hitsTarget,
+  sortProducts,
+  type ProductPriceMetricsMap,
+  type ProductSortMode
+} from '@/lib/productSort';
 import type { ProductView } from '@/lib/types';
 
 const CATEGORY_ICONS: Record<CategoryIconKey, LucideIcon> = {
@@ -53,7 +59,9 @@ export default function CategorySection({
   dragHandleProps,
   sidePanelActive = false,
   selectedProductId = null,
-  onToggleSelect
+  onToggleSelect,
+  sortMode = 'default',
+  priceMetrics
 }: {
   category: string;
   products: ProductView[];
@@ -68,6 +76,8 @@ export default function CategorySection({
   sidePanelActive?: boolean;
   selectedProductId?: string | null;
   onToggleSelect?: (productId: string, triggerEl: HTMLElement | null) => void;
+  sortMode?: ProductSortMode;
+  priceMetrics?: ProductPriceMetricsMap;
 }) {
   const [isOpen, setIsOpen] = useState(defaultOpen);
   const wasPinned = useRef(isPinned);
@@ -75,8 +85,8 @@ export default function CategorySection({
   const CategoryIcon = CATEGORY_ICONS[categoryIconKey(category)];
   const dealCount = useMemo(() => products.filter(hitsTarget).length, [products]);
   const sortedProducts = useMemo(
-    () => [...products].sort((a, b) => Number(hitsTarget(b)) - Number(hitsTarget(a))),
-    [products]
+    () => sortProducts(products, sortMode, priceMetrics),
+    [products, sortMode, priceMetrics]
   );
   const showBody = isOpen && !isReordering;
   // Mount the list on first open, then only hide it, so photos and card
