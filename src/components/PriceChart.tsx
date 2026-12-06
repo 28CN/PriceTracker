@@ -8,6 +8,8 @@ import { coverageText, lineEnd, mergePeriods, sydneyDate, type ChartPeriod } fro
 import { formatLastSeen, formatMoney } from '@/lib/format';
 import { prefersReducedMotion } from '@/lib/motion';
 import type { PricePoint, Verdict } from '@/lib/priceInsight';
+import { buyHint } from '@/lib/buyHint';
+import { pricePosition, saleCycle } from '@/lib/watch';
 
 const W = 560;
 const H = 160;
@@ -112,6 +114,21 @@ export default function PriceChart({ productId, days = 180 }: { productId: strin
       links.find((l) => l.usual && l.usual.currentUsual !== null) ??
       null;
     return match?.usual ?? null;
+  }, [state]);
+
+  const hint = useMemo(() => {
+    if (state.status !== 'ready') return null;
+    const { links, leadingLinkId, lowest, insight } = state.data;
+    const lead = links.find((link) => link.linkId === leadingLinkId);
+    const points = lead && lead.points.length > 0 ? lead.points : lowest;
+    const now = new Date();
+    return buyHint({
+      insight,
+      historyDays: new Set(points.map((point) => point.at.slice(0, 10))).size,
+      cycle: saleCycle(points, now),
+      position: pricePosition(points, insight.currentPrice, now),
+      now
+    });
   }, [state]);
 
   const periodGeo = useMemo(() => {
@@ -241,6 +258,14 @@ export default function PriceChart({ productId, days = 180 }: { productId: strin
           {discountPct ? `${verdict.label} · ${discountPct}% off` : verdict.label}
         </span>
         {insight.isAllTimeLow ? <span className="verdict-pill tone-good">All-time low</span> : null}
+        {hint && hint.kind !== 'fair' ? (
+          <>
+            <span className={`verdict-pill tone-${hint.kind === 'buy' ? 'good' : 'warn'}`}>
+              {hint.label}
+            </span>
+            <InfoTip label="Buy now or wait">{hint.text}</InfoTip>
+          </>
+        ) : null}
         {displayUsual !== null ? (
           <span className={`price-chart-meta${hasUsualLine ? ' pc-usual-key' : ''}`}>
             Usual {formatMoney(displayUsual)}

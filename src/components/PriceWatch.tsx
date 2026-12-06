@@ -54,9 +54,18 @@ function CycleMeta({
   cycle,
   datePrefix = 'next ~'
 }: {
-  cycle: Pick<SaleCycle, 'everyDays' | 'next' | 'depth'>;
+  cycle: Pick<SaleCycle, 'everyDays' | 'next' | 'depth'> & { early?: boolean; sales?: number };
   datePrefix?: string;
 }) {
+  if (cycle.early) {
+    const nextLabel = formatShortDate(cycle.next);
+    return (
+      <>
+        Maybe {datePrefix.trim() || 'around'} {nextLabel ? <time dateTime={cycle.next}>{nextLabel}</time> : null}
+        {` · from ${cycle.sales ?? 2} past sales`}
+      </>
+    );
+  }
   const depth = cycle.depth >= 0.45 ? 'half price' : `−${Math.round(cycle.depth * 100)}%`;
   const cadence =
     cycle.everyDays < 14
@@ -353,7 +362,7 @@ export default function PriceWatch({ view, purchases = [] }: { view: WatchView; 
               title="Sale calendar"
               tip={
                 <InfoTip label="About Sale calendar">
-                  Expected sale weeks from each item&apos;s past sale rhythm. Only items with a steady rhythm appear.
+                  Expected sale weeks from each item&apos;s past sales. Items with only two past sales are marked Maybe.
                 </InfoTip>
               }
               count={calendarCount}
