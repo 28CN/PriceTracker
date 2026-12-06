@@ -2,6 +2,7 @@ import {
   CalendarDays,
   ChevronDown,
   Clock,
+  Newspaper,
   PackageCheck,
   PackageMinus,
   ShoppingBag,
@@ -15,9 +16,11 @@ import Link from 'next/link';
 import type { ReactNode } from 'react';
 
 import BoughtSection from '@/components/BoughtSection';
+import CatalogueHighlightsSection from '@/components/CatalogueHighlightsSection';
 import InfoTip from '@/components/InfoTip';
 import ProductVisual from '@/components/ProductVisual';
 import RetailerLogo from '@/components/RetailerLogo';
+import { emptyCatalogueHighlights, type CatalogueHighlightsResult } from '@/lib/catalogueHighlights';
 import { formatMoney } from '@/lib/format';
 import { formatSmallerPackTip } from '@/lib/packSize';
 import { productThumb } from '@/lib/productImage';
@@ -231,7 +234,15 @@ function WatchSection({
   );
 }
 
-export default function PriceWatch({ view, purchases = [] }: { view: WatchView; purchases?: Purchase[] }) {
+export default function PriceWatch({
+  view,
+  purchases = [],
+  catalogueHighlights = emptyCatalogueHighlights()
+}: {
+  view: WatchView;
+  purchases?: Purchase[];
+  catalogueHighlights?: CatalogueHighlightsResult;
+}) {
   const { products, items, sections, calendar } = view;
   const productsById = new Map(products.map((product) => [product.id, product]));
   const itemsById = new Map(items.map((item) => [item.id, item]));
@@ -258,6 +269,13 @@ export default function PriceWatch({ view, purchases = [] }: { view: WatchView; 
       label: 'Sale calendar',
       count: calendarCount,
       icon: <CalendarDays size={14} aria-hidden="true" />,
+      tone: 'brand' as const
+    },
+    {
+      id: 'catalogue',
+      label: 'Catalogue highlights',
+      count: catalogueHighlights.shownCount,
+      icon: <Newspaper size={14} aria-hidden="true" />,
       tone: 'brand' as const
     },
     {
@@ -437,6 +455,8 @@ export default function PriceWatch({ view, purchases = [] }: { view: WatchView; 
               </div>
             </WatchSection>
           ) : null}
+
+          <CatalogueHighlightsSection highlights={catalogueHighlights} />
 
           {hasMoves ? (
             <div className={`watch-moves${hasBothMoves ? ' has-both' : ''}`}>
