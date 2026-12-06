@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import {
+  BASE_CONTRAST,
   PALETTE_CONTRAST,
   THEME_STORAGE_KEY,
   THEMES,
@@ -80,6 +81,20 @@ describe('theme options and helpers', () => {
     expect(paletteOf('pop')).toBe('pop');
     expect(paletteOf('dusk')).toBe('dusk');
   });
+});
+
+describe('base theme WCAG AA contrast', () => {
+  for (const themeId of ['light', 'dark'] as const) {
+    it(`${themeId} meets contrast requirements for all key colour pairs`, () => {
+      for (const pair of BASE_CONTRAST[themeId]) {
+        const ratio = contrastRatio(pair.fg, pair.bg);
+        expect(
+          ratio,
+          `${themeId} · ${pair.name} (${pair.fg} on ${pair.bg}) = ${ratio.toFixed(2)}:1`
+        ).toBeGreaterThanOrEqual(pair.minRatio);
+      }
+    });
+  }
 });
 
 describe('opt-in palette WCAG AA contrast', () => {

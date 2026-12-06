@@ -8,7 +8,7 @@ const PAGES = [
   { name: 'install', path: '/install', ready: (p) => p.getByRole('heading', { level: 1, name: /Install/ }) },
   { name: 'login', path: '/login', ready: (p) => p.getByRole('heading', { level: 1, name: 'Welcome back' }) },
   { name: 'register', path: '/register', ready: (p) => p.getByRole('heading', { level: 1, name: 'Create your account' }) },
-  { name: 'bad share link', path: '/s/not-a-real-token-0000000000000000', ready: (p) => p.getByText('could not be found') }
+  { name: 'bad share link', path: '/s/not-a-real-token-0000000000000000', ready: (p) => p.getByRole('heading', { level: 1, name: 'Page not found' }) }
 ] satisfies { name: string; path: string; ready: (p: import('@playwright/test').Page) => import('@playwright/test').Locator }[];
 
 for (const theme of THEMES) {
