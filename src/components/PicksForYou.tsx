@@ -148,7 +148,7 @@ export default function PicksForYou({ readOnly = false }: { readOnly?: boolean }
         </div>
       ) : null}
 
-      <div className={styles.grid}>
+      <div className={styles.grid} role="region" tabIndex={0} aria-label="Picked for you">
         {picks.map((pick) => {
           const isAdding = addingIds.has(pick.itemId);
           const isAdded = addedIds.has(pick.itemId);
