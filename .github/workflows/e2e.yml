@@ -1,0 +1,38 @@
+name: Browser tests
+
+# Runs the Playwright suite against the public site. It never fails the build
+# and is not a required check. No repo secrets are used: the sample list is
+# entered with its public button, and the write tests skip themselves.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    continue-on-error: true
+    env:
+      E2E_BASE_URL: https://pricetracker-au.vercel.app
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc # Node 22
+          cache: npm
+      - run: npm ci
+      - name: Install Chromium
+        if: env.E2E_CHROME == ''
+        run: npx playwright install --with-deps chromium
+      - run: npm run e2e
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: e2e-report
+          path: node_modules/.cache/pricetracker-e2e/report
+          if-no-files-found: ignore
+          retention-days: 14
