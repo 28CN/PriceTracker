@@ -4,6 +4,8 @@ One line per change, newest first: date, who, what (PR or commit).
 Who is `owner`, `agy` (Antigravity), or `agent`. Details live in the commit/PR.
 
 - 2026-12-06 · agy · Collection view (/collection): mark items Owned or Wanted with a case/wave note from offer rows, group by brand with price per car and cost to complete; new private `collection_marks` table with RLS (migration 202612060002).
+- 2026-12-06 · agent+agy · Better text contrast in Light and Pop (nav, buttons, chips, Deals counts)
+- 2026-12-06 · agent+agy · Your list CSV export and import: download your tracked list from Account (or demo) as an Excel-safe CSV (`GET /api/list/export`) and add items from a CSV file with client preview and server validation (`POST /api/list/import`).
 - 2026-12-06 · agent+agy · Accessibility: themed 404 page, keyboard-scrollable Picked for you, valid loading labels
 - 2026-12-06 · agent · Browser tests: Playwright suite (`npm run e2e`, `docs/E2E.md`) for all 7 themes at 390 and 1280 (axe in light, dark and pop), a non-blocking GitHub workflow, and the problems it found in `docs/E2E-FINDINGS.md`. No app code changed.
 - 2026-12-06 · agent+agy · Activity page (/activity): 30-day feed of price drops, goals reached, new series finds and back-in-stock items grouped by Perth day with kind filters; linked from This week and the notifications bell.

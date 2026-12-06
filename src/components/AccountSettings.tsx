@@ -27,6 +27,7 @@ import { validatePublicSlug } from '@/lib/publicSlug';
 import { createBrowserSupabaseClient } from '@/lib/supabase/browser';
 import { EMAIL_DISABLED_MESSAGE, isEmailUiEnabled } from '@/lib/emailFeature';
 import InfoTip from './InfoTip';
+import ListCsvSection from './ListCsvSection';
 import PartnerLinkSection, { type ShareLinkStatus } from './PartnerLinkSection';
 
 const EMAIL_UI_ENABLED = isEmailUiEnabled();
@@ -580,6 +581,7 @@ export default function AccountSettings({
       </form>
 
       <PartnerLinkSection initial={initialShareLink} isDemo={isDemo} />
+      <ListCsvSection isDemo={isDemo} />
 
       {!isDemo ? (
         <section className="settings-section" id="collection-link">
