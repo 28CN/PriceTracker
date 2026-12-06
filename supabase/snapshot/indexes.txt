@@ -70,3 +70,4 @@ purchases | purchases_owner_bought_idx | CREATE INDEX purchases_owner_bought_idx
 purchases | purchases_pkey | CREATE UNIQUE INDEX purchases_pkey ON public.purchases USING btree (id)
 collection_marks | collection_marks_pkey | CREATE UNIQUE INDEX collection_marks_pkey ON public.collection_marks USING btree (owner_id, product_id)
 collection_marks | collection_marks_product_idx | CREATE INDEX collection_marks_product_idx ON public.collection_marks USING btree (product_id)
+fx_rates | fx_rates_pkey | CREATE UNIQUE INDEX fx_rates_pkey ON public.fx_rates USING btree (pair)
