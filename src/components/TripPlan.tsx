@@ -11,6 +11,7 @@ import {
 } from "@/lib/basket";
 import { formatLastSeen, formatMoney } from "@/lib/format";
 import { productThumb } from "@/lib/productImage";
+import { formatUnitPrice } from "@/lib/unitPrice";
 
 function countLabel(count: number, singular: string, plural: string): string {
   return `${count} ${count === 1 ? singular : plural}`;
@@ -27,6 +28,11 @@ function SingleShopLine({ singleShop }: { singleShop: TripSingleShop }) {
       {extra > 0 ? (
         <>
           <b>{formatMoney(extra)} more</b>
+          {missing > 0 ? <>, {countLabel(missing, "item", "items")} not there</> : null}
+        </>
+      ) : extra < 0 ? (
+        <>
+          <b>{formatMoney(Math.abs(extra))} less</b> (smaller packs)
           {missing > 0 ? <>, {countLabel(missing, "item", "items")} not there</> : null}
         </>
       ) : missing > 0 ? (
@@ -113,19 +119,35 @@ export default function TripPlan({
                   ) : null}
 
                   <ul className="trip-items">
-                    {stop.items.map((item) => (
-                      <li key={item.row.product.id} className="trip-item">
-                        <Link className="compare-item" href={`/#p-${item.row.product.id}`}>
-                          <ProductVisual
-                            source={productThumb(item.row.product)}
-                            name={item.row.product.name}
-                            category={item.row.product.categoryName}
-                          />
-                          <span>{item.row.product.name}</span>
-                        </Link>
-                        <span className="trip-item-price">{formatMoney(item.price)}</span>
-                      </li>
-                    ))}
+                    {stop.items.map((item) => {
+                      const cell = item.row.cells[stop.shop.key];
+                      const showUnit =
+                        summary.compareBy === "unit" &&
+                        cell?.kind === "fresh" &&
+                        (cell.packSize || cell.unitPrice);
+                      return (
+                        <li key={item.row.product.id} className="trip-item">
+                          <Link className="compare-item" href={`/#p-${item.row.product.id}`}>
+                            <ProductVisual
+                              source={productThumb(item.row.product)}
+                              name={item.row.product.name}
+                              category={item.row.product.categoryName}
+                            />
+                            <span>{item.row.product.name}</span>
+                          </Link>
+                          <span className="trip-item-price-wrap">
+                            <span className="trip-item-price">{formatMoney(item.price)}</span>
+                            {showUnit && cell.kind === "fresh" ? (
+                              <small className="trip-item-unit">
+                                {cell.packSize ? `${cell.packSize}` : null}
+                                {cell.packSize && cell.unitPrice ? " · " : null}
+                                {cell.unitPrice ? formatUnitPrice(cell.unitPrice) : null}
+                              </small>
+                            ) : null}
+                          </span>
+                        </li>
+                      );
+                    })}
                   </ul>
                 </article>
               );
