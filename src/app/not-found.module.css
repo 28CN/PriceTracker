@@ -1,0 +1,9 @@
+.title {
+  margin: 4px 0 7px;
+  font-size: 19px;
+  color: var(--text);
+}
+
+.text {
+  margin: 0 0 16px;
+}
