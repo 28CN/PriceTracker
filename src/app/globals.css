@@ -42,11 +42,11 @@
   --card: var(--surface-2);
   --border: var(--line);
   --text: #1d2433;
-  --muted: #687184;
-  --brand: #6677a8;
+  --muted: #5b6476;
+  --brand: #566797;
   --brand-soft: #e7eaf4;
   --accent-cyan: #6796a2;
-  --accent: #596b9c;
+  --accent: #556696;
   --accent-soft: #e7eaf4;
   --accent-bright: #536794;
   --danger: #b42318;
@@ -1344,11 +1344,11 @@ html[data-theme='light'] {
   --card: var(--surface-2);
   --border: var(--line);
   --text: #1d2433;
-  --muted: #687184;
-  --brand: #6677a8;
+  --muted: #5b6476;
+  --brand: #566797;
   --brand-soft: #e7eaf4;
   --accent-cyan: #6796a2;
-  --accent: #596b9c;
+  --accent: #556696;
   --accent-soft: #e7eaf4;
   --accent-bright: #536794;
   --danger: #b24f55;
@@ -1361,7 +1361,7 @@ html[data-theme='light'] {
   --info-soft: #e9f0f5;
   --blocked: #715d88;
   --blocked-soft: #f0ebf5;
-  --success: #477a65;
+  --success: #437560;
   --success-soft: #e7f1ec;
   --stock: #7b6d3e;
   --stock-soft: #f3efdf;
@@ -3993,7 +3993,7 @@ html[data-theme='light'] {
   --shelf-ticket-bg: #fffdf8;
   --shelf-ticket-shadow: 0 8px 0 rgba(90, 62, 28, 0.04), 0 14px 18px rgba(55, 38, 16, 0.12);
   --shelf-ticket-hole: #d8d1c4;
-  --shelf-ticket-del: #8d8478;
+  --shelf-ticket-del: #7b7267;
   --shelf-ticket-bar: #243026;
   --shelf-ticket-reg-head-bg: #f3efe6;
   --shelf-ticket-reg-head: #5e584e;
@@ -12813,6 +12813,10 @@ html[data-palette='pop'] .deals-chips button,
 html[data-palette='pop'] .deals-segment button,
 html[data-palette='pop'] .deals-match-toggle {
   border: 2px solid var(--line);
+}
+
+html[data-palette='pop'] .deals-count {
+  background: var(--bg-accent);
 }
 
 html[data-palette='pop'] .main-nav-bottom {

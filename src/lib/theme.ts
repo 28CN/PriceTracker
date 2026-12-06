@@ -92,6 +92,7 @@ export const PALETTE_CONTRAST: Record<PaletteId, readonly ContrastPair[]> = {
     { name: 'text on surface-2', fg: '#111111', bg: '#ffffff', minRatio: 4.5 },
     { name: 'muted on canvas', fg: '#4d4d4d', bg: '#fffdf5', minRatio: 4.5 },
     { name: 'muted on surface-2', fg: '#4d4d4d', bg: '#ffffff', minRatio: 4.5 },
+    { name: 'muted on bg-accent', fg: '#4d4d4d', bg: '#f4f0de', minRatio: 4.5 },
     { name: 'primary button text on electric yellow', fg: '#111111', bg: '#ffd400', minRatio: 4.5 },
     { name: 'cobalt brand on canvas', fg: '#1f4fff', bg: '#fffdf5', minRatio: 4.5 },
     { name: 'cobalt brand on surface-2', fg: '#1f4fff', bg: '#ffffff', minRatio: 4.5 },
