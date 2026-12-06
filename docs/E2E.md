@@ -34,9 +34,11 @@ sign-in is rate limited. The sample list is read-only.
 | File | Covers |
 | --- | --- |
 | `public.spec.ts` | Home, `/deals`, `/eat` (redirect), `/install`, `/login`, `/register`, a bad `/s/<token>` (404 and `noindex`), in all 7 themes |
+| `smoke.spec.ts` | Signed-in regression smoke for `/`, `/watch`, `/collection`, `/compare`, `/today`, and `/fuel`: asserts each page's main heading is visible, the document is not stuck on `Loading…`, `<main>` is non-empty, no sideways scroll, and no console/page errors. Runs against the sample session (no secrets) in both `mobile` and `desktop`, plus an optional real-account check when `E2E_USER` and `E2E_PASSWORD` are set |
 | `sample.spec.ts` | Dashboard, `/watch`, `/compare`, Plan my trip in all 7 themes; bottom nav at 390; expanded card and detail panel at 1280; Price lately, Sale calendar, Buy now rows; the Buy now / Wait pill on the chart |
 | `theme.spec.ts` | Theme picker: choose each of the 7, reload, it stays (`data-palette`, `localStorage`) |
 | `writes.spec.ts` | Starter packs with Undo, search to track, follow a series, Bought it |
+| `signed-clickthrough.spec.ts` | End-to-end signed-in click-through at 390 and 1280: dashboard sort, Compare per unit, `/today`, `/fuel`, AUD / ~RMB toggle, Woolworths half-price hint, `/collection` (disposable `ptbot-test-` item), Plan my trip, Partner view (create, verify, confirm Turn off, verify 404), and light/dark/pop theme + axe pass. Reuses one saved session (`storageState`, serial, `--workers=1`) and cleans up all test data afterwards |
 
 Checks on every page and viewport:
 
@@ -51,9 +53,7 @@ Motion is set to reduced, so animations never make a check flaky.
 
 ## Skipped
 
-- `writes.spec.ts` skips with a reason unless `E2E_USER` and `E2E_PASSWORD` are set. It runs in the
-  desktop project only. Starter packs, follow a series and Bought it clean up after themselves;
-  search to track leaves one tracked item on the test account. These tests have not been run yet.
+- `writes.spec.ts`, `signed-clickthrough.spec.ts`, and the real-account block in `smoke.spec.ts` skip with a reason unless `E2E_USER` and `E2E_PASSWORD` are set. They run in the desktop project only (run signed-in suites with `--workers=1` so `/login` is hit at most once via cached `storageState`). Starter packs, follow a series, Bought it, and `signed-clickthrough.spec.ts` clean up after themselves; search to track leaves one tracked item on the test account.
 - The side panel test and the Buy now / Wait pill test skip at 390 (the panel is wide-screen only).
 
 ## Known failures

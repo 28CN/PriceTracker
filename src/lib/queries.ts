@@ -247,10 +247,21 @@ async function fetchUnavailableEvents(
   return latest;
 }
 
+export type FetchProductsOptions = {
+  /**
+   * Include owner-only crawl metadata (`crawl_events` and `crawl_jobs`).
+   * Set to `false` on public watchlists viewed by guests or other users so
+   * roles without GRANT/RLS on those tables never query them.
+   */
+  includeOwnerMetadata?: boolean;
+};
+
 export async function fetchProducts(
   supabase: SupabaseClient = getReadClient(),
-  ownerId?: string
+  ownerId?: string,
+  options?: FetchProductsOptions
 ): Promise<ProductView[]> {
+  const includeOwnerMetadata = options?.includeOwnerMetadata !== false;
 
   let products: RawProduct[] = [];
   for (const columns of PRODUCT_SELECTS) {
@@ -288,11 +299,15 @@ export async function fetchProducts(
     .map((link) => link.id);
   const [latestPrices, unavailableEvents, checkStates] = await Promise.all([
     fetchLatestPrices(supabase, linkIds),
-    fetchUnavailableEvents(supabase, unknownStockIds),
-    fetchCheckStates(
-      supabase,
-      products.map((product) => product.id)
-    )
+    includeOwnerMetadata
+      ? fetchUnavailableEvents(supabase, unknownStockIds)
+      : Promise.resolve(new Map<string, RawEvent>()),
+    includeOwnerMetadata
+      ? fetchCheckStates(
+          supabase,
+          products.map((product) => product.id)
+        )
+      : Promise.resolve(new Map<string, 'queued' | 'checking'>())
   ]);
 
   return products.map((product) => {

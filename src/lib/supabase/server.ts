@@ -4,6 +4,7 @@ import { cookies } from 'next/headers';
 import { cookieFingerprint, inflight } from '@/lib/inflight';
 
 import { getSupabasePublishableKey, getSupabaseUrl } from './config';
+import { resilientFetch } from './fetch';
 
 type ServerClient = ReturnType<typeof createServerClient>;
 
@@ -15,6 +16,9 @@ export async function createServerSupabaseClient() {
   const key = cookieFingerprint(cookieStore.getAll());
   return inflight(clientPromises, key, async () =>
     createServerClient(getSupabaseUrl(), getSupabasePublishableKey(), {
+      global: {
+        fetch: resilientFetch
+      },
       cookieOptions: {
         secure: process.env.NODE_ENV === 'production',
         sameSite: 'lax',
