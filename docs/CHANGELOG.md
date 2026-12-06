@@ -3,6 +3,8 @@
 One line per change, newest first: date, who, what (PR or commit).
 Who is `owner`, `agy` (Antigravity), or `agent`. Details live in the commit/PR.
 
+- 2026-12-07 · agent · Price watch was blank for signed-in users: `PriceWatch` uses `useCurrency` and is now a client component.
+- 2026-12-07 · agent · The login form uses `method="post"`, so a click before JavaScript is ready does not put the password in the address bar.
 - 2026-12-07 · agy · Woolworths half-price cycle predictor on Price watch: conservative 3–5 week half-price rhythm detector (`src/lib/woolworthsCycle.ts`) surfaced as a Woolworths-only chip with `InfoTip` alongside existing Price watch sections.
 - 2026-12-07 · agy · Smarter Hot Wheels & Matchbox case/wave detection (`src/lib/caseWave.ts`): tap-to-fill suggestion chip on Collection notes (never auto-saves) and detected case/wave sub-grouping and tags on `/collection`.
 - 2026-12-07 · agy · Dashboard product sort (`pt-sort`): add Default, Biggest drop, and Lowest price vs usual segmented control with `InfoTip` on the signed-in dashboard, backed by per-product drop and usual-price metrics from `/api/overview` (`src/lib/productSort.ts`, `src/lib/overview.ts`).

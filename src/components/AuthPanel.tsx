@@ -116,7 +116,7 @@ export default function AuthPanel({ mode, nextPath }: AuthPanelProps) {
         <h1 id="auth-title">{registering ? 'Create your account' : 'Welcome back'}</h1>
       </div>
 
-      <form className="auth-form" onSubmit={submit}>
+      <form className="auth-form" method="post" action="#" onSubmit={submit}>
         <div className="field">
           <span className="field-label-row">
             <label htmlFor={usernameId}>Username</label>
