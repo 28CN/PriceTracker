@@ -3,6 +3,7 @@
 One line per change, newest first: date, who, what (PR or commit).
 Who is `owner`, `agy` (Antigravity), or `agent`. Details live in the commit/PR.
 
+- 2026-12-06 · agent · Coles price source investigation (`docs/COLES.md`): confirmed no unblocked public API or feed exists for Coles SKUs (all Coles endpoints including legacy `shop.coles.com.au` sit behind Imperva); no crawler changes made.
 - 2026-12-06 · agy · Collection view (/collection): mark items Owned or Wanted with a case/wave note from offer rows, group by brand with price per car and cost to complete; new private `collection_marks` table with RLS (migration 202612060002).
 - 2026-12-06 · agent+agy · Better text contrast in Light and Pop (nav, buttons, chips, Deals counts)
 - 2026-12-06 · agent+agy · Your list CSV export and import: download your tracked list from Account (or demo) as an Excel-safe CSV (`GET /api/list/export`) and add items from a CSV file with client preview and server validation (`POST /api/list/import`).
