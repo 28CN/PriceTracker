@@ -3,6 +3,7 @@
 One line per change, newest first: date, who, what (PR or commit).
 Who is `owner`, `agy` (Antigravity), or `agent`. Details live in the commit/PR.
 
+- 2026-12-06 · agent+agy · Better text contrast in Light and Pop (nav, buttons, chips, Deals counts)
 - 2026-12-06 · agent+agy · Activity page (/activity): 30-day feed of price drops, goals reached, new series finds and back-in-stock items grouped by Perth day with kind filters; linked from This week and the notifications bell.
 - 2026-12-06 · agent · Bought it: log what you bought and the price you paid from any item, and Price watch shows spend and savings against the usual price (this month, last 12 months). New private `purchases` table with RLS, demo account blocked (migration 202612060001).
 - 2026-12-06 · agent · Buy now or wait: the price chart shows a Buy now or Wait pill (real sale, all-time low, sale due soon, or where the price sits against the last 90 days). The Sale calendar also lists early guesses, marked Maybe, from just two past sales.
