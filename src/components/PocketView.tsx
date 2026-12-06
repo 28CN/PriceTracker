@@ -201,7 +201,7 @@ function PocketRowItem({
             type="button"
             className="pocket-action-btn"
             disabled={readOnly}
-            title={readOnly ? 'Sample list is read-only' : undefined}
+            title={readOnly ? 'Example list cannot be changed' : undefined}
             onClick={() => onOpenBought(row)}
           >
             <ShoppingBag size={14} aria-hidden="true" />
@@ -220,7 +220,7 @@ function PocketRowItem({
               type="button"
               className="pocket-action-btn"
               disabled={readOnly || ownedBusy}
-              title={readOnly ? 'Sample list is read-only' : undefined}
+              title={readOnly ? 'Example list cannot be changed' : undefined}
               onClick={() => onMarkOwned(row)}
             >
               <CheckCircle2 size={14} aria-hidden="true" />

@@ -233,7 +233,7 @@ export default async function SharedListPage({ params, searchParams }: PageProps
           </Link>
         </nav>
         <InfoTip label="About this shared view">
-          Read-only view shared by the list owner.
+          Shared by the list owner. You can look, not make changes.
         </InfoTip>
       </div>
 

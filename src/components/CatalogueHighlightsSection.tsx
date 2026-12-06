@@ -69,7 +69,7 @@ function HighlightRow({ item }: { item: CatalogueHighlight }) {
           <span className={`watch-tag ${item.match.kind === 'item' ? 'is-success' : 'is-brand'}`}>
             {item.match.label}
           </span>
-          {item.belowGoal ? <span className="watch-tag is-success">At Goal</span> : null}
+          {item.belowGoal ? <span className="watch-tag is-success">Below goal</span> : null}
           {timing ? (
             <span className={`catalogue-highlight-time${item.endsSoon ? ' is-soon' : ''}`}>{timing}</span>
           ) : null}

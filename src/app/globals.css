@@ -2470,14 +2470,20 @@ select:focus-visible {
   right: 0;
   left: auto;
   width: 220px;
-  padding: 8px;
+  padding: var(--space-2);
 }
 
 .account-menu-identity {
   display: grid;
   gap: 2px;
-  padding: 8px 9px 10px;
+  padding: var(--space-2) var(--space-3);
   border-bottom: 1px solid var(--line);
+}
+
+.account-menu-divider {
+  margin: var(--space-1) 0;
+  border: 0;
+  border-top: 1px solid var(--line);
 }
 
 .account-menu-identity strong {
@@ -8503,7 +8509,7 @@ a.deal-shop:focus-visible,
   gap: var(--space-2);
   overflow-x: auto;
   scrollbar-width: none;
-  padding-bottom: 2px;
+  padding: var(--space-1) 2px;
 }
 
 .compare-group {
@@ -9660,7 +9666,7 @@ a.deal-shop:focus-visible,
   max-width: 100%;
   min-width: 0;
   overflow-x: auto;
-  padding: 2px 2px var(--space-1);
+  padding: var(--space-1);
   scrollbar-width: none;
   -webkit-overflow-scrolling: touch;
 }
@@ -9752,6 +9758,11 @@ a.deal-shop:focus-visible,
 .watch-chip.is-brand .watch-chip-count {
   background: var(--brand-soft);
   color: var(--brand);
+}
+
+.watch-chip.is-active.is-brand .watch-chip-count {
+  background: var(--surface-2);
+  border: 1px solid color-mix(in srgb, var(--brand) 30%, transparent);
 }
 
 .watch-chip.is-danger .watch-chip-count {
@@ -12913,6 +12924,69 @@ html[data-palette='pop'] a.deal-title:focus-visible {
   text-underline-offset: 3px;
 }
 
+html[data-palette='pop'] .account-menu-panel > a,
+html[data-palette='pop'] a.watch-chip,
+html[data-palette='pop'] a.compare-group,
+html[data-palette='pop'] a.fuel-directions {
+  color: var(--text);
+  text-decoration: none;
+}
+
+html[data-palette='pop'] .account-menu-panel > a:hover,
+html[data-palette='pop'] a.watch-chip:hover,
+html[data-palette='pop'] a.compare-group:hover {
+  color: var(--text);
+}
+
+html[data-palette='pop'] a.fuel-directions:hover {
+  color: var(--brand);
+}
+
+html[data-palette='pop'] a.compare-view {
+  color: var(--muted);
+  text-decoration: none;
+}
+
+html[data-palette='pop'] a.compare-view:hover {
+  color: var(--text);
+}
+
+html[data-palette='pop'] a.compare-view.is-active,
+html[data-palette='pop'] a.compare-group.is-active {
+  color: var(--brand);
+}
+
+html[data-palette='pop'] a.watch-item-name,
+html[data-palette='pop'] a.pocket-item-name,
+html[data-palette='pop'] a.compare-item {
+  color: var(--text);
+  text-decoration: none;
+}
+
+html[data-palette='pop'] a.watch-item-name:hover,
+html[data-palette='pop'] a.watch-item-name:focus-visible,
+html[data-palette='pop'] a.pocket-item-name:hover,
+html[data-palette='pop'] a.pocket-item-name:focus-visible,
+html[data-palette='pop'] a.compare-item:hover,
+html[data-palette='pop'] a.compare-item:focus-visible {
+  color: var(--text);
+  text-decoration: underline;
+  text-decoration-color: var(--brand);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
+}
+
+html[data-palette='pop'] .currency-toggle-btn,
+html[data-palette='pop'] .watch-chip,
+html[data-palette='pop'] .pocket-shop-pill,
+html[data-palette='pop'] .fuel-type-pill,
+html[data-palette='pop'] .fuel-near-btn,
+html[data-palette='pop'] .fuel-map-toggle,
+html[data-palette='pop'] .fuel-directions,
+html[data-palette='pop'] .trip-quick-chip {
+  border-width: 2px;
+}
+
 html[data-palette='pop'] h1,
 html[data-palette='pop'] h2,
 html[data-palette='pop'] h3,
@@ -13670,6 +13744,12 @@ html[data-palette='dusk'] .product-card.is-selected {
   .collection-summary {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+
+  .collection-summary > div:nth-child(3):last-child {
+    grid-column: 1 / -1;
+    padding-top: var(--space-2);
+    border-top: 1px solid var(--line);
+  }
 }
 
 /* In-Store Pocket View (/today) */
@@ -13687,7 +13767,7 @@ html[data-palette='dusk'] .product-card.is-selected {
   max-width: 100%;
   min-width: 0;
   overflow-x: auto;
-  padding: 2px 2px var(--space-1);
+  padding: var(--space-1);
   scrollbar-width: none;
   -webkit-overflow-scrolling: touch;
 }
@@ -14550,6 +14630,7 @@ html[data-palette='dusk'] .product-card.is-selected {
   flex-shrink: 0;
 }
 .currency-toggle-btn {
+  position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -14591,6 +14672,11 @@ html[data-palette='dusk'] .product-card.is-selected {
     min-width: 40px;
     width: 40px;
     padding: 0;
+  }
+  .currency-toggle-btn::after {
+    content: '';
+    position: absolute;
+    inset: -2px;
   }
   .currency-label-full {
     display: none;
@@ -14814,6 +14900,10 @@ button.compare-view.is-active {
 .trip-pick-item.is-selected {
   border-color: var(--brand);
   background: color-mix(in srgb, var(--brand-soft) 55%, var(--surface-2));
+}
+
+.trip-pick-item:has(input:focus-visible) {
+  border-color: var(--brand);
 }
 
 .trip-pick-row {
@@ -15089,5 +15179,131 @@ button.compare-view.is-active {
 
   .dashboard-sort-btn:active {
     transform: none;
+  }
+}
+
+/* Mobile tap targets (>= 44px) for newer views and controls --------------- */
+@media (max-width: 760px) {
+  .info-tip-button {
+    min-width: 44px;
+    min-height: 44px;
+    width: 44px;
+    height: 44px;
+    margin: -8px -4px;
+  }
+
+  .info-tip-button::after {
+    inset: 0;
+  }
+
+  .currency-toggle-topbar .info-tip-button {
+    margin: -8px 0;
+  }
+
+  .watch-ww-hint .info-tip-button,
+  .collection-field-head .info-tip-button {
+    min-width: 44px;
+    min-height: 44px;
+    width: 44px;
+    height: 44px;
+    margin: -11px -4px;
+  }
+
+  .account-menu-panel > a,
+  .account-menu-panel > button,
+  .panel-footer-link,
+  .tw-more,
+  .watch-chip,
+  .catalogue-highlights-more,
+  .currency-seg-btn,
+  .compare-view,
+  .compare-group,
+  .pocket-shop-pill,
+  .fuel-near-btn,
+  .fuel-map-toggle,
+  .fuel-type-pill,
+  .fuel-day-tab {
+    min-height: 44px;
+  }
+
+  .bought-remove {
+    width: 44px;
+    height: 44px;
+  }
+
+  .catalogue-highlights-more {
+    padding: 0 var(--space-1);
+  }
+
+  .collection-seg-btn {
+    min-height: 44px;
+    padding: 0 var(--space-3);
+  }
+
+  .collection-suggest-chip {
+    min-height: 44px;
+    padding: var(--space-2) var(--space-3);
+  }
+
+  .collection-note-field input,
+  .collection-qty-field input {
+    min-height: 44px;
+  }
+
+  .pocket-action-btn,
+  .pocket-done {
+    min-height: 44px;
+    padding: 0 var(--space-4);
+    font-size: var(--fs-sm);
+  }
+
+  .pocket-bought-field input {
+    min-height: 44px;
+    font-size: 16px;
+  }
+
+  .fuel-directions {
+    min-height: 44px;
+    padding: 0 var(--space-4);
+  }
+
+  .fuel-page .eat-suburb-input {
+    min-height: 44px;
+    padding-right: 44px;
+  }
+
+  .fuel-page .eat-suburb-clear {
+    width: 44px;
+    height: 44px;
+    right: 0;
+  }
+
+  .fuel-page .eat-suburb-option {
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+  }
+
+  .trip-run-btn,
+  .trip-quick-chip {
+    min-height: 44px;
+    padding: 0 var(--space-4);
+  }
+
+  .trip-run-share-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 var(--space-1);
+  }
+
+  .trip-pick-row {
+    min-height: 52px;
+  }
+}
+
+@media (max-width: 420px) {
+  .compare-view {
+    padding: 0 var(--space-3);
   }
 }

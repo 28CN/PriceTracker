@@ -598,7 +598,7 @@ export default function AccountSettings({
           </div>
           <div className="partner-link-actions">
             <Link className="button secondary" href="/collection">
-              Collection
+              Open collection
             </Link>
           </div>
         </section>

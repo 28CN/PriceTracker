@@ -126,8 +126,8 @@ export default async function FuelPage() {
         <h1 className="watch-title">
           Perth fuel
           <InfoTip label="About Perth fuel">
-            Official WA FuelWatch prices lock at 6 AM AWST each day. Tomorrow&apos;s locked prices publish after 2:30 PM
-            AWST, showing whether to fill up today or wait.
+            Official WA FuelWatch prices lock at 6 AM each day. Tomorrow&apos;s prices come out after 2:30 PM Perth
+            time, so you can see whether to fill up today or wait.
           </InfoTip>
         </h1>
       </header>

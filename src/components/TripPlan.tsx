@@ -223,7 +223,7 @@ export default function TripPlan({
               <span className="trip-run-heading">Weekend trip</span>
             )}
             <InfoTip label="About weekend trip">
-              Pick tracked items you plan to buy this weekend. Your saved trip shows read-only on your Partner link.
+              Pick items you plan to buy this weekend. Your saved trip also shows on your Partner link.
             </InfoTip>
             {savedIds.length > 0 && !editing ? (
               hasPartnerLink ? (
