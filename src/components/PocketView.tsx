@@ -4,6 +4,7 @@ import { Check, CheckCircle2, ShoppingBag } from 'lucide-react';
 import Link from 'next/link';
 import { useEffect, useId, useRef, useState } from 'react';
 
+import { useCurrency } from '@/components/CurrencyProvider';
 import ProductVisual from '@/components/ProductVisual';
 import RetailerLogo from '@/components/RetailerLogo';
 import type { CollectionMark } from '@/lib/collection';
@@ -61,6 +62,7 @@ function PocketRowItem({
   onSaveBought: (row: PocketRow) => void;
   onMarkOwned: (row: PocketRow) => void;
 }) {
+  const { formatPrice } = useCurrency();
   const priceInputId = useId();
   const priceInputRef = useRef<HTMLInputElement>(null);
 
@@ -79,8 +81,8 @@ function PocketRowItem({
 
   const facts: string[] = [];
   if (unitLabel) facts.push(unitLabel);
-  if (row.usual !== null) facts.push(`Usual ${formatMoney(row.usual)}`);
-  if (row.low90 !== null) facts.push(`90d low ${formatMoney(row.low90)}`);
+  if (row.usual !== null) facts.push(`Usual ${formatPrice(row.usual)}`);
+  if (row.low90 !== null) facts.push(`90d low ${formatPrice(row.low90)}`);
   if (row.goal !== null) facts.push(`Goal ${formatMoney(row.goal)}`);
 
   return (
@@ -118,11 +120,11 @@ function PocketRowItem({
         <div className="pocket-row-price">
           {row.freshPrice !== null ? (
             <span className={`pocket-price${belowGoal ? ' is-goal' : ''}`}>
-              {formatMoney(row.freshPrice)}
+              {formatPrice(row.freshPrice)}
             </span>
           ) : row.isStale && row.displayPrice !== null ? (
             <>
-              <span className="pocket-price is-stale">{formatMoney(row.displayPrice)}</span>
+              <span className="pocket-price is-stale">{formatPrice(row.displayPrice)}</span>
               {staleLabel ? (
                 <span className="pocket-last-seen">
                   Last seen <time dateTime={row.staleAt ?? undefined}>{staleLabel}</time>
