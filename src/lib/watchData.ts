@@ -4,7 +4,7 @@ import { resolveCardPrice } from '@/lib/cardState';
 import { smallerPackForView } from '@/lib/packSize';
 import { MAX_DAILY_ROWS, PAGE_SIZE, type PricePoint } from '@/lib/priceInsight';
 import { fetchProducts } from '@/lib/queries';
-import type { ProductView } from '@/lib/types';
+import type { LinkView, ProductView } from '@/lib/types';
 import {
   judgeItem,
   saleCalendar,
@@ -17,13 +17,20 @@ import {
 const DAY_MS = 86_400_000;
 const HISTORY_DAYS = 180;
 const BACK_IN_STOCK_DAYS = 14;
+const OUT_OF_STOCK_LIMIT = 500;
 
-type DailyRow = { link_id: string; day: string; min_price: number | string; last_at: string };
+export type DailyRow = { link_id: string; day: string; min_price: number | string; last_at: string };
 type StatsRow = { link_id: string; all_time_low: number | string | null; all_time_low_at: string | null };
 
-async function loadDaily(db: SupabaseClient, linkIds: string[], fromDay: string): Promise<DailyRow[]> {
+export async function loadDaily(
+  db: SupabaseClient,
+  linkIds: string[],
+  fromDay: string,
+  maxRows = MAX_DAILY_ROWS
+): Promise<DailyRow[]> {
+  if (linkIds.length === 0) return [];
   const rows: DailyRow[] = [];
-  for (let offset = 0; offset < MAX_DAILY_ROWS; offset += PAGE_SIZE) {
+  for (let offset = 0; offset < maxRows; offset += PAGE_SIZE) {
     const { data, error } = await db
       .from('price_link_daily')
       .select('link_id, day, min_price, last_at')
@@ -38,6 +45,45 @@ async function loadDaily(db: SupabaseClient, linkIds: string[], fromDay: string)
     if (page.length < PAGE_SIZE) break;
   }
   return rows;
+}
+
+export async function loadOutOfStockEvents(
+  db: SupabaseClient,
+  linkIds: string[],
+  since: string
+): Promise<Map<string, string>> {
+  const lastOutOfStock = new Map<string, string>();
+  if (linkIds.length === 0) return lastOutOfStock;
+  const { data } = await db
+    .from('crawl_events')
+    .select('link_id, created_at')
+    .in('link_id', linkIds)
+    .ilike('message', '%currently unavailable%')
+    .gte('created_at', since)
+    .order('created_at', { ascending: false })
+    .limit(OUT_OF_STOCK_LIMIT);
+  for (const row of (data ?? []) as { link_id: string; created_at: string }[]) {
+    if (!lastOutOfStock.has(row.link_id)) lastOutOfStock.set(row.link_id, row.created_at);
+  }
+  return lastOutOfStock;
+}
+
+export function findBackInStockLink(
+  links: readonly LinkView[],
+  lastOutOfStock: ReadonlyMap<string, string>
+): LinkView | null {
+  return (
+    links.find((link) => {
+      const out = lastOutOfStock.get(link.id);
+      return (
+        Boolean(out) &&
+        link.stockStatus === 'in_stock' &&
+        link.latestPrice !== null &&
+        !link.priceStale &&
+        (link.latestAt ?? '') > (out ?? '')
+      );
+    }) ?? null
+  );
 }
 
 export type WatchView = {
@@ -55,17 +101,10 @@ export async function loadWatch(db: SupabaseClient, userId: string, now = new Da
 
   const fromDay = new Date(now.getTime() - HISTORY_DAYS * DAY_MS).toISOString().slice(0, 10);
   const since = new Date(now.getTime() - BACK_IN_STOCK_DAYS * DAY_MS).toISOString();
-  const [daily, stats, outOfStock] = await Promise.all([
+  const [daily, stats, lastOutOfStock] = await Promise.all([
     loadDaily(db, linkIds, fromDay),
     db.from('price_link_stats').select('link_id, all_time_low, all_time_low_at').in('link_id', linkIds),
-    db
-      .from('crawl_events')
-      .select('link_id, created_at')
-      .in('link_id', linkIds)
-      .ilike('message', '%currently unavailable%')
-      .gte('created_at', since)
-      .order('created_at', { ascending: false })
-      .limit(500)
+    loadOutOfStockEvents(db, linkIds, since)
   ]);
 
   const pointsByLink = new Map<string, PricePoint[]>();
@@ -75,10 +114,6 @@ export async function loadWatch(db: SupabaseClient, userId: string, now = new Da
     pointsByLink.set(row.link_id, list);
   }
   const statsByLink = new Map(((stats.data ?? []) as StatsRow[]).map((row) => [row.link_id, row]));
-  const lastOutOfStock = new Map<string, string>();
-  for (const row of (outOfStock.data ?? []) as { link_id: string; created_at: string }[]) {
-    if (!lastOutOfStock.has(row.link_id)) lastOutOfStock.set(row.link_id, row.created_at);
-  }
 
   const items = products.map((product) => {
     const head = resolveCardPrice({ links: product.links }).headlineLink ?? null;
@@ -88,12 +123,7 @@ export async function loadWatch(db: SupabaseClient, userId: string, now = new Da
       const price = row?.all_time_low === null || row?.all_time_low === undefined ? null : Number(row.all_time_low);
       if (price !== null && row?.all_time_low_at && (!low || price < low.price)) low = { price, at: row.all_time_low_at };
     }
-    const back = product.links.find((link) => {
-      const out = lastOutOfStock.get(link.id);
-      return (
-        out && link.stockStatus === 'in_stock' && link.latestPrice !== null && !link.priceStale && (link.latestAt ?? '') > out
-      );
-    });
+    const back = findBackInStockLink(product.links, lastOutOfStock);
     const price = head && !head.priceStale && head.stockStatus !== 'unavailable' ? head.latestPrice : null;
     // End the series at the price the card shows (the day's low can differ).
     const points = head ? [...(pointsByLink.get(head.id) ?? [])] : [];
