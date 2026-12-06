@@ -3,6 +3,7 @@
 One line per change, newest first: date, who, what (PR or commit).
 Who is `owner`, `agy` (Antigravity), or `agent`. Details live in the commit/PR.
 
+- 2026-12-06 · agy · Catalogue highlights in Price watch: lists this week's specials from Woolworths, Kmart, Target and Big W matching tracked items or brands from saved deals (`src/lib/catalogueHighlights.ts`, `#catalogue`).
 - 2026-12-06 · agent · Restock reminders in Price watch: suggests essentials due soon or overdue from three or more logged purchases (`src/lib/restock.ts`, `#restock`).
 - 2026-12-06 · agy · Collection view (/collection): mark items Owned or Wanted with a case/wave note from offer rows, group by brand with price per car and cost to complete; new private `collection_marks` table with RLS (migration 202612060002).
 - 2026-12-06 · agent+agy · Better text contrast in Light and Pop (nav, buttons, chips, Deals counts)
