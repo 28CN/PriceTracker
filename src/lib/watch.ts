@@ -40,6 +40,8 @@ export type SaleCycle = {
   /** Typical saving in a sale, e.g. 0.5 = half price. */
   depth: number;
   sales: number;
+  /** True when this is a first guess from only two sales. */
+  early?: boolean;
 };
 
 const dayOf = (at: string) => at.slice(0, 10);
@@ -71,6 +73,20 @@ function usualAt(points: PricePoint[], now: Date): (number | null)[] {
  * Needs 3+ separate sales with steady gaps; otherwise null (no guessing).
  */
 export function saleCycle(points: PricePoint[], now = new Date(), rules = WATCH_RULES): SaleCycle | null {
+  return cycleFrom(points, now, rules, rules.minSales);
+}
+
+/**
+ * First guess from just two sales (one gap). Only used when saleCycle() has
+ * nothing; the page marks it as "Maybe" and never acts on it.
+ */
+export function saleCycleEarly(points: PricePoint[], now = new Date(), rules = WATCH_RULES): SaleCycle | null {
+  if (cycleFrom(points, now, rules, rules.minSales)) return null;
+  const guess = cycleFrom(points, now, rules, 2);
+  return guess && guess.sales === 2 ? { ...guess, early: true } : null;
+}
+
+function cycleFrom(points: PricePoint[], now: Date, rules: typeof WATCH_RULES, minSales: number): SaleCycle | null {
   const sorted = points.toSorted((a, b) => a.at.localeCompare(b.at));
   const usual = usualAt(sorted, now);
   const sales: { start: string; last: string; depth: number[] }[] = [];
@@ -86,7 +102,7 @@ export function saleCycle(points: PricePoint[], now = new Date(), rules = WATCH_
       sales.push({ start: point.at, last: point.at, depth: [depth] });
     }
   });
-  if (sales.length < rules.minSales) return null;
+  if (sales.length < minSales) return null;
   const gaps = sales.slice(1).map((sale, index) => daysBetween(sales[index].start, sale.start));
   const every = median(gaps);
   if (every < rules.minCycleDays || every > rules.maxCycleDays) return null;
@@ -185,6 +201,8 @@ export type WatchItem = WatchInput & {
   isLow: boolean;
   nearLow: boolean;
   cycle: SaleCycle | null;
+  /** Two-sale guess, set only when `cycle` is null. */
+  earlyCycle: SaleCycle | null;
   week: WeekMove | null;
   position: PricePosition | null;
 };
@@ -194,6 +212,7 @@ export function judgeItem(input: WatchInput, now = new Date(), rules = WATCH_RUL
   const insight = judgeDiscount(input.points, { now, usualPrice: usual.lowConfidence ? null : usual.currentUsual });
   const low = input.allTimeLow;
   const price = input.price;
+  const cycle = saleCycle(input.points, now, rules);
   return {
     ...input,
     verdict: insight.verdict,
@@ -202,7 +221,8 @@ export function judgeItem(input: WatchInput, now = new Date(), rules = WATCH_RUL
     raise: insight.raise ? { from: insight.raise.from, to: insight.raise.to } : null,
     isLow: Boolean(low && price !== null && price <= low.price),
     nearLow: Boolean(low && price !== null && price <= low.price * (1 + rules.nearLowPct)),
-    cycle: saleCycle(input.points, now, rules),
+    cycle,
+    earlyCycle: cycle ? null : saleCycleEarly(input.points, now, rules),
     week: weekMove(input.points, price, now, rules),
     position: pricePosition(input.points, price, now, rules)
   };
@@ -249,6 +269,9 @@ export type SaleCalendarEntry = {
   next: string;
   everyDays: number;
   depth: number;
+  sales: number;
+  /** A guess from only two past sales. */
+  early: boolean;
 };
 
 export type SaleCalendarWeek = {
@@ -278,8 +301,9 @@ export function saleCalendar(items: WatchItem[], now = new Date(), horizonDays =
   const byWeek = new Map<string, SaleCalendarEntry[]>();
 
   for (const item of items) {
-    if (!item.cycle) continue;
-    const next = dayOf(item.cycle.next);
+    const cycle = item.cycle ?? item.earlyCycle;
+    if (!cycle) continue;
+    const next = dayOf(cycle.next);
     const delta = daysBetween(today, next);
     if (Number.isNaN(delta) || delta < 0 || delta > horizonDays) continue;
     const start = utcMondayOf(next);
@@ -289,8 +313,10 @@ export function saleCalendar(items: WatchItem[], now = new Date(), horizonDays =
       name: item.name,
       shop: item.shop,
       next,
-      everyDays: item.cycle.everyDays,
-      depth: item.cycle.depth
+      everyDays: cycle.everyDays,
+      depth: cycle.depth,
+      sales: cycle.sales,
+      early: !item.cycle
     });
     byWeek.set(start, list);
   }
