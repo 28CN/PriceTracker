@@ -404,7 +404,7 @@ export default function FuelBoard({
             </span>
             {saveState === 'saved' ? <span className="fuel-saved">Saved</span> : null}
             {saveState === 'error' ? <span className="fuel-save-err">Could not save</span> : null}
-            {isDemo ? <span className="fuel-muted">Demo view</span> : null}
+            {isDemo ? <span className="fuel-muted">Example view</span> : null}
             {geoState === 'denied' ? <span className="fuel-muted">Location off — pick a suburb</span> : null}
             {geoState === 'unavailable' ? <span className="fuel-muted">Location unavailable</span> : null}
           </div>
@@ -495,8 +495,8 @@ export default function FuelBoard({
 
           {activeStations.length === 0 ? (
             <div className="fuel-empty glass-surface">
-              <strong>No prices cached yet</strong>
-              <span>Official WA FuelWatch prices refresh each morning and after 2:30 PM AWST.</span>
+              <strong>No prices yet</strong>
+              <span>FuelWatch prices update each morning and after 2:30 PM Perth time.</span>
             </div>
           ) : (
             <ol className="fuel-station-list" aria-label={`Cheapest nearby stations ${activeDay}`}>

@@ -8,6 +8,7 @@ import {
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 
+import DisplayMoney from '@/components/DisplayMoney';
 import ProductVisual from '@/components/ProductVisual';
 import RetailerLogo from '@/components/RetailerLogo';
 import {
@@ -18,7 +19,6 @@ import {
   type ActivityFilter,
   type ActivityKind
 } from '@/lib/activity';
-import { formatMoney } from '@/lib/format';
 import { productThumb } from '@/lib/productImage';
 import type { ProductView } from '@/lib/types';
 
@@ -97,7 +97,15 @@ function ActivityRow({
                   ·
                 </span>
               ) : null}
-              <span className="watch-meta-text">{entry.detail}</span>
+              <span className="watch-meta-text">
+                {entry.kind === 'drop' && entry.was !== undefined && entry.price !== undefined ? (
+                  <>
+                    <DisplayMoney value={entry.was} /> → <DisplayMoney value={entry.price} />
+                  </>
+                ) : (
+                  entry.detail
+                )}
+              </span>
             </>
           ) : null}
         </div>
@@ -105,7 +113,9 @@ function ActivityRow({
 
       {entry.price !== undefined ? (
         <div className="watch-row-end">
-          <span className="watch-price">{formatMoney(entry.price)}</span>
+          <span className="watch-price">
+            <DisplayMoney value={entry.price} />
+          </span>
           {dropPctBadge(entry)}
         </div>
       ) : (
@@ -188,7 +198,7 @@ export default function ActivityFeed({
           const selected = activeKind === chip.kind;
           const toneClass = chip.tone === 'neutral' ? '' : ` is-${chip.tone}`;
           return (
-            <a
+            <Link
               key={chip.kind}
               href={chip.href}
               className={`watch-chip${toneClass}${selected ? ' is-active' : ''}`}
@@ -199,7 +209,7 @@ export default function ActivityFeed({
               </span>
               <span>{chip.label}</span>
               <span className="watch-chip-count">{chip.count}</span>
-            </a>
+            </Link>
           );
         })}
       </nav>
