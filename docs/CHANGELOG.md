@@ -3,6 +3,7 @@
 One line per change, newest first: date, who, what (PR or commit).
 Who is `owner`, `agy` (Antigravity), or `agent`. Details live in the commit/PR.
 
+- 2026-12-06 · agy · In-Store Pocket View (`/today`, "At a shop") with shop filter pills, inline Bought/Owned actions, and PWA app shortcuts in `src/app/manifest.ts` (`src/lib/pocketView.ts`).
 - 2026-12-06 · agent · Pack-aware unit price comparison: resolve unit prices from each link's `pack_size` first (`linkUnitPrice`), add `Price | Per unit` (`?by=unit`) mode to Compare and Plan my trip, and show muted unit prices on product cards and offer rows.
 - 2026-12-06 · agent · Keyboard accessibility fixes from signed-in click-through: make the CSV import preview table keyboard-scrollable on mobile (`ListCsvSection.tsx`) and restore focus rings on text, URL, number, and search inputs (`globals.css`).
 - 2026-12-06 · agy · Catalogue highlights in Price watch: lists this week's specials from Woolworths, Kmart, Target and Big W matching tracked items or brands from saved deals (`src/lib/catalogueHighlights.ts`, `#catalogue`).

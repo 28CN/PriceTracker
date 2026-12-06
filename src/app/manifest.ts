@@ -18,6 +18,32 @@ export default function manifest(): MetadataRoute.Manifest {
       { src: '/icon-512.png', sizes: '512x512', type: 'image/png' },
       { src: '/icon-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' }
     ],
+    shortcuts: [
+      {
+        name: 'At a shop',
+        short_name: 'At a shop',
+        url: '/today',
+        icons: [{ src: '/icon-192.png', sizes: '192x192', type: 'image/png' }]
+      },
+      {
+        name: 'Compare',
+        short_name: 'Compare',
+        url: '/compare',
+        icons: [{ src: '/icon-192.png', sizes: '192x192', type: 'image/png' }]
+      },
+      {
+        name: 'Add item',
+        short_name: 'Add item',
+        url: '/add',
+        icons: [{ src: '/icon-192.png', sizes: '192x192', type: 'image/png' }]
+      },
+      {
+        name: 'Price watch',
+        short_name: 'Watch',
+        url: '/watch',
+        icons: [{ src: '/icon-192.png', sizes: '192x192', type: 'image/png' }]
+      }
+    ],
     share_target: {
       action: '/add',
       method: 'GET',
