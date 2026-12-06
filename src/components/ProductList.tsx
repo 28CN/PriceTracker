@@ -4,6 +4,7 @@ import { Check, ChevronDown, Clock, Pencil, Target } from 'lucide-react';
 import dynamic from 'next/dynamic';
 import { memo, useCallback, useEffect, useRef, useState } from 'react';
 
+import { useCurrency } from '@/components/CurrencyProvider';
 import InfoTip from '@/components/InfoTip';
 import ProductOfferRows from '@/components/ProductOfferRows';
 import ProductVisual from '@/components/ProductVisual';
@@ -101,6 +102,7 @@ const ProductCard = memo(function ProductCard({
   isSelected: boolean;
   onToggleSelect?: (productId: string, triggerEl: HTMLElement | null) => void;
 }) {
+  const { formatPrice } = useCurrency();
   const [isOpen, setIsOpen] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
   const [showGoalBurst, setShowGoalBurst] = useState(false);
@@ -154,7 +156,7 @@ const ProductCard = memo(function ProductCard({
     observer.observe(el);
     return () => observer.disconnect();
   }, [hitsTarget, lowestFreshPrice, product.id]);
-  const shopGap = shopGapDetail(freshOffers, formatMoney);
+  const shopGap = shopGapDetail(freshOffers, formatPrice);
   const headlineLink = allUnavailable
     ? activeLinks.length === 1
       ? activeLinks[0]
@@ -273,10 +275,10 @@ const ProductCard = memo(function ProductCard({
 
         <div className="price-rail">
           {headline.kind === 'price' ? (
-            <span className={`price${hitsTarget ? ' is-at-goal' : ''}`}>{formatMoney(headline.price)}</span>
+            <span className={`price${hitsTarget ? ' is-at-goal' : ''}`}>{formatPrice(headline.price)}</span>
           ) : null}
           {headline.kind === 'stale' ? (
-            <span className="price is-stale">{formatMoney(headline.price)}</span>
+            <span className="price is-stale">{formatPrice(headline.price)}</span>
           ) : null}
           {leadingUnit ? <span className="price-unit">{formatUnitPrice(leadingUnit)}</span> : null}
           {headline.kind === 'unavailable' ? <span className="price-state">Unavailable</span> : null}
@@ -301,7 +303,7 @@ const ProductCard = memo(function ProductCard({
               {shopGap ? (
                 <span className="shop-gap-chip" title={shopGap.label}>
                   <RetailerLogo retailer={shopGap.retailer} url={shopGap.url} />
-                  <span aria-hidden="true">+{formatMoney(shopGap.gap)}</span>
+                  <span aria-hidden="true">+{formatPrice(shopGap.gap)}</span>
                   <span className="sr-only">{shopGap.label}</span>
                 </span>
               ) : null}

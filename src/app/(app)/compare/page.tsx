@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
+import DisplayMoney from "@/components/DisplayMoney";
 import InfoTip from "@/components/InfoTip";
 import ProductVisual from "@/components/ProductVisual";
 import RetailerLogo from "@/components/RetailerLogo";
@@ -17,7 +18,7 @@ import {
   type GroupSummary,
   type ShopCell,
 } from "@/lib/basket";
-import { formatLastSeen, formatMoney } from "@/lib/format";
+import { formatLastSeen } from "@/lib/format";
 import { productThumb } from "@/lib/productImage";
 import { fetchProducts } from "@/lib/queries";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
@@ -70,7 +71,7 @@ function PriceCell({ cell, row, shop }: { cell: ShopCell; row: GroupRow; shop: s
     const seen = formatLastSeen(cell.at);
     return (
       <td className="compare-cell is-stale">
-        <span className="compare-price">{formatMoney(cell.price)}</span>
+        <span className="compare-price"><DisplayMoney value={cell.price} /></span>
         {cell.packSize || cell.unitPrice ? (
           <small className="compare-unit">
             {cell.packSize ? <span className="compare-pack">{cell.packSize}</span> : null}
@@ -93,7 +94,7 @@ function PriceCell({ cell, row, shop }: { cell: ShopCell; row: GroupRow; shop: s
   return (
     <td className={`compare-cell${cheapest ? " is-cheapest" : ""}${unitWin ? " is-unit-win" : ""}`}>
       <span className="compare-price">
-        {formatMoney(cell.price)}
+        <DisplayMoney value={cell.price} />
         {cheapest ? <span className="sr-only">{unitWin ? " (cheapest per unit)" : " (cheapest)"}</span> : null}
       </span>
       {cell.packSize || unit ? (
@@ -157,7 +158,7 @@ function Verdict({ summary }: { summary: GroupSummary }) {
           {showSaving ? (
             <>
               Buy {summary.elsewhere.length} {summary.elsewhere.length === 1 ? "item" : "items"} elsewhere to save{" "}
-              <b>{formatMoney(saving)}</b>.
+              <b><DisplayMoney value={saving} /></b>.
             </>
           ) : (
             <>
@@ -252,7 +253,7 @@ export default async function ComparePage({ searchParams }: { searchParams: Sear
                     </b>
                     <small>
                       cheapest
-                      {standing.extra > 0 ? <span className="compare-tile-extra">+{formatMoney(standing.extra)}</span> : null}
+                      {standing.extra > 0 ? <span className="compare-tile-extra">+<DisplayMoney value={standing.extra} /></span> : null}
                     </small>
                   </li>
                 ))}
@@ -330,10 +331,10 @@ export default async function ComparePage({ searchParams }: { searchParams: Sear
                           <span className="compare-elsewhere-shop">
                             {shop ? <ShopLogo shop={shop} /> : null}
                             <span className="compare-elsewhere-name">{shop?.name}</span>
-                            <b>{formatMoney(entry.price)}</b>
+                            <b><DisplayMoney value={entry.price} /></b>
                           </span>
                           {entry.saving !== null && entry.saving > 0 ? (
-                            <span className="compare-save">Save {formatMoney(entry.saving)}</span>
+                            <span className="compare-save">Save <DisplayMoney value={entry.saving} /></span>
                           ) : entry.saving === null ? (
                             <span className="compare-save is-only">
                               Not at {shopByKey.get(summary.best ?? "")?.name}

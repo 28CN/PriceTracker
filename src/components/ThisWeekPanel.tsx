@@ -4,9 +4,10 @@ import { ArrowRight, BadgeDollarSign, ChevronDown, TrendingDown, TrendingUp } fr
 import { useMemo, useState } from 'react';
 import Link from 'next/link';
 
+import { useCurrency } from '@/components/CurrencyProvider';
 import InfoTip from '@/components/InfoTip';
 import ProductVisual from '@/components/ProductVisual';
-import { formatLastSeen, formatMoney } from '@/lib/format';
+import { formatLastSeen } from '@/lib/format';
 import type { OverviewEntry, OverviewResponse } from '@/lib/overview';
 import { productThumb } from '@/lib/productImage';
 import { retailerKey } from '@/lib/retailer';
@@ -31,6 +32,7 @@ function EntryList({
   onNavigate?: (productId: string) => void;
   headingTag?: 'h2' | 'h3';
 }) {
+  const { formatPrice } = useCurrency();
   if (entries.length === 0) return null;
 
   return (
@@ -76,9 +78,9 @@ function EntryList({
                   </span>
                 </span>
                 <span className="tw-prices">
-                  <span className="tw-old">{formatMoney(entry.oldPrice)}</span>
+                  <span className="tw-old">{formatPrice(entry.oldPrice)}</span>
                   <span className="tw-arrow" aria-hidden="true">→</span>
-                  <strong className="tw-new">{formatMoney(entry.newPrice)}</strong>
+                  <strong className="tw-new">{formatPrice(entry.newPrice)}</strong>
                 </span>
               </a>
             </li>

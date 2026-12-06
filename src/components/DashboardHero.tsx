@@ -13,6 +13,7 @@ import Link from 'next/link';
 import { useEffect, useId, useMemo, useRef } from 'react';
 
 import CountUp from '@/components/CountUp';
+import { useCurrency } from '@/components/CurrencyProvider';
 import ProductVisual from '@/components/ProductVisual';
 import { resolveCardPrice } from '@/lib/cardState';
 import { formatMoney } from '@/lib/format';
@@ -120,6 +121,7 @@ export default function DashboardHero({
     });
   }, [products]);
 
+  const { formatPrice } = useCurrency();
   const dialogRef = useRef<HTMLDialogElement>(null);
 
   useEffect(() => {
@@ -297,7 +299,7 @@ export default function DashboardHero({
                   <small>Goal {formatMoney(product.targetPrice)}</small>
                 </div>
                 <div className="deal-row-price">
-                  <strong>{formatMoney(price)}</strong>
+                  <strong>{formatPrice(price)}</strong>
                   {bestLink.url ? (
                     <a href={bestLink.url} target="_blank" rel="noreferrer">
                       Open shop <ArrowUpRight size={16} aria-hidden="true" />

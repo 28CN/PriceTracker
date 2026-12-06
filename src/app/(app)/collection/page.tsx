@@ -3,6 +3,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 
+import DisplayMoney from '@/components/DisplayMoney';
 import InfoTip from '@/components/InfoTip';
 import ProductVisual from '@/components/ProductVisual';
 import RetailerLogo from '@/components/RetailerLogo';
@@ -108,10 +109,10 @@ function CollectionRow({ entry }: { entry: CollectionEntry }) {
 
       <div className="watch-row-end">
         {freshPrice !== null ? (
-          <span className="watch-price">{formatMoney(freshPrice)}</span>
+          <span className="watch-price"><DisplayMoney value={freshPrice} /></span>
         ) : isStale && displayPrice !== null ? (
           <>
-            <span className="watch-price collection-price-stale">{formatMoney(displayPrice)}</span>
+            <span className="watch-price collection-price-stale"><DisplayMoney value={displayPrice} /></span>
             {staleLabel ? (
               <span className="collection-last-seen">
                 Last seen <time dateTime={staleAt ?? undefined}>{staleLabel}</time>
@@ -121,7 +122,7 @@ function CollectionRow({ entry }: { entry: CollectionEntry }) {
         ) : (
           <span className="watch-price collection-price-muted">{headlineText(decision.headline, formatMoney)}</span>
         )}
-        {perCar !== null ? <span className="collection-per-car">{formatMoney(perCar)} per car</span> : null}
+        {perCar !== null ? <span className="collection-per-car"><DisplayMoney value={perCar} /> per car</span> : null}
       </div>
     </li>
   );
@@ -305,7 +306,7 @@ export default async function CollectionPage() {
             </div>
             <div>
               <dt>Cost to complete</dt>
-              <dd>{formatMoney(summary.costToComplete)}</dd>
+              <dd><DisplayMoney value={summary.costToComplete} /></dd>
             </div>
           </dl>
 
