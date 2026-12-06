@@ -4,6 +4,7 @@ import {
   Clock,
   PackageCheck,
   PackageMinus,
+  ShoppingBag,
   Tag,
   TrendingDown,
   TrendingUp,
@@ -12,12 +13,14 @@ import {
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 
+import BoughtSection from '@/components/BoughtSection';
 import InfoTip from '@/components/InfoTip';
 import ProductVisual from '@/components/ProductVisual';
 import RetailerLogo from '@/components/RetailerLogo';
 import { formatMoney } from '@/lib/format';
 import { formatSmallerPackTip } from '@/lib/packSize';
 import { productThumb } from '@/lib/productImage';
+import type { Purchase } from '@/lib/purchases';
 import type { ProductView } from '@/lib/types';
 import type { PricePosition, SaleCycle, WatchItem } from '@/lib/watch';
 import type { WatchView } from '@/lib/watchData';
@@ -189,7 +192,7 @@ function WatchSection({
   );
 }
 
-export default function PriceWatch({ view }: { view: WatchView }) {
+export default function PriceWatch({ view, purchases = [] }: { view: WatchView; purchases?: Purchase[] }) {
   const { products, items, sections, calendar } = view;
   const productsById = new Map(products.map((product) => [product.id, product]));
   const itemsById = new Map(items.map((item) => [item.id, item]));
@@ -253,15 +256,28 @@ export default function PriceWatch({ view }: { view: WatchView }) {
       tone: 'warn' as const
     }
   ].filter((chip) => chip.count > 0);
+  const navChips =
+    purchases.length > 0
+      ? [
+          ...chips,
+          {
+            id: 'bought',
+            label: 'Bought',
+            count: purchases.length,
+            icon: <ShoppingBag size={14} aria-hidden="true" />,
+            tone: 'info' as const
+          }
+        ]
+      : chips;
 
   const hasMoves = sections.down.length > 0 || sections.up.length > 0;
   const hasBothMoves = sections.down.length > 0 && sections.up.length > 0;
 
   return (
     <div className="watch-body">
-      {chips.length > 0 ? (
+      {navChips.length > 0 ? (
         <nav className="watch-chips" aria-label="Jump to section">
-          {chips.map((chip) => (
+          {navChips.map((chip) => (
             <a key={chip.id} href={`#${chip.id}`} className={`watch-chip is-${chip.tone}`}>
               <span className="watch-chip-icon" aria-hidden="true">
                 {chip.icon}
@@ -484,6 +500,8 @@ export default function PriceWatch({ view }: { view: WatchView }) {
           ) : null}
         </>
       )}
+
+      {purchases.length > 0 ? <BoughtSection purchases={purchases} /> : null}
 
       <details className="watch-all glass-surface">
         <summary className="watch-all-summary">
