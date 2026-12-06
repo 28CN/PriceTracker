@@ -80,7 +80,7 @@ function WantedRow({ entry, token }: { entry: WantedEntry; token: string }) {
     <li className="watch-row">
       <div className="watch-thumb" aria-hidden="true">
         <ProductVisual
-          source={productThumb(product)}
+          source={productThumb(product, null, { direct: true })}
           name={product.name}
           category={product.categoryName}
         />
@@ -204,6 +204,7 @@ export default async function SharedListPage({ params, searchParams }: PageProps
         products={products}
         accountHref={null}
         title={name ? `${name}'s tracked prices` : 'Tracked prices'}
+        directImages
       />
       {profile?.bio ? <p className="public-profile-bio">{profile.bio}</p> : null}
 
@@ -262,6 +263,7 @@ export default async function SharedListPage({ params, searchParams }: PageProps
                       plan={section.plan}
                       itemHrefBase={`/s/${token}#p-`}
                       checkedByProduct={section.checkedByProduct}
+                      directImages
                     />
                   </div>
                 </section>
@@ -331,7 +333,7 @@ export default async function SharedListPage({ params, searchParams }: PageProps
           </div>
         )
       ) : products.length > 0 ? (
-        <CategoryList groups={groups} savedLayout={null} readOnly />
+        <CategoryList groups={groups} savedLayout={null} readOnly directImages />
       ) : (
         <div className="card empty">
           <h2>No tracked products yet</h2>

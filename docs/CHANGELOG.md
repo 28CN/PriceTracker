@@ -3,6 +3,7 @@
 One line per change, newest first: date, who, what (PR or commit).
 Who is `owner`, `agy` (Antigravity), or `agent`. Details live in the commit/PR.
 
+- 2026-12-06 · agent · Click-through fixes: add `role="img"` to the map location marker (`EatMap.tsx`), load Partner view (`/s/[token]`) thumbnails directly instead of hitting RLS-gated `/api/thumb` 404s, and follow the AUD / ~RMB toggle on `/today` (`PocketView.tsx`).
 - 2026-12-06 · agent · Shared weekend trip run & Partner view v1: pick tracked items (or preselect Buy now & Restock due) inside Compare → Plan my trip, saved in `trip_runs` / `trip_run_items` (migration `202612070003_trip_list.sql`, RLS authenticated read-only / service_role write, `GET/PUT/DELETE /api/trip-run`), and expose read-only `List`, `This trip`, and `Wanted` tabs on the existing Partner link (`/s/[token]`).
 - 2026-12-07 · agy · Perth FuelWatch (`/fuel`, "Fill up today or wait?"): cached WA FuelWatch RSS prices (`fuel_prices` + `fuel_refresh_state`, migration `202612070002`), polite 2×/day scheduled sync, suburb + fuel type saved in `user_preferences`, and nearby cheap stations reusing `EatSuburbBox` and `EatMap`.
 - 2026-12-06 · agent · AUD / ~RMB display toggle: cached ECB/RBA `fx_rates` table (migration `202612070001_fx_rates.sql`), daily refresh in scheduled work, `GET/PUT /api/preferences/currency`, `CurrencyProvider` + `TopBar`/`AccountSettings` toggles with rate `InfoTip`, and approximate RMB display (`≈ ¥…`) across list, offers, Compare, Price watch, Collection, and This week while keeping Goals, inputs, and CSV in AUD.

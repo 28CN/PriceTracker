@@ -378,6 +378,7 @@ export default function EatMap({
     if (here) {
       const hereEl = document.createElement('div');
       hereEl.className = 'eat-map-here';
+      hereEl.setAttribute('role', 'img');
       hereEl.setAttribute('aria-label', 'Selected location');
       hereMarkerRef.current = new maplibregl.Marker({ element: hereEl })
         .setLngLat([here.lon, here.lat])

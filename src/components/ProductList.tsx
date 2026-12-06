@@ -90,6 +90,7 @@ function LastSeen({ iso }: { iso: string | null | undefined }) {
 const ProductCard = memo(function ProductCard({
   product,
   readOnly,
+  directImages,
   hideCategoryChip,
   sidePanelActive,
   isSelected,
@@ -97,6 +98,7 @@ const ProductCard = memo(function ProductCard({
 }: {
   product: ProductView;
   readOnly: boolean;
+  directImages: boolean;
   hideCategoryChip: boolean;
   sidePanelActive: boolean;
   isSelected: boolean;
@@ -169,7 +171,7 @@ const ProductCard = memo(function ProductCard({
   const shopRetailer = shopSource?.retailer ?? null;
   const shopUrl = shopSource?.url;
   const shopSlug = shopSource ? retailerKey(shopSource.url || shopSource.retailer) : null;
-  const thumb = productThumb(product, shopSource?.id);
+  const thumb = productThumb(product, shopSource?.id, { direct: directImages });
   const shopLabel = shopRetailer
     ? shopRetailer
     : product.links.length > 0
@@ -329,6 +331,7 @@ const ProductCard = memo(function ProductCard({
 const ProductList = memo(function ProductList({
   products,
   readOnly = false,
+  directImages = false,
   hideCategoryChip = false,
   sidePanelActive = false,
   selectedProductId = null,
@@ -336,6 +339,7 @@ const ProductList = memo(function ProductList({
 }: {
   products: ProductView[];
   readOnly?: boolean;
+  directImages?: boolean;
   hideCategoryChip?: boolean;
   sidePanelActive?: boolean;
   selectedProductId?: string | null;
@@ -357,6 +361,7 @@ const ProductList = memo(function ProductList({
             key={product.id}
             product={product}
             readOnly={readOnly}
+            directImages={directImages}
             hideCategoryChip={hideCategoryChip}
             sidePanelActive={sidePanelActive}
             isSelected={selectedProductId === product.id}
