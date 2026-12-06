@@ -3,6 +3,7 @@
 import { ExternalLink } from 'lucide-react';
 
 import BoughtButton from '@/components/BoughtButton';
+import CollectionControl from '@/components/CollectionControl';
 import InfoTip from '@/components/InfoTip';
 import RetailerLogo from '@/components/RetailerLogo';
 import { resolveCardPrice, shopGapLabel } from '@/lib/cardState';
@@ -134,13 +135,22 @@ export default function ProductOfferRows({
           </div>
         );
       })}
-      <BoughtButton
-        productId={product.id}
-        productName={product.name}
-        shop={cheapestFreshLink?.retailer ?? null}
-        price={lowestFreshPrice}
-        readOnly={readOnly}
-      />
+      {!readOnly ? (
+        <div className="offer-actions">
+          <BoughtButton
+            productId={product.id}
+            productName={product.name}
+            shop={cheapestFreshLink?.retailer ?? null}
+            price={lowestFreshPrice}
+            readOnly={readOnly}
+          />
+          <CollectionControl
+            productId={product.id}
+            productName={product.name}
+            readOnly={readOnly}
+          />
+        </div>
+      ) : null}
     </>
   );
 }

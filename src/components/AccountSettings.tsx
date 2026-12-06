@@ -3,6 +3,7 @@
 import {
   AlertTriangle,
   Bell,
+  Bookmark,
   Camera,
   CheckCircle2,
   Eye,
@@ -16,6 +17,7 @@ import {
   Trash2,
   User
 } from 'lucide-react';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { FormEvent, useId, useMemo, useRef, useState } from 'react';
 
@@ -578,6 +580,25 @@ export default function AccountSettings({
       </form>
 
       <PartnerLinkSection initial={initialShareLink} isDemo={isDemo} />
+
+      {!isDemo ? (
+        <section className="settings-section" id="collection-link">
+          <div className="partner-link-heading">
+            <h2 className="section-heading-icon">
+              <Bookmark size={18} aria-hidden="true" />
+              Collection
+            </h2>
+            <InfoTip label="About Collection">
+              Mark items you own or want, note the case or wave, and see price per car.
+            </InfoTip>
+          </div>
+          <div className="partner-link-actions">
+            <Link className="button secondary" href="/collection">
+              Collection
+            </Link>
+          </div>
+        </section>
+      ) : null}
 
       <details className="account-other-options">
         <summary><MoreHorizontal size={18} aria-hidden="true" /> Other options</summary>
