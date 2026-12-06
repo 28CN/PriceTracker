@@ -4843,7 +4843,9 @@ textarea:disabled {
   font-weight: 600;
 }
 .rail-when,
-.price-last-seen {
+.price-last-seen,
+.price-unit,
+.row-unit {
   color: var(--muted);
   font-size: var(--fs-xs);
   line-height: var(--lh-xs);
@@ -4851,7 +4853,12 @@ textarea:disabled {
   overflow-wrap: anywhere;
   white-space: normal;
 }
-.row-price-stale {
+.price-unit,
+.row-unit {
+  font-variant-numeric: tabular-nums;
+}
+.row-price-stale,
+.row-price-stack {
   display: flex;
   flex-direction: column;
   align-items: flex-end;
@@ -7125,6 +7132,10 @@ button.product-search-onlist-mark:hover {
   font-weight: 400;
 }
 
+.compare-unit {
+  font-variant-numeric: tabular-nums;
+}
+
 .compare-price {
   font-variant-numeric: tabular-nums;
   font-weight: 700;
@@ -7132,6 +7143,11 @@ button.product-search-onlist-mark:hover {
 
 .compare-cell.is-cheapest .compare-price {
   color: var(--success);
+}
+
+.compare-cell.is-cheapest.is-unit-win .compare-unit {
+  color: var(--success);
+  font-weight: 600;
 }
 
 .compare-cell.is-stale .compare-price,
@@ -9267,6 +9283,21 @@ a.deal-shop:focus-visible,
 }
 
 /* Compare: plan my trip */
+.compare-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-3);
+}
+
+.compare-by-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  max-width: 100%;
+}
+
 .compare-views {
   display: inline-flex;
   flex-wrap: wrap;
@@ -9492,8 +9523,25 @@ a.deal-shop:focus-visible,
   box-shadow: var(--ring);
 }
 
+.trip-item-price-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 1px;
+  min-width: 0;
+  text-align: right;
+}
+
 .trip-item-price {
   font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.trip-item-unit {
+  color: var(--muted);
+  font-size: var(--fs-xs);
+  line-height: var(--lh-xs);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }

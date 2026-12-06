@@ -1,6 +1,12 @@
 import { describe, expect, it } from "vitest";
 
-import { formatUnitPrice, parseUnitSize, unitPriceFor } from "./unitPrice";
+import {
+  formatUnitPrice,
+  linkUnitPrice,
+  parseUnitSize,
+  unitKindFor,
+  unitPriceFor,
+} from "./unitPrice";
 
 describe("parseUnitSize", () => {
   it.each([
@@ -24,6 +30,12 @@ describe("parseUnitSize", () => {
     ["L'OR Espresso Ristretto Pods 10 pack", { kind: "count", items: 10 }],
     ["Panadol 20 tablets", { kind: "count", items: 20 }],
     ["Dishwasher tabs, pack of 60", { kind: "count", items: 60 }],
+    ["Makita 18V Battery Kit 2 x 5Ah", { kind: "count", items: 2 }],
+    ["Ryobi 2x4.0Ah Twin Pack", { kind: "count", items: 2 }],
+    ["Quilton Toilet Tissue 24 rolls", { kind: "count", items: 24 }],
+    ["Quilton 2 x 12 rolls", { kind: "count", items: 24 }],
+    ["Castrol Edge Engine Oil 5L", { kind: "volume", millilitres: 5000 }],
+    ["Dettol Hand Wash 500mL", { kind: "volume", millilitres: 500 }],
   ])("%s", (name, expected) => {
     expect(parseUnitSize(name)).toEqual(expected);
   });
@@ -48,6 +60,7 @@ describe("parseUnitSize", () => {
     "Model 3L-X adaptor",
     "Size 4",
     "1 pack",
+    "1 x 5Ah",
     "Bucket 0L",
   ])("returns null for %s", (name) => {
     expect(parseUnitSize(name)).toBeNull();
@@ -79,5 +92,67 @@ describe("formatUnitPrice", () => {
     expect(formatUnitPrice({ value: 0.0526, per: "100g" })).toBe(
       "$0.053 / 100g",
     );
+  });
+});
+
+describe("unitKindFor", () => {
+  it("maps unit labels back to UnitSize kind", () => {
+    expect(unitKindFor({ value: 1.2, per: "100g" })).toBe("weight");
+    expect(unitKindFor({ value: 1.55, per: "L" })).toBe("volume");
+    expect(unitKindFor({ value: 0.4, per: "each" })).toBe("count");
+  });
+});
+
+describe("linkUnitPrice", () => {
+  it("prefers link.packSize over productName when pack size differs", () => {
+    const shrunk = linkUnitPrice(
+      { latestPrice: 4.0, packSize: "450 g" },
+      "Arnott's Biscuits 500g",
+    );
+    expect(shrunk).not.toBeNull();
+    expect(shrunk!.per).toBe("100g");
+    expect(shrunk!.value).toBeCloseTo(4 / 4.5, 6);
+  });
+
+  it("parses multipack and volume pack sizes directly", () => {
+    expect(
+      linkUnitPrice(
+        { latestPrice: 200, packSize: "2 x 5Ah" },
+        "Makita Battery Twin Pack",
+      ),
+    ).toEqual({ value: 100, per: "each" });
+    expect(
+      linkUnitPrice(
+        { latestPrice: 12, packSize: "24 rolls" },
+        "Quilton Toilet Paper",
+      ),
+    ).toEqual({ value: 0.5, per: "each" });
+    expect(
+      linkUnitPrice({ latestPrice: 55, packSize: "5L" }, "Engine Oil"),
+    ).toEqual({ value: 11, per: "L" });
+    expect(
+      linkUnitPrice({ latestPrice: 4, packSize: "500mL" }, "Hand Wash"),
+    ).toEqual({ value: 8, per: "L" });
+  });
+
+  it("falls back to productName when packSize is missing or unparseable", () => {
+    expect(
+      linkUnitPrice({ latestPrice: 4.2, packSize: null }, "Biscuits 500g"),
+    ).toEqual({ value: expect.closeTo(0.84, 6), per: "100g" });
+    expect(
+      linkUnitPrice(
+        { latestPrice: 4.2, packSize: "Family pack" },
+        "Biscuits 500g",
+      ),
+    ).toEqual({ value: expect.closeTo(0.84, 6), per: "100g" });
+  });
+
+  it("returns null without a usable price or size", () => {
+    expect(
+      linkUnitPrice({ latestPrice: null, packSize: "500 g" }, "Biscuits 500g"),
+    ).toBeNull();
+    expect(
+      linkUnitPrice({ latestPrice: 2, packSize: null }, "Hot Wheels Basic Car"),
+    ).toBeNull();
   });
 });

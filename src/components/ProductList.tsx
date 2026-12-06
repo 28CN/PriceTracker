@@ -21,6 +21,7 @@ import { formatSmallerPackTip, productSmallerPack } from '@/lib/packSize';
 import { productThumb } from '@/lib/productImage';
 import { hasCrawlerSupport, retailerKey } from '@/lib/retailer';
 import type { ProductView } from '@/lib/types';
+import { formatUnitPrice, linkUnitPrice } from '@/lib/unitPrice';
 
 const EditProductForm = dynamic(() => import('@/components/EditProductForm'), {
   loading: () => (
@@ -174,6 +175,10 @@ const ProductCard = memo(function ProductCard({
       : '';
   const shopUnsupported = Boolean(shopSource && !hasCrawlerSupport(shopSource.url || shopSource.retailer));
   const showChecked = Boolean(checkedAt) && (headline.kind === 'price' || headline.kind === 'unavailable');
+  const leadingUnit =
+    headlineLink && (headline.kind === 'price' || headline.kind === 'stale')
+      ? linkUnitPrice(headlineLink, product.name)
+      : null;
   const shrink = productSmallerPack(
     headlineLink
       ? [headlineLink, ...product.links.filter((link) => link.id !== headlineLink.id)]
@@ -273,6 +278,7 @@ const ProductCard = memo(function ProductCard({
           {headline.kind === 'stale' ? (
             <span className="price is-stale">{formatMoney(headline.price)}</span>
           ) : null}
+          {leadingUnit ? <span className="price-unit">{formatUnitPrice(leadingUnit)}</span> : null}
           {headline.kind === 'unavailable' ? <span className="price-state">Unavailable</span> : null}
           {headline.kind === 'checking' ? <span className="price-state">Checking…</span> : null}
           {headline.kind === 'queued' ? <span className="price-state">Checking soon</span> : null}

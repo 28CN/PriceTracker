@@ -11,6 +11,7 @@ import {
   pickGroup,
   planTrip,
   summariseGroup,
+  type CompareBy,
   type GroupRow,
   type GroupShop,
   type GroupSummary,
@@ -21,7 +22,7 @@ import { productThumb } from "@/lib/productImage";
 import { fetchProducts } from "@/lib/queries";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 import type { ProductView } from "@/lib/types";
-import { formatUnitPrice, unitPriceFor } from "@/lib/unitPrice";
+import { formatUnitPrice } from "@/lib/unitPrice";
 
 export const dynamic = "force-dynamic";
 export const fetchCache = "force-no-store";
@@ -34,12 +35,16 @@ export const metadata: Metadata = {
 type SearchParams = Promise<{
   group?: string | string[];
   view?: string | string[];
+  by?: string | string[];
 }>;
 
 type CompareView = "prices" | "trip";
 
-function compareHref(groupKey: string, view: CompareView): string {
-  return view === "trip" ? `/compare?group=${groupKey}&view=trip` : `/compare?group=${groupKey}`;
+function compareHref(groupKey: string, view: CompareView, by: CompareBy): string {
+  const query = new URLSearchParams({ group: groupKey });
+  if (view === "trip") query.set("view", "trip");
+  if (by === "unit") query.set("by", "unit");
+  return `/compare?${query.toString()}`;
 }
 
 function ShopLogo({ shop }: { shop: GroupShop }) {
@@ -66,6 +71,13 @@ function PriceCell({ cell, row, shop }: { cell: ShopCell; row: GroupRow; shop: s
     return (
       <td className="compare-cell is-stale">
         <span className="compare-price">{formatMoney(cell.price)}</span>
+        {cell.packSize || cell.unitPrice ? (
+          <small className="compare-unit">
+            {cell.packSize ? <span className="compare-pack">{cell.packSize}</span> : null}
+            {cell.packSize && cell.unitPrice ? " · " : null}
+            {cell.unitPrice ? formatUnitPrice(cell.unitPrice) : null}
+          </small>
+        ) : null}
         {seen && cell.at ? (
           <small>
             Last seen <time dateTime={cell.at}>{seen}</time>
@@ -76,14 +88,21 @@ function PriceCell({ cell, row, shop }: { cell: ShopCell; row: GroupRow; shop: s
   }
 
   const cheapest = row.cheapest?.shop === shop;
-  const unit = unitPriceFor(row.product.name, cell.price);
+  const unitWin = cheapest && row.comparedByUnit;
+  const unit = cell.unitPrice;
   return (
-    <td className={`compare-cell${cheapest ? " is-cheapest" : ""}`}>
+    <td className={`compare-cell${cheapest ? " is-cheapest" : ""}${unitWin ? " is-unit-win" : ""}`}>
       <span className="compare-price">
         {formatMoney(cell.price)}
-        {cheapest ? <span className="sr-only"> (cheapest)</span> : null}
+        {cheapest ? <span className="sr-only">{unitWin ? " (cheapest per unit)" : " (cheapest)"}</span> : null}
       </span>
-      {unit ? <small>{formatUnitPrice(unit)}</small> : null}
+      {cell.packSize || unit ? (
+        <small className="compare-unit">
+          {cell.packSize ? <span className="compare-pack">{cell.packSize}</span> : null}
+          {cell.packSize && unit ? " · " : null}
+          {unit ? formatUnitPrice(unit) : null}
+        </small>
+      ) : null}
     </td>
   );
 }
@@ -123,24 +142,28 @@ function Verdict({ summary }: { summary: GroupSummary }) {
     return <p className="compare-verdict">No clear winner: same prices so far.</p>;
   }
   const saving = summary.elsewhere.reduce((sum, entry) => sum + Math.round((entry.saving ?? 0) * 100), 0) / 100;
+  const byUnit = summary.compareBy === "unit";
+  const showSaving = saving > 0 && (!byUnit || summary.elsewhere.every((entry) => entry.saving === null || entry.saving > 0));
   return (
     <p className="compare-verdict">
       <span className="compare-verdict-shop">
         <ShopLogo shop={best} />
         <b>{best.name}</b>
       </span>{" "}
-      is usually cheapest for your list.
+      {byUnit ? "is usually cheapest per unit for your list." : "is usually cheapest for your list."}
       {summary.elsewhere.length > 0 ? (
         <>
           {" "}
-          {saving > 0 ? (
+          {showSaving ? (
             <>
               Buy {summary.elsewhere.length} {summary.elsewhere.length === 1 ? "item" : "items"} elsewhere to save{" "}
               <b>{formatMoney(saving)}</b>.
             </>
           ) : (
             <>
-              {summary.elsewhere.length} {summary.elsewhere.length === 1 ? "item is" : "items are"} cheaper elsewhere.
+              {summary.elsewhere.length}{" "}
+              {summary.elsewhere.length === 1 ? "item is" : "items are"}{" "}
+              {byUnit ? "cheaper per unit elsewhere." : "cheaper elsewhere."}
             </>
           )}
         </>
@@ -164,13 +187,15 @@ export default async function ComparePage({ searchParams }: { searchParams: Sear
   const available = groupsWithItems(products);
   const requested = Array.isArray(params.group) ? params.group[0] : params.group;
   const rawView = Array.isArray(params.view) ? params.view[0] : params.view;
+  const rawBy = Array.isArray(params.by) ? params.by[0] : params.by;
   const view: CompareView = rawView === "trip" ? "trip" : "prices";
+  const compareBy: CompareBy = rawBy === "unit" ? "unit" : "price";
   const group = pickGroup(available, requested);
-  const summary = summariseGroup(products, group);
+  const summary = summariseGroup(products, group, compareBy);
   const compared = summary.rows.filter((row) => row.compared);
   const leftOut = summary.rows.filter((row) => !row.compared);
   const shopByKey = new Map(group.shops.map((entry) => [entry.key, entry]));
-  const trip = view === "trip" ? planTrip(summary) : null;
+  const trip = view === "trip" ? planTrip(summary, compareBy) : null;
 
   return (
     <main className="compare-page">
@@ -197,7 +222,7 @@ export default async function ComparePage({ searchParams }: { searchParams: Sear
             {available.map(({ group: entry, count }) => (
               <Link
                 key={entry.key}
-                href={compareHref(entry.key, view)}
+                href={compareHref(entry.key, view, compareBy)}
                 className={`compare-group${entry.key === group.key ? " is-active" : ""}`}
                 aria-current={entry.key === group.key ? "page" : undefined}
               >
@@ -245,22 +270,47 @@ export default async function ComparePage({ searchParams }: { searchParams: Sear
             ) : null}
           </section>
 
-          <nav className="compare-views" aria-label="Compare view">
-            <Link
-              href={compareHref(group.key, "prices")}
-              className={`compare-view${view === "prices" ? " is-active" : ""}`}
-              aria-current={view === "prices" ? "page" : undefined}
-            >
-              Prices
-            </Link>
-            <Link
-              href={compareHref(group.key, "trip")}
-              className={`compare-view${view === "trip" ? " is-active" : ""}`}
-              aria-current={view === "trip" ? "page" : undefined}
-            >
-              Plan my trip
-            </Link>
-          </nav>
+          <div className="compare-controls">
+            <nav className="compare-views" aria-label="Compare view">
+              <Link
+                href={compareHref(group.key, "prices", compareBy)}
+                className={`compare-view${view === "prices" ? " is-active" : ""}`}
+                aria-current={view === "prices" ? "page" : undefined}
+              >
+                Prices
+              </Link>
+              <Link
+                href={compareHref(group.key, "trip", compareBy)}
+                className={`compare-view${view === "trip" ? " is-active" : ""}`}
+                aria-current={view === "trip" ? "page" : undefined}
+              >
+                Plan my trip
+              </Link>
+            </nav>
+
+            <div className="compare-by-wrap">
+              <nav className="compare-views compare-by" aria-label="Compare by">
+                <Link
+                  href={compareHref(group.key, view, "price")}
+                  className={`compare-view${compareBy === "price" ? " is-active" : ""}`}
+                  aria-current={compareBy === "price" ? "page" : undefined}
+                >
+                  Price
+                </Link>
+                <Link
+                  href={compareHref(group.key, view, "unit")}
+                  className={`compare-view${compareBy === "unit" ? " is-active" : ""}`}
+                  aria-current={compareBy === "unit" ? "page" : undefined}
+                >
+                  Per unit
+                </Link>
+              </nav>
+              <InfoTip label="About per-unit comparison">
+                Compares each shop&apos;s pack size per 100g, litre, or item. Uses the sticker price when pack sizes
+                cannot be matched.
+              </InfoTip>
+            </div>
+          </div>
 
           {trip ? (
             <TripPlan summary={summary} plan={trip} />
@@ -272,6 +322,8 @@ export default async function ComparePage({ searchParams }: { searchParams: Sear
                   <ul>
                     {summary.elsewhere.map((entry) => {
                       const shop = shopByKey.get(entry.shop);
+                      const winCell = entry.row.cells[entry.shop];
+                      const winUnit = winCell?.kind === "fresh" ? winCell.unitPrice : null;
                       return (
                         <li key={entry.row.product.id}>
                           <ItemName product={entry.row.product} />
@@ -280,11 +332,15 @@ export default async function ComparePage({ searchParams }: { searchParams: Sear
                             <span className="compare-elsewhere-name">{shop?.name}</span>
                             <b>{formatMoney(entry.price)}</b>
                           </span>
-                          {entry.saving ? (
+                          {entry.saving !== null && entry.saving > 0 ? (
                             <span className="compare-save">Save {formatMoney(entry.saving)}</span>
-                          ) : (
+                          ) : entry.saving === null ? (
                             <span className="compare-save is-only">
                               Not at {shopByKey.get(summary.best ?? "")?.name}
+                            </span>
+                          ) : (
+                            <span className="compare-save">
+                              {winUnit ? formatUnitPrice(winUnit) : "Better per unit"}
                             </span>
                           )}
                         </li>
