@@ -1,6 +1,6 @@
 'use client';
 
-import { BookOpen, Download, LogOut, Settings, Store, UserRound } from 'lucide-react';
+import { BookOpen, Download, Fuel, LogOut, Settings, Store, UserRound } from 'lucide-react';
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 
@@ -68,6 +68,10 @@ export default function AccountMenu({
           <Link href="/today" onClick={() => setOpen(false)}>
             <Store size={15} aria-hidden="true" />
             At a shop
+          </Link>
+          <Link href="/fuel" onClick={() => setOpen(false)}>
+            <Fuel size={15} aria-hidden="true" />
+            Perth fuel
           </Link>
           {hideSettings ? null : (
             <Link href="/account" onClick={() => setOpen(false)}>

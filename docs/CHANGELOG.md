@@ -3,6 +3,7 @@
 One line per change, newest first: date, who, what (PR or commit).
 Who is `owner`, `agy` (Antigravity), or `agent`. Details live in the commit/PR.
 
+- 2026-12-07 · agy · Perth FuelWatch (`/fuel`, "Fill up today or wait?"): cached WA FuelWatch RSS prices (`fuel_prices` + `fuel_refresh_state`, migration `202612070002`), polite 2×/day scheduled sync, suburb + fuel type saved in `user_preferences`, and nearby cheap stations reusing `EatSuburbBox` and `EatMap`.
 - 2026-12-06 · agent · AUD / ~RMB display toggle: cached ECB/RBA `fx_rates` table (migration `202612070001_fx_rates.sql`), daily refresh in scheduled work, `GET/PUT /api/preferences/currency`, `CurrencyProvider` + `TopBar`/`AccountSettings` toggles with rate `InfoTip`, and approximate RMB display (`≈ ¥…`) across list, offers, Compare, Price watch, Collection, and This week while keeping Goals, inputs, and CSV in AUD.
 - 2026-12-06 · agy · In-Store Pocket View (`/today`, "At a shop") with shop filter pills, inline Bought/Owned actions, and PWA app shortcuts in `src/app/manifest.ts` (`src/lib/pocketView.ts`).
 - 2026-12-06 · agent · Pack-aware unit price comparison: resolve unit prices from each link's `pack_size` first (`linkUnitPrice`), add `Price | Per unit` (`?by=unit`) mode to Compare and Plan my trip, and show muted unit prices on product cards and offer rows.
