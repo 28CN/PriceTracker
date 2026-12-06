@@ -1,4 +1,112 @@
+import type { OverviewResponse } from '@/lib/overview';
 import type { ProductView } from '@/lib/types';
+
+export type ProductSortMode = 'default' | 'biggest-drop' | 'vs-usual';
+
+export const PRODUCT_SORT_STORAGE_KEY = 'pt-sort';
+
+export type ProductPriceMetrics = {
+  /** (previousPrice - currentPrice) / previousPrice, e.g. 0.25 = 25% drop. */
+  dropPct?: number | null;
+  /** (usualPrice - currentPrice) / usualPrice, e.g. 0.25 = 25% below usual. */
+  discountVsUsual?: number | null;
+  /** Previous lowest price, used if dropPct is omitted. */
+  previousPrice?: number | null;
+  /** Current usual price, used if discountVsUsual is omitted. */
+  usualPrice?: number | null;
+};
+
+export type ProductPriceMetricsMap = Readonly<Record<string, ProductPriceMetrics>>;
+
+export function parseProductSortMode(value: unknown): ProductSortMode {
+  if (value === 'biggest-drop' || value === 'vs-usual') {
+    return value;
+  }
+  return 'default';
+}
+
+export function metricsFromOverview(
+  overview: OverviewResponse | null | undefined
+): ProductPriceMetricsMap {
+  if (!overview) return {};
+  if (overview.productMetrics) return overview.productMetrics;
+  const fallback: Record<string, ProductPriceMetrics> = {};
+  for (const entry of overview.biggestDrops) {
+    if (Number.isFinite(entry.oldPrice) && entry.oldPrice > 0 && Number.isFinite(entry.newPrice)) {
+      fallback[entry.productId] = {
+        previousPrice: entry.oldPrice,
+        dropPct: Math.round(((entry.oldPrice - entry.newPrice) / entry.oldPrice) * 10_000) / 10_000
+      };
+    }
+  }
+  return fallback;
+}
+
+function roundRatio(value: number): number {
+  return Math.round(value * 10_000) / 10_000;
+}
+
+export function productDropPct(
+  product: ProductView,
+  metrics?: ProductPriceMetricsMap
+): number | null {
+  if (product.lowestPrice === null || !Number.isFinite(product.lowestPrice)) {
+    return null;
+  }
+  const entry = metrics?.[product.id];
+  if (!entry) return null;
+  if (typeof entry.dropPct === 'number' && Number.isFinite(entry.dropPct)) {
+    return entry.dropPct;
+  }
+  if (
+    typeof entry.previousPrice === 'number' &&
+    Number.isFinite(entry.previousPrice) &&
+    entry.previousPrice > 0
+  ) {
+    return roundRatio((entry.previousPrice - product.lowestPrice) / entry.previousPrice);
+  }
+  return null;
+}
+
+export function productDiscountVsUsual(
+  product: ProductView,
+  metrics?: ProductPriceMetricsMap
+): number | null {
+  if (product.lowestPrice === null || !Number.isFinite(product.lowestPrice)) {
+    return null;
+  }
+  const entry = metrics?.[product.id];
+  if (!entry) return null;
+  if (typeof entry.discountVsUsual === 'number' && Number.isFinite(entry.discountVsUsual)) {
+    return entry.discountVsUsual;
+  }
+  if (
+    typeof entry.usualPrice === 'number' &&
+    Number.isFinite(entry.usualPrice) &&
+    entry.usualPrice > 0
+  ) {
+    return roundRatio((entry.usualPrice - product.lowestPrice) / entry.usualPrice);
+  }
+  return null;
+}
+
+function sortMetric(
+  product: ProductView,
+  mode: ProductSortMode,
+  metrics?: ProductPriceMetricsMap
+): number | null {
+  if (mode === 'biggest-drop') return productDropPct(product, metrics);
+  if (mode === 'vs-usual') return productDiscountVsUsual(product, metrics);
+  return null;
+}
+
+function compareDefault(a: ProductView, b: ProductView): number {
+  const hitDelta = Number(hitsTarget(b)) - Number(hitsTarget(a));
+  if (hitDelta !== 0) {
+    return hitDelta;
+  }
+  return a.name.localeCompare(b.name);
+}
 
 export function hitsTarget(product: ProductView): boolean {
   return (
@@ -8,13 +116,27 @@ export function hitsTarget(product: ProductView): boolean {
   );
 }
 
-export function sortProducts(products: ProductView[]): ProductView[] {
+export function sortProducts(
+  products: ProductView[],
+  mode: ProductSortMode = 'default',
+  metrics?: ProductPriceMetricsMap
+): ProductView[] {
+  if (mode === 'default') {
+    return [...products].sort(compareDefault);
+  }
+
   return [...products].sort((a, b) => {
-    const hitDelta = Number(hitsTarget(b)) - Number(hitsTarget(a));
-    if (hitDelta !== 0) {
-      return hitDelta;
+    const aScore = sortMetric(a, mode, metrics);
+    const bScore = sortMetric(b, mode, metrics);
+    if (aScore !== null && bScore !== null) {
+      if (aScore !== bScore) {
+        return bScore - aScore;
+      }
+      return compareDefault(a, b);
     }
-    return a.name.localeCompare(b.name);
+    if (aScore !== null) return -1;
+    if (bScore !== null) return 1;
+    return compareDefault(a, b);
   });
 }
 
@@ -43,7 +165,11 @@ export function categoryTone(name: string): string {
 }
 
 /** Group products by category (defaulting to 'Uncategorised') with items sorted per group. */
-export function groupProductsByCategory(products: ProductView[]): CategoryGroup[] {
+export function groupProductsByCategory(
+  products: ProductView[],
+  mode: ProductSortMode = 'default',
+  metrics?: ProductPriceMetricsMap
+): CategoryGroup[] {
   const grouped = new Map<string, ProductView[]>();
   for (const product of products) {
     const key = product.categoryName || 'Uncategorised';
@@ -56,15 +182,33 @@ export function groupProductsByCategory(products: ProductView[]): CategoryGroup[
   }
   return [...grouped.entries()].map(([category, items]) => ({
     category,
-    products: sortProducts(items)
+    products: sortProducts(items, mode, metrics)
   }));
 }
 
-/** Pinned keep their saved order; others use otherOrder, then deals, then name. */
+function groupBestMetric(
+  group: CategoryGroup,
+  mode: ProductSortMode,
+  metrics?: ProductPriceMetricsMap
+): number | null {
+  if (mode === 'default') return null;
+  let best: number | null = null;
+  for (const product of group.products) {
+    const score = sortMetric(product, mode, metrics);
+    if (score !== null && (best === null || score > best)) {
+      best = score;
+    }
+  }
+  return best;
+}
+
+/** Pinned keep their saved order; others use otherOrder, then active sort signal / deals, then name. */
 export function sortCategoryGroups(
   groups: CategoryGroup[],
   pinned: string[],
-  otherOrder: string[] = []
+  otherOrder: string[] = [],
+  mode: ProductSortMode = 'default',
+  metrics?: ProductPriceMetricsMap
 ): CategoryGroup[] {
   const pinRank = new Map(pinned.map((name, index) => [name, index]));
   const otherRank = new Map(otherOrder.map((name, index) => [name, index]));
@@ -86,6 +230,16 @@ export function sortCategoryGroups(
     }
     if (aOther !== bOther) {
       return aOther ? -1 : 1;
+    }
+
+    if (mode !== 'default') {
+      const aBest = groupBestMetric(a, mode, metrics);
+      const bBest = groupBestMetric(b, mode, metrics);
+      if (aBest !== null && bBest !== null && aBest !== bBest) {
+        return bBest - aBest;
+      }
+      if (aBest !== null && bBest === null) return -1;
+      if (aBest === null && bBest !== null) return 1;
     }
 
     const aHit = a.products.some(hitsTarget);

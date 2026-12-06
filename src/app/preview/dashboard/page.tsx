@@ -323,7 +323,51 @@ const sampleOverview: OverviewResponse = {
       newPrice: 4,
       at: '2026-11-03T02:00:00.000Z'
     }
-  ]
+  ],
+  productMetrics: {
+    'pv-hw-5pack': {
+      currentPrice: 8,
+      previousPrice: 11,
+      dropPct: 0.2727,
+      usualPrice: 11,
+      discountVsUsual: 0.2727
+    },
+    'pv-matchbox': {
+      currentPrice: 4,
+      previousPrice: 3.5,
+      dropPct: -0.1429,
+      usualPrice: 4,
+      discountVsUsual: 0
+    },
+    'pv-lego-box': {
+      currentPrice: 29,
+      previousPrice: 39,
+      dropPct: 0.2564,
+      usualPrice: 39,
+      discountVsUsual: 0.2564
+    },
+    'pv-coffee': {
+      currentPrice: 24,
+      previousPrice: 28,
+      dropPct: 0.1429,
+      usualPrice: 28,
+      discountVsUsual: 0.1429
+    },
+    'pv-dish-tabs': {
+      currentPrice: 22,
+      previousPrice: 24,
+      dropPct: 0.0833,
+      usualPrice: 32,
+      discountVsUsual: 0.3125
+    },
+    'pv-toaster': {
+      currentPrice: 29,
+      previousPrice: 29,
+      dropPct: 0,
+      usualPrice: 29,
+      discountVsUsual: 0
+    }
+  }
 };
 
 const sampleLayout: CategoryLayout = {

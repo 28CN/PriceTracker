@@ -9,7 +9,9 @@ import {
   moveItem,
   sortCategoryGroups,
   syncOrderList,
-  type CategoryGroup
+  type CategoryGroup,
+  type ProductPriceMetricsMap,
+  type ProductSortMode
 } from '@/lib/productSort';
 
 const PIN_STORAGE_KEY = 'pricetracker.pinnedCategories';
@@ -98,7 +100,9 @@ export default function CategoryList({
   singleColumnBoard = false,
   sidePanelActive = false,
   selectedProductId = null,
-  onToggleSelect
+  onToggleSelect,
+  sortMode = 'default',
+  priceMetrics
 }: {
   groups: CategoryGroup[];
   savedLayout: CategoryLayout | null;
@@ -108,6 +112,8 @@ export default function CategoryList({
   sidePanelActive?: boolean;
   selectedProductId?: string | null;
   onToggleSelect?: (productId: string, triggerEl: HTMLElement | null) => void;
+  sortMode?: ProductSortMode;
+  priceMetrics?: ProductPriceMetricsMap;
 }) {
   const [pinned, setPinned] = useState<string[]>(savedLayout?.pinned ?? []);
   const [otherOrder, setOtherOrder] = useState<string[]>(savedLayout?.otherOrder ?? []);
@@ -182,8 +188,8 @@ export default function CategoryList({
   );
 
   const ordered = useMemo(
-    () => sortCategoryGroups(groups, pinned, otherOrder),
-    [groups, pinned, otherOrder]
+    () => sortCategoryGroups(groups, pinned, otherOrder, sortMode, priceMetrics),
+    [groups, pinned, otherOrder, sortMode, priceMetrics]
   );
   const pinnedGroups = ordered.filter((group) => pinned.includes(group.category));
   const otherGroups = ordered.filter((group) => !pinned.includes(group.category));
@@ -479,6 +485,8 @@ export default function CategoryList({
             : null
         }
         onToggleSelect={onToggleSelect}
+        sortMode={sortMode}
+        priceMetrics={priceMetrics}
         dragHandleProps={readOnly ? undefined : {
           onPointerDown: (event) => startPress(group.category, zone, event),
           onClickCapture: (event) => {
