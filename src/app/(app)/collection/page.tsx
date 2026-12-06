@@ -10,6 +10,13 @@ import RetailerLogo from '@/components/RetailerLogo';
 import { requireViewer } from '@/lib/auth';
 import { headlineText, resolveCardPrice, type CardPriceDecision } from '@/lib/cardState';
 import {
+  extraCaseWaveTags,
+  groupByCase,
+  parseCaseWave,
+  resolveCaseGroup,
+  type CaseGroupKey
+} from '@/lib/caseWave';
+import {
   brandOf,
   COLLECTION_BRANDS,
   loadCollectionMarks,
@@ -37,6 +44,8 @@ type CollectionEntry = {
   mark: CollectionMark;
   product: ProductView;
   brand: CollectionBrand;
+  caseGroup: CaseGroupKey | null;
+  extraTags: string[];
   decision: CardPriceDecision<LinkView>;
   freshPrice: number | null;
   displayPrice: number | null;
@@ -66,8 +75,20 @@ function groupByBrand(entries: CollectionEntry[]): Array<{ brand: CollectionBran
 }
 
 function CollectionRow({ entry }: { entry: CollectionEntry }) {
-  const { mark, product, decision, freshPrice, displayPrice, isStale, staleAt, shop, shopUrl, perCar, belowGoal } =
-    entry;
+  const {
+    mark,
+    product,
+    extraTags,
+    decision,
+    freshPrice,
+    displayPrice,
+    isStale,
+    staleAt,
+    shop,
+    shopUrl,
+    perCar,
+    belowGoal
+  } = entry;
   const staleLabel = isStale ? formatLastSeen(staleAt) : '';
 
   return (
@@ -85,7 +106,7 @@ function CollectionRow({ entry }: { entry: CollectionEntry }) {
           {product.name}
         </Link>
 
-        <div className="watch-meta">
+        <div className="watch-meta collection-meta">
           {shop ? (
             <span className="watch-shop">
               <RetailerLogo retailer={shop} url={shopUrl ?? undefined} />
@@ -94,9 +115,14 @@ function CollectionRow({ entry }: { entry: CollectionEntry }) {
           ) : null}
           {belowGoal ? <span className="watch-tag is-success">Below goal</span> : null}
           {mark.status === 'owned' ? <span className="watch-tag is-neutral">Qty {mark.quantity}</span> : null}
+          {extraTags.map((tag) => (
+            <span key={tag} className="watch-tag is-neutral">
+              {tag}
+            </span>
+          ))}
           {mark.note ? (
             <>
-              {shop || belowGoal || mark.status === 'owned' ? (
+              {shop || belowGoal || mark.status === 'owned' || extraTags.length > 0 ? (
                 <span className="watch-meta-sep" aria-hidden="true">
                   ·
                 </span>
@@ -160,16 +186,44 @@ function CollectionSection({
         <span className="watch-count">{count}</span>
       </header>
       <div className="watch-calendar">
-        {groups.map((group) => (
-          <div key={group.brand} className="watch-calendar-week">
-            <h3 className="watch-calendar-week-label">{group.brand}</h3>
-            <ul className="watch-list">
-              {group.items.map((entry) => (
-                <CollectionRow key={entry.product.id} entry={entry} />
-              ))}
-            </ul>
-          </div>
-        ))}
+        {groups.map((group) => {
+          const caseSubgroups = groupByCase(group.items, (entry) => entry.caseGroup);
+          return (
+            <div key={group.brand} className="watch-calendar-week">
+              <h3 className="watch-calendar-week-label">{group.brand}</h3>
+              {caseSubgroups ? (
+                <div className="collection-case-groups">
+                  {caseSubgroups.map((subgroup) => (
+                    <div key={subgroup.key} className="collection-case-group">
+                      <h4 className="collection-case-label">
+                        <span className={subgroup.isDetected ? 'watch-tag is-brand' : 'watch-tag is-neutral'}>
+                          {subgroup.label}
+                        </span>
+                        <span
+                          className="collection-case-count"
+                          aria-label={`${subgroup.items.length} ${subgroup.items.length === 1 ? 'item' : 'items'}`}
+                        >
+                          {subgroup.items.length}
+                        </span>
+                      </h4>
+                      <ul className="watch-list">
+                        {subgroup.items.map((entry) => (
+                          <CollectionRow key={entry.product.id} entry={entry} />
+                        ))}
+                      </ul>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <ul className="watch-list">
+                  {group.items.map((entry) => (
+                    <CollectionRow key={entry.product.id} entry={entry} />
+                  ))}
+                </ul>
+              )}
+            </div>
+          );
+        })}
       </div>
     </section>
   );
@@ -185,7 +239,7 @@ export default async function CollectionPage() {
           <h1 className="watch-title">
             Collection
             <InfoTip label="About Collection">
-              Mark items you own or want, note the case or wave, and see price per car.
+              Mark items you own or want, group them by brand and case or wave, and see price per car.
             </InfoTip>
           </h1>
         </header>
@@ -234,8 +288,19 @@ export default async function CollectionPage() {
     const staleAt = decision.headline.kind === 'stale' ? decision.headline.lastSeenAt : null;
     const shop = decision.cheapestFreshLink?.retailer ?? decision.headlineLink?.retailer ?? null;
     const shopUrl = decision.cheapestFreshLink?.url ?? decision.headlineLink?.url ?? null;
-    const carCount = parseCarCount(product.name);
-    const perCar = carCount !== null && carCount > 1 ? pricePerCar(displayPrice, product.name) : null;
+    const detected = parseCaseWave(product.name);
+    const caseGroup = resolveCaseGroup(product.name, mark.note);
+    const extraTags = extraCaseWaveTags(detected, caseGroup, mark.note);
+    const carCount = detected.packCount ?? parseCarCount(product.name);
+    const perCar =
+      pricePerCar(displayPrice, product.name) ??
+      (carCount !== null &&
+      carCount > 1 &&
+      displayPrice !== null &&
+      Number.isFinite(displayPrice) &&
+      displayPrice >= 0
+        ? Math.round((displayPrice / carCount) * 100) / 100
+        : null);
     const belowGoal =
       freshPrice !== null && product.targetPrice !== null && freshPrice <= product.targetPrice;
 
@@ -243,6 +308,8 @@ export default async function CollectionPage() {
       mark,
       product,
       brand: brandOf(product.name),
+      caseGroup,
+      extraTags,
       decision,
       freshPrice,
       displayPrice,
@@ -271,7 +338,7 @@ export default async function CollectionPage() {
         <h1 className="watch-title">
           Collection
           <InfoTip label="About Collection">
-            Mark items you own or want, note the case or wave, and see price per car.
+            Mark items you own or want, group them by brand and case or wave, and see price per car.
           </InfoTip>
         </h1>
       </header>
