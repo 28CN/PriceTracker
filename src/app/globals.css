@@ -13460,7 +13460,7 @@ html[data-palette='dusk'] .product-card.is-selected {
 .collection-fields {
   display: flex;
   flex-wrap: wrap;
-  align-items: flex-end;
+  align-items: flex-start;
   gap: var(--space-2);
   width: 100%;
 }
@@ -13473,6 +13473,20 @@ html[data-palette='dusk'] .product-card.is-selected {
   min-width: 0;
 }
 
+.collection-field-head,
+.collection-qty-field > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 20px;
+}
+
+.collection-field-head .info-tip-button {
+  width: 20px;
+  height: 20px;
+  margin: -3px 0;
+}
+
 .collection-note-field {
   flex: 1 1 11rem;
 }
@@ -13480,6 +13494,54 @@ html[data-palette='dusk'] .product-card.is-selected {
 .collection-note-field input {
   width: 100%;
   min-width: 0;
+}
+
+.collection-suggest {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  margin-top: 2px;
+}
+
+.collection-suggest-chip {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  max-width: 100%;
+  min-height: 28px;
+  padding: 4px 10px;
+  border: 1px dashed color-mix(in srgb, var(--brand) 55%, var(--line));
+  border-radius: 999px;
+  background: var(--brand-soft);
+  color: var(--text);
+  font: inherit;
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  line-height: var(--lh-xs);
+  cursor: pointer;
+  transition: border-color 140ms ease, background-color 140ms ease;
+}
+
+.collection-suggest-chip span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.collection-suggest-chip:hover {
+  border-color: var(--brand);
+}
+
+.collection-suggest-chip:focus-visible {
+  outline: none;
+  box-shadow: var(--ring);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .collection-suggest-chip {
+    transition: none;
+  }
 }
 
 .collection-qty-field input {
@@ -13543,6 +13605,45 @@ html[data-palette='dusk'] .product-card.is-selected {
 
 .collection-empty-actions {
   margin-top: var(--space-3);
+}
+
+.collection-meta {
+  flex-wrap: wrap;
+  overflow: visible;
+}
+
+.collection-case-groups {
+  display: grid;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.collection-case-group {
+  display: grid;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.collection-case-group + .collection-case-group {
+  padding-top: var(--space-2);
+  border-top: 1px dashed var(--line);
+}
+
+.collection-case-label {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  line-height: var(--lh-xs);
+}
+
+.collection-case-count {
+  color: var(--muted);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
 }
 
 @media (max-width: 440px) {

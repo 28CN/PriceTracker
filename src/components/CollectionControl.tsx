@@ -1,8 +1,11 @@
 'use client';
 
+import { Plus } from 'lucide-react';
 import Link from 'next/link';
-import { useEffect, useId, useRef, useState, useSyncExternalStore } from 'react';
+import { useEffect, useId, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 
+import InfoTip from '@/components/InfoTip';
+import { suggestCaseWaveNote } from '@/lib/caseWave';
 import type { CollectionMark, CollectionStatus } from '@/lib/collection';
 import {
   ensureCollectionMarks,
@@ -60,8 +63,13 @@ export default function CollectionControl({
   const qtyId = useId();
   const seqRef = useRef(0);
   const noticeTimerRef = useRef<number | null>(null);
+  const noteInputRef = useRef<HTMLInputElement>(null);
   const noteFocusedRef = useRef(false);
   const qtyFocusedRef = useRef(false);
+  const skipNextBlurSaveRef = useRef(false);
+
+  const suggestion = useMemo(() => suggestCaseWaveNote(productName), [productName]);
+  const showSuggestion = suggestion !== null && cleanNote(noteText) === null;
 
   useEffect(() => {
     if (readOnly) return;
@@ -205,6 +213,14 @@ export default function CollectionControl({
     void saveMark(status, parsedQty, nextNote);
   }
 
+  function acceptSuggestion() {
+    if (!suggestion) return;
+    setError('');
+    setNoteText(suggestion);
+    noteFocusedRef.current = true;
+    noteInputRef.current?.focus();
+  }
+
   return (
     <div className="collection-control">
       <div className="collection-seg" role="group" aria-label={`Collection status for ${productName}`}>
@@ -223,13 +239,21 @@ export default function CollectionControl({
 
       {status !== 'none' ? (
         <div className="collection-fields">
-          <label className="collection-field collection-note-field" htmlFor={noteId}>
-            <span>Case or wave</span>
+          <div className="collection-field collection-note-field">
+            <div className="collection-field-head">
+              <label htmlFor={noteId}>Case or wave</label>
+              {suggestion ? (
+                <InfoTip label="About case and wave suggestions">
+                  Found in the item name. Tap to fill the box; nothing saves until you finish editing.
+                </InfoTip>
+              ) : null}
+            </div>
             <input
+              ref={noteInputRef}
               id={noteId}
               type="text"
               maxLength={120}
-              placeholder="e.g. 2026 Case J"
+              placeholder={suggestion ? `e.g. ${suggestion}` : 'e.g. 2026 Case J'}
               value={noteText}
               onFocus={() => {
                 noteFocusedRef.current = true;
@@ -237,16 +261,39 @@ export default function CollectionControl({
               onChange={(event) => setNoteText(event.target.value)}
               onBlur={() => {
                 noteFocusedRef.current = false;
+                if (skipNextBlurSaveRef.current) {
+                  skipNextBlurSaveRef.current = false;
+                  return;
+                }
                 saveDetailsOnBlur();
               }}
               onKeyDown={(event) => {
                 if (event.key === 'Enter') {
                   event.preventDefault();
                   event.currentTarget.blur();
+                } else if (event.key === 'Escape') {
+                  event.preventDefault();
+                  skipNextBlurSaveRef.current = true;
+                  setNoteText(mark?.note ?? '');
+                  event.currentTarget.blur();
                 }
               }}
             />
-          </label>
+            {showSuggestion ? (
+              <div className="collection-suggest">
+                <button
+                  type="button"
+                  className="collection-suggest-chip"
+                  aria-label={`Use suggestion ${suggestion}`}
+                  onMouseDown={(event) => event.preventDefault()}
+                  onClick={acceptSuggestion}
+                >
+                  <Plus size={12} aria-hidden="true" />
+                  <span>{suggestion}</span>
+                </button>
+              </div>
+            ) : null}
+          </div>
           {status === 'owned' ? (
             <label className="collection-field collection-qty-field" htmlFor={qtyId}>
               <span>Qty</span>
