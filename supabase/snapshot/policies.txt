@@ -79,3 +79,5 @@ collection_marks | users delete own collection marks | DELETE | PERMISSIVE | aut
 collection_marks | users read own collection marks | SELECT | PERMISSIVE | authenticated | (owner_id = ( SELECT auth.uid() AS uid)) | -
 collection_marks | users update own collection marks | UPDATE | PERMISSIVE | authenticated | (owner_id = ( SELECT auth.uid() AS uid)) | (owner_id = ( SELECT auth.uid() AS uid))
 fx_rates | fx rates are public | SELECT | PERMISSIVE | anon,authenticated | true | -
+trip_runs | users read own trip runs | SELECT | PERMISSIVE | authenticated | (owner_id = ( SELECT auth.uid() AS uid)) | -
+trip_run_items | users read own trip run items | SELECT | PERMISSIVE | authenticated | (EXISTS ( SELECT 1 FROM trip_runs r WHERE ((r.id = trip_run_items.trip_id) AND (r.owner_id = ( SELECT auth.uid() AS uid))))) | -

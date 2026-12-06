@@ -71,3 +71,8 @@ purchases | purchases_pkey | CREATE UNIQUE INDEX purchases_pkey ON public.purcha
 collection_marks | collection_marks_pkey | CREATE UNIQUE INDEX collection_marks_pkey ON public.collection_marks USING btree (owner_id, product_id)
 collection_marks | collection_marks_product_idx | CREATE INDEX collection_marks_product_idx ON public.collection_marks USING btree (product_id)
 fx_rates | fx_rates_pkey | CREATE UNIQUE INDEX fx_rates_pkey ON public.fx_rates USING btree (pair)
+trip_runs | trip_runs_one_active_per_owner_group | CREATE UNIQUE INDEX trip_runs_one_active_per_owner_group ON public.trip_runs USING btree (owner_id, shop_group) WHERE (status = 'active'::text)
+trip_runs | trip_runs_owner_id_idx | CREATE INDEX trip_runs_owner_id_idx ON public.trip_runs USING btree (owner_id)
+trip_runs | trip_runs_pkey | CREATE UNIQUE INDEX trip_runs_pkey ON public.trip_runs USING btree (id)
+trip_run_items | trip_run_items_pkey | CREATE UNIQUE INDEX trip_run_items_pkey ON public.trip_run_items USING btree (trip_id, product_id)
+trip_run_items | trip_run_items_product_id_idx | CREATE INDEX trip_run_items_product_id_idx ON public.trip_run_items USING btree (product_id)
