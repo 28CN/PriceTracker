@@ -29,6 +29,11 @@ import { restockSuggestions, type Suggestion } from '@/lib/restock';
 import type { ProductView } from '@/lib/types';
 import type { PricePosition, SaleCycle, WatchItem } from '@/lib/watch';
 import type { WatchView } from '@/lib/watchData';
+import {
+  formatWoolworthsCycleHint,
+  isWoolworthsLink,
+  type WoolworthsHalfPriceCycle
+} from '@/lib/woolworthsCycle';
 
 const perthShortDateFormatter = new Intl.DateTimeFormat('en-AU', {
   day: 'numeric',
@@ -141,6 +146,17 @@ function RestockTag({ suggestion }: { suggestion: Suggestion }) {
   );
 }
 
+function WoolworthsHalfPriceHint({ cycle }: { cycle: WoolworthsHalfPriceCycle }) {
+  const copy = formatWoolworthsCycleHint(cycle);
+  const tone = cycle.status === 'due' ? 'is-brand' : 'is-info';
+  return (
+    <div className="watch-ww-hint">
+      <span className={`watch-tag ${tone}`}>{copy.label}</span>
+      <InfoTip label={copy.tipLabel}>{copy.tipText}</InfoTip>
+    </div>
+  );
+}
+
 function WatchRow({
   item,
   product,
@@ -158,6 +174,10 @@ function WatchRow({
 }) {
   const { formatPrice: formatDisplay } = useCurrency();
   const shopName = item.shop ?? shopOverride ?? null;
+  const woolworthsCycle =
+    item.woolworthsHalfPrice && isWoolworthsLink(shopName, shopOverride ? null : item.url)
+      ? item.woolworthsHalfPrice
+      : null;
 
   return (
     <li className="watch-row">
@@ -189,6 +209,7 @@ function WatchRow({
           ) : null}
           {meta ? <span className="watch-meta-text">{meta}</span> : null}
         </div>
+        {woolworthsCycle ? <WoolworthsHalfPriceHint cycle={woolworthsCycle} /> : null}
       </div>
 
       <div className="watch-row-end">
@@ -685,6 +706,9 @@ export default function PriceWatch({
                                   <span className="watch-shop-name">{item.shop}</span>
                                 </span>
                               ) : null}
+                              {item.woolworthsHalfPrice && isWoolworthsLink(item.shop, item.url) ? (
+                                <WoolworthsHalfPriceHint cycle={item.woolworthsHalfPrice} />
+                              ) : null}
                             </div>
                           </div>
                         </th>
@@ -764,6 +788,9 @@ export default function PriceWatch({
                           </>
                         ) : null}
                       </div>
+                      {item.woolworthsHalfPrice && isWoolworthsLink(item.shop, item.url) ? (
+                        <WoolworthsHalfPriceHint cycle={item.woolworthsHalfPrice} />
+                      ) : null}
                     </div>
                   </li>
                 );
