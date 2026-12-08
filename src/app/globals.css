@@ -14754,15 +14754,22 @@ html[data-palette='bento'] .product-card:not(.is-expanded-inline):not(.is-editin
   margin-left: 0;
 }
 
-html[data-palette='bento'] .product-card:not(.is-expanded-inline):not(.is-editing) .card-layout.has-edit .card-chevron {
-  right: 42px;
-}
-
+/* Edit pencil sits bottom-left of the tile (not top-right, where a scrolling thumb hits it) */
 html[data-palette='bento'] .product-card:not(.is-expanded-inline):not(.is-editing) .card-edit-icon {
   position: absolute;
-  top: -4px;
-  right: -4px;
+  top: auto;
+  right: auto;
+  bottom: 8px;
+  left: 10px;
   z-index: 2;
+}
+
+html[data-palette='bento'] .product-card:not(.is-expanded-inline):not(.is-editing) .card-layout.has-edit {
+  padding-bottom: 40px;
+}
+
+html[data-palette='bento'] .product-card:not(.is-expanded-inline):not(.is-editing) .card-layout.has-edit .card-chevron {
+  right: 2px;
 }
 
 html[data-palette='bento'] .product-card:not(.is-expanded-inline):not(.is-editing) .price-rail {
@@ -14934,12 +14941,7 @@ html[data-palette='bento'] .product-card.is-selected {
     margin-left: auto;
   }
 
-  html[data-palette='bento'] .product-card:not(.is-expanded-inline):not(.is-editing) .card-edit-icon {
-    position: relative;
-    top: auto;
-    right: auto;
-    align-self: flex-start;
-  }
+
 
   html[data-palette='bento'] .product-card:not(.is-expanded-inline):not(.is-editing) .goal-line {
     width: auto;
