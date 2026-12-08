@@ -14798,6 +14798,26 @@ html[data-palette='dusk'] .product-card.is-selected {
 }
 
 @media (max-width: 520px) {
+  .fuel-controls {
+    padding: var(--space-3);
+  }
+
+  .fuel-loc-row {
+    gap: 6px;
+  }
+
+  .fuel-loc-row .eat-suburb-wrap {
+    flex: 1 1 80px;
+    min-width: 0;
+  }
+
+  .fuel-near-btn,
+  .fuel-map-toggle {
+    flex-shrink: 0;
+    gap: 5px;
+    padding: 0 10px;
+  }
+
   .fuel-verdict {
     padding: var(--space-4);
   }
@@ -15499,7 +15519,12 @@ button.compare-view.is-active {
 
   .fuel-page .eat-suburb-input {
     min-height: 44px;
-    padding-right: 44px;
+    padding-left: 10px;
+    padding-right: 38px;
+  }
+
+  .fuel-page .eat-combobox:not(:has(.eat-suburb-clear)) .eat-suburb-input {
+    padding-right: 10px;
   }
 
   .fuel-page .eat-suburb-clear {
