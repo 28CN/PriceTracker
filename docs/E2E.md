@@ -63,6 +63,6 @@ red until the fix lands. Test-side fixes go in `e2e/`; app fixes are separate pu
 
 ## CI
 
-`.github/workflows/e2e.yml` runs on manual start and on push to `main`, against the production
+`.github/workflows/e2e.yml` runs on manual start and once a day (scheduled), against the production
 URL. It is `continue-on-error`, not a required check, and uses no secrets. The HTML report is
 uploaded as the `e2e-report` artifact. A push to `main` can run before Vercel finishes deploying.

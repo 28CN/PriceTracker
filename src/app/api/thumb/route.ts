@@ -3,6 +3,7 @@ import sharp from 'sharp';
 
 import { SafeFetchError, assertSafeUrl, safeFetch } from '@/lib/net/safeFetch';
 import { createServerSupabaseClient } from '@/lib/supabase/server';
+import { getCachedThumb, setCachedThumb } from '@/lib/thumbCache';
 
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
@@ -81,6 +82,12 @@ export async function GET(request: NextRequest) {
     return new NextResponse('Not found', { status: 404 });
   }
 
+  // Same picture, already resized by this instance: skip the download and sharp.
+  const cached = getCachedThumb(imageUrl);
+  if (cached) {
+    return pngResponse(cached);
+  }
+
   let input: Buffer;
   try {
     const result = await safeFetch(imageUrl, {
@@ -127,6 +134,11 @@ export async function GET(request: NextRequest) {
     }
   }
 
+  setCachedThumb(imageUrl, output);
+  return pngResponse(output);
+}
+
+function pngResponse(output: Buffer): NextResponse {
   return new NextResponse(new Uint8Array(output), {
     headers: {
       'Content-Type': 'image/png',
