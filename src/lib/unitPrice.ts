@@ -1,3 +1,10 @@
+import {
+  convertAudToRmb,
+  formatRmbAmount,
+  isValidAudCnyRate,
+  type DisplayCurrency,
+} from "./fx";
+
 /**
  * Unit price from a product name, e.g. "Milo 1kg" -> $ per 100g.
  * Weight -> per 100g, volume -> per litre, counted packs -> each.
@@ -162,7 +169,18 @@ export function unitPriceFor(
   return { value: price / size.items, per: "each" };
 }
 
-export function formatUnitPrice(unit: UnitPrice): string {
+export function formatUnitPrice(
+  unit: UnitPrice,
+  currency: DisplayCurrency = "AUD",
+  rate: number | null | undefined = null,
+): string {
+  if (currency === "RMB" && isValidAudCnyRate(rate)) {
+    const converted = convertAudToRmb(unit.value, rate);
+    if (converted !== null) {
+      const amount = formatRmbAmount(converted);
+      return unit.per === "each" ? `${amount} each` : `${amount} / ${unit.per}`;
+    }
+  }
   const amount =
     unit.value < 0.1 ? unit.value.toFixed(3) : unit.value.toFixed(2);
   return unit.per === "each" ? `$${amount} each` : `$${amount} / ${unit.per}`;

@@ -18,6 +18,7 @@ import {
   type DisplayCurrency,
   type FxRate
 } from '@/lib/fx';
+import { formatUnitPrice as formatDisplayUnitPrice, type UnitPrice } from '@/lib/unitPrice';
 
 type CurrencyContextValue = {
   currency: DisplayCurrency;
@@ -26,6 +27,7 @@ type CurrencyContextValue = {
   setCurrency: (next: DisplayCurrency) => void;
   toggleCurrency: () => void;
   formatPrice: (value: number | string | null | undefined) => string;
+  formatUnitPrice: (unit: UnitPrice) => string;
 };
 
 const defaultContext: CurrencyContextValue = {
@@ -34,7 +36,8 @@ const defaultContext: CurrencyContextValue = {
   canUseRmb: false,
   setCurrency: () => {},
   toggleCurrency: () => {},
-  formatPrice: (value) => formatDisplayMoney(value, 'AUD', null)
+  formatPrice: (value) => formatDisplayMoney(value, 'AUD', null),
+  formatUnitPrice: (unit) => formatDisplayUnitPrice(unit, 'AUD', null)
 };
 
 const CurrencyContext = createContext<CurrencyContextValue>(defaultContext);
@@ -129,6 +132,11 @@ export default function CurrencyProvider({
     [currency, fxRate]
   );
 
+  const formatUnitPrice = useCallback(
+    (unit: UnitPrice) => formatDisplayUnitPrice(unit, currency, fxRate?.rate ?? null),
+    [currency, fxRate]
+  );
+
   const value = useMemo<CurrencyContextValue>(
     () => ({
       currency,
@@ -136,9 +144,10 @@ export default function CurrencyProvider({
       canUseRmb,
       setCurrency,
       toggleCurrency,
-      formatPrice
+      formatPrice,
+      formatUnitPrice
     }),
-    [currency, fxRate, canUseRmb, setCurrency, toggleCurrency, formatPrice]
+    [currency, fxRate, canUseRmb, setCurrency, toggleCurrency, formatPrice, formatUnitPrice]
   );
 
   return <CurrencyContext.Provider value={value}>{children}</CurrencyContext.Provider>;

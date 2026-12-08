@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 import DisplayMoney from "@/components/DisplayMoney";
+import DisplayUnitPrice from "@/components/DisplayUnitPrice";
 import InfoTip from "@/components/InfoTip";
 import ProductVisual from "@/components/ProductVisual";
 import RetailerLogo from "@/components/RetailerLogo";
@@ -27,7 +28,6 @@ import { createServerSupabaseClient } from "@/lib/supabase/server";
 import { suggestTripProductIds, type TripRun, type TripSuggestions } from "@/lib/tripRun";
 import { loadActiveTripRuns } from "@/lib/tripRunData";
 import type { ProductView } from "@/lib/types";
-import { formatUnitPrice } from "@/lib/unitPrice";
 import { loadWatch } from "@/lib/watchData";
 
 export const dynamic = "force-dynamic";
@@ -81,7 +81,7 @@ function PriceCell({ cell, row, shop }: { cell: ShopCell; row: GroupRow; shop: s
           <small className="compare-unit">
             {cell.packSize ? <span className="compare-pack">{cell.packSize}</span> : null}
             {cell.packSize && cell.unitPrice ? " · " : null}
-            {cell.unitPrice ? formatUnitPrice(cell.unitPrice) : null}
+            {cell.unitPrice ? <DisplayUnitPrice unit={cell.unitPrice} /> : null}
           </small>
         ) : null}
         {seen && cell.at ? (
@@ -106,7 +106,7 @@ function PriceCell({ cell, row, shop }: { cell: ShopCell; row: GroupRow; shop: s
         <small className="compare-unit">
           {cell.packSize ? <span className="compare-pack">{cell.packSize}</span> : null}
           {cell.packSize && unit ? " · " : null}
-          {unit ? formatUnitPrice(unit) : null}
+          {unit ? <DisplayUnitPrice unit={unit} /> : null}
         </small>
       ) : null}
     </td>
@@ -315,7 +315,7 @@ export default async function ComparePage({ searchParams }: { searchParams: Sear
             {summary.shops.length >= 2 ? (
               <Verdict summary={summary} />
             ) : (
-              <p className="compare-verdict">Only one {group.name.toLowerCase()} shop is tracked so far.</p>
+              <p className="compare-verdict">Only one shop in {group.name} is tracked so far.</p>
             )}
             {summary.missingShops.length > 0 ? (
               <p className="compare-scope">
@@ -402,7 +402,7 @@ export default async function ComparePage({ searchParams }: { searchParams: Sear
                             </span>
                           ) : (
                             <span className="compare-save">
-                              {winUnit ? formatUnitPrice(winUnit) : "Better per unit"}
+                              {winUnit ? <DisplayUnitPrice unit={winUnit} /> : "Better per unit"}
                             </span>
                           )}
                         </li>

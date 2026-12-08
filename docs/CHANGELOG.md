@@ -18,6 +18,7 @@ Who is `owner`, `agy` (Antigravity), or `agent`. Details live in the commit/PR.
 
 ---
 
+- 2026-12-08 · agy · Mobile polish: tighten product card name-to-price gap and collapse empty/loading thumbnail gap on phones, convert unit prices in ~RMB mode everywhere, clean up Activity find titles with 2-line mobile wrapping, fix Compare single-shop grammar, and omit repeated Usual/90d-low prices on At a shop.
 - 2026-12-08 · agy · Public watchlists no longer show an Alerts & profile button to signed-out visitors; the bio gets side padding.
 - 2026-12-08 · agy · Mobile dashboard card & header polish: tap anywhere on a product card to expand/collapse (interactive children stopPropagation), replace top-right Edit text button with bottom-left 44×44px pencil icon button, full-width 2-line clamped names on phone (full name when expanded / title), compact left-aligned mobile price block without other-shop gap chips, and move AUD / ~RMB toggle from TopBar into AccountMenu (`ProductList.tsx`, `TopBar.tsx`, `AccountMenu.tsx`, `CurrencyToggle.tsx`, `cardInteraction.ts`).
 - 2026-12-07 · agy · Polish: add Price watch, Activity and Collection to AccountMenu with Escape focus restore; enforce >=44px mobile tap targets on newer controls and InfoTip triggers; fix Pop theme link/border consistency and active chip contrast; follow AUD/~RMB on Activity; tighten copy across Fuel, At a shop, Trip run, Catalogue highlights and Partner view; add "What's new since Nov 29" to `docs/CHANGELOG.md`.

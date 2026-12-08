@@ -3,9 +3,12 @@ import { describe, expect, it } from 'vitest';
 import type { CollectionMark } from '@/lib/collection';
 import type { Suggestion } from '@/lib/restock';
 import type { LinkView, ProductView } from '@/lib/types';
+import { formatMoney } from '@/lib/format';
+import { formatDisplayMoney } from '@/lib/fx';
+import { formatUnitPrice } from '@/lib/unitPrice';
 import type { WatchItem } from '@/lib/watch';
 
-import { buildPocketView, ninetyDayLow, resolveShopIdentity } from './pocketView';
+import { buildPocketFacts, buildPocketView, ninetyDayLow, resolveShopIdentity } from './pocketView';
 
 const NOW = new Date('2026-12-06T04:00:00Z');
 
@@ -438,5 +441,72 @@ describe('buildPocketView', () => {
     expect(view.totalCount).toBe(1);
     expect(view.shops).toHaveLength(1);
     expect(view.shops[0].items[0].reasons).toEqual(['below_goal', 'buy_now', 'wanted']);
+  });
+});
+
+describe('buildPocketFacts', () => {
+  it('omits Usual and 90d low when they match the current price, and shows them when they differ', () => {
+    const base = {
+      freshPrice: 7.3,
+      displayPrice: 7.3,
+      isStale: false,
+      unitPrice: { value: 3.65, per: 'L' as const },
+      usual: 7.3,
+      low90: 7.3,
+      goal: 7.5
+    };
+
+    expect(buildPocketFacts(base, formatMoney, formatUnitPrice)).toEqual([
+      '$3.65 / L',
+      'Goal $7.50'
+    ]);
+
+    expect(
+      buildPocketFacts({ ...base, usual: 9.0, low90: 6.5 }, formatMoney, formatUnitPrice)
+    ).toEqual(['$3.65 / L', 'Usual $9.00', '90d low $6.50', 'Goal $7.50']);
+
+    expect(
+      buildPocketFacts({ ...base, usual: 9.0, low90: 7.3000001 }, formatMoney, formatUnitPrice)
+    ).toEqual(['$3.65 / L', 'Usual $9.00', 'Goal $7.50']);
+  });
+
+  it('uses the selected RMB formatter for unit price, Usual, and 90d low while keeping Goal in AUD', () => {
+    const rmbPrice = (v: number) => formatDisplayMoney(v, 'RMB', 4.65);
+    const rmbUnit = (u: { value: number; per: '100g' | 'L' | 'each' }) =>
+      formatUnitPrice(u, 'RMB', 4.65);
+
+    expect(
+      buildPocketFacts(
+        {
+          freshPrice: 7.3,
+          displayPrice: 7.3,
+          isStale: false,
+          unitPrice: { value: 3.65, per: 'L' },
+          usual: 10,
+          low90: 7.3,
+          goal: 7.5
+        },
+        rmbPrice,
+        rmbUnit
+      )
+    ).toEqual(['≈ ¥17 / L', 'Usual ≈ ¥47', 'Goal $7.50']);
+  });
+
+  it('keeps Usual and 90d low when no current price is shown', () => {
+    expect(
+      buildPocketFacts(
+        {
+          freshPrice: null,
+          displayPrice: null,
+          isStale: false,
+          unitPrice: null,
+          usual: 7.3,
+          low90: 6.5,
+          goal: null
+        },
+        formatMoney,
+        formatUnitPrice
+      )
+    ).toEqual(['Usual $7.30', '90d low $6.50']);
   });
 });

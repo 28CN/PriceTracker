@@ -66,7 +66,7 @@ function ActivityRow({
 
       <div className="watch-row-main">
         {entry.productId ? (
-          <Link className="watch-item-name" href={`/#p-${entry.productId}`}>
+          <Link className="watch-item-name" href={`/#p-${entry.productId}`} title={entry.title}>
             {entry.title}
           </Link>
         ) : entry.url ? (
@@ -75,11 +75,14 @@ function ActivityRow({
             href={entry.url}
             target="_blank"
             rel="noopener noreferrer"
+            title={entry.title}
           >
             {entry.title}
           </a>
         ) : (
-          <span className="watch-item-name">{entry.title}</span>
+          <span className="watch-item-name" title={entry.title}>
+            {entry.title}
+          </span>
         )}
 
         <div className="watch-meta">
@@ -192,7 +195,7 @@ export default function ActivityFeed({
   ];
 
   return (
-    <div className="watch-body">
+    <div className="watch-body activity-feed">
       <nav className="watch-chips" aria-label="Filter activity">
         {chips.map((chip) => {
           const selected = activeKind === chip.kind;

@@ -184,7 +184,7 @@ describe('buildActivity', () => {
     expect(drops[1].price).toBe(14.5);
   });
 
-  it('includes new series finds in window formatted as New in {series}: {title} with safe URLs', () => {
+  it('includes new series finds with clean product titles, meta series only when not implied, and safe URLs', () => {
     const finds: ActivityFind[] = [
       {
         id: 'f-1',
@@ -194,6 +194,15 @@ describe('buildActivity', () => {
         url: 'https://www.kmart.com.au/product/skyline?utm_source=test',
         price: 8,
         createdAt: '2026-12-05T03:00:00.000Z'
+      },
+      {
+        id: 'f-implied',
+        series: 'Hot Wheels Premium',
+        title: 'Hot Wheels Premium Car Culture Porsche 911',
+        retailer: 'Kmart',
+        url: 'https://www.kmart.com.au/product/porsche',
+        price: 9,
+        createdAt: '2026-12-05T01:00:00.000Z'
       },
       {
         id: 'f-old',
@@ -216,23 +225,33 @@ describe('buildActivity', () => {
     ];
 
     const entries = buildActivity({ products: [], dailyRows: [], finds }, NOW);
-    expect(entries).toHaveLength(2);
+    expect(entries).toHaveLength(3);
     expect(entries[0]).toMatchObject({
       id: 'find:f-1',
       kind: 'find',
-      title: 'New in Hot Wheels Premium: Nissan Skyline GT-R',
-      detail: 'Kmart',
+      title: 'Nissan Skyline GT-R',
+      detail: 'Hot Wheels Premium',
+      shop: 'Kmart',
       price: 8,
       url: 'https://www.kmart.com.au/product/skyline'
     });
     expect(entries[1]).toMatchObject({
+      id: 'find:f-implied',
+      kind: 'find',
+      title: 'Hot Wheels Premium Car Culture Porsche 911',
+      detail: '',
+      shop: 'Kmart',
+      price: 9
+    });
+    expect(entries[2]).toMatchObject({
       id: 'find:f-bad-url',
       kind: 'find',
-      title: 'New in Matchbox Collectors: Land Rover',
-      detail: 'Big W'
+      title: 'Land Rover',
+      detail: 'Matchbox Collectors',
+      shop: 'Big W'
     });
-    expect(entries[1].url).toBeUndefined();
-    expect(entries[1].price).toBeUndefined();
+    expect(entries[2].url).toBeUndefined();
+    expect(entries[2].price).toBeUndefined();
   });
 
   it('detects back-in-stock using the same rule as watchData', () => {

@@ -1,6 +1,7 @@
 import Link from 'next/link';
 
 import DisplayMoney from '@/components/DisplayMoney';
+import DisplayUnitPrice from '@/components/DisplayUnitPrice';
 import ProductVisual from '@/components/ProductVisual';
 import RetailerLogo from '@/components/RetailerLogo';
 import {
@@ -12,7 +13,6 @@ import {
 } from '@/lib/basket';
 import { formatLastSeen } from '@/lib/format';
 import { productThumb } from '@/lib/productImage';
-import { formatUnitPrice } from '@/lib/unitPrice';
 
 function countLabel(count: number, singular: string, plural: string): string {
   return `${count} ${count === 1 ? singular : plural}`;
@@ -170,7 +170,7 @@ export default function TripStops({
                               <small className="trip-item-unit">
                                 {cell.packSize ? `${cell.packSize}` : null}
                                 {cell.packSize && cell.unitPrice ? ' · ' : null}
-                                {cell.unitPrice ? formatUnitPrice(cell.unitPrice) : null}
+                                {cell.unitPrice ? <DisplayUnitPrice unit={cell.unitPrice} /> : null}
                               </small>
                             ) : null}
                           </span>

@@ -93,6 +93,33 @@ describe("formatUnitPrice", () => {
       "$0.053 / 100g",
     );
   });
+
+  it("formats unit prices in approximate RMB when RMB is active with a valid rate", () => {
+    expect(formatUnitPrice({ value: 3.65, per: "L" }, "RMB", 4.65)).toBe(
+      "≈ ¥17 / L",
+    );
+    expect(formatUnitPrice({ value: 1.2, per: "100g" }, "RMB", 4.65)).toBe(
+      "≈ ¥5.6 / 100g",
+    );
+    expect(formatUnitPrice({ value: 0.4, per: "each" }, "RMB", 4.65)).toBe(
+      "≈ ¥1.9 each",
+    );
+    expect(formatUnitPrice({ value: 0.0526, per: "100g" }, "RMB", 4.65)).toBe(
+      "≈ ¥0.2 / 100g",
+    );
+  });
+
+  it("keeps AUD when currency is AUD or when the FX rate is absent or invalid", () => {
+    expect(formatUnitPrice({ value: 3.65, per: "L" }, "AUD", 4.65)).toBe(
+      "$3.65 / L",
+    );
+    expect(formatUnitPrice({ value: 3.65, per: "L" }, "RMB", null)).toBe(
+      "$3.65 / L",
+    );
+    expect(formatUnitPrice({ value: 3.65, per: "L" }, "RMB", 999)).toBe(
+      "$3.65 / L",
+    );
+  });
 });
 
 describe("unitKindFor", () => {

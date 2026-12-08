@@ -12,7 +12,7 @@ import { formatCheckedAt, formatLastSeen, formatMoney } from '@/lib/format';
 import { formatSmallerPackTip, smallerPackForView } from '@/lib/packSize';
 import { hasCrawlerSupport, retailerKey } from '@/lib/retailer';
 import type { ProductView } from '@/lib/types';
-import { formatUnitPrice, linkUnitPrice } from '@/lib/unitPrice';
+import { linkUnitPrice } from '@/lib/unitPrice';
 
 function CheckedOn({ iso }: { iso: string }) {
   const label = formatCheckedAt(iso);
@@ -41,7 +41,7 @@ export default function ProductOfferRows({
   product: ProductView;
   readOnly?: boolean;
 }) {
-  const { formatPrice } = useCurrency();
+  const { formatPrice, formatUnitPrice } = useCurrency();
   const { cheapestFreshLink, freshOffers } = resolveCardPrice({
     links: product.links,
     checkState: product.checkState
