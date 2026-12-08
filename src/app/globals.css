@@ -12700,7 +12700,7 @@ html[data-palette='pop'] .main-nav-bottom {
 }
 
 @media (max-width: 760px) {
-  html[data-palette='pop'] .product-name {
+  html[data-palette='pop'] .product-card:not(.is-expanded-inline):not(.is-editing) .product-name {
     display: -webkit-box;
     -webkit-box-orient: vertical;
     -webkit-line-clamp: 2;
@@ -13111,11 +13111,31 @@ html[data-palette='paper'] .product-grid {
 }
 
 html[data-palette='paper'] .product-card {
+  min-width: 0;
   border: 0;
   border-bottom: 1px solid var(--paper-rule-soft);
   border-radius: 0;
   background: transparent;
   padding: var(--space-3) var(--space-1);
+}
+
+html[data-palette='paper'] .product-card .rows {
+  min-width: 0;
+  width: 100%;
+}
+
+html[data-palette='paper'] .product-card .price-chart {
+  min-width: 0;
+  max-width: 100%;
+}
+
+html[data-palette='paper'] .product-card .card-edit-icon::before {
+  border-radius: 0;
+}
+
+html[data-palette='paper'] .product-card .goal-line {
+  border-radius: 0;
+  padding: 1px 7px 1px 6px;
 }
 
 html[data-palette='paper'] .product-card:hover {
@@ -13129,47 +13149,58 @@ html[data-palette='paper'] .product-card.is-selected {
   box-shadow: none;
 }
 
-html[data-palette='paper'] .product-card:not(.is-expanded-inline):not(.is-editing) .card-layout {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: var(--space-2);
-}
-
-html[data-palette='paper'] .product-card:not(.is-expanded-inline):not(.is-editing) .card-main {
-  order: 1;
-  flex: 0 1 auto;
-  min-width: 0;
-}
-
-html[data-palette='paper'] .product-card:not(.is-expanded-inline):not(.is-editing) .card-layout::after {
-  content: '';
-  order: 2;
-  flex: 1 0 14px;
-  min-width: 10px;
-  border-bottom: 1px dotted color-mix(in srgb, var(--text) 55%, transparent);
-  transform: translateY(-4px);
-}
-
-html[data-palette='paper'] .product-card:not(.is-expanded-inline):not(.is-editing) .price-rail {
-  order: 3;
-  width: auto;
-  flex-shrink: 0;
-  max-width: 46%;
-}
-
-@container product (min-width: 560px) {
+@media (min-width: 641px) {
   html[data-palette='paper'] .product-card:not(.is-expanded-inline):not(.is-editing) .card-layout {
     display: flex;
     grid-template-columns: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2);
+  }
+
+  html[data-palette='paper'] .product-card:not(.is-expanded-inline):not(.is-editing) .card-main {
+    order: 1;
+    flex: 0 1 auto;
+    min-width: 0;
+  }
+
+  html[data-palette='paper'] .product-card:not(.is-expanded-inline):not(.is-editing) .card-open {
+    min-height: 44px;
+    align-items: center;
+  }
+
+  html[data-palette='paper'] .product-card:not(.is-expanded-inline):not(.is-editing) .card-layout::after {
+    content: '';
+    order: 2;
+    flex: 1 0 14px;
+    min-width: 10px;
+    align-self: center;
+    border-bottom: 1px dotted color-mix(in srgb, var(--text) 55%, transparent);
   }
 
   html[data-palette='paper'] .product-card:not(.is-expanded-inline):not(.is-editing) .price-rail {
+    order: 3;
     width: auto;
+    flex: 0 1 auto;
+    max-width: 40%;
+    align-items: flex-end;
+    text-align: right;
+  }
+
+  html[data-palette='paper'] .product-card:not(.is-expanded-inline):not(.is-editing) .price-rail-primary,
+  html[data-palette='paper'] .product-card:not(.is-expanded-inline):not(.is-editing) .price-rail-secondary,
+  html[data-palette='paper'] .product-card:not(.is-expanded-inline):not(.is-editing) .rail-shop {
+    justify-content: flex-end;
+  }
+
+  html[data-palette='paper'] .product-card:not(.is-expanded-inline):not(.is-editing) .card-edit-icon {
+    order: 4;
+    flex: 0 0 auto;
+    align-self: center;
   }
 }
 
-html[data-palette='paper'] .product-card .product-thumb.is-ready {
+html[data-palette='paper'] .product-card .card-layout .card-thumb-slot .product-thumb.is-ready {
   width: 44px;
   height: 44px;
   padding: 2px;
@@ -13189,6 +13220,138 @@ html[data-palette='paper'] .price {
 
 html[data-palette='paper'] .price.is-at-goal {
   color: var(--brand);
+}
+
+@media (max-width: 640px) {
+  html[data-palette='paper'] .product-card .card-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    column-gap: var(--space-2);
+    row-gap: var(--space-2);
+    align-items: center;
+  }
+
+  html[data-palette='paper'] .product-card .card-layout.has-edit {
+    grid-template-columns: 44px minmax(0, 1fr);
+  }
+
+  html[data-palette='paper'] .product-card .card-layout::after {
+    content: none;
+    display: none;
+  }
+
+  html[data-palette='paper'] .product-card .card-main {
+    grid-column: 1 / -1;
+    grid-row: 1;
+    order: 0;
+    width: 100%;
+    min-width: 0;
+  }
+
+  html[data-palette='paper'] .product-card .card-open {
+    width: 100%;
+    min-height: 44px;
+    gap: var(--space-2);
+    align-items: flex-start;
+  }
+
+  html[data-palette='paper'] .product-card .card-layout .card-thumb-slot .product-thumb.is-ready {
+    width: 40px;
+    height: 40px;
+  }
+
+  html[data-palette='paper'] .product-card .product-title-copy {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    min-width: 0;
+    flex: 1 1 auto;
+  }
+
+  html[data-palette='paper'] .product-card .product-name {
+    font-size: 16px;
+    line-height: 1.3;
+    width: 100%;
+  }
+
+  html[data-palette='paper'] .product-card:not(.is-expanded-inline):not(.is-editing) .product-name {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    overflow: hidden;
+  }
+
+  html[data-palette='paper'] .product-card .product-card-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-1) var(--space-2);
+    margin-top: var(--space-1);
+    width: 100%;
+  }
+
+  html[data-palette='paper'] .product-card .card-edit-icon {
+    grid-column: 1;
+    grid-row: 2;
+    order: 0;
+    align-self: center;
+    justify-self: start;
+    width: 44px;
+    height: 44px;
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  html[data-palette='paper'] .product-card .price-rail {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    order: 0;
+    width: 100%;
+    max-width: none;
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: flex-end;
+    column-gap: var(--space-2);
+    row-gap: 2px;
+    text-align: right;
+  }
+
+  html[data-palette='paper'] .product-card .card-layout.has-edit .price-rail {
+    grid-column: 2;
+  }
+
+  html[data-palette='paper'] .product-card .price-rail::before {
+    content: '';
+    order: 2;
+    flex: 1 0 14px;
+    min-width: 14px;
+    border-bottom: 1px dotted color-mix(in srgb, var(--text) 55%, transparent);
+    transform: translateY(-3px);
+  }
+
+  html[data-palette='paper'] .product-card .price-rail-secondary {
+    order: 1;
+    flex: 0 1 auto;
+    min-width: 0;
+    justify-content: flex-start;
+    text-align: left;
+  }
+
+  html[data-palette='paper'] .product-card .price-rail-secondary .rail-shop {
+    justify-content: flex-start;
+  }
+
+  html[data-palette='paper'] .product-card .price-rail-primary {
+    order: 3;
+    flex: 0 1 auto;
+    max-width: 100%;
+    margin-left: auto;
+    justify-content: flex-end;
+    text-align: right;
+  }
 }
 
 /* Paper side panel, Watch, Compare, Auth */
@@ -13860,11 +14023,32 @@ html[data-palette='console'] .product-grid {
 }
 
 html[data-palette='console'] .product-card {
+  min-width: 0;
   border: 0;
   border-bottom: 1px solid var(--line);
   border-radius: 0;
   padding: 8px 10px;
   background: var(--surface-2);
+}
+
+html[data-palette='console'] .product-card .rows {
+  min-width: 0;
+  width: 100%;
+}
+
+html[data-palette='console'] .product-card .price-chart {
+  min-width: 0;
+  max-width: 100%;
+  border-color: var(--console-ui-line);
+}
+
+html[data-palette='console'] .product-card .goal-line {
+  border-radius: 0;
+}
+
+html[data-palette='console'] .product-card .card-edit-icon::before {
+  border-radius: 0;
+  border-color: var(--console-ui-line);
 }
 
 html[data-palette='console'] .product-card:nth-child(even) {
@@ -13876,27 +14060,153 @@ html[data-palette='console'] .product-card.is-selected {
   background: var(--brand-soft);
 }
 
-html[data-palette='console'] .product-card .product-thumb.is-ready {
+html[data-palette='console'] .product-card .card-layout .card-thumb-slot .product-thumb.is-ready {
   width: 36px;
   height: 36px;
   padding: 2px;
   border: 1px solid var(--line);
-  background: #000000;
+  background: var(--canvas);
 }
 
-html[data-palette='console'] .product-card:not(.is-expanded-inline):not(.is-editing) .card-layout {
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: center;
-  gap: var(--space-2);
+@media (min-width: 641px) {
+  html[data-palette='console'] .product-card:not(.is-expanded-inline):not(.is-editing) .card-layout {
+    grid-template-columns: minmax(0, 1fr) minmax(136px, 12.5rem);
+    align-items: center;
+    gap: var(--space-2);
+  }
+
+  html[data-palette='console'] .product-card:not(.is-expanded-inline):not(.is-editing) .card-layout.has-edit {
+    grid-template-columns: minmax(0, 1fr) minmax(136px, 12.5rem) 44px;
+  }
+
+  html[data-palette='console'] .product-card:not(.is-expanded-inline):not(.is-editing) .card-main {
+    grid-column: 1;
+    grid-row: 1;
+    min-width: 0;
+  }
+
+  html[data-palette='console'] .product-card:not(.is-expanded-inline):not(.is-editing) .card-open {
+    min-height: 40px;
+    align-items: center;
+  }
+
+  html[data-palette='console'] .product-card .price-rail {
+    position: static;
+    padding-left: var(--space-3);
+    border-left: 1px solid var(--line);
+    align-items: flex-end;
+    text-align: right;
+  }
+
+  html[data-palette='console'] .product-card:not(.is-expanded-inline):not(.is-editing) .price-rail {
+    grid-column: 2;
+    grid-row: 1;
+    width: auto;
+    max-width: 100%;
+  }
+
+  html[data-palette='console'] .product-card:not(.is-expanded-inline):not(.is-editing) .price-rail-primary,
+  html[data-palette='console'] .product-card:not(.is-expanded-inline):not(.is-editing) .price-rail-secondary,
+  html[data-palette='console'] .product-card:not(.is-expanded-inline):not(.is-editing) .rail-shop {
+    justify-content: flex-end;
+  }
+
+  html[data-palette='console'] .product-card:not(.is-expanded-inline):not(.is-editing) .card-edit-icon {
+    grid-column: 3;
+    grid-row: 1;
+    align-self: center;
+    justify-self: end;
+  }
 }
 
-html[data-palette='console'] .product-card .price-rail {
-  position: sticky;
-  right: 0;
-  background: inherit;
-  padding-left: var(--space-3);
-  border-left: 1px solid var(--line);
-  text-align: right;
+@media (max-width: 640px) {
+  html[data-palette='console'] .product-card .card-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    column-gap: var(--space-2);
+    row-gap: var(--space-2);
+    align-items: center;
+  }
+
+  html[data-palette='console'] .product-card .card-layout.has-edit {
+    grid-template-columns: 44px minmax(0, 1fr);
+  }
+
+  html[data-palette='console'] .product-card .card-main {
+    grid-column: 1 / -1;
+    grid-row: 1;
+    width: 100%;
+    min-width: 0;
+  }
+
+  html[data-palette='console'] .product-card .card-open {
+    width: 100%;
+    min-height: 44px;
+    gap: var(--space-2);
+    align-items: flex-start;
+  }
+
+  html[data-palette='console'] .product-card:not(.is-expanded-inline):not(.is-editing) .product-name {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    overflow: hidden;
+  }
+
+  html[data-palette='console'] .product-card .card-edit-icon {
+    grid-column: 1;
+    grid-row: 2;
+    align-self: center;
+    justify-self: start;
+    width: 44px;
+    height: 44px;
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  html[data-palette='console'] .product-card .price-rail {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    position: static;
+    width: 100%;
+    max-width: none;
+    padding-left: 0;
+    border-left: 0;
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    column-gap: var(--space-2);
+    row-gap: 2px;
+    text-align: right;
+  }
+
+  html[data-palette='console'] .product-card .card-layout.has-edit .price-rail {
+    grid-column: 2;
+  }
+
+  html[data-palette='console'] .product-card .price-rail-secondary {
+    order: 1;
+    flex: 0 1 auto;
+    min-width: 0;
+    justify-content: flex-start;
+    text-align: left;
+  }
+
+  html[data-palette='console'] .product-card .price-rail-secondary .rail-shop {
+    justify-content: flex-start;
+  }
+
+  html[data-palette='console'] .product-card .price-rail-primary {
+    order: 2;
+    flex: 0 1 auto;
+    max-width: 100%;
+    margin-left: auto;
+    justify-content: flex-end;
+    text-align: right;
+  }
 }
 
 html[data-palette='console'] .product-name {
@@ -14309,45 +14619,138 @@ html[data-palette='bento'] .product-card {
   display: flex;
   flex-direction: column;
   justify-content: space-between;
+  min-width: 0;
   padding: var(--space-4);
 }
 
+html[data-palette='bento'] .product-card.is-expanded-inline,
+html[data-palette='bento'] .product-card.is-editing {
+  justify-content: flex-start;
+  gap: var(--space-3);
+}
+
+html[data-palette='bento'] .product-card .rows {
+  min-width: 0;
+  width: 100%;
+}
+
+html[data-palette='bento'] .product-card .price-chart {
+  min-width: 0;
+  max-width: 100%;
+  background: var(--surface-2);
+}
+
 html[data-palette='bento'] .product-card:not(.is-expanded-inline):not(.is-editing) .card-layout {
+  position: relative;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
   height: 100%;
+  min-width: 0;
   gap: var(--space-3);
 }
 
+html[data-palette='bento'] .product-card:not(.is-expanded-inline):not(.is-editing) .card-main {
+  width: 100%;
+  min-width: 0;
+}
+
 html[data-palette='bento'] .product-card:not(.is-expanded-inline):not(.is-editing) .card-open {
+  position: relative;
   flex-direction: column;
   align-items: flex-start;
   gap: var(--space-2);
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+}
+
+html[data-palette='bento'] .product-card:not(.is-expanded-inline):not(.is-editing) .product-title-copy {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  width: 100%;
+  min-width: 0;
+}
+
+html[data-palette='bento'] .product-card:not(.is-expanded-inline):not(.is-editing) .product-name {
+  width: 100%;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  overflow: hidden;
+}
+
+html[data-palette='bento'] .product-card:not(.is-expanded-inline):not(.is-editing) .card-chevron {
+  position: absolute;
+  top: 16px;
+  right: 2px;
+  margin-left: 0;
+}
+
+html[data-palette='bento'] .product-card:not(.is-expanded-inline):not(.is-editing) .card-layout.has-edit .card-chevron {
+  right: 42px;
+}
+
+html[data-palette='bento'] .product-card:not(.is-expanded-inline):not(.is-editing) .card-edit-icon {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  z-index: 2;
 }
 
 html[data-palette='bento'] .product-card:not(.is-expanded-inline):not(.is-editing) .price-rail {
+  display: flex;
+  flex-direction: column;
   align-items: flex-start;
   text-align: left;
   width: 100%;
+  min-width: 0;
+  gap: 3px;
 }
 
+html[data-palette='bento'] .product-card:not(.is-expanded-inline):not(.is-editing) .price-rail-primary,
+html[data-palette='bento'] .product-card:not(.is-expanded-inline):not(.is-editing) .price-rail-secondary,
 html[data-palette='bento'] .product-card:not(.is-expanded-inline):not(.is-editing) .rail-shop {
   justify-content: flex-start;
+  width: 100%;
 }
 
-html[data-palette='bento'] .product-card .product-thumb.is-ready {
+@container product (min-width: 560px) {
+  html[data-palette='bento'] .product-card:not(.is-expanded-inline):not(.is-editing) .card-layout {
+    display: flex;
+    grid-template-columns: none;
+  }
+
+  html[data-palette='bento'] .product-card:not(.is-expanded-inline):not(.is-editing) .price-rail {
+    width: 100%;
+    align-items: flex-start;
+    text-align: left;
+  }
+}
+
+html[data-palette='bento'] .product-card .card-layout .card-thumb-slot .product-thumb.is-ready {
   width: 56px;
   height: 56px;
   border-radius: 16px;
-  background: #ffffff;
-  border: 1px solid rgba(27, 27, 47, 0.08);
+  background: var(--surface-2);
+  border: 1px solid var(--line);
 }
 
-html[data-palette='bento'] .product-card .card-edit-btn,
+html[data-palette='bento'] .product-card .card-edit-icon {
+  background: transparent;
+  border: 0;
+}
+
+html[data-palette='bento'] .product-card .card-edit-icon::before,
 html[data-palette='bento'] .product-card .chip {
-  background: rgba(255, 255, 255, 0.86);
-  border-color: rgba(27, 27, 47, 0.1);
+  background: color-mix(in srgb, var(--surface-2) 86%, transparent);
+  border-color: var(--line);
+}
+
+html[data-palette='bento'] .product-card .card-edit-icon::before {
+  border-radius: 999px;
 }
 
 html[data-palette='bento'] .product-card.is-selected {
@@ -14363,22 +14766,6 @@ html[data-palette='bento'] .product-card.is-selected {
   html[data-palette='bento'] .product-card {
     padding: var(--space-3);
     border-radius: 22px;
-  }
-
-  html[data-palette='bento'] .product-card .product-thumb.is-ready {
-    width: 48px;
-    height: 48px;
-    border-radius: 14px;
-  }
-
-  html[data-palette='bento'] .product-name {
-    font-size: 14px;
-    line-height: 1.28;
-    overflow-wrap: anywhere;
-  }
-
-  html[data-palette='bento'] .price {
-    font-size: 19px;
   }
 
   /* Bento mobile nav: floating pill dock detached from screen edges */
@@ -14400,6 +14787,97 @@ html[data-palette='bento'] .product-card.is-selected {
 
   html[data-palette='bento'] .page {
     padding-bottom: calc(var(--space-8) + 78px + env(safe-area-inset-bottom, 0px));
+  }
+}
+
+@media (max-width: 640px) {
+  html[data-palette='bento'] .category-body {
+    padding: 0 10px 10px;
+  }
+
+  html[data-palette='bento'] .product-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-2);
+  }
+
+  html[data-palette='bento'] .product-card {
+    padding: 12px;
+    border-radius: 22px;
+  }
+
+  html[data-palette='bento'] .product-card:not(.is-expanded-inline):not(.is-editing) .card-layout {
+    gap: var(--space-2);
+  }
+
+  html[data-palette='bento'] .product-card .card-layout .card-thumb-slot .product-thumb.is-ready {
+    width: 48px;
+    height: 48px;
+    border-radius: 14px;
+  }
+
+  html[data-palette='bento'] .product-card:not(.is-expanded-inline):not(.is-editing) .product-name {
+    font-size: 14px;
+    line-height: 1.28;
+    overflow-wrap: break-word;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    line-clamp: 3;
+    overflow: hidden;
+  }
+
+  html[data-palette='bento'] .product-card:not(.is-expanded-inline):not(.is-editing) .product-card-meta {
+    width: 100%;
+    margin-top: var(--space-1);
+    gap: var(--space-1);
+  }
+
+  html[data-palette='bento'] .product-card:not(.is-expanded-inline):not(.is-editing) .goal-line {
+    width: 100%;
+    justify-content: flex-start;
+    padding: 3px 8px;
+    border-radius: 12px;
+    white-space: normal;
+  }
+
+  html[data-palette='bento'] .product-card:not(.is-expanded-inline):not(.is-editing) .goal-line-text {
+    flex-wrap: wrap;
+    row-gap: 2px;
+  }
+
+  html[data-palette='bento'] .product-card .price-rail-secondary {
+    gap: 4px 6px;
+  }
+
+  html[data-palette='bento'] .product-card .price {
+    font-size: 19px;
+  }
+}
+
+@media (max-width: 355px) {
+  html[data-palette='bento'] .product-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  html[data-palette='bento'] .product-card:not(.is-expanded-inline):not(.is-editing) .card-open {
+    flex-direction: row;
+    align-items: flex-start;
+  }
+
+  html[data-palette='bento'] .product-card:not(.is-expanded-inline):not(.is-editing) .card-chevron {
+    position: static;
+    margin-left: auto;
+  }
+
+  html[data-palette='bento'] .product-card:not(.is-expanded-inline):not(.is-editing) .card-edit-icon {
+    position: relative;
+    top: auto;
+    right: auto;
+    align-self: flex-start;
+  }
+
+  html[data-palette='bento'] .product-card:not(.is-expanded-inline):not(.is-editing) .goal-line {
+    width: auto;
   }
 }
 
