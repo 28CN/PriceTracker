@@ -104,5 +104,8 @@ describe('mobile dashboard card & currency placement contracts', () => {
     expect(css).toMatch(/\.card-layout \.card-edit-icon\s*\{[\s\S]*?min-width:\s*44px;[\s\S]*?min-height:\s*44px;/);
     expect(css).toMatch(/\.card-layout \.product-name\s*\{[\s\S]*?-webkit-line-clamp:\s*2;/);
     expect(css).toMatch(/\.card-layout\.is-expanded \.product-name\s*\{[\s\S]*?-webkit-line-clamp:\s*unset;/);
+    expect(css).toMatch(/\.card-layout:has\(\.card-thumb-slot \.is-ready\)\s*\{[\s\S]*?grid-template-rows:\s*auto 1fr;/);
+    expect(css).toMatch(/\.card-layout \.card-thumb-slot:empty\s*\{[\s\S]*?display:\s*none;/);
+    expect(css).toMatch(/\.activity-feed \.watch-item-name\s*\{[\s\S]*?-webkit-line-clamp:\s*2;/);
   });
 });
