@@ -74,7 +74,7 @@ export default async function PublicWatchlistPage({ params }: PageProps) {
     <main>
       <DashboardHero
         products={products}
-        accountHref={isOwner ? '/account' : '/login'}
+        accountHref={viewer ? '/account' : null}
         title={`${name}'s tracked prices`}
       />
       {profile.bio ? <p className="public-profile-bio">{profile.bio}</p> : null}
