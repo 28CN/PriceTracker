@@ -5,7 +5,6 @@ import { getViewer } from '@/lib/auth';
 
 import AccountMenu from './AccountMenu';
 import BrandLogo from './BrandLogo';
-import CurrencyToggle from './CurrencyToggle';
 import ExitDemoButton from './ExitDemoButton';
 import MainNav from './MainNav';
 import NotificationsBell from './NotificationsBell';
@@ -43,7 +42,6 @@ export default async function TopBar() {
               Sign in
             </Link>
           )}
-          <CurrencyToggle variant="topbar" />
           <ThemeToggle accountSync={Boolean(viewer && !viewer.isDemo)} />
           {viewer ? <NotificationsBell /> : null}
           {viewer?.isAdmin ? <RefreshButton /> : null}

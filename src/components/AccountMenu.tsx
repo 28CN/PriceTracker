@@ -15,6 +15,8 @@ import {
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 
+import CurrencyToggle from './CurrencyToggle';
+
 export default function AccountMenu({
   username,
   displayName,
@@ -102,6 +104,7 @@ export default function AccountMenu({
             Perth fuel
           </Link>
           <hr className="account-menu-divider" />
+          <CurrencyToggle variant="menu" />
           {hideSettings ? null : (
             <Link href="/account" onClick={() => setOpen(false)}>
               <Settings size={15} aria-hidden="true" />
