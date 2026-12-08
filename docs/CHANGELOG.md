@@ -5,7 +5,7 @@ Who is `owner`, `agy` (Antigravity), or `agent`. Details live in the commit/PR.
 
 ## What's new since Nov 29
 
-- **Themes** — Try four new looks (Explore, Reef, Pop and Dusk) alongside Auto, Light and Dark. Your choice saves to your account and follows you across devices.
+- **Themes** — Try four distinct looks (Pop, Paper, Console and Bento) alongside Auto, Light and Dark. Your choice saves to your account and follows you across devices.
 - **Easier tracking** — Start fast with Starter packs, search our shop list to add items, Follow a series to catch new releases, browse Picked for you ideas, sort your list by biggest drop or lowest vs usual, and back up or bring in your list from Account settings.
 - **Partner link** — Create a private link in Account settings so a partner can view your list, your saved weekend trip and your wanted items without making your list public or changing anything.
 - **Price help** — Price watch now shows whether a price is Low, Typical or High lately, a Buy now or Wait hint on charts, a Sale calendar, a Woolworths half-price rhythm hint, this week's Catalogue highlights, Smaller pack warnings, Bought it logging with Restock reminders, and Price or Per unit comparison in Compare.
@@ -18,6 +18,7 @@ Who is `owner`, `agy` (Antigravity), or `agent`. Details live in the commit/PR.
 
 ---
 
+- 2026-12-08 · agent+agy · New themes Paper, Console, Bento replace Explore, Reef, Dusk; Pop selected-pill outline and mobile 2-line product name clamp.
 - 2026-12-07 · agy · Polish: add Price watch, Activity and Collection to AccountMenu with Escape focus restore; enforce >=44px mobile tap targets on newer controls and InfoTip triggers; fix Pop theme link/border consistency and active chip contrast; follow AUD/~RMB on Activity; tighten copy across Fuel, At a shop, Trip run, Catalogue highlights and Partner view; add "What's new since Nov 29" to `docs/CHANGELOG.md`.
 - 2026-12-07 · agy · Client-hook regression guard (`src/lib/clientDirectiveGuard.ts`), secret-free Playwright smoke (`e2e/smoke.spec.ts`) for signed-in pages, cleaned-up signed-in click-through suite (`e2e/signed-clickthrough.spec.ts`) with RMB/Collection/Partner Turn-off fixes, and `InfoTip` Escape propagation fix inside the detail panel.
 - 2026-12-07 · agy · Retry transient Supabase gateway `JWT issued at future` clock-skew rejections in `createAdminSupabaseClient` and `createServerSupabaseClient` (`src/lib/supabase/fetch.ts`), and skip owner-only `crawl_events`/`crawl_jobs` queries when non-owners view `/[username]` (`src/lib/queries.ts`).

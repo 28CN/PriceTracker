@@ -1,5 +1,5 @@
 export type BaseTheme = 'system' | 'light' | 'dark';
-export type PaletteId = 'explore' | 'reef' | 'pop' | 'dusk';
+export type PaletteId = 'pop' | 'paper' | 'console' | 'bento';
 export type ThemeId = BaseTheme | PaletteId;
 
 export type ThemeOption = {
@@ -21,10 +21,10 @@ export const THEMES: readonly ThemeOption[] = [
   { id: 'system', label: 'Auto', base: 'system' },
   { id: 'light', label: 'Light', base: 'light' },
   { id: 'dark', label: 'Dark', base: 'dark' },
-  { id: 'explore', label: 'Explore', base: 'light' },
-  { id: 'reef', label: 'Reef', base: 'dark' },
   { id: 'pop', label: 'Pop', base: 'light' },
-  { id: 'dusk', label: 'Dusk', base: 'dark' }
+  { id: 'paper', label: 'Paper', base: 'light' },
+  { id: 'console', label: 'Console', base: 'dark' },
+  { id: 'bento', label: 'Bento', base: 'light' }
 ];
 
 const THEME_BY_ID = new Map<string, ThemeOption>(THEMES.map((option) => [option.id, option]));
@@ -83,44 +83,6 @@ export const BASE_CONTRAST: Record<'light' | 'dark', readonly ContrastPair[]> = 
  * Checked in src/lib/theme.test.ts against WCAG AA thresholds.
  */
 export const PALETTE_CONTRAST: Record<PaletteId, readonly ContrastPair[]> = {
-  explore: [
-    { name: 'text on canvas', fg: '#2a2118', bg: '#f4ead8', minRatio: 4.5 },
-    { name: 'text on surface-2', fg: '#2a2118', bg: '#fffaf0', minRatio: 4.5 },
-    { name: 'muted on canvas', fg: '#5c4d3c', bg: '#f4ead8', minRatio: 4.5 },
-    { name: 'muted on surface-2', fg: '#5c4d3c', bg: '#fffaf0', minRatio: 4.5 },
-    { name: 'primary button text on brand', fg: '#ffffff', bg: '#a84420', minRatio: 4.5 },
-    { name: 'brand on canvas', fg: '#a84420', bg: '#f4ead8', minRatio: 4.5 },
-    { name: 'brand on surface-2', fg: '#a84420', bg: '#fffaf0', minRatio: 4.5 },
-    { name: 'brand on brand-soft', fg: '#a84420', bg: '#f8e4da', minRatio: 4.5 },
-    { name: 'accent on canvas', fg: '#2f6b55', bg: '#f4ead8', minRatio: 4.5 },
-    { name: 'accent on surface-2', fg: '#2f6b55', bg: '#fffaf0', minRatio: 4.5 },
-    { name: 'accent on accent-soft', fg: '#2f6b55', bg: '#e2efe9', minRatio: 4.5 },
-    { name: 'success on success-soft', fg: '#236048', bg: '#e2f0e9', minRatio: 4.5 },
-    { name: 'danger on danger-soft', fg: '#a42d22', bg: '#fae5e2', minRatio: 4.5 },
-    { name: 'warn on warn-soft', fg: '#7c4f0a', bg: '#f8ebd2', minRatio: 4.5 },
-    { name: 'info on info-soft', fg: '#23556d', bg: '#e2eef4', minRatio: 4.5 },
-    { name: 'blocked on blocked-soft', fg: '#5e466b', bg: '#eee6f2', minRatio: 4.5 },
-    { name: 'stock on stock-soft', fg: '#665419', bg: '#f3ebd2', minRatio: 4.5 }
-  ],
-  reef: [
-    { name: 'text on canvas', fg: '#e6f3f7', bg: '#07131f', minRatio: 4.5 },
-    { name: 'text on surface-2', fg: '#e6f3f7', bg: '#0e2233', minRatio: 4.5 },
-    { name: 'muted on canvas', fg: '#93b6c7', bg: '#07131f', minRatio: 4.5 },
-    { name: 'muted on surface-2', fg: '#93b6c7', bg: '#0e2233', minRatio: 4.5 },
-    { name: 'primary button text on brand', fg: '#05131c', bg: '#3fd5c8', minRatio: 4.5 },
-    { name: 'brand on canvas', fg: '#3fd5c8', bg: '#07131f', minRatio: 4.5 },
-    { name: 'brand on surface-2', fg: '#3fd5c8', bg: '#0e2233', minRatio: 4.5 },
-    { name: 'brand on brand-soft', fg: '#3fd5c8', bg: '#0e323d', minRatio: 4.5 },
-    { name: 'coral accent on canvas', fg: '#ff7a66', bg: '#07131f', minRatio: 4.5 },
-    { name: 'coral accent on surface-2', fg: '#ff7a66', bg: '#0e2233', minRatio: 4.5 },
-    { name: 'coral accent on accent-soft', fg: '#ff7a66', bg: '#3a1d22', minRatio: 4.5 },
-    { name: 'success on success-soft', fg: '#5ce0b6', bg: '#0e322a', minRatio: 4.5 },
-    { name: 'danger on danger-soft', fg: '#ff7a66', bg: '#3a1d22', minRatio: 4.5 },
-    { name: 'warn on warn-soft', fg: '#f0c56c', bg: '#302714', minRatio: 4.5 },
-    { name: 'info on info-soft', fg: '#76ccf0', bg: '#0f2c3d', minRatio: 4.5 },
-    { name: 'blocked on blocked-soft', fg: '#c4a9e8', bg: '#261e38', minRatio: 4.5 },
-    { name: 'stock on stock-soft', fg: '#e6cc78', bg: '#2d2815', minRatio: 4.5 }
-  ],
   pop: [
     { name: 'text on canvas', fg: '#111111', bg: '#fffdf5', minRatio: 4.5 },
     { name: 'text on surface-2', fg: '#111111', bg: '#ffffff', minRatio: 4.5 },
@@ -141,25 +103,77 @@ export const PALETTE_CONTRAST: Record<PaletteId, readonly ContrastPair[]> = {
     { name: 'blocked on blocked-soft', fg: '#5d348a', bg: '#f1e6ff', minRatio: 4.5 },
     { name: 'stock on stock-soft', fg: '#695200', bg: '#f7f0cc', minRatio: 4.5 }
   ],
-  dusk: [
-    { name: 'text on canvas', fg: '#f6eefc', bg: '#1a1226', minRatio: 4.5 },
-    { name: 'text on surface-2', fg: '#f6eefc', bg: '#241a33', minRatio: 4.5 },
-    { name: 'text on surface-3', fg: '#f6eefc', bg: '#2e2242', minRatio: 4.5 },
-    { name: 'muted on canvas', fg: '#c3b3d6', bg: '#1a1226', minRatio: 4.5 },
-    { name: 'muted on surface-2', fg: '#c3b3d6', bg: '#241a33', minRatio: 4.5 },
-    { name: 'muted on surface-3', fg: '#c3b3d6', bg: '#2e2242', minRatio: 4.5 },
-    { name: 'primary button text on brand', fg: '#1a1226', bg: '#f2a65a', minRatio: 4.5 },
-    { name: 'brand on canvas', fg: '#f2a65a', bg: '#1a1226', minRatio: 4.5 },
-    { name: 'brand on surface-2', fg: '#f2a65a', bg: '#241a33', minRatio: 4.5 },
-    { name: 'brand on brand-soft', fg: '#f2a65a', bg: '#3b2530', minRatio: 4.5 },
-    { name: 'accent on canvas', fg: '#b79cff', bg: '#1a1226', minRatio: 4.5 },
-    { name: 'accent on surface-2', fg: '#b79cff', bg: '#241a33', minRatio: 4.5 },
-    { name: 'accent on accent-soft', fg: '#b79cff', bg: '#2d2148', minRatio: 4.5 },
-    { name: 'success on success-soft', fg: '#7fe0b0', bg: '#193530', minRatio: 4.5 },
-    { name: 'danger on danger-soft', fg: '#ff8a8a', bg: '#3f1f2b', minRatio: 4.5 },
-    { name: 'warn on warn-soft', fg: '#f5c77a', bg: '#382a1e', minRatio: 4.5 },
-    { name: 'info on info-soft', fg: '#8cc8ff', bg: '#1c2c46', minRatio: 4.5 },
-    { name: 'blocked on blocked-soft', fg: '#d4b3ff', bg: '#302147', minRatio: 4.5 },
-    { name: 'stock on stock-soft', fg: '#ebd384', bg: '#332b1c', minRatio: 4.5 }
+  paper: [
+    { name: 'text on canvas', fg: '#1c1a17', bg: '#f1ece0', minRatio: 4.5 },
+    { name: 'text on surface-2', fg: '#1c1a17', bg: '#faf6ec', minRatio: 4.5 },
+    { name: 'muted on canvas', fg: '#524c42', bg: '#f1ece0', minRatio: 4.5 },
+    { name: 'muted on surface-2', fg: '#524c42', bg: '#faf6ec', minRatio: 4.5 },
+    { name: 'muted on bg-accent', fg: '#524c42', bg: '#e5decb', minRatio: 4.5 },
+    { name: 'primary button text on oxblood brand', fg: '#ffffff', bg: '#8a1c1c', minRatio: 4.5 },
+    { name: 'oxblood brand on canvas', fg: '#8a1c1c', bg: '#f1ece0', minRatio: 4.5 },
+    { name: 'oxblood brand on surface-2', fg: '#8a1c1c', bg: '#faf6ec', minRatio: 4.5 },
+    { name: 'oxblood brand on brand-soft', fg: '#8a1c1c', bg: '#f5e2de', minRatio: 4.5 },
+    { name: 'slate accent on canvas', fg: '#24435c', bg: '#f1ece0', minRatio: 4.5 },
+    { name: 'slate accent on surface-2', fg: '#24435c', bg: '#faf6ec', minRatio: 4.5 },
+    { name: 'slate accent on accent-soft', fg: '#24435c', bg: '#e4ecf2', minRatio: 4.5 },
+    { name: 'success on success-soft', fg: '#1f5c3a', bg: '#e3efe6', minRatio: 4.5 },
+    { name: 'danger on danger-soft', fg: '#8a1c1c', bg: '#f5e2de', minRatio: 4.5 },
+    { name: 'warn on warn-soft', fg: '#754708', bg: '#f4e9cf', minRatio: 4.5 },
+    { name: 'info on info-soft', fg: '#24435c', bg: '#e4ecf2', minRatio: 4.5 },
+    { name: 'blocked on blocked-soft', fg: '#593e69', bg: '#ede5f2', minRatio: 4.5 },
+    { name: 'stock on stock-soft', fg: '#614f14', bg: '#efe8ce', minRatio: 4.5 },
+    { name: 'rule hairline on canvas', fg: '#857c6c', bg: '#f1ece0', minRatio: 3.0 }
+  ],
+  console: [
+    { name: 'text on canvas', fg: '#d6ffd9', bg: '#000000', minRatio: 4.5 },
+    { name: 'text on surface-2', fg: '#d6ffd9', bg: '#050805', minRatio: 4.5 },
+    { name: 'text on surface-3', fg: '#d6ffd9', bg: '#0c170f', minRatio: 4.5 },
+    { name: 'muted on canvas', fg: '#7ec489', bg: '#000000', minRatio: 4.5 },
+    { name: 'muted on surface-2', fg: '#7ec489', bg: '#050805', minRatio: 4.5 },
+    { name: 'muted on surface-3', fg: '#7ec489', bg: '#0c170f', minRatio: 4.5 },
+    { name: 'primary button text on phosphor green', fg: '#021208', bg: '#39ff88', minRatio: 4.5 },
+    { name: 'phosphor brand on canvas', fg: '#39ff88', bg: '#000000', minRatio: 4.5 },
+    { name: 'phosphor brand on surface-2', fg: '#39ff88', bg: '#050805', minRatio: 4.5 },
+    { name: 'phosphor brand on brand-soft', fg: '#39ff88', bg: '#0a2614', minRatio: 4.5 },
+    { name: 'amber accent on canvas', fg: '#ffc34d', bg: '#000000', minRatio: 4.5 },
+    { name: 'amber accent on surface-2', fg: '#ffc34d', bg: '#050805', minRatio: 4.5 },
+    { name: 'amber accent on accent-soft', fg: '#ffc34d', bg: '#261d06', minRatio: 4.5 },
+    { name: 'success on success-soft', fg: '#39ff88', bg: '#0a2614', minRatio: 4.5 },
+    { name: 'danger on canvas', fg: '#ff5d5d', bg: '#000000', minRatio: 4.5 },
+    { name: 'danger on danger-soft', fg: '#ff5d5d', bg: '#2b0c0c', minRatio: 4.5 },
+    { name: 'warn on warn-soft', fg: '#ffc34d', bg: '#261d06', minRatio: 4.5 },
+    { name: 'info on info-soft', fg: '#5ce1ff', bg: '#09222b', minRatio: 4.5 },
+    { name: 'blocked on blocked-soft', fg: '#cfa3ff', bg: '#1f1130', minRatio: 4.5 },
+    { name: 'stock on stock-soft', fg: '#e8d468', bg: '#24210b', minRatio: 4.5 },
+    { name: 'ui border on surface-2', fg: '#2b6e42', bg: '#050805', minRatio: 3.0 }
+  ],
+  bento: [
+    { name: 'text on canvas', fg: '#1b1b2f', bg: '#fbf8f3', minRatio: 4.5 },
+    { name: 'text on surface-2', fg: '#1b1b2f', bg: '#ffffff', minRatio: 4.5 },
+    { name: 'text on mint tile', fg: '#1b1b2f', bg: '#d8f5e6', minRatio: 4.5 },
+    { name: 'text on peach tile', fg: '#1b1b2f', bg: '#ffe3d1', minRatio: 4.5 },
+    { name: 'text on sky tile', fg: '#1b1b2f', bg: '#d9ecff', minRatio: 4.5 },
+    { name: 'text on butter tile', fg: '#1b1b2f', bg: '#fff2bf', minRatio: 4.5 },
+    { name: 'text on lilac tile', fg: '#1b1b2f', bg: '#e6defd', minRatio: 4.5 },
+    { name: 'muted on canvas', fg: '#4a4866', bg: '#fbf8f3', minRatio: 4.5 },
+    { name: 'muted on surface-2', fg: '#4a4866', bg: '#ffffff', minRatio: 4.5 },
+    { name: 'muted on mint tile', fg: '#4a4866', bg: '#d8f5e6', minRatio: 4.5 },
+    { name: 'muted on peach tile', fg: '#4a4866', bg: '#ffe3d1', minRatio: 4.5 },
+    { name: 'muted on sky tile', fg: '#4a4866', bg: '#d9ecff', minRatio: 4.5 },
+    { name: 'muted on butter tile', fg: '#4a4866', bg: '#fff2bf', minRatio: 4.5 },
+    { name: 'muted on lilac tile', fg: '#4a4866', bg: '#e6defd', minRatio: 4.5 },
+    { name: 'primary button text on violet brand', fg: '#ffffff', bg: '#5b3df5', minRatio: 4.5 },
+    { name: 'violet brand on canvas', fg: '#5b3df5', bg: '#fbf8f3', minRatio: 4.5 },
+    { name: 'violet brand on surface-2', fg: '#5b3df5', bg: '#ffffff', minRatio: 4.5 },
+    { name: 'violet brand on brand-soft', fg: '#5b3df5', bg: '#ede9ff', minRatio: 4.5 },
+    { name: 'violet brand on lilac tile', fg: '#5b3df5', bg: '#e6defd', minRatio: 4.5 },
+    { name: 'berry accent on canvas', fg: '#b5226a', bg: '#fbf8f3', minRatio: 4.5 },
+    { name: 'berry accent on accent-soft', fg: '#b5226a', bg: '#fce6f1', minRatio: 4.5 },
+    { name: 'success on success-soft', fg: '#116641', bg: '#d8f5e6', minRatio: 4.5 },
+    { name: 'danger on danger-soft', fg: '#b81f38', bg: '#ffe2e7', minRatio: 4.5 },
+    { name: 'warn on warn-soft', fg: '#7c4900', bg: '#fff0c4', minRatio: 4.5 },
+    { name: 'info on info-soft', fg: '#185094', bg: '#d9ecff', minRatio: 4.5 },
+    { name: 'blocked on blocked-soft', fg: '#5b338a', bg: '#ede4ff', minRatio: 4.5 },
+    { name: 'stock on stock-soft', fg: '#664f06', bg: '#f7eec9', minRatio: 4.5 }
   ]
 };

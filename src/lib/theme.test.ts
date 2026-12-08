@@ -41,45 +41,48 @@ describe('theme options and helpers', () => {
       { id: 'system', label: 'Auto', base: 'system' },
       { id: 'light', label: 'Light', base: 'light' },
       { id: 'dark', label: 'Dark', base: 'dark' },
-      { id: 'explore', label: 'Explore', base: 'light' },
-      { id: 'reef', label: 'Reef', base: 'dark' },
       { id: 'pop', label: 'Pop', base: 'light' },
-      { id: 'dusk', label: 'Dusk', base: 'dark' }
+      { id: 'paper', label: 'Paper', base: 'light' },
+      { id: 'console', label: 'Console', base: 'dark' },
+      { id: 'bento', label: 'Bento', base: 'light' }
     ]);
   });
 
-  it('parses valid theme ids and falls back to system for empty or unknown values', () => {
+  it('parses valid theme ids and falls back to system for empty, unknown, or legacy values', () => {
     expect(parseTheme(null)).toBe('system');
     expect(parseTheme('')).toBe('system');
     expect(parseTheme('unknown')).toBe('system');
     expect(parseTheme('__proto__')).toBe('system');
+    expect(parseTheme('explore')).toBe('system');
+    expect(parseTheme('reef')).toBe('system');
+    expect(parseTheme('dusk')).toBe('system');
     expect(parseTheme('system')).toBe('system');
     expect(parseTheme('light')).toBe('light');
     expect(parseTheme('dark')).toBe('dark');
-    expect(parseTheme('explore')).toBe('explore');
-    expect(parseTheme('reef')).toBe('reef');
     expect(parseTheme('pop')).toBe('pop');
-    expect(parseTheme('dusk')).toBe('dusk');
+    expect(parseTheme('paper')).toBe('paper');
+    expect(parseTheme('console')).toBe('console');
+    expect(parseTheme('bento')).toBe('bento');
   });
 
   it('maps each theme to its base mode', () => {
     expect(baseOf('system')).toBe('system');
     expect(baseOf('light')).toBe('light');
     expect(baseOf('dark')).toBe('dark');
-    expect(baseOf('explore')).toBe('light');
-    expect(baseOf('reef')).toBe('dark');
     expect(baseOf('pop')).toBe('light');
-    expect(baseOf('dusk')).toBe('dark');
+    expect(baseOf('paper')).toBe('light');
+    expect(baseOf('console')).toBe('dark');
+    expect(baseOf('bento')).toBe('light');
   });
 
   it('returns null palette for default themes and the palette id for opt-in themes', () => {
     expect(paletteOf('system')).toBeNull();
     expect(paletteOf('light')).toBeNull();
     expect(paletteOf('dark')).toBeNull();
-    expect(paletteOf('explore')).toBe('explore');
-    expect(paletteOf('reef')).toBe('reef');
     expect(paletteOf('pop')).toBe('pop');
-    expect(paletteOf('dusk')).toBe('dusk');
+    expect(paletteOf('paper')).toBe('paper');
+    expect(paletteOf('console')).toBe('console');
+    expect(paletteOf('bento')).toBe('bento');
   });
 });
 
@@ -98,7 +101,7 @@ describe('base theme WCAG AA contrast', () => {
 });
 
 describe('opt-in palette WCAG AA contrast', () => {
-  const paletteIds: PaletteId[] = ['explore', 'reef', 'pop', 'dusk'];
+  const paletteIds: PaletteId[] = ['pop', 'paper', 'console', 'bento'];
 
   for (const paletteId of paletteIds) {
     it(`${paletteId} meets contrast requirements for all key colour pairs`, () => {

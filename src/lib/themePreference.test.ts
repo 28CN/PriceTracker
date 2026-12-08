@@ -110,12 +110,15 @@ describe('themePreference helpers', () => {
       expect(parseThemePreference(option.id)).toBe(option.id);
       expect(parseThemePreference({ theme: option.id })).toBe(option.id);
     }
+    expect(parseThemePreference('explore')).toBeNull();
+    expect(parseThemePreference('reef')).toBeNull();
+    expect(parseThemePreference('dusk')).toBeNull();
     expect(parseThemePreference('neon')).toBeNull();
     expect(parseThemePreference({ theme: 'neon' })).toBeNull();
     expect(parseThemePreference({ theme: '__proto__' })).toBeNull();
     expect(parseThemePreference('__proto__')).toBeNull();
     expect(parseThemePreference({})).toBeNull();
-    expect(parseThemePreference(['reef'])).toBeNull();
+    expect(parseThemePreference(['console'])).toBeNull();
     expect(parseThemePreference(null)).toBeNull();
     expect(parseThemePreference(undefined)).toBeNull();
     expect(parseThemePreference(123)).toBeNull();
@@ -127,15 +130,15 @@ describe('themeBootstrapScript', () => {
   const ownerB = themeOwnerMarker('user-b');
 
   it('uses accountTheme when provided, syncs localStorage and sets pt_theme_owner cookie', () => {
-    const result = runBootstrap('reef', ownerA, {
+    const result = runBootstrap('console', ownerA, {
       localStorage: { [THEME_STORAGE_KEY]: 'light' },
       cookie: `${THEME_OWNER_COOKIE}=${ownerB}`
     });
 
-    expect(result.dataset).toEqual({ theme: 'dark', palette: 'reef' });
+    expect(result.dataset).toEqual({ theme: 'dark', palette: 'console' });
     expect(result.style.colorScheme).toBe('dark');
     expect(result.metaContent).toBe('dark');
-    expect(result.storedTheme).toBe('reef');
+    expect(result.storedTheme).toBe('console');
     expect(result.writtenCookies).toHaveLength(1);
     expect(result.writtenCookies[0]).toBe(
       `${THEME_OWNER_COOKIE}=${ownerA}; Path=/; Max-Age=31536000; SameSite=Lax`
@@ -151,8 +154,8 @@ describe('themeBootstrapScript', () => {
 
   it('honours saved system accountTheme over stale localStorage', () => {
     const result = runBootstrap('system', ownerA, {
-      localStorage: { [THEME_STORAGE_KEY]: 'dusk' },
-      initialPalette: 'dusk',
+      localStorage: { [THEME_STORAGE_KEY]: 'bento' },
+      initialPalette: 'bento',
       prefersDark: true
     });
 
@@ -164,7 +167,7 @@ describe('themeBootstrapScript', () => {
 
   it('ignores localStorage and uses system when signed-in owner differs from cookie owner', () => {
     const result = runBootstrap(null, ownerB, {
-      localStorage: { [THEME_STORAGE_KEY]: 'reef' },
+      localStorage: { [THEME_STORAGE_KEY]: 'console' },
       cookie: `other=1; ${THEME_OWNER_COOKIE}=${ownerA}; tail=2`,
       prefersDark: false
     });
@@ -172,41 +175,51 @@ describe('themeBootstrapScript', () => {
     expect(result.dataset).toEqual({ theme: 'system' });
     expect(result.style.colorScheme).toBe('light');
     expect(result.metaContent).toBe('light dark');
-    expect(result.storedTheme).toBe('reef');
+    expect(result.storedTheme).toBe('console');
     // The owner cookie is now this account's, so the next page knows whose browser copy it is.
     expect(result.writtenCookies).toHaveLength(1);
   });
 
   it('falls back to localStorage when signed-in owner has no saved theme and cookie matches or is absent', () => {
     const sameOwner = runBootstrap(null, ownerA, {
-      localStorage: { [THEME_STORAGE_KEY]: 'explore' },
+      localStorage: { [THEME_STORAGE_KEY]: 'paper' },
       cookie: `${THEME_OWNER_COOKIE}=${ownerA}`
     });
-    expect(sameOwner.dataset).toEqual({ theme: 'light', palette: 'explore' });
+    expect(sameOwner.dataset).toEqual({ theme: 'light', palette: 'paper' });
 
     const noCookie = runBootstrap(null, ownerA, {
-      localStorage: { [THEME_STORAGE_KEY]: 'explore' }
+      localStorage: { [THEME_STORAGE_KEY]: 'paper' }
     });
-    expect(noCookie.dataset).toEqual({ theme: 'light', palette: 'explore' });
+    expect(noCookie.dataset).toEqual({ theme: 'light', palette: 'paper' });
   });
 
   it('does not confuse another cookie ending in pt_theme_owner', () => {
     const result = runBootstrap(null, ownerB, {
-      localStorage: { [THEME_STORAGE_KEY]: 'dusk' },
+      localStorage: { [THEME_STORAGE_KEY]: 'bento' },
       cookie: `x${THEME_OWNER_COOKIE}=${ownerA}`
     });
-    expect(result.dataset).toEqual({ theme: 'dark', palette: 'dusk' });
+    expect(result.dataset).toEqual({ theme: 'light', palette: 'bento' });
   });
 
   it('uses localStorage as today when signed out and does not clear storage or cookies', () => {
     const result = runBootstrap(null, null, {
-      localStorage: { [THEME_STORAGE_KEY]: 'reef' },
+      localStorage: { [THEME_STORAGE_KEY]: 'console' },
       cookie: `${THEME_OWNER_COOKIE}=${ownerA}`
     });
 
-    expect(result.dataset).toEqual({ theme: 'dark', palette: 'reef' });
-    expect(result.storedTheme).toBe('reef');
+    expect(result.dataset).toEqual({ theme: 'dark', palette: 'console' });
+    expect(result.storedTheme).toBe('console');
     expect(result.writtenCookies).toHaveLength(0);
+  });
+
+  it('falls back to system for legacy removed palettes saved in localStorage', () => {
+    for (const legacy of ['explore', 'reef', 'dusk']) {
+      const result = runBootstrap(null, null, {
+        localStorage: { [THEME_STORAGE_KEY]: legacy },
+        initialPalette: legacy
+      });
+      expect(result.dataset).toEqual({ theme: 'system' });
+    }
   });
 
   it('sanitizes unexpected theme or owner inputs safely', () => {
