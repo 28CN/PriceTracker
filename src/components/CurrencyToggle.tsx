@@ -8,11 +8,11 @@ import { useCurrency } from './CurrencyProvider';
 import InfoTip from './InfoTip';
 
 export default function CurrencyToggle({
-  variant = 'topbar'
+  variant = 'menu'
 }: {
-  variant?: 'topbar' | 'settings';
+  variant?: 'menu' | 'settings';
 }) {
-  const { currency, fxRate, canUseRmb, setCurrency, toggleCurrency } = useCurrency();
+  const { currency, fxRate, canUseRmb, setCurrency } = useCurrency();
   const isRmb = currency === 'RMB';
   const tipText = formatFxInfoTip(fxRate);
 
@@ -54,25 +54,36 @@ export default function CurrencyToggle({
   }
 
   return (
-    <div className="currency-toggle-topbar">
-      <button
-        type="button"
-        className={`currency-toggle-btn${isRmb ? ' is-rmb' : ''}`}
-        aria-pressed={isRmb}
-        aria-label={
-          isRmb
-            ? `Showing approximate RMB (${tipText}). Switch to AUD`
-            : `Showing AUD (${tipText}). Switch to approximate RMB`
-        }
-        title={tipText}
-        onClick={toggleCurrency}
-      >
-        <span className="currency-label-full">{isRmb ? '~RMB' : 'AUD'}</span>
-        <span className="currency-label-short" aria-hidden="true">
-          {isRmb ? '~¥' : 'A$'}
+    <div className="account-menu-currency">
+      <div className="account-menu-currency-head">
+        <span className="account-menu-currency-label">
+          <ArrowLeftRight size={15} aria-hidden="true" />
+          <span>Currency</span>
         </span>
-      </button>
-      <InfoTip label="About exchange rate">{tipText}</InfoTip>
+        <InfoTip label="About exchange rate">{tipText}</InfoTip>
+      </div>
+      <div
+        className="currency-segmented account-menu-currency-group"
+        role="group"
+        aria-label="Display currency"
+      >
+        <button
+          type="button"
+          className={`currency-seg-btn${!isRmb ? ' is-active' : ''}`}
+          aria-pressed={!isRmb}
+          onClick={() => setCurrency('AUD')}
+        >
+          AUD
+        </button>
+        <button
+          type="button"
+          className={`currency-seg-btn${isRmb ? ' is-active' : ''}`}
+          aria-pressed={isRmb}
+          onClick={() => setCurrency('RMB')}
+        >
+          ~RMB
+        </button>
+      </div>
     </div>
   );
 }

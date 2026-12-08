@@ -151,7 +151,13 @@ export default function ProductOfferRows({
                 </span>
               )}
               {link.url ? (
-                <a className="open-link" href={link.url} target="_blank" rel="noreferrer">
+                <a
+                  className="open-link"
+                  href={link.url}
+                  target="_blank"
+                  rel="noreferrer"
+                  onClick={(event) => event.stopPropagation()}
+                >
                   Open shop <ExternalLink size={16} aria-hidden="true" />
                 </a>
               ) : null}
@@ -160,7 +166,7 @@ export default function ProductOfferRows({
         );
       })}
       {!readOnly ? (
-        <div className="offer-actions">
+        <div className="offer-actions" onClick={(event) => event.stopPropagation()}>
           <BoughtButton
             productId={product.id}
             productName={product.name}

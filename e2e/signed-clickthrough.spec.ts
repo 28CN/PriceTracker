@@ -363,29 +363,51 @@ for (const vp of VIEWPORTS) {
 
     test(`#102 AUD and ~RMB · ${vp.width}`, async ({ page }) => {
       const before = originals().currency ?? 'AUD';
+      const openAccountCurrency = async () => {
+        const panel = page.locator('.account-menu-panel');
+        if (!(await panel.isVisible().catch(() => false))) {
+          await page.getByRole('button', { name: 'Open account menu' }).click();
+          await expect(panel).toBeVisible();
+        }
+        return panel.locator('.account-menu-currency');
+      };
+      const closeAccountMenu = async () => {
+        const panel = page.locator('.account-menu-panel');
+        if (await panel.isVisible().catch(() => false)) {
+          await page.keyboard.press('Escape');
+          await expect(panel).toBeHidden();
+        }
+      };
+
       try {
         await visit(page, '/');
-        const toggle = page.locator('.currency-toggle-btn');
-        if ((await toggle.count()) === 0) {
-          note('issue', at('#102 currency'), 'no AUD / ~RMB toggle in the top bar (no usable exchange rate, or hidden)');
-          problems.push('no top bar currency toggle');
+        await expect(page.locator('header.topbar .currency-toggle-btn, header.topbar .currency-toggle-topbar')).toHaveCount(0);
+        const menuCurrency = await openAccountCurrency();
+        if ((await menuCurrency.count()) === 0) {
+          note('issue', at('#102 currency'), 'no AUD / ~RMB control in the account menu (no usable exchange rate, or hidden)');
+          problems.push('no account menu currency toggle');
           failIfProblems();
           return;
         }
-        await flow(at('#102 currency', ' top bar to ~RMB on the dashboard'), async () => {
-          await expect(toggle).toBeVisible();
-          await inViewport(toggle, page);
-          if ((await toggle.getAttribute('aria-pressed')) === 'true') {
+        await flow(at('#102 currency', ' account menu to ~RMB on the dashboard'), async () => {
+          await expect(menuCurrency).toBeVisible();
+          await inViewport(menuCurrency, page);
+          const audBtn = menuCurrency.getByRole('button', { name: 'AUD', exact: true });
+          const rmbBtn = menuCurrency.getByRole('button', { name: '~RMB', exact: true });
+          if ((await rmbBtn.getAttribute('aria-pressed')) === 'true') {
             const savedAud = waitForCurrencySave(page);
-            await toggle.click();
+            await audBtn.click();
             await savedAud;
           }
-          await expect(toggle).toHaveAttribute('aria-pressed', 'false');
+          await expect(audBtn).toHaveAttribute('aria-pressed', 'true');
+          await expect(rmbBtn).toHaveAttribute('aria-pressed', 'false');
 
           const savedRmb = waitForCurrencySave(page);
-          await toggle.click();
+          await rmbBtn.click();
           await savedRmb;
-          await expect(toggle).toHaveAttribute('aria-pressed', 'true');
+          await expect(rmbBtn).toHaveAttribute('aria-pressed', 'true');
+          await expect(audBtn).toHaveAttribute('aria-pressed', 'false');
+          await closeAccountMenu();
 
           // Assert visible card prices (never page-wide getByText, which hits hidden InfoTip bubbles).
           const cardPrices = page.locator('article.product-card .price-rail .price');
@@ -398,7 +420,9 @@ for (const vp of VIEWPORTS) {
 
         await flow(at('#102 currency', ' ~RMB follows to /today and survives reload'), async () => {
           await visit(page, '/today');
-          await expect(page.locator('.currency-toggle-btn')).toHaveAttribute('aria-pressed', 'true');
+          const todayMenu = await openAccountCurrency();
+          await expect(todayMenu.getByRole('button', { name: '~RMB', exact: true })).toHaveAttribute('aria-pressed', 'true');
+          await closeAccountMenu();
           const pocketPrices = page.locator('.pocket-list .pocket-price:not(.is-muted)');
           if ((await pocketPrices.count()) > 0) {
             await expect(pocketPrices.first()).toBeVisible();
@@ -406,7 +430,9 @@ for (const vp of VIEWPORTS) {
           }
           await page.reload({ waitUntil: 'domcontentloaded' });
           await ready(page);
-          await expect(page.locator('.currency-toggle-btn')).toHaveAttribute('aria-pressed', 'true');
+          const reloadedMenu = await openAccountCurrency();
+          await expect(reloadedMenu.getByRole('button', { name: '~RMB', exact: true })).toHaveAttribute('aria-pressed', 'true');
+          await closeAccountMenu();
           await expectNoSideScroll(page);
         });
 
@@ -424,12 +450,16 @@ for (const vp of VIEWPORTS) {
           await savedAud;
           await expect(audBtn).toHaveAttribute('aria-pressed', 'true');
           await expect(rmbBtn).toHaveAttribute('aria-pressed', 'false');
-          await expect(page.locator('.currency-toggle-btn')).toHaveAttribute('aria-pressed', 'false');
+          const afterMenu = await openAccountCurrency();
+          await expect(afterMenu.getByRole('button', { name: 'AUD', exact: true })).toHaveAttribute('aria-pressed', 'true');
+          await closeAccountMenu();
           await openInfoTip(page, 'About exchange rate');
 
           // Back on the dashboard, visible card prices are AUD again (not RMB).
           await visit(page, '/');
-          await expect(page.locator('.currency-toggle-btn')).toHaveAttribute('aria-pressed', 'false');
+          const dashMenu = await openAccountCurrency();
+          await expect(dashMenu.getByRole('button', { name: 'AUD', exact: true })).toHaveAttribute('aria-pressed', 'true');
+          await closeAccountMenu();
           const cardPrices = page.locator('article.product-card .price-rail .price');
           if ((await cardPrices.count()) > 0) {
             await expect(cardPrices.first()).toBeVisible();
