@@ -3307,6 +3307,7 @@ select:focus-visible {
 .public-profile-bio {
   max-width: 700px;
   margin: -5px 0 18px;
+  padding-inline: 4px;
   color: var(--muted);
 }
 
