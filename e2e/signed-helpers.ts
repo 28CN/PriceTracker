@@ -18,10 +18,10 @@ export const THEME_LABEL = {
   system: 'Auto',
   light: 'Light',
   dark: 'Dark',
-  explore: 'Explore',
-  reef: 'Reef',
   pop: 'Pop',
-  dusk: 'Dusk'
+  paper: 'Paper',
+  console: 'Console',
+  bento: 'Bento'
 } as const;
 export type ThemeKey = keyof typeof THEME_LABEL;
 
@@ -212,7 +212,7 @@ export async function pickTheme(page: Page, id: ThemeKey) {
   await page.getByRole('menuitemradio', { name: THEME_LABEL[id], exact: true }).click();
   await saved;
   const root = page.locator('html');
-  const palette = id === 'explore' || id === 'reef' || id === 'pop' || id === 'dusk' ? id : null;
+  const palette = id === 'pop' || id === 'paper' || id === 'console' || id === 'bento' ? id : null;
   if (palette) await expect(root).toHaveAttribute('data-palette', palette);
   else await expect(root).toHaveAttribute('data-theme', id);
 }

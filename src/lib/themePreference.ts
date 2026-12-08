@@ -24,7 +24,7 @@ export function themeOwnerMarker(userId: string): string {
 
 /**
  * Parse a theme preference value stored in user_preferences.value (jsonb).
- * Accepts either a JSON string like "reef" or an object { theme: "reef" }.
+ * Accepts either a JSON string like "paper" or an object { theme: "paper" }.
  * Returns null for missing or unknown theme ids.
  */
 export function parseThemePreference(value: unknown): ThemeId | null {
@@ -70,7 +70,7 @@ export function themeBootstrapScript(
 
   return (
     `try{` +
-    `var m={system:'system',light:'light',dark:'dark',explore:'light',reef:'dark',pop:'light',dusk:'dark'};` +
+    `var m={system:'system',light:'light',dark:'dark',pop:'light',paper:'light',console:'dark',bento:'light'};` +
     `var a=${themeLiteral};var o=${ownerLiteral};` +
     `var co=null;try{var cm=document.cookie.match(/(?:^|;\\s*)${THEME_OWNER_COOKIE}=([^;]*)/);co=cm?cm[1]:null;}catch(e){}` +
     `var s=null;` +

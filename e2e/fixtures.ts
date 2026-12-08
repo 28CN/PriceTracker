@@ -1,7 +1,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test as base, type Page, type TestInfo } from '@playwright/test';
 
-export const THEMES = ['system', 'light', 'dark', 'explore', 'reef', 'pop', 'dusk'] as const;
+export const THEMES = ['system', 'light', 'dark', 'pop', 'paper', 'console', 'bento'] as const;
 export type Theme = (typeof THEMES)[number];
 /** Axe is slow, so only these themes get it. Every theme gets the overflow and console checks. */
 export const AXE_THEMES: readonly Theme[] = ['light', 'dark', 'pop'];

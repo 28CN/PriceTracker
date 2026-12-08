@@ -69,13 +69,13 @@ describe('/api/preferences/theme', () => {
   });
 
   it('GET returns the saved theme for the caller', async () => {
-    const db = createFakeSupabase({ storedValue: 'reef' });
+    const db = createFakeSupabase({ storedValue: 'console' });
     getApiAuth.mockResolvedValue({ supabase: db.supabase, userId: 'u1', isAdmin: false });
     const { GET } = await import('./route');
 
     const res = await GET();
     expect(res.status).toBe(200);
-    expect(await res.json()).toEqual({ theme: 'reef' });
+    expect(await res.json()).toEqual({ theme: 'console' });
     expect(db.selectEqs).toEqual([
       ['user_id', 'u1'],
       ['key', THEME_PREFERENCE_KEY]
@@ -100,7 +100,7 @@ describe('/api/preferences/theme', () => {
     });
     const { PUT } = await import('./route');
 
-    const res = await PUT(putRequest({ theme: 'dusk' }));
+    const res = await PUT(putRequest({ theme: 'paper' }));
     expect(res.status).toBe(200);
     expect(await res.json()).toEqual({ ok: true });
 
@@ -109,7 +109,7 @@ describe('/api/preferences/theme', () => {
     expect(db.upserts[0].payload).toMatchObject({
       user_id: 'user-42',
       key: 'theme',
-      value: 'dusk'
+      value: 'paper'
     });
     expect(typeof db.upserts[0].payload.updated_at).toBe('string');
 
@@ -131,6 +131,9 @@ describe('/api/preferences/theme', () => {
 
     for (const badBody of [
       { theme: 'neon' },
+      { theme: 'explore' },
+      { theme: 'reef' },
+      { theme: 'dusk' },
       { theme: '' },
       { theme: '__proto__' },
       { theme: 123 },
@@ -151,7 +154,7 @@ describe('/api/preferences/theme', () => {
     });
     const { PUT } = await import('./route');
 
-    const res = await PUT(putRequest({ theme: 'reef' }));
+    const res = await PUT(putRequest({ theme: 'bento' }));
     expect(res.status).toBe(403);
   });
 });

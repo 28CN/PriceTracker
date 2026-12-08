@@ -1,8 +1,8 @@
 import { expect, test, THEMES } from './fixtures';
 
 // No saved theme to start with: the picker is the only thing that sets it.
-const LABELS = { system: 'Auto', light: 'Light', dark: 'Dark', explore: 'Explore', reef: 'Reef', pop: 'Pop', dusk: 'Dusk' };
-const PALETTES = ['explore', 'reef', 'pop', 'dusk'];
+const LABELS = { system: 'Auto', light: 'Light', dark: 'Dark', pop: 'Pop', paper: 'Paper', console: 'Console', bento: 'Bento' };
+const PALETTES = ['pop', 'paper', 'console', 'bento'];
 
 for (const id of THEMES) {
   test(`theme picker: ${id} sticks after a reload`, async ({ page, audit }) => {

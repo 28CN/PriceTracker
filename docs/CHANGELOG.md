@@ -5,7 +5,7 @@ Who is `owner`, `agy` (Antigravity), or `agent`. Details live in the commit/PR.
 
 ## What's new since Nov 29
 
-- **Themes** — Try four new looks (Explore, Reef, Pop and Dusk) alongside Auto, Light and Dark. Your choice saves to your account and follows you across devices.
+- **Themes** — Try four distinct looks (Pop, Paper, Console and Bento) alongside Auto, Light and Dark. Your choice saves to your account and follows you across devices.
 - **Easier tracking** — Start fast with Starter packs, search our shop list to add items, Follow a series to catch new releases, browse Picked for you ideas, sort your list by biggest drop or lowest vs usual, and back up or bring in your list from Account settings.
 - **Partner link** — Create a private link in Account settings so a partner can view your list, your saved weekend trip and your wanted items without making your list public or changing anything.
 - **Price help** — Price watch now shows whether a price is Low, Typical or High lately, a Buy now or Wait hint on charts, a Sale calendar, a Woolworths half-price rhythm hint, this week's Catalogue highlights, Smaller pack warnings, Bought it logging with Restock reminders, and Price or Per unit comparison in Compare.
@@ -18,6 +18,7 @@ Who is `owner`, `agy` (Antigravity), or `agent`. Details live in the commit/PR.
 
 ---
 
+- 2026-12-08 · agent+agy · New themes Paper, Console, Bento replace Explore, Reef, Dusk; Pop selected-pill outline and mobile 2-line product name clamp.
 - 2026-12-08 · agy · Mobile polish: tighten product card name-to-price gap and collapse empty/loading thumbnail gap on phones, convert unit prices in ~RMB mode everywhere, clean up Activity find titles with 2-line mobile wrapping, fix Compare single-shop grammar, and omit repeated Usual/90d-low prices on At a shop.
 - 2026-12-08 · agy · Public watchlists no longer show an Alerts & profile button to signed-out visitors; the bio gets side padding.
 - 2026-12-08 · agy · Mobile dashboard card & header polish: tap anywhere on a product card to expand/collapse (interactive children stopPropagation), replace top-right Edit text button with bottom-left 44×44px pencil icon button, full-width 2-line clamped names on phone (full name when expanded / title), compact left-aligned mobile price block without other-shop gap chips, and move AUD / ~RMB toggle from TopBar into AccountMenu (`ProductList.tsx`, `TopBar.tsx`, `AccountMenu.tsx`, `CurrencyToggle.tsx`, `cardInteraction.ts`).
