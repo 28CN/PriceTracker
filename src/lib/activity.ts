@@ -215,11 +215,85 @@ type DailyBest = {
   link: LinkView;
 };
 
-function titleImpliesSeries(title: string, series: string): boolean {
-  const normSeries = series.toLowerCase().replace(/\s+/g, ' ').trim();
-  if (!normSeries || normSeries === 'followed') return true;
-  const normTitle = title.toLowerCase().replace(/\s+/g, ' ').trim();
-  return normTitle.includes(normSeries);
+function normaliseWords(raw: string): string[] {
+  const cleaned = raw
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/['’]/g, '')
+    .replace(/[^a-z0-9]+/g, ' ')
+    .replace(/\bhotwheels\b/g, 'hot wheels')
+    .trim();
+  return cleaned ? cleaned.split(/\s+/) : [];
+}
+
+function wordMatchesTitle(word: string, titleWords: ReadonlySet<string>): boolean {
+  if (titleWords.has(word)) return true;
+  if (
+    word.length > 3 &&
+    word.endsWith('s') &&
+    !word.endsWith('ss') &&
+    titleWords.has(word.slice(0, -1))
+  ) {
+    return true;
+  }
+  if (word.length > 2 && !word.endsWith('s') && titleWords.has(`${word}s`)) {
+    return true;
+  }
+  return false;
+}
+
+/**
+ * True when every word of `series` is already conveyed by `title` (ignoring case,
+ * accents, punctuation, word order, simple pluralisation, and joined 2-word names
+ * like HotWheels / PlayDoh), or when `series` adds no useful label.
+ */
+export function titleImpliesSeries(title: string, series: string): boolean {
+  const seriesWords = normaliseWords(series);
+  if (seriesWords.length === 0) return true;
+  if (seriesWords.length === 1 && seriesWords[0] === 'followed') return true;
+
+  const titleList = normaliseWords(title);
+  if (titleList.length === 0) return false;
+
+  const titleWords = new Set(titleList);
+  const titlePairs = new Set<string>();
+  for (let i = 0; i < titleList.length - 1; i += 1) {
+    titlePairs.add(`${titleList[i]}${titleList[i + 1]}`);
+  }
+
+  for (let i = 0; i < seriesWords.length; i += 1) {
+    const word = seriesWords[i];
+    if (wordMatchesTitle(word, titleWords) || titlePairs.has(word)) {
+      continue;
+    }
+    if (i + 1 < seriesWords.length) {
+      const joined = `${word}${seriesWords[i + 1]}`;
+      if (wordMatchesTitle(joined, titleWords)) {
+        i += 1;
+        continue;
+      }
+    }
+    return false;
+  }
+
+  return true;
+}
+
+/** True when a find's series adds info beyond the product title and shop name. */
+export function shouldShowFindSeries(
+  title: string,
+  series: string,
+  shop?: string | null
+): boolean {
+  const trimmed = series.trim();
+  if (!trimmed) return false;
+  if (shop) {
+    const normSeries = normaliseWords(trimmed).join(' ');
+    const normShop = normaliseWords(shop).join(' ');
+    if (normSeries && normSeries === normShop) return false;
+  }
+  return !titleImpliesSeries(title, trimmed);
 }
 
 /**
@@ -417,7 +491,7 @@ export function buildActivity(input: ActivityInput, now: Date = new Date()): Act
       kind: 'find',
       at: find.createdAt,
       title: name,
-      detail: series && !titleImpliesSeries(name, series) ? series : '',
+      detail: shouldShowFindSeries(name, series, retailer) ? series : '',
       price,
       url: safeUrl,
       shop: retailer || undefined

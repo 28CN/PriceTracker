@@ -15,6 +15,7 @@ import {
   countActivityByKind,
   filterActivity,
   groupActivityByDay,
+  shouldShowFindSeries,
   type ActivityEntry,
   type ActivityFilter,
   type ActivityKind
@@ -47,10 +48,13 @@ function ActivityRow({
 }) {
   const tag = KIND_TAG[entry.kind];
   const shopName = entry.shop ?? product?.lowestRetailer ?? null;
+  const detailText = entry.detail.trim();
   const showDetail =
     entry.kind === 'drop' || entry.kind === 'goal'
-      ? Boolean(entry.detail)
-      : Boolean(entry.detail && entry.detail !== shopName && entry.kind !== 'restock');
+      ? Boolean(detailText)
+      : entry.kind === 'find'
+        ? shouldShowFindSeries(entry.title, detailText, shopName)
+        : false;
 
   return (
     <li className="watch-row">
@@ -106,7 +110,7 @@ function ActivityRow({
                     <DisplayMoney value={entry.was} /> → <DisplayMoney value={entry.price} />
                   </>
                 ) : (
-                  entry.detail
+                  detailText
                 )}
               </span>
             </>
