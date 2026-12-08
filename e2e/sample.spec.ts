@@ -43,7 +43,9 @@ test.describe('sample list details', () => {
 
   test('dashboard: a card opens and shows its price chart', async ({ page, audit }) => {
     await page.goto('/');
+    await expect(page.locator('header.topbar .currency-toggle-btn, header.topbar .currency-toggle-topbar')).toHaveCount(0);
     const card = page.locator('article.product-card').first();
+    await expect(card.locator('.shop-gap-chip')).toHaveCount(0);
     await card.locator('button.card-open').click();
     await expect(card.locator('button.card-open')).toHaveAttribute('aria-expanded', 'true');
     const wide = (page.viewportSize()?.width ?? 0) >= 1200;
@@ -51,6 +53,12 @@ test.describe('sample list details', () => {
     await expect(chart).toBeVisible();
     await expect(chart.locator('.pc-canvas').first()).toBeVisible();
     await audit('dashboard-expanded', { axe: true });
+
+    // Tapping the price half collapses the card again, and tapping it again re-expands it.
+    await card.locator('.price-rail').click();
+    await expect(card.locator('button.card-open')).toHaveAttribute('aria-expanded', 'false');
+    await card.locator('.price-rail').click();
+    await expect(card.locator('button.card-open')).toHaveAttribute('aria-expanded', 'true');
   });
 
   test('dashboard: the detail panel opens beside the list and closes', async ({ page }) => {
