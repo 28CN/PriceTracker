@@ -8,6 +8,8 @@ import {
   groupActivityByDay,
   MAX_ACTIVITY_ENTRIES,
   parseActivityKind,
+  shouldShowFindSeries,
+  titleImpliesSeries,
   type ActivityDailyRow,
   type ActivityFind
 } from '@/lib/activity';
@@ -441,5 +443,40 @@ describe('day grouping and filtering in Australia/Perth', () => {
     });
     expect(filterActivity(entries, 'drop')).toHaveLength(2);
     expect(filterActivity(entries, 'all')).toHaveLength(3);
+  });
+});
+
+describe('titleImpliesSeries and shouldShowFindSeries', () => {
+  it('omits series when all words appear in the product name regardless of punctuation, order, or spacing', () => {
+    expect(
+      titleImpliesSeries('Hot Wheels - Car Culture Premium Porsche 911', 'Hot Wheels Premium')
+    ).toBe(true);
+    expect(titleImpliesSeries('Hot Wheels® Premium Boulevard', 'Hot Wheels Premium')).toBe(true);
+    expect(titleImpliesSeries('HotWheels Premium Fast & Furious', 'Hot Wheels Premium')).toBe(true);
+    expect(titleImpliesSeries('Hot Wheels - Twin Mill', 'Hot Wheels')).toBe(true);
+    expect(titleImpliesSeries('PlayDoh 4-Pack', 'Play-Doh')).toBe(true);
+    expect(titleImpliesSeries('Matchbox Collector Edition Land Rover', 'Matchbox Collectors')).toBe(
+      true
+    );
+    expect(titleImpliesSeries('Arnotts Tim Tam Original 200g', "Arnott's Tim Tam")).toBe(true);
+    expect(titleImpliesSeries('Pokemon TCG Scarlet & Violet', 'Pokémon')).toBe(true);
+    expect(titleImpliesSeries('Nissan Skyline GT-R', 'Followed')).toBe(true);
+  });
+
+  it('keeps series when it adds information not already in the product name', () => {
+    expect(titleImpliesSeries('Nissan Skyline GT-R', 'Hot Wheels Premium')).toBe(false);
+    expect(titleImpliesSeries('Hot Wheels - Boulevard Porsche', 'Hot Wheels Premium')).toBe(false);
+    expect(titleImpliesSeries('Scary Movie', 'Car')).toBe(false);
+    expect(shouldShowFindSeries('Nissan Skyline GT-R', 'Hot Wheels Premium', 'Toyworld')).toBe(true);
+  });
+
+  it('omits series when empty or matching the shop name', () => {
+    expect(shouldShowFindSeries('Porsche 911', '', 'Toyworld')).toBe(false);
+    expect(shouldShowFindSeries('Porsche 911', '   ', 'Toyworld')).toBe(false);
+    expect(shouldShowFindSeries('Porsche 911', 'Toyworld', 'Toyworld')).toBe(false);
+    expect(shouldShowFindSeries('Porsche 911', 'toyworld', 'Toyworld')).toBe(false);
+    expect(
+      shouldShowFindSeries('Hot Wheels - Car Culture Premium 2026', 'Hot Wheels Premium', 'Toyworld')
+    ).toBe(false);
   });
 });

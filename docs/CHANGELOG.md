@@ -18,6 +18,7 @@ Who is `owner`, `agy` (Antigravity), or `agent`. Details live in the commit/PR.
 
 ---
 
+- 2026-12-08 · agy · Keep Perth fuel Near me, Suburb and Map controls on one row on phones, and omit redundant series labels from Activity find meta lines.
 - 2026-12-08 · agent+agy · New themes Paper, Console, Bento replace Explore, Reef, Dusk; Pop selected-pill outline and mobile 2-line product name clamp.
 - 2026-12-08 · agy · Mobile polish: tighten product card name-to-price gap and collapse empty/loading thumbnail gap on phones, convert unit prices in ~RMB mode everywhere, clean up Activity find titles with 2-line mobile wrapping, fix Compare single-shop grammar, and omit repeated Usual/90d-low prices on At a shop.
 - 2026-12-08 · agy · Public watchlists no longer show an Alerts & profile button to signed-out visitors; the bio gets side padding.
