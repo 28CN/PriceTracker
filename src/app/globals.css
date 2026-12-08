@@ -4758,23 +4758,36 @@ textarea:disabled {
 .product-card.is-highlight { animation: card-glow 1600ms ease-out; }
 @media (prefers-reduced-motion: reduce) { .product-card.is-highlight { animation: none; box-shadow: var(--ring); } }
 
-/* Product cards: a shared price column. Text wraps; the card grows. */
+/* Product cards: full-card tap target, compact mobile price block, bottom-left edit icon. */
 .product-card {
   container-type: inline-size;
   container-name: product;
   overflow: visible;
 }
+.product-card:not(.is-editing) {
+  cursor: pointer;
+}
+.product-card .edit-panel,
+.product-card .offer-actions {
+  cursor: default;
+}
+.product-card:has(.card-open:focus-visible) {
+  box-shadow: var(--ring);
+}
 .card-layout {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: var(--space-3);
-  align-items: start;
-}
-.card-main {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
   gap: var(--space-2);
   align-items: start;
+}
+.card-layout.has-edit {
+  grid-template-columns: 44px minmax(0, 1fr);
+  column-gap: var(--space-2);
+  row-gap: var(--space-2);
+}
+.card-main {
+  grid-column: 1 / -1;
+  grid-row: 1;
   min-width: 0;
 }
 .card-open {
@@ -4793,6 +4806,10 @@ textarea:disabled {
   text-align: left;
   cursor: pointer;
 }
+.card-open:focus-visible {
+  outline: none;
+  box-shadow: var(--ring);
+}
 .card-open .card-chevron {
   position: static;
   margin-left: auto;
@@ -4802,6 +4819,55 @@ textarea:disabled {
   position: static;
   min-height: 40px;
   min-width: 40px;
+}
+.card-layout .card-edit-icon {
+  grid-column: 1;
+  grid-row: 2;
+  align-self: end;
+  justify-self: start;
+  position: relative;
+  z-index: 2;
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  min-height: 44px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+}
+.card-layout .card-edit-icon::before {
+  content: '';
+  position: absolute;
+  width: 30px;
+  height: 30px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  transition: background-color 140ms ease, border-color 140ms ease;
+}
+.card-layout .card-edit-icon svg {
+  position: relative;
+  z-index: 1;
+}
+.card-layout .card-edit-icon:hover {
+  color: var(--text);
+}
+.card-layout .card-edit-icon:hover::before {
+  background: var(--surface-3);
+  border-color: color-mix(in srgb, var(--text) 22%, var(--line));
+}
+.card-layout .card-edit-icon:focus-visible {
+  outline: none;
+}
+.card-layout .card-edit-icon:focus-visible::before {
+  box-shadow: var(--ring);
+  border-color: var(--brand);
 }
 .goal-line {
   display: block;
@@ -4816,12 +4882,33 @@ textarea:disabled {
   color: var(--success);
 }
 .price-rail {
+  grid-column: 1 / -1;
+  grid-row: 2;
   display: flex;
   flex-direction: column;
-  align-items: flex-end;
-  gap: var(--space-1);
+  align-items: flex-start;
+  gap: 2px;
   min-width: 0;
-  text-align: right;
+  text-align: left;
+}
+.card-layout.has-edit .price-rail {
+  grid-column: 2;
+}
+.price-rail-primary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: flex-start;
+  gap: 2px var(--space-2);
+  max-width: 100%;
+}
+.price-rail-secondary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-start;
+  gap: var(--space-1) var(--space-2);
+  max-width: 100%;
 }
 .price-state,
 .rail-shop,
@@ -4841,12 +4928,15 @@ textarea:disabled {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: flex-end;
-  gap: var(--space-2);
+  justify-content: flex-start;
+  gap: 5px;
   color: var(--muted);
   font-size: var(--fs-sm);
   line-height: var(--lh-sm);
   font-weight: 600;
+}
+.price-rail .chip.is-shrink {
+  margin-top: 0;
 }
 .rail-when,
 .price-last-seen,
@@ -4883,12 +4973,57 @@ textarea:disabled {
 .row-side { flex-shrink: 1; min-width: 0; justify-content: flex-end; flex-wrap: wrap; row-gap: var(--space-1); }
 .row-price.none,
 .row-price.unavailable { white-space: normal; text-align: right; }
+@container product (max-width: 559px) {
+  .card-layout .card-open {
+    gap: var(--space-2);
+  }
+  .card-layout .card-thumb-slot .product-thumb.is-ready {
+    width: 56px;
+    height: 56px;
+  }
+  .card-layout .product-name {
+    font-size: var(--fs-base);
+    line-height: 1.3;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+  }
+  .card-layout.is-expanded .product-name {
+    display: block;
+    -webkit-line-clamp: unset;
+    overflow: visible;
+  }
+}
 @container product (min-width: 560px) {
-  .card-layout {
+  .card-layout,
+  .card-layout.has-edit {
     grid-template-columns: minmax(0, 1fr) 12.5rem;
     column-gap: var(--space-4);
+    row-gap: var(--space-1);
   }
-  .price-rail { width: 12.5rem; }
+  .card-main {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  .card-layout .card-edit-icon {
+    grid-column: 1;
+    grid-row: 2;
+  }
+  .price-rail,
+  .card-layout.has-edit .price-rail {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    width: 12.5rem;
+    align-items: flex-end;
+    gap: var(--space-1);
+    text-align: right;
+  }
+  .price-rail-primary,
+  .price-rail-secondary,
+  .price-rail .rail-shop {
+    justify-content: flex-end;
+  }
 }
 
 /* Landing example. Sample only — not a live price. */
@@ -14732,6 +14867,35 @@ html[data-palette='dusk'] .product-card.is-selected {
 .currency-seg-btn:focus-visible {
   outline: none;
   box-shadow: var(--ring);
+}
+.account-menu-currency {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+}
+.account-menu-currency-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+.account-menu-currency-label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--muted);
+  font-size: var(--fs-xs);
+  line-height: var(--lh-xs);
+  font-weight: 600;
+}
+.account-menu-currency-group {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+.account-menu-currency-group .currency-seg-btn {
+  width: 100%;
+  padding: 0 var(--space-2);
 }
 @media (prefers-reduced-motion: reduce) {
   .currency-toggle-btn,

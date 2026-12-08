@@ -2,14 +2,15 @@
 
 import { Check, ChevronDown, Clock, Pencil, Target } from 'lucide-react';
 import dynamic from 'next/dynamic';
-import { memo, useCallback, useEffect, useRef, useState } from 'react';
+import { memo, useCallback, useEffect, useRef, useState, type MouseEvent } from 'react';
 
 import { useCurrency } from '@/components/CurrencyProvider';
 import InfoTip from '@/components/InfoTip';
 import ProductOfferRows from '@/components/ProductOfferRows';
 import ProductVisual from '@/components/ProductVisual';
 import RetailerLogo from '@/components/RetailerLogo';
-import { resolveCardPrice, shopGapDetail } from '@/lib/cardState';
+import { hasNonEmptySelection, shouldToggleCardOnClick } from '@/lib/cardInteraction';
+import { resolveCardPrice } from '@/lib/cardState';
 import {
   formatCheckedAt,
   formatCheckedShort,
@@ -117,7 +118,7 @@ const ProductCard = memo(function ProductCard({
     links: product.links,
     checkState: product.checkState
   });
-  const { headline, allUnavailable, cheapestFreshLink, freshOffers } = cardPrice;
+  const { headline, allUnavailable, cheapestFreshLink } = cardPrice;
   const lowestFreshPrice = cheapestFreshLink?.latestPrice ?? null;
   const hitsTarget =
     product.targetPrice !== null &&
@@ -158,7 +159,6 @@ const ProductCard = memo(function ProductCard({
     observer.observe(el);
     return () => observer.disconnect();
   }, [hitsTarget, lowestFreshPrice, product.id]);
-  const shopGap = shopGapDetail(freshOffers, formatPrice);
   const headlineLink = allUnavailable
     ? activeLinks.length === 1
       ? activeLinks[0]
@@ -192,31 +192,53 @@ const ProductCard = memo(function ProductCard({
   const expanded = sidePanelActive ? isSelected : isOpen;
   const showInlineDetails = !sidePanelActive && !isEditing && isOpen;
 
+  const toggleExpanded = useCallback(() => {
+    if (isEditing) return;
+    if (sidePanelActive && onToggleSelect) {
+      onToggleSelect(product.id, openBtnRef.current);
+    } else {
+      setIsOpen((current) => !current);
+    }
+  }, [isEditing, onToggleSelect, product.id, sidePanelActive]);
+
+  const handleCardClick = useCallback(
+    (event: MouseEvent<HTMLElement>) => {
+      if (
+        !shouldToggleCardOnClick({
+          isEditing,
+          target: event.target,
+          hasTextSelection: hasNonEmptySelection()
+        })
+      ) {
+        return;
+      }
+      toggleExpanded();
+    },
+    [isEditing, toggleExpanded]
+  );
+
   return (
     <article
       id={`p-${product.id}`}
       tabIndex={-1}
       data-shop={shopSlug ?? undefined}
+      onClick={handleCardClick}
       className={`card product-card${shopSource ? ' has-shop-accent' : ''}${
         hitsTarget ? ' is-at-goal' : ''
       }${isEditing ? ' is-editing' : ''}${sidePanelActive && isSelected ? ' is-selected' : ''}${
         showInlineDetails ? ' is-expanded-inline' : ''
       }`}
     >
-      <div className="card-layout">
+      <div className={`card-layout${!readOnly ? ' has-edit' : ''}${showInlineDetails ? ' is-expanded' : ''}`}>
         <div className="card-main">
           <button
             ref={openBtnRef}
             type="button"
             className="card-open"
             aria-expanded={expanded}
-            onClick={() => {
-              if (isEditing) return;
-              if (sidePanelActive && onToggleSelect) {
-                onToggleSelect(product.id, openBtnRef.current);
-              } else {
-                setIsOpen((current) => !current);
-              }
+            onClick={(event) => {
+              event.stopPropagation();
+              toggleExpanded();
             }}
           >
             <span className="card-thumb-slot">
@@ -230,7 +252,9 @@ const ProductCard = memo(function ProductCard({
               />
             </span>
             <span className="product-title-copy">
-              <span className="product-name">{product.name}</span>
+              <span className="product-name" title={product.name}>
+                {product.name}
+              </span>
               {(!hideCategoryChip && product.categoryName) || product.targetPrice !== null ? (
                 <span className="product-card-meta">
                   {!hideCategoryChip && product.categoryName ? (
@@ -260,60 +284,58 @@ const ProductCard = memo(function ProductCard({
               aria-hidden="true"
             />
           </button>
-          {!readOnly ? (
-            <button
-              type="button"
-              className="card-edit-btn"
-              onClick={() => {
-                setIsEditing(true);
-                setIsOpen(true);
-              }}
-            >
-              <Pencil size={16} aria-hidden="true" />
-              Edit
-            </button>
-          ) : null}
         </div>
 
         <div className="price-rail">
-          {headline.kind === 'price' ? (
-            <span className={`price${hitsTarget ? ' is-at-goal' : ''}`}>{formatPrice(headline.price)}</span>
-          ) : null}
-          {headline.kind === 'stale' ? (
-            <span className="price is-stale">{formatPrice(headline.price)}</span>
-          ) : null}
-          {leadingUnit ? <span className="price-unit">{formatUnitPrice(leadingUnit)}</span> : null}
-          {headline.kind === 'unavailable' ? <span className="price-state">Unavailable</span> : null}
-          {headline.kind === 'checking' ? <span className="price-state">Checking…</span> : null}
-          {headline.kind === 'queued' ? <span className="price-state">Checking soon</span> : null}
-          {headline.kind === 'none' ? <span className="price-state">No price yet</span> : null}
-          {shopLabel ? (
-            <span className="rail-shop">
-              {shopRetailer ? <RetailerLogo retailer={shopRetailer} url={shopUrl} /> : null}
-              <span className="rail-shop-name">{shopLabel}</span>
-            </span>
-          ) : null}
-          {shopUnsupported ? <span className="shop-gap">Not checked here</span> : null}
-          {shrink || shopGap || headline.kind === 'stale' || (showChecked && checkedAt) ? (
-            <div className="rail-meta">
+          <div className="price-rail-primary">
+            {headline.kind === 'price' ? (
+              <span className={`price${hitsTarget ? ' is-at-goal' : ''}`}>{formatPrice(headline.price)}</span>
+            ) : null}
+            {headline.kind === 'stale' ? (
+              <span className="price is-stale">{formatPrice(headline.price)}</span>
+            ) : null}
+            {leadingUnit ? <span className="price-unit">{formatUnitPrice(leadingUnit)}</span> : null}
+            {headline.kind === 'unavailable' ? <span className="price-state">Unavailable</span> : null}
+            {headline.kind === 'checking' ? <span className="price-state">Checking…</span> : null}
+            {headline.kind === 'queued' ? <span className="price-state">Checking soon</span> : null}
+            {headline.kind === 'none' ? <span className="price-state">No price yet</span> : null}
+          </div>
+          {shopLabel || shopUnsupported || shrink || headline.kind === 'stale' || (showChecked && checkedAt) ? (
+            <div className="price-rail-secondary">
+              {shopLabel ? (
+                <span className="rail-shop">
+                  {shopRetailer ? <RetailerLogo retailer={shopRetailer} url={shopUrl} /> : null}
+                  <span className="rail-shop-name">{shopLabel}</span>
+                </span>
+              ) : null}
+              {shopUnsupported ? <span className="shop-gap">Not checked here</span> : null}
+              {headline.kind === 'stale' ? <LastSeen iso={headline.lastSeenAt} /> : null}
+              {showChecked && checkedAt ? <CheckedOn iso={checkedAt} /> : null}
               {shrink ? (
-                <span className="chip is-shrink">
+                <span className="chip is-shrink" onClick={(event) => event.stopPropagation()}>
                   <span>Smaller pack</span>
                   <InfoTip label="Smaller pack details">{formatSmallerPackTip(shrink)}</InfoTip>
                 </span>
               ) : null}
-              {shopGap ? (
-                <span className="shop-gap-chip" title={shopGap.label}>
-                  <RetailerLogo retailer={shopGap.retailer} url={shopGap.url} />
-                  <span aria-hidden="true">+{formatPrice(shopGap.gap)}</span>
-                  <span className="sr-only">{shopGap.label}</span>
-                </span>
-              ) : null}
-              {headline.kind === 'stale' ? <LastSeen iso={headline.lastSeenAt} /> : null}
-              {showChecked && checkedAt ? <CheckedOn iso={checkedAt} /> : null}
             </div>
           ) : null}
         </div>
+
+        {!readOnly ? (
+          <button
+            type="button"
+            className="card-edit-btn card-edit-icon"
+            aria-label="Edit"
+            title="Edit"
+            onClick={(event) => {
+              event.stopPropagation();
+              setIsEditing(true);
+              setIsOpen(true);
+            }}
+          >
+            <Pencil size={15} aria-hidden="true" />
+          </button>
+        ) : null}
       </div>
 
       {isEditing ? <EditProductForm product={product} onClose={() => setIsEditing(false)} /> : null}
