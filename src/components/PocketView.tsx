@@ -9,9 +9,8 @@ import ProductVisual from '@/components/ProductVisual';
 import RetailerLogo from '@/components/RetailerLogo';
 import type { CollectionMark } from '@/lib/collection';
 import { setCachedCollectionMark } from '@/lib/collectionClient';
-import { formatLastSeen, formatMoney } from '@/lib/format';
-import type { PocketReason, PocketRow, PocketViewModel } from '@/lib/pocketView';
-import { formatUnitPrice } from '@/lib/unitPrice';
+import { formatLastSeen } from '@/lib/format';
+import { buildPocketFacts, type PocketReason, type PocketRow, type PocketViewModel } from '@/lib/pocketView';
 
 const REASON_META: Record<PocketReason, { label: string; tone: string }> = {
   below_goal: { label: 'Below goal', tone: 'is-success' },
@@ -62,7 +61,7 @@ function PocketRowItem({
   onSaveBought: (row: PocketRow) => void;
   onMarkOwned: (row: PocketRow) => void;
 }) {
-  const { formatPrice } = useCurrency();
+  const { formatPrice, formatUnitPrice } = useCurrency();
   const priceInputId = useId();
   const priceInputRef = useRef<HTMLInputElement>(null);
 
@@ -73,17 +72,12 @@ function PocketRowItem({
   }, [isBoughtOpen]);
 
   const staleLabel = row.isStale ? formatLastSeen(row.staleAt) : '';
-  const unitLabel = row.unitPrice ? formatUnitPrice(row.unitPrice) : null;
   const restockTiming = row.reasons.includes('restock_due')
     ? formatRestockTiming(row.restockDaysOverdue)
     : null;
   const belowGoal = row.reasons.includes('below_goal');
 
-  const facts: string[] = [];
-  if (unitLabel) facts.push(unitLabel);
-  if (row.usual !== null) facts.push(`Usual ${formatPrice(row.usual)}`);
-  if (row.low90 !== null) facts.push(`90d low ${formatPrice(row.low90)}`);
-  if (row.goal !== null) facts.push(`Goal ${formatMoney(row.goal)}`);
+  const facts = buildPocketFacts(row, formatPrice, formatUnitPrice);
 
   return (
     <li className="pocket-row">

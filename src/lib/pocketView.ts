@@ -4,6 +4,7 @@
 
 import { resolveCardPrice } from '@/lib/cardState';
 import { brandOf, type CollectionMark, type CollectionStatus } from '@/lib/collection';
+import { formatMoney } from '@/lib/format';
 import type { PricePoint } from '@/lib/priceInsight';
 import { productThumb, type ThumbSource } from '@/lib/productImage';
 import type { Suggestion } from '@/lib/restock';
@@ -475,4 +476,36 @@ export function buildPocketView(input: PocketViewInput): PocketViewModel {
     shops,
     totalCount: allItems.length
   };
+}
+
+/**
+ * Compact secondary facts shown under a Pocket row: unit price, Usual, 90d low, and Goal.
+ * Omits Usual or 90d low when it equals the currently shown price so the same number is not repeated.
+ */
+export function buildPocketFacts(
+  row: Pick<PocketRow, 'freshPrice' | 'displayPrice' | 'isStale' | 'unitPrice' | 'usual' | 'low90' | 'goal'>,
+  formatPrice: (value: number) => string,
+  formatUnit: (unit: UnitPrice) => string
+): string[] {
+  const shownPrice =
+    row.freshPrice !== null ? row.freshPrice : row.isStale ? row.displayPrice : null;
+  const shownLabel = shownPrice !== null ? formatPrice(shownPrice) : null;
+  const differsFromShown = (value: number): boolean => {
+    if (shownPrice === null) return true;
+    if (Math.round(value * 100) === Math.round(shownPrice * 100)) return false;
+    return formatPrice(value) !== shownLabel;
+  };
+
+  const facts: string[] = [];
+  if (row.unitPrice) facts.push(formatUnit(row.unitPrice));
+  if (row.usual !== null && differsFromShown(row.usual)) {
+    facts.push(`Usual ${formatPrice(row.usual)}`);
+  }
+  if (row.low90 !== null && differsFromShown(row.low90)) {
+    facts.push(`90d low ${formatPrice(row.low90)}`);
+  }
+  if (row.goal !== null) {
+    facts.push(`Goal ${formatMoney(row.goal)}`);
+  }
+  return facts;
 }

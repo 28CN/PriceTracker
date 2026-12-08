@@ -215,6 +215,13 @@ type DailyBest = {
   link: LinkView;
 };
 
+function titleImpliesSeries(title: string, series: string): boolean {
+  const normSeries = series.toLowerCase().replace(/\s+/g, ' ').trim();
+  if (!normSeries || normSeries === 'followed') return true;
+  const normTitle = title.toLowerCase().replace(/\s+/g, ' ').trim();
+  return normTitle.includes(normSeries);
+}
+
 /**
  * Derive up to 100 activity entries over the last 30 days, newest first:
  * - drop: cheapest fresh product price fell by >= 3% AND >= $0.20 vs previous distinct day
@@ -397,7 +404,7 @@ export function buildActivity(input: ActivityInput, now: Date = new Date()): Act
     if (!Number.isFinite(ms) || ms < windowStartMs || ms > nowMs) continue;
     const name = find.title.trim();
     if (!name) continue;
-    const series = find.series.trim() || 'Followed';
+    const series = find.series.trim();
     const retailer = find.retailer.trim();
     const safeUrl = find.url ? cleanHttpUrl(find.url) ?? undefined : undefined;
     const price =
@@ -409,8 +416,8 @@ export function buildActivity(input: ActivityInput, now: Date = new Date()): Act
       id: `find:${find.id}`,
       kind: 'find',
       at: find.createdAt,
-      title: `New in ${series}: ${name}`,
-      detail: retailer || 'New find',
+      title: name,
+      detail: series && !titleImpliesSeries(name, series) ? series : '',
       price,
       url: safeUrl,
       shop: retailer || undefined
