@@ -23,7 +23,7 @@ import { formatSmallerPackTip, productSmallerPack } from '@/lib/packSize';
 import { productThumb } from '@/lib/productImage';
 import { hasCrawlerSupport, retailerKey } from '@/lib/retailer';
 import type { ProductView } from '@/lib/types';
-import { formatUnitPrice, linkUnitPrice } from '@/lib/unitPrice';
+import { linkUnitPrice } from '@/lib/unitPrice';
 
 const EditProductForm = dynamic(() => import('@/components/EditProductForm'), {
   loading: () => (
@@ -105,7 +105,7 @@ const ProductCard = memo(function ProductCard({
   isSelected: boolean;
   onToggleSelect?: (productId: string, triggerEl: HTMLElement | null) => void;
 }) {
-  const { formatPrice } = useCurrency();
+  const { formatPrice, formatUnitPrice } = useCurrency();
   const [isOpen, setIsOpen] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
   const [showGoalBurst, setShowGoalBurst] = useState(false);
@@ -231,6 +231,16 @@ const ProductCard = memo(function ProductCard({
     >
       <div className={`card-layout${!readOnly ? ' has-edit' : ''}${showInlineDetails ? ' is-expanded' : ''}`}>
         <div className="card-main">
+          <span className="card-thumb-slot">
+            <ProductVisual
+              key={thumb?.proxied || product.id}
+              source={thumb}
+              name={product.name}
+              category={product.categoryName}
+              shop={shopRetailer}
+              shopUrl={shopUrl}
+            />
+          </span>
           <button
             ref={openBtnRef}
             type="button"
@@ -241,16 +251,6 @@ const ProductCard = memo(function ProductCard({
               toggleExpanded();
             }}
           >
-            <span className="card-thumb-slot">
-              <ProductVisual
-                key={thumb?.proxied || product.id}
-                source={thumb}
-                name={product.name}
-                category={product.categoryName}
-                shop={shopRetailer}
-                shopUrl={shopUrl}
-              />
-            </span>
             <span className="product-title-copy">
               <span className="product-name" title={product.name}>
                 {product.name}
