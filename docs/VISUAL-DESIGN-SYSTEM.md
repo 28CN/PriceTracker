@@ -1,7 +1,7 @@
 # PriceTracker visual design system
 
 Status: active source of truth  
-Last updated: 2026-11-29
+Last updated: 2026-12-08
 
 ## 1. Product character
 
@@ -173,94 +173,118 @@ never alter the default themes.
 
 **Base + palette mechanism:**
 
-- `src/lib/theme.ts` defines `THEMES` (`system`, `light`, `dark`, `explore`,
-  `reef`, `pop`, `dusk`) plus `parseTheme`, `baseOf`, and `paletteOf`.
+- `src/lib/theme.ts` defines `THEMES` (`system`, `light`, `dark`, `pop`,
+  `paper`, `console`, `bento`) plus `parseTheme`, `baseOf`, and `paletteOf`.
+  Unknown or legacy saved values (`explore`, `reef`, `dusk`) fall back to
+  `system`.
 - Selecting an opt-in theme sets `data-theme` to its base mode (`light` or
   `dark`) and sets `data-palette` to the palette ID. Selecting `Auto`, `Light`,
   or `Dark` removes `data-palette`.
-- The inline script in `src/app/layout.tsx` applies the same attributes before
-  first paint so saved palettes do not flash.
+- The inline script in `src/lib/themePreference.ts` (rendered by
+  `src/app/layout.tsx`) applies the same attributes before first paint so saved
+  palettes do not flash.
 - All palette tokens and CSS-only layout overrides live in the `Opt-in themes`
-  section at the end of `src/app/globals.css`, using
+  section of `src/app/globals.css`, using
   `html[data-palette='<id>'][data-theme]` selectors so they cleanly override
   base mode rules without modifying them.
-- All foreground/background pairs are checked against WCAG AA (>= 4.5:1 for
-  normal text) in `src/lib/theme.test.ts` via `PALETTE_CONTRAST`.
+- All foreground/background pairs are checked against WCAG AA (`>= 4.5:1` for
+  normal text, `>= 3.0:1` for UI borders/rules) in `src/lib/theme.test.ts` via
+  `PALETTE_CONTRAST`.
+- Desktop-only decorative layers load purely via CSS inside
+  `@media (min-width: 960px)`. Small textures (`public/themes/pop/dots.svg`,
+  `public/themes/paper/grain.svg`) are hand-written SVGs under `2 KB`, tinted
+  through CSS `mask-image` and theme variables.
 
-**Banner usage rule:**
+**Theme concepts:**
 
-- Opt-in theme banners (`public/themes/{explore,reef,dusk}/banner.webp`) are
-  AI-generated, self-hosted `1280×720` WebP illustrations.
-- Banners are loaded purely via CSS `background-image` inside
-  `@media (min-width: 960px)` on `.guest-hero` and `.dashboard-overview::before`
-  (a `138–144px` band across the top of the overview section), so viewports
-  under `960px` never download them.
-- Each banner uses `background-position: center bottom`, `background-size: cover`,
-  and a top-left `var(--surface-2)`-to-transparent `linear-gradient` overlay so
-  headings keep WCAG AA contrast. `Pop` uses no banner and keeps its halftone
-  dots.
+- **Pop (`light`):** Bold graphic poster — crisp `2px` ink borders, hard offset
+  shadows, electric yellow primary buttons, halftone dots, and outlined selected
+  pills.
+- **Paper (`light`):** Printed newspaper and ledger — system serif headings,
+  product names and prices on warm newsprint with oxblood accents, hairline
+  rules, zero shadows/rounding, and a centred desktop masthead.
+- **Console (`dark`):** Trading terminal and spreadsheet — pure black canvas,
+  phosphor green and amber accents, compact `13px` monospace everywhere, zebra
+  table rows, sticky right-aligned price column, and bracketed command nav.
+- **Bento (`light`):** Bright pastel tile mosaic — warm white canvas with
+  rotating pastel tiles (`mint`, `peach`, `sky`, `butter`, `lilac`), electric
+  violet brand, `28px` tile radii, `999px` pills, chunky rounded display type,
+  and floating pill navigation.
 
 **Palette tokens:**
 
-| Token | Explore (`light`) | Reef (`dark`) | Pop (`light`) | Dusk (`dark`) |
+| Token | Pop (`light`) | Paper (`light`) | Console (`dark`) | Bento (`light`) |
 | --- | --- | --- | --- | --- |
-| `--canvas` | `#f4ead8` | `#07131f` | `#fffdf5` | `#1a1226` |
-| `--surface-2` (`--surface-strong`) | `#fffaf0` | `#0e2233` | `#ffffff` | `#241a33` |
-| `--bg-accent` (`--surface-3`) | `#eadbc3` | `#13304a` | `#f4f0de` | `#2e2242` |
-| `--text` | `#2a2118` | `#e6f3f7` | `#111111` | `#f6eefc` |
-| `--muted` | `#5c4d3c` | `#93b6c7` | `#4d4d4d` | `#c3b3d6` |
-| `--brand` | `#a84420` | `#3fd5c8` | `#1f4fff` (`--pop-yellow`: `#ffd400` on primary buttons) | `#f2a65a` (`#1a1226` text on primary buttons) |
-| `--brand-soft` | `#f8e4da` | `#0e323d` | `#fff2a6` | `#3b2530` |
-| `--accent` | `#2f6b55` | `#ff7a66` | `#c4006b` | `#b79cff` |
-| `--accent-soft` | `#e2efe9` | `#3a1d22` | `#fde6f2` | `#2d2148` |
-| `--success` / `--success-soft` | `#236048` / `#e2f0e9` | `#5ce0b6` / `#0e322a` | `#0d6b3d` / `#e0f7eb` | `#7fe0b0` / `#193530` |
-| `--danger` / `--danger-soft` | `#a42d22` / `#fae5e2` | `#ff7a66` / `#3a1d22` | `#b81d18` / `#ffe6e5` | `#ff8a8a` / `#3f1f2b` |
-| `--warn` / `--warn-soft` | `#7c4f0a` / `#f8ebd2` | `#f0c56c` / `#302714` | `#7d4d00` / `#fff2cc` | `#f5c77a` / `#382a1e` |
-| `--info` / `--info-soft` | `#23556d` / `#e2eef4` | `#76ccf0` / `#0f2c3d` | `#14499e` / `#e5efff` | `#8cc8ff` / `#1c2c46` |
-| `--blocked` / `--blocked-soft` | `#5e466b` / `#eee6f2` | `#c4a9e8` / `#261e38` | `#5d348a` / `#f1e6ff` | `#d4b3ff` / `#302147` |
-| `--stock` / `--stock-soft` | `#665419` / `#f3ebd2` | `#e6cc78` / `#2d2815` | `#695200` / `#f7f0cc` | `#ebd384` / `#332b1c` |
-| `--radius-lg` / `--radius-md` / `--radius-sm` | `24px` / `16px` / `10px` | `14px` / `10px` / `6px` | `6px` / `4px` / `4px` | `20px` / `14px` / `10px` |
+| `--canvas` | `#fffdf5` | `#f1ece0` | `#000000` | `#fbf8f3` |
+| `--surface-2` (`--surface-strong`) | `#ffffff` | `#faf6ec` | `#050805` | `#ffffff` |
+| `--bg-accent` (`--surface-3`) | `#f4f0de` | `#e5decb` | `#0c170f` | `#f1ece3` |
+| `--text` | `#111111` | `#1c1a17` | `#d6ffd9` | `#1b1b2f` |
+| `--muted` | `#4d4d4d` | `#524c42` | `#7ec489` | `#4a4866` |
+| `--line` | `#111111` | `#857c6c` | `#14331f` (`#2b6e42` UI controls) | `rgba(27, 27, 47, 0.14)` |
+| `--brand` | `#1f4fff` (`--pop-yellow`: `#ffd400` on primary buttons) | `#8a1c1c` (`#ffffff` button ink) | `#39ff88` (`#021208` button ink) | `#5b3df5` (`#ffffff` button ink) |
+| `--brand-soft` | `#fff2a6` | `#f5e2de` | `#0a2614` | `#ede9ff` |
+| `--accent` | `#c4006b` | `#24435c` | `#ffc34d` | `#b5226a` |
+| `--accent-soft` | `#fde6f2` | `#e4ecf2` | `#261d06` | `#fce6f1` |
+| `--success` / `--success-soft` | `#0d6b3d` / `#e0f7eb` | `#1f5c3a` / `#e3efe6` | `#39ff88` / `#0a2614` | `#116641` / `#d8f5e6` |
+| `--danger` / `--danger-soft` | `#b81d18` / `#ffe6e5` | `#8a1c1c` / `#f5e2de` | `#ff5d5d` / `#2b0c0c` | `#b81f38` / `#ffe2e7` |
+| `--warn` / `--warn-soft` | `#7d4d00` / `#fff2cc` | `#754708` / `#f4e9cf` | `#ffc34d` / `#261d06` | `#7c4900` / `#fff0c4` |
+| `--info` / `--info-soft` | `#14499e` / `#e5efff` | `#24435c` / `#e4ecf2` | `#5ce1ff` / `#09222b` | `#185094` / `#d9ecff` |
+| `--blocked` / `--blocked-soft` | `#5d348a` / `#f1e6ff` | `#593e69` / `#ede5f2` | `#cfa3ff` / `#1f1130` | `#5b338a` / `#ede4ff` |
+| `--stock` / `--stock-soft` | `#695200` / `#f7f0cc` | `#614f14` / `#efe8ce` | `#e8d468` / `#24210b` | `#664f06` / `#f7eec9` |
+| `--radius-lg` / `--radius-md` / `--radius-sm` | `6px` / `4px` / `4px` | `2px` / `1px` / `0px` | `0px` / `0px` / `0px` | `28px` / `20px` / `14px` |
+| Extra tiles / accents | `--pop-yellow: #ffd400` | `--paper-rule-soft: rgba(28, 26, 23, 0.24)` | `--console-ui-line: #2b6e42` | `--bento-mint: #d8f5e6`, `--bento-peach: #ffe3d1`, `--bento-sky: #d9ecff`, `--bento-butter: #fff2bf`, `--bento-lilac: #e6defd` |
 
 **Layout and decorative differences (CSS only, DOM order preserved):**
 
-- **Explore ("outback field guide"):** Roomier padding, larger rounded corners,
-  subtle topographic contour tile (`public/themes/explore/contours.svg`),
-  eucalyptus-accented field-guide overview with larger summary figures, and a
-  dashed ticket-stub divider before product prices. On desktop (`>= 960px`),
-  uses `public/themes/explore/banner.webp` on the guest hero (with wider copy
-  column) and dashboard overview band, turns `HomeShortcuts` into a single
-  horizontal bordered strip of field-guide tabs, and places the `This week`
-  panel full-width above the product list via CSS grid areas.
-- **Reef ("night dive"):** Tighter radii, subtle top light rays
-  (`public/themes/reef/rays.svg`), slowly drifting bubbles
-  (`public/themes/reef/bubbles.svg`, static under `prefers-reduced-motion`),
-  and subtle aqua inner glow on hovered deal cards. On desktop (`>= 960px`),
-  uses `public/themes/reef/banner.webp` on the guest hero and dashboard overview
-  band with denser card spacing; at `>= 1100px`, moves the dashboard aside to
-  the left column, renders product cards in a 2-column grid, and turns
-  `HomeShortcuts` into a compact 4-up icon row (descriptions visually hidden for
-  screen readers); at `>= 1280px`, expands the Deals grid to 4 columns.
-- **Pop ("bold poster"):** Crisp 2px `#111111` borders, hard offset shadows
+- **Pop ("bold poster"):** Crisp `2px` `#111111` borders, hard offset shadows
   (`4px 4px 0 #111111`, shifting `translate(-2px, -2px)` on hover when motion is
   enabled), electric yellow `#ffd400` primary buttons with `#111111` text,
-  halftone dot tile (`public/themes/pop/dots.svg`, no banner), `HomeShortcuts`
-  with coloured block backgrounds (yellow, pink-soft, cobalt-soft, white) that
-  become 2×2 poster tiles on desktop (`>= 960px`), giant weight-900 overview
-  numbers on desktop, ink (`var(--text)`) deal titles with cobalt underline only
-  on hover/focus, uppercase section headings with yellow highlighter underlines,
-  thick borders on Deals and Compare tables, and a 2px top border on the mobile
-  bottom nav.
-- **Dusk ("Perth sunset over the ocean"):** Deep plum canvas (`#1a1226`),
-  peach-gold brand (`#f2a65a`) with dark button ink (`#1a1226`), soft violet
-  secondary accent (`#b79cff`), warm glow hover shadows, and brand-coloured
-  overview figures. On desktop (`>= 960px`), uses
-  `public/themes/dusk/banner.webp` on the guest hero and dashboard overview
-  band, glassy cards (`color-mix` surface transparency + `backdrop-filter: blur(10px)`
-  with `@supports not` solid fallback), and the standard 3-column Deals grid.
+  halftone dot tile (`public/themes/pop/dots.svg`), `HomeShortcuts` with
+  coloured block backgrounds that become `2×2` poster tiles on desktop
+  (`>= 960px`), giant weight-900 overview numbers on desktop, uppercase section
+  headings with yellow highlighter underlines, thick borders on Compare tables,
+  a `2px` top border on the mobile bottom nav, selected pills/tabs/chips/nav
+  items outlined with `2px solid var(--text)` plus a hard shadow (unselected
+  items keep a `1px` outline), and 2-line product name clamping on mobile.
+- **Paper ("printed newspaper / ledger"):** System serif stack (`Georgia`,
+  `'Iowan Old Style'`, `'Times New Roman'`, `serif`) for headings, product names
+  and prices with sans for small UI labels; subtle newsprint grain
+  (`public/themes/paper/grain.svg`); zero shadows and `0–2px` corners; hairline
+  rules instead of card boxes; double-rule small-caps section headers; product
+  cards styled as single-column flat ledger rows with a dotted leader line
+  between product name and price; landing hero with a double-rule frame and
+  bordered "plate" around the kangaroo scene; centred desktop (`>= 960px`)
+  masthead via CSS grid on `.topbar-inner` with nav links centred beneath; and
+  Deals rendered as a multi-column newspaper list (`columns: 2` at `>= 960px`,
+  `columns: 3` at `>= 1200px`) with column rules, collapsing to a single column
+  on mobile.
+- **Console ("trading terminal / spreadsheet"):** System monospace stack
+  (`ui-monospace`, `'SF Mono'`, `Menlo`, `Consolas`, `monospace`) everywhere at
+  compact `13px` body (`>= 12px` minimum for all labels); `0px` radii and zero
+  shadows; faint CRT scanline overlay disabled under
+  `prefers-reduced-motion: reduce` or `prefers-contrast: more`, plus a blinking
+  block cursor after `main h1` only when motion is enabled; densest table-row
+  product layout with uppercase column header bar (`ITEM / GOAL` / `PRICE`),
+  zebra rows and sticky right-aligned bold phosphor green prices; single
+  horizontal ticker strip for dashboard overview tiles; bracketed `[ NAV ]`
+  desktop links and `[Label]` command-bar mobile bottom nav via decorative
+  `::before`/`::after` pseudo-elements.
+- **Bento ("bright pastel tile mosaic"):** Chunky `700`-weight system rounded
+  display type (`ui-rounded`, `'SF Pro Rounded'`, `'Nunito'`, `system-ui`) for
+  headings and large prices; `28px` tile radii, `999px` pills, `1px` inner
+  highlight border and soft tinted drop shadow; rotating 5-pastel tiles via
+  `:nth-child` across product cards, Deals, summary tiles, HomeShortcuts and
+  Compare standings; 2-column compact tall product mosaic on mobile (`< 760px`)
+  expanding to 3 columns (`>= 960px`) and 4 columns (`>= 1280px`) on desktop
+  with `This week` spanning 2 columns above as a lilac feature tile;
+  `HomeShortcuts` as big square-ish pastel tiles with large white icon badges;
+  Deals cards as square pastel tiles with full-width image on top; floating pill
+  bottom dock on mobile; floating pill top bar (`margin: 12px`, `999px` radius)
+  and static blurred pastel radial-gradient background blobs on desktop only
+  (`>= 960px`).
 - **Mobile (`< 960px`):** Keeps every palette lean with no horizontal scroll at
-  390px—retaining theme colours, radii, borders, shadows, and subtle tiles while
-  omitting desktop banners and layout shifts (and hiding heavy ambient layers
-  below `520px`).
+  `390px` and `>= 40px` tap targets, omitting desktop-only blobs, mastheads, and
+  multi-column desktop layouts.
 
 All interactive elements need keyboard focus, at least a 40 px target where space
 allows, and visible hover/focus/disabled states. Decorative images use empty alt

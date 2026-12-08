@@ -12207,28 +12207,36 @@ html[data-theme='dark'] .eat-in-deals {
   --swatch-brand: #e3a45d;
 }
 
-.theme-swatch[data-swatch='explore'] {
-  --swatch-canvas: #f4ead8;
-  --swatch-surface: #fffaf0;
-  --swatch-brand: #a84420;
-}
-
-.theme-swatch[data-swatch='reef'] {
-  --swatch-canvas: #07131f;
-  --swatch-surface: #0e2233;
-  --swatch-brand: #3fd5c8;
-}
-
 .theme-swatch[data-swatch='pop'] {
   --swatch-canvas: #fffdf5;
   --swatch-surface: #ffffff;
   --swatch-brand: #ffd400;
 }
 
-.theme-swatch[data-swatch='dusk'] {
-  --swatch-canvas: #1a1226;
-  --swatch-surface: #241a33;
-  --swatch-brand: #f2a65a;
+.theme-swatch[data-swatch='paper'] {
+  --swatch-canvas: #f1ece0;
+  --swatch-surface: #faf6ec;
+  --swatch-brand: #8a1c1c;
+}
+
+.theme-swatch[data-swatch='paper'] .theme-swatch-dot {
+  border-radius: 1px;
+}
+
+.theme-swatch[data-swatch='console'] {
+  --swatch-canvas: #000000;
+  --swatch-surface: #0c170f;
+  --swatch-brand: #39ff88;
+}
+
+.theme-swatch[data-swatch='console'] .theme-swatch-dot {
+  border-radius: 0;
+}
+
+.theme-swatch[data-swatch='bento'] {
+  --swatch-canvas: #d8f5e6;
+  --swatch-surface: #ffe3d1;
+  --swatch-brand: #5b3df5;
 }
 
 /* Ambient theme background layers (inactive on default themes) ------------ */
@@ -12241,717 +12249,27 @@ html[data-theme='dark'] .eat-in-deals {
   pointer-events: none;
 }
 
-html[data-palette='explore'] .alert,
-html[data-palette='reef'] .alert,
 html[data-palette='pop'] .alert,
-html[data-palette='dusk'] .alert {
+html[data-palette='paper'] .alert,
+html[data-palette='console'] .alert,
+html[data-palette='bento'] .alert {
   border-color: var(--danger);
   background: var(--danger-soft);
   color: var(--danger);
 }
 
-html[data-palette='explore'] .product-thumb.is-ready,
-html[data-palette='explore'] .photo-option img,
 html[data-palette='pop'] .product-thumb.is-ready,
-html[data-palette='pop'] .photo-option img {
+html[data-palette='pop'] .photo-option img,
+html[data-palette='paper'] .product-thumb.is-ready,
+html[data-palette='paper'] .photo-option img,
+html[data-palette='bento'] .product-thumb.is-ready,
+html[data-palette='bento'] .photo-option img {
   filter: none;
 }
 
-html[data-palette='reef'] .product-thumb.is-ready,
-html[data-palette='reef'] .photo-option img,
-html[data-palette='dusk'] .product-thumb.is-ready,
-html[data-palette='dusk'] .photo-option img {
-  filter: brightness(0.9) contrast(0.96);
-}
-
-/* Explore (base: light) — outback field guide ----------------------------- */
-
-html[data-palette='explore'][data-theme] {
-  color-scheme: light;
-  --radius-sm: 10px;
-  --radius-md: 16px;
-  --radius-lg: 24px;
-  --radius: var(--radius-lg);
-  --canvas: #f4ead8;
-  --surface: rgba(255, 250, 240, 0.84);
-  --surface-strong: #fffaf0;
-  --surface-1: color-mix(in srgb, var(--surface-strong) 58%, var(--canvas));
-  --surface-2: var(--surface-strong);
-  --surface-3: color-mix(in srgb, var(--bg-accent) 62%, var(--surface-strong));
-  --line: rgba(68, 50, 32, 0.18);
-  --bg: var(--canvas);
-  --bg-accent: #eadbc3;
-  --card: var(--surface-2);
-  --border: var(--line);
-  --text: #2a2118;
-  --muted: #5c4d3c;
-  --brand: #a84420;
-  --brand-soft: #f8e4da;
-  --accent-cyan: #2f6b55;
-  --accent: #2f6b55;
-  --accent-soft: #e2efe9;
-  --accent-bright: #245744;
-  --danger: #a42d22;
-  --danger-soft: #fae5e2;
-  --warn: #7c4f0a;
-  --warn-soft: #f8ebd2;
-  --info: #23556d;
-  --info-soft: #e2eef4;
-  --blocked: #5e466b;
-  --blocked-soft: #eee6f2;
-  --success: #236048;
-  --success-soft: #e2f0e9;
-  --stock: #665419;
-  --stock-soft: #f3ebd2;
-  --topbar-bg: rgba(244, 234, 216, 0.88);
-  --shadow-1: 0 2px 4px rgba(62, 42, 20, 0.05), 0 8px 20px rgba(62, 42, 20, 0.06);
-  --shadow-2: 0 4px 10px rgba(62, 42, 20, 0.08), 0 16px 32px rgba(62, 42, 20, 0.11);
-  --shadow-soft: var(--shadow-1);
-  --shadow-hover: var(--shadow-2);
-  --ring: 0 0 0 2px var(--surface-2), 0 0 0 4px color-mix(in srgb, var(--brand) 76%, transparent);
-  --glass-border: color-mix(in srgb, #fffaf0 52%, var(--line));
-  --glass-inset: rgba(255, 250, 240, 0.55);
-  --glass-spot: rgba(255, 245, 224, 0.34);
-  --ticket-bg: #fffaf0;
-  --ticket-price: #2a2118;
-  --ticket-off-bg: #fae5e2;
-  --ticket-off-price: #a42d22;
-  --ticket-half-bg: #f8ebd2;
-  --ticket-half-price: #7c4f0a;
-  --shelf-bg: color-mix(in srgb, var(--canvas) 74%, #fffaf0);
-  --shelf-border: color-mix(in srgb, var(--line) 85%, transparent);
-  --desktop-grid-line: rgba(68, 50, 32, 0.06);
-}
-
-html[data-palette='explore'][data-theme] .eat-page,
-html[data-palette='explore'][data-theme] .eat-in-deals {
-  --eat-bg: var(--canvas);
-  --eat-card: var(--surface-2);
-  --eat-surface-soft: var(--bg-accent);
-  --eat-line: var(--line);
-  --eat-ink: var(--text);
-  --eat-muted: var(--muted);
-  --eat-accent: var(--brand);
-  --eat-accent-2: var(--accent);
-  --eat-accent-soft: var(--brand-soft);
-  --eat-chip-bg: var(--surface-1);
-  --eat-tomorrow-bg: var(--warn-soft);
-  --eat-tomorrow-border: color-mix(in srgb, var(--brand) 42%, var(--line));
-  --eat-price-bg: var(--success-soft);
-  --eat-price-ink: var(--success);
-  --eat-pill-app-bg: var(--warn-soft);
-  --eat-pill-app-ink: var(--warn);
-  --eat-geo-bg: var(--accent-soft);
-  --eat-geo-ink: var(--accent);
-  --eat-geo-border: color-mix(in srgb, var(--accent) 32%, transparent);
-  --eat-pin-bg: var(--surface-2);
-  --eat-pin-ring: var(--brand);
-  --eat-pin-ink: #ffffff;
-  --eat-pin-fallback-ink: var(--text);
-  --eat-shadow: var(--shadow-1);
-  --eat-shadow-2: var(--shadow-2);
-  --eat-ring: var(--ring);
-}
-
-html[data-palette='explore'][data-theme] .button.primary {
-  color: #ffffff;
-  background: var(--brand);
-  border-color: var(--brand);
-}
-
-html[data-palette='explore'][data-theme] .button.primary:hover {
-  color: #ffffff;
-  background: color-mix(in srgb, var(--brand) 88%, #000000);
-  border-color: color-mix(in srgb, var(--brand) 88%, #000000);
-}
-
-html[data-palette='explore'] .ambient-background {
-  opacity: 0.22;
-}
-
-html[data-palette='explore'] .theme-ambient-primary {
-  display: block;
-  background-color: var(--accent);
-  opacity: 0.085;
-  -webkit-mask-image: url('/themes/explore/contours.svg');
-  mask-image: url('/themes/explore/contours.svg');
-  -webkit-mask-size: 320px 320px;
-  mask-size: 320px 320px;
-  -webkit-mask-repeat: repeat;
-  mask-repeat: repeat;
-}
-
-html[data-palette='explore'] .guest-hero-copy,
-html[data-palette='explore'] .kangaroo-scene {
-  position: relative;
-  z-index: 1;
-}
-
-html[data-palette='explore'] .dashboard-overview.is-strip {
-  border-top: 3px solid var(--accent);
-}
-
-html[data-palette='explore'] .summary-tile-label,
-html[data-palette='explore'] .guest-section-heading h2 {
-  color: var(--accent);
-}
-
-html[data-palette='explore'] .product-card .price-rail {
-  border-top: 1px dashed color-mix(in srgb, var(--accent) 36%, var(--line));
-  padding-top: var(--space-3);
-  width: 100%;
-}
-
-@container product (min-width: 560px) {
-  html[data-palette='explore'] .product-card .card-layout {
-    grid-template-columns: minmax(0, 1fr) 13.5rem;
-  }
-
-  html[data-palette='explore'] .product-card .price-rail {
-    border-top: 0;
-    border-left: 1px dashed color-mix(in srgb, var(--accent) 36%, var(--line));
-    padding-top: 0;
-    padding-left: var(--space-4);
-    width: 13.5rem;
-  }
-}
-
-@media (min-width: 960px) {
-  html[data-palette='explore'] .guest-hero {
-    grid-template-columns: minmax(0, 1.45fr) minmax(260px, 0.68fr);
-    min-height: 400px;
-    background-image:
-      linear-gradient(
-        125deg,
-        color-mix(in srgb, var(--surface-2) 95%, transparent) 0%,
-        color-mix(in srgb, var(--surface-2) 82%, transparent) 44%,
-        color-mix(in srgb, var(--surface-2) 26%, transparent) 72%,
-        transparent 100%
-      ),
-      url('/themes/explore/banner.webp');
-    background-position: center bottom;
-    background-size: cover;
-    background-repeat: no-repeat;
-  }
-
-  html[data-palette='explore'] .dashboard-overview .overview-copy {
-    position: relative;
-    z-index: 1;
-  }
-
-  html[data-palette='explore'] .dashboard-overview::before {
-    content: '';
-    position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    height: 144px;
-    pointer-events: none;
-    z-index: 0;
-    border-bottom: 1px solid var(--line);
-    background-image:
-      linear-gradient(
-        125deg,
-        color-mix(in srgb, var(--surface-2) 95%, transparent) 0%,
-        color-mix(in srgb, var(--surface-2) 82%, transparent) 44%,
-        color-mix(in srgb, var(--surface-2) 24%, transparent) 74%,
-        transparent 100%
-      ),
-      url('/themes/explore/banner.webp');
-    background-position: center bottom;
-    background-size: cover;
-    background-repeat: no-repeat;
-  }
-
-  html[data-palette='explore'] .dashboard-overview:not(.is-strip) {
-    min-height: 144px;
-    align-items: flex-end;
-  }
-
-  html[data-palette='explore'] .dashboard-overview.is-strip {
-    padding: var(--space-6);
-    gap: var(--space-5);
-  }
-
-  html[data-palette='explore'] .dashboard-overview.is-strip .overview-top {
-    min-height: 108px;
-    align-items: flex-end;
-    padding-bottom: var(--space-2);
-  }
-
-  html[data-palette='explore'] .summary-tile-value {
-    font-size: clamp(28px, 3vw, 36px);
-    letter-spacing: -0.04em;
-  }
-
-  html[data-palette='explore'] .home-shortcuts-grid {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 0;
-    border: 1px solid var(--line);
-    border-radius: var(--radius-md);
-    background: var(--surface-2);
-    box-shadow: var(--shadow-1);
-    overflow: hidden;
-  }
-
-  html[data-palette='explore'] .home-shortcuts-grid > li + li {
-    border-left: 1px dashed color-mix(in srgb, var(--accent) 34%, var(--line));
-  }
-
-  html[data-palette='explore'] .home-shortcut-card,
-  html[data-palette='explore'] .home-shortcuts.is-compact .home-shortcut-card {
-    flex-direction: row;
-    align-items: center;
-    gap: var(--space-3);
-    min-height: 64px;
-    padding: var(--space-3) var(--space-4);
-    border: 0;
-    border-radius: 0;
-    background: transparent;
-    box-shadow: none;
-  }
-
-  html[data-palette='explore'] .home-shortcut-card:focus-visible,
-  html[data-palette='explore'] .home-shortcuts.is-compact .home-shortcut-card:focus-visible {
-    box-shadow: inset 0 0 0 2px var(--brand);
-  }
-
-  html[data-palette='explore'] .home-shortcut-icon,
-  html[data-palette='explore'] .home-shortcuts.is-compact .home-shortcut-icon {
-    width: 34px;
-    height: 34px;
-  }
-
-  html[data-palette='explore'] .home-shortcut-title,
-  html[data-palette='explore'] .home-shortcuts.is-compact .home-shortcut-title {
-    font-size: var(--fs-base);
-    line-height: var(--lh-sm);
-  }
-
-  html[data-palette='explore'] .home-shortcut-desc,
-  html[data-palette='explore'] .home-shortcuts.is-compact .home-shortcut-desc {
-    font-size: var(--fs-xs);
-    line-height: var(--lh-xs);
-  }
-
-  html[data-palette='explore'] .dashboard-mobile-week {
-    display: none;
-  }
-
-  html[data-palette='explore'] .dashboard-workspace {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-areas:
-      'aside'
-      'main';
-    gap: var(--space-5);
-    align-items: start;
-    margin-top: var(--space-4);
-  }
-
-  html[data-palette='explore'] .dashboard-aside {
-    display: block;
-    grid-area: aside;
-    min-width: 0;
-  }
-
-  html[data-palette='explore'] .dashboard-main {
-    grid-area: main;
-    min-width: 0;
-  }
-
-  html[data-palette='explore'] .dashboard-main > .category-board,
-  html[data-palette='explore'] .dashboard-main > .category-stack,
-  html[data-palette='explore'] .dashboard-main > .empty {
-    margin-top: 0;
-  }
-
-  html[data-palette='explore'] .dashboard-aside-sticky {
-    position: static;
-    max-height: none;
-    overflow: visible;
-  }
-
-  html[data-palette='explore'] .dashboard-aside .tw-groups {
-    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-    gap: var(--space-4);
-    align-items: start;
-  }
-
-  html[data-palette='explore'] .product-card {
-    padding: var(--space-5);
-  }
-}
-
-@media (min-width: 960px) and (hover: hover) {
-  html[data-palette='explore'] .home-shortcut-card:hover,
-  html[data-palette='explore'] .home-shortcuts.is-compact .home-shortcut-card:hover {
-    background: var(--surface-3);
-    box-shadow: none;
-    transform: none;
-  }
-}
-
-@media (max-width: 520px) {
-  html[data-palette='explore'] .theme-ambient-primary {
-    opacity: 0.05;
-  }
-}
-
-/* Reef (base: dark) — night dive ------------------------------------------ */
-
-html[data-palette='reef'][data-theme] {
-  color-scheme: dark;
-  --radius-sm: 6px;
-  --radius-md: 10px;
-  --radius-lg: 14px;
-  --radius: var(--radius-lg);
-  --canvas: #07131f;
-  --surface: rgba(14, 34, 51, 0.84);
-  --surface-strong: #0e2233;
-  --surface-1: color-mix(in srgb, var(--surface-strong) 68%, var(--canvas));
-  --surface-2: var(--surface-strong);
-  --surface-3: #13304a;
-  --line: rgba(124, 209, 224, 0.18);
-  --bg: var(--canvas);
-  --bg-accent: #13304a;
-  --card: var(--surface-2);
-  --border: var(--line);
-  --text: #e6f3f7;
-  --muted: #93b6c7;
-  --brand: #3fd5c8;
-  --brand-soft: #0e323d;
-  --accent-cyan: #52c4e8;
-  --accent: #ff7a66;
-  --accent-soft: #3a1d22;
-  --accent-bright: #65e8dc;
-  --danger: #ff7a66;
-  --danger-soft: #3a1d22;
-  --warn: #f0c56c;
-  --warn-soft: #302714;
-  --info: #76ccf0;
-  --info-soft: #0f2c3d;
-  --blocked: #c4a9e8;
-  --blocked-soft: #261e38;
-  --success: #5ce0b6;
-  --success-soft: #0e322a;
-  --stock: #e6cc78;
-  --stock-soft: #2d2815;
-  --topbar-bg: rgba(7, 19, 31, 0.88);
-  --shadow-1: 0 2px 6px rgba(2, 8, 16, 0.36), 0 8px 20px rgba(2, 8, 16, 0.34);
-  --shadow-2:
-    0 0 0 1px rgba(63, 213, 200, 0.24),
-    0 6px 24px rgba(63, 213, 200, 0.14),
-    0 10px 26px rgba(2, 8, 16, 0.46);
-  --shadow-soft: var(--shadow-1);
-  --shadow-hover: var(--shadow-2);
-  --ring: 0 0 0 2px var(--surface-2), 0 0 0 4px color-mix(in srgb, var(--brand) 78%, transparent);
-  --glass-border: color-mix(in srgb, #65e8dc 16%, var(--line));
-  --glass-inset: rgba(101, 232, 220, 0.08);
-  --glass-spot: color-mix(in srgb, var(--brand) 24%, transparent);
-  --ticket-bg: #0e2233;
-  --ticket-price: #e6f3f7;
-  --ticket-off-bg: #3a1d22;
-  --ticket-off-price: #ff7a66;
-  --ticket-half-bg: #302714;
-  --ticket-half-price: #f0c56c;
-  --shelf-bg: #0b1c2b;
-  --shelf-border: rgba(124, 209, 224, 0.24);
-  --desktop-grid-line: rgba(124, 209, 224, 0.055);
-}
-
-html[data-palette='reef'][data-theme] .eat-page,
-html[data-palette='reef'][data-theme] .eat-in-deals {
-  --eat-bg: var(--canvas);
-  --eat-card: var(--surface-2);
-  --eat-surface-soft: var(--bg-accent);
-  --eat-line: var(--line);
-  --eat-ink: var(--text);
-  --eat-muted: var(--muted);
-  --eat-accent: var(--accent);
-  --eat-accent-2: var(--brand);
-  --eat-accent-soft: var(--accent-soft);
-  --eat-chip-bg: var(--surface-3);
-  --eat-tomorrow-bg: var(--brand-soft);
-  --eat-tomorrow-border: color-mix(in srgb, var(--brand) 48%, transparent);
-  --eat-price-bg: var(--success-soft);
-  --eat-price-ink: var(--success);
-  --eat-pill-app-bg: var(--warn-soft);
-  --eat-pill-app-ink: var(--warn);
-  --eat-geo-bg: var(--brand-soft);
-  --eat-geo-ink: var(--brand);
-  --eat-geo-border: color-mix(in srgb, var(--brand) 38%, transparent);
-  --eat-pin-bg: var(--surface-2);
-  --eat-pin-ring: var(--brand);
-  --eat-pin-ink: #05131c;
-  --eat-pin-fallback-ink: var(--text);
-  --eat-shadow: var(--shadow-1);
-  --eat-shadow-2: var(--shadow-2);
-  --eat-ring: var(--ring);
-}
-
-html[data-palette='reef'][data-theme] .button.primary {
-  color: #05131c;
-  background: var(--brand);
-  border-color: var(--brand);
-}
-
-html[data-palette='reef'][data-theme] .button.primary:hover {
-  color: #05131c;
-  background: color-mix(in srgb, var(--brand) 88%, #ffffff);
-  border-color: color-mix(in srgb, var(--brand) 88%, #ffffff);
-}
-
-html[data-palette='reef'] .ambient-background {
-  opacity: 0.25;
-}
-
-@keyframes reef-bubbles-drift {
-  from {
-    transform: translate3d(0, 0, 0);
-  }
-  to {
-    transform: translate3d(0, -360px, 0);
-  }
-}
-
-html[data-palette='reef'] .theme-ambient-primary {
-  display: block;
-  background: radial-gradient(ellipse 80% 52% at 50% 0%, color-mix(in srgb, var(--brand) 78%, transparent), transparent 72%);
-  opacity: 0.16;
-  -webkit-mask-image: url('/themes/reef/rays.svg');
-  mask-image: url('/themes/reef/rays.svg');
-  -webkit-mask-size: 100% 600px;
-  mask-size: 100% 600px;
-  -webkit-mask-repeat: no-repeat;
-  mask-repeat: no-repeat;
-  -webkit-mask-position: top center;
-  mask-position: top center;
-}
-
-html[data-palette='reef'] .theme-ambient-secondary {
-  display: block;
-  inset: 0 0 -360px 0;
-  background-color: var(--accent-cyan);
-  opacity: 0.085;
-  -webkit-mask-image: url('/themes/reef/bubbles.svg');
-  mask-image: url('/themes/reef/bubbles.svg');
-  -webkit-mask-size: 360px 360px;
-  mask-size: 360px 360px;
-  -webkit-mask-repeat: repeat;
-  mask-repeat: repeat;
-  animation: reef-bubbles-drift 42s linear infinite;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  html[data-palette='reef'] .theme-ambient-secondary {
-    animation: none;
-  }
-}
-
-@media (max-width: 520px) {
-  html[data-palette='reef'] .theme-ambient-primary,
-  html[data-palette='reef'] .theme-ambient-secondary {
-    display: none;
-  }
-}
-
-html[data-palette='reef'] .product-card.is-selected {
-  border-color: var(--brand);
-  box-shadow:
-    0 0 0 1.5px var(--brand),
-    0 0 18px color-mix(in srgb, var(--brand) 36%, transparent),
-    var(--shadow-2);
-}
-
-html[data-palette='reef'] .goal-line.is-at-goal,
-html[data-palette='reef'] .deal-card.is-match .deal-price {
-  color: var(--accent);
-}
-
-@media (hover: hover) {
-  html[data-palette='reef'] .deal-card:hover {
-    border-color: color-mix(in srgb, var(--brand) 52%, var(--line));
-    box-shadow:
-      inset 0 0 18px color-mix(in srgb, var(--brand) 16%, transparent),
-      var(--shadow-2);
-  }
-}
-
-@media (min-width: 960px) {
-  html[data-palette='reef'] .guest-hero {
-    background-image:
-      linear-gradient(
-        125deg,
-        color-mix(in srgb, var(--surface-2) 94%, transparent) 0%,
-        color-mix(in srgb, var(--surface-2) 78%, transparent) 44%,
-        color-mix(in srgb, var(--surface-2) 24%, transparent) 74%,
-        transparent 100%
-      ),
-      url('/themes/reef/banner.webp');
-    background-position: center bottom;
-    background-size: cover;
-    background-repeat: no-repeat;
-  }
-
-  html[data-palette='reef'] .dashboard-overview .overview-copy {
-    position: relative;
-    z-index: 1;
-  }
-
-  html[data-palette='reef'] .dashboard-overview::before {
-    content: '';
-    position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    height: 138px;
-    pointer-events: none;
-    z-index: 0;
-    border-bottom: 1px solid var(--line);
-    background-image:
-      linear-gradient(
-        125deg,
-        color-mix(in srgb, var(--surface-2) 94%, transparent) 0%,
-        color-mix(in srgb, var(--surface-2) 78%, transparent) 44%,
-        color-mix(in srgb, var(--surface-2) 24%, transparent) 74%,
-        transparent 100%
-      ),
-      url('/themes/reef/banner.webp');
-    background-position: center bottom;
-    background-size: cover;
-    background-repeat: no-repeat;
-  }
-
-  html[data-palette='reef'] .dashboard-overview:not(.is-strip) {
-    min-height: 138px;
-    align-items: flex-end;
-  }
-
-  html[data-palette='reef'] .dashboard-overview.is-strip .overview-top {
-    min-height: 106px;
-    align-items: flex-end;
-    padding-bottom: var(--space-2);
-  }
-
-  html[data-palette='reef'] .product-card {
-    padding: var(--space-3);
-  }
-
-  html[data-palette='reef'] .card-layout {
-    gap: var(--space-2);
-  }
-
-  html[data-palette='reef'] .stack,
-  html[data-palette='reef'] .product-grid {
-    gap: var(--space-2);
-  }
-}
-
-@media (min-width: 1100px) {
-  html[data-palette='reef'] .home-shortcuts-grid {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: var(--space-2);
-  }
-
-  html[data-palette='reef'] .home-shortcut-card,
-  html[data-palette='reef'] .home-shortcuts.is-compact .home-shortcut-card {
-    position: relative;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    text-align: center;
-    gap: var(--space-2);
-    min-height: 76px;
-    padding: var(--space-3) var(--space-2);
-  }
-
-  html[data-palette='reef'] .home-shortcut-copy {
-    align-items: center;
-  }
-
-  html[data-palette='reef'] .home-shortcut-title,
-  html[data-palette='reef'] .home-shortcuts.is-compact .home-shortcut-title {
-    font-size: var(--fs-sm);
-    line-height: var(--lh-sm);
-  }
-
-  html[data-palette='reef'] .home-shortcut-desc,
-  html[data-palette='reef'] .home-shortcuts.is-compact .home-shortcut-desc {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    padding: 0;
-    margin: -1px;
-    overflow: hidden;
-    clip: rect(0, 0, 0, 0);
-    white-space: nowrap;
-    border: 0;
-  }
-
-  html[data-palette='reef'] .dashboard-mobile-week {
-    display: none;
-  }
-
-  html[data-palette='reef'] .dashboard-workspace {
-    display: grid;
-    grid-template-columns: 340px minmax(0, 1fr);
-    gap: var(--space-4);
-    align-items: start;
-    margin-top: var(--space-4);
-  }
-
-  html[data-palette='reef'] .dashboard-aside {
-    display: block;
-    min-width: 0;
-    grid-column: 1;
-    grid-row: 1;
-  }
-
-  html[data-palette='reef'] .dashboard-main {
-    grid-column: 2;
-    grid-row: 1;
-    min-width: 0;
-  }
-
-  html[data-palette='reef'] .dashboard-aside-sticky {
-    position: sticky;
-    top: 76px;
-    max-height: calc(100vh - 96px);
-    overflow-y: auto;
-    overscroll-behavior: contain;
-    scrollbar-gutter: stable;
-  }
-
-  html[data-palette='reef'] .product-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  html[data-palette='reef'] .product-card .product-thumb.is-ready {
-    width: 56px;
-    height: 56px;
-  }
-}
-
-@media (min-width: 1280px) {
-  html[data-palette='reef'] .deals-grid {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: var(--space-2);
-  }
-
-  html[data-palette='reef'] .deal-card {
-    padding: var(--space-3);
-    gap: var(--space-2);
-  }
-
-  html[data-palette='reef'] .deal-thumb {
-    width: 72px;
-    height: 72px;
-  }
-
-  html[data-palette='reef'] .deal-title {
-    font-size: var(--fs-sm);
-  }
+html[data-palette='console'] .product-thumb.is-ready,
+html[data-palette='console'] .photo-option img {
+  filter: brightness(0.88) contrast(1.04);
 }
 
 /* Pop (base: light) — bold poster ----------------------------------------- */
@@ -13144,7 +12462,7 @@ html[data-palette='pop'] a.fuel-directions:hover {
 }
 
 html[data-palette='pop'] a.compare-view {
-  color: var(--muted);
+  color: var(--text);
   text-decoration: none;
 }
 
@@ -13154,7 +12472,7 @@ html[data-palette='pop'] a.compare-view:hover {
 
 html[data-palette='pop'] a.compare-view.is-active,
 html[data-palette='pop'] a.compare-group.is-active {
-  color: var(--brand);
+  color: var(--text);
 }
 
 html[data-palette='pop'] a.watch-item-name,
@@ -13177,15 +12495,105 @@ html[data-palette='pop'] a.compare-item:focus-visible {
   text-underline-offset: 3px;
 }
 
-html[data-palette='pop'] .currency-toggle-btn,
+/* Pop pills, tabs, filter chips & nav: 1px unselected, 2px solid + hard shadow when selected */
+html[data-palette='pop'] .deals-tabs button,
+html[data-palette='pop'] .deals-chips button,
+html[data-palette='pop'] .deals-segment button,
+html[data-palette='pop'] .deals-match-toggle,
+html[data-palette='pop'] .compare-view,
+html[data-palette='pop'] .compare-group,
+html[data-palette='pop'] .dashboard-sort-btn,
+html[data-palette='pop'] .manage-tabs button,
+html[data-palette='pop'] .add-mode-tabs button,
+html[data-palette='pop'] .chip-button,
 html[data-palette='pop'] .watch-chip,
 html[data-palette='pop'] .pocket-shop-pill,
 html[data-palette='pop'] .fuel-type-pill,
+html[data-palette='pop'] .fuel-day-tab,
+html[data-palette='pop'] .collection-seg-btn,
+html[data-palette='pop'] .currency-seg-btn,
+html[data-palette='pop'] .currency-toggle-btn,
+html[data-palette='pop'] .trip-quick-chip,
+html[data-palette='pop'] .eat-week-chip,
+html[data-palette='pop'] .eat-toggle,
 html[data-palette='pop'] .fuel-near-btn,
 html[data-palette='pop'] .fuel-map-toggle,
-html[data-palette='pop'] .fuel-directions,
-html[data-palette='pop'] .trip-quick-chip {
-  border-width: 2px;
+html[data-palette='pop'] .fuel-directions {
+  border: 1px solid var(--line);
+  box-shadow: none;
+}
+
+html[data-palette='pop'] .deals-tabs button[aria-selected='true'],
+html[data-palette='pop'] .deals-tabs button.is-active,
+html[data-palette='pop'] .deals-chips button[aria-pressed='true'],
+html[data-palette='pop'] .deals-segment button[aria-pressed='true'],
+html[data-palette='pop'] .deals-match-toggle[aria-pressed='true'],
+html[data-palette='pop'] .compare-view.is-active,
+html[data-palette='pop'] .compare-view[aria-current='page'],
+html[data-palette='pop'] .compare-view[aria-pressed='true'],
+html[data-palette='pop'] .compare-group.is-active,
+html[data-palette='pop'] .compare-group[aria-current='page'],
+html[data-palette='pop'] .dashboard-sort-btn.is-active,
+html[data-palette='pop'] .dashboard-sort-btn[aria-pressed='true'],
+html[data-palette='pop'] .manage-tabs button.is-active,
+html[data-palette='pop'] .manage-tabs button[aria-selected='true'],
+html[data-palette='pop'] .add-mode-tabs button.is-active,
+html[data-palette='pop'] .add-mode-tabs button[aria-selected='true'],
+html[data-palette='pop'] .chip-button.is-active,
+html[data-palette='pop'] .chip-button[aria-pressed='true'],
+html[data-palette='pop'] .watch-chip.is-active,
+html[data-palette='pop'] .pocket-shop-pill.is-active,
+html[data-palette='pop'] .pocket-shop-pill[aria-pressed='true'],
+html[data-palette='pop'] .fuel-type-pill.is-active,
+html[data-palette='pop'] .fuel-type-pill[aria-pressed='true'],
+html[data-palette='pop'] .fuel-day-tab.is-active,
+html[data-palette='pop'] .fuel-day-tab[aria-selected='true'],
+html[data-palette='pop'] .collection-seg-btn.is-active,
+html[data-palette='pop'] .collection-seg-btn[aria-pressed='true'],
+html[data-palette='pop'] .currency-seg-btn.is-active,
+html[data-palette='pop'] .currency-seg-btn[aria-pressed='true'],
+html[data-palette='pop'] .currency-toggle-btn[aria-pressed='true'],
+html[data-palette='pop'] .eat-week-chip.is-active,
+html[data-palette='pop'] .eat-toggle[aria-pressed='true'],
+html[data-palette='pop'] .main-nav-top .main-nav-link.is-active,
+html[data-palette='pop'] .main-nav-top .main-nav-link[aria-current='page'],
+html[data-palette='pop'] .theme-picker-option.is-selected {
+  border: 2px solid var(--text);
+  background: var(--pop-yellow);
+  color: var(--text);
+  font-weight: 800;
+  box-shadow: 2px 2px 0 var(--text);
+}
+
+html[data-palette='pop'] .deals-tabs button[aria-selected='true']:focus-visible,
+html[data-palette='pop'] .deals-chips button[aria-pressed='true']:focus-visible,
+html[data-palette='pop'] .deals-segment button[aria-pressed='true']:focus-visible,
+html[data-palette='pop'] .deals-match-toggle[aria-pressed='true']:focus-visible,
+html[data-palette='pop'] .compare-view.is-active:focus-visible,
+html[data-palette='pop'] .compare-group.is-active:focus-visible,
+html[data-palette='pop'] .dashboard-sort-btn.is-active:focus-visible,
+html[data-palette='pop'] .main-nav-top .main-nav-link.is-active:focus-visible {
+  box-shadow: var(--ring);
+}
+
+html[data-palette='pop'] .deals-tabs button.is-active .deals-count,
+html[data-palette='pop'] .deals-chips button[aria-pressed='true'] .deals-count,
+html[data-palette='pop'] .compare-group.is-active .compare-group-count,
+html[data-palette='pop'] .pocket-shop-pill.is-active .pocket-shop-count {
+  background: var(--surface-2);
+  color: var(--text);
+  border: 1px solid var(--text);
+}
+
+html[data-palette='pop'] .main-nav-top .main-nav-link {
+  border: 1px solid transparent;
+}
+
+html[data-palette='pop'] .main-nav-bottom .main-nav-link.is-active svg {
+  border: 2px solid var(--text);
+  background: var(--pop-yellow);
+  color: var(--text);
+  box-shadow: 2px 2px 0 var(--text);
 }
 
 html[data-palette='pop'] h1,
@@ -13280,14 +12688,9 @@ html[data-palette='pop'] .compare-table thead th {
   color: var(--text);
 }
 
-html[data-palette='pop'] .deals-chips button,
-html[data-palette='pop'] .deals-segment button,
-html[data-palette='pop'] .deals-match-toggle {
-  border: 2px solid var(--line);
-}
-
 html[data-palette='pop'] .deals-count {
   background: var(--bg-accent);
+  color: var(--text);
 }
 
 html[data-palette='pop'] .main-nav-bottom {
@@ -13361,6 +12764,16 @@ html[data-palette='pop'] .main-nav-bottom {
   }
 }
 
+@media (max-width: 760px) {
+  html[data-palette='pop'] .product-card:not(.is-expanded-inline):not(.is-editing) .product-name {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    overflow: hidden;
+  }
+}
+
 @media (max-width: 520px) {
   html[data-palette='pop'][data-theme] {
     --shadow-1: 2px 2px 0 #111111;
@@ -13372,70 +12785,71 @@ html[data-palette='pop'] .main-nav-bottom {
   }
 }
 
-/* Dusk (base: dark) — Perth sunset over the ocean ------------------------- */
+/* Paper (base: light) — printed newspaper & ledger ------------------------ */
 
-html[data-palette='dusk'][data-theme] {
-  color-scheme: dark;
-  --radius-sm: 10px;
-  --radius-md: 14px;
-  --radius-lg: 20px;
+html[data-palette='paper'][data-theme] {
+  color-scheme: light;
+  --font-paper-serif: Georgia, 'Iowan Old Style', 'Times New Roman', serif;
+  --radius-sm: 0px;
+  --radius-md: 1px;
+  --radius-lg: 2px;
   --radius: var(--radius-lg);
-  --canvas: #1a1226;
-  --surface: rgba(36, 26, 51, 0.8);
-  --surface-strong: #241a33;
-  --surface-1: color-mix(in srgb, var(--surface-strong) 74%, var(--canvas));
-  --surface-2: var(--surface-strong);
-  --surface-3: #2e2242;
-  --line: rgba(214, 190, 240, 0.18);
+  --canvas: #f1ece0;
+  --surface: #f5f0e4;
+  --surface-strong: #faf6ec;
+  --surface-1: #f5f0e4;
+  --surface-2: #faf6ec;
+  --surface-3: #e5decb;
+  --line: #857c6c;
+  --paper-rule-soft: rgba(28, 26, 23, 0.24);
   --bg: var(--canvas);
-  --bg-accent: #2e2242;
+  --bg-accent: #e5decb;
   --card: var(--surface-2);
   --border: var(--line);
-  --text: #f6eefc;
-  --muted: #c3b3d6;
-  --brand: #f2a65a;
-  --brand-soft: #3b2530;
-  --accent-cyan: #8cc8ff;
-  --accent: #b79cff;
-  --accent-soft: #2d2148;
-  --accent-bright: #ffc078;
-  --danger: #ff8a8a;
-  --danger-soft: #3f1f2b;
-  --warn: #f5c77a;
-  --warn-soft: #382a1e;
-  --info: #8cc8ff;
-  --info-soft: #1c2c46;
-  --blocked: #d4b3ff;
-  --blocked-soft: #302147;
-  --success: #7fe0b0;
-  --success-soft: #193530;
-  --stock: #ebd384;
-  --stock-soft: #332b1c;
-  --topbar-bg: rgba(26, 18, 38, 0.86);
-  --shadow-1: 0 2px 6px rgba(10, 5, 18, 0.42), 0 10px 24px rgba(10, 5, 18, 0.36);
-  --shadow-2:
-    0 0 0 1px rgba(242, 166, 90, 0.24),
-    0 8px 26px rgba(242, 166, 90, 0.16),
-    0 12px 30px rgba(10, 5, 18, 0.5);
-  --shadow-soft: var(--shadow-1);
-  --shadow-hover: var(--shadow-2);
-  --ring: 0 0 0 2px var(--surface-2), 0 0 0 4px color-mix(in srgb, var(--brand) 78%, transparent);
-  --glass-border: color-mix(in srgb, #f2a65a 16%, var(--line));
-  --glass-inset: rgba(246, 238, 252, 0.08);
-  --glass-spot: color-mix(in srgb, var(--brand) 22%, transparent);
-  --ticket-bg: #241a33;
-  --ticket-price: #f6eefc;
-  --ticket-off-bg: #3f1f2b;
-  --ticket-off-price: #ff8a8a;
-  --ticket-half-bg: #382a1e;
-  --ticket-half-price: #f5c77a;
-  --shelf-bg: #20162f;
-  --shelf-border: rgba(214, 190, 240, 0.24);
-  --desktop-grid-line: rgba(214, 190, 240, 0.055);
+  --text: #1c1a17;
+  --muted: #524c42;
+  --brand: #8a1c1c;
+  --brand-soft: #f5e2de;
+  --accent-cyan: #24435c;
+  --accent: #24435c;
+  --accent-soft: #e4ecf2;
+  --accent-bright: #8a1c1c;
+  --danger: #8a1c1c;
+  --danger-soft: #f5e2de;
+  --warn: #754708;
+  --warn-soft: #f4e9cf;
+  --shrink-fg: #754708;
+  --shrink-bg: #f4e9cf;
+  --info: #24435c;
+  --info-soft: #e4ecf2;
+  --blocked: #593e69;
+  --blocked-soft: #ede5f2;
+  --success: #1f5c3a;
+  --success-soft: #e3efe6;
+  --stock: #614f14;
+  --stock-soft: #efe8ce;
+  --topbar-bg: #f1ece0;
+  --shadow-1: none;
+  --shadow-2: none;
+  --shadow-soft: none;
+  --shadow-hover: none;
+  --ring: 0 0 0 2px var(--surface-2), 0 0 0 4px var(--brand);
+  --glass-border: var(--line);
+  --glass-inset: transparent;
+  --glass-spot: transparent;
+  --ticket-bg: #faf6ec;
+  --ticket-price: #1c1a17;
+  --ticket-off-bg: #f5e2de;
+  --ticket-off-price: #8a1c1c;
+  --ticket-half-bg: #f4e9cf;
+  --ticket-half-price: #754708;
+  --shelf-bg: #faf6ec;
+  --shelf-border: #857c6c;
+  --desktop-grid-line: rgba(28, 26, 23, 0.08);
 }
 
-html[data-palette='dusk'][data-theme] .eat-page,
-html[data-palette='dusk'][data-theme] .eat-in-deals {
+html[data-palette='paper'][data-theme] .eat-page,
+html[data-palette='paper'][data-theme] .eat-in-deals {
   --eat-bg: var(--canvas);
   --eat-card: var(--surface-2);
   --eat-surface-soft: var(--bg-accent);
@@ -13445,156 +12859,2303 @@ html[data-palette='dusk'][data-theme] .eat-in-deals {
   --eat-accent: var(--brand);
   --eat-accent-2: var(--accent);
   --eat-accent-soft: var(--brand-soft);
-  --eat-chip-bg: var(--surface-3);
-  --eat-tomorrow-bg: var(--brand-soft);
-  --eat-tomorrow-border: color-mix(in srgb, var(--brand) 48%, transparent);
+  --eat-chip-bg: var(--surface-2);
+  --eat-tomorrow-bg: var(--warn-soft);
+  --eat-tomorrow-border: var(--line);
   --eat-price-bg: var(--success-soft);
   --eat-price-ink: var(--success);
-  --eat-pill-app-bg: var(--accent-soft);
-  --eat-pill-app-ink: var(--accent);
+  --eat-pill-app-bg: var(--warn-soft);
+  --eat-pill-app-ink: var(--warn);
   --eat-geo-bg: var(--accent-soft);
   --eat-geo-ink: var(--accent);
-  --eat-geo-border: color-mix(in srgb, var(--accent) 38%, transparent);
+  --eat-geo-border: var(--line);
   --eat-pin-bg: var(--surface-2);
   --eat-pin-ring: var(--brand);
-  --eat-pin-ink: #1a1226;
+  --eat-pin-ink: #ffffff;
+  --eat-pin-fallback-ink: var(--text);
+  --eat-shadow: none;
+  --eat-shadow-2: none;
+  --eat-ring: var(--ring);
+}
+
+html[data-palette='paper'] .ambient-background {
+  opacity: 0;
+}
+
+html[data-palette='paper'] .theme-ambient-primary {
+  display: block;
+  background-color: var(--text);
+  opacity: 0.045;
+  -webkit-mask-image: url('/themes/paper/grain.svg');
+  mask-image: url('/themes/paper/grain.svg');
+  -webkit-mask-size: 96px 96px;
+  mask-size: 96px 96px;
+  -webkit-mask-repeat: repeat;
+  mask-repeat: repeat;
+}
+
+@media (max-width: 520px) {
+  html[data-palette='paper'] .theme-ambient-primary {
+    opacity: 0.028;
+  }
+}
+
+html[data-palette='paper'][data-theme] .button.primary {
+  color: #ffffff;
+  background: var(--brand);
+  border: 1px solid var(--brand);
+  border-radius: 0;
+  box-shadow: none;
+}
+
+html[data-palette='paper'][data-theme] .button.primary:hover {
+  color: #ffffff;
+  background: color-mix(in srgb, var(--brand) 86%, #000000);
+  border-color: color-mix(in srgb, var(--brand) 86%, #000000);
+  box-shadow: none;
+  transform: none;
+}
+
+html[data-palette='paper'] h1,
+html[data-palette='paper'] h2,
+html[data-palette='paper'] h3,
+html[data-palette='paper'] .brand,
+html[data-palette='paper'] .category-name,
+html[data-palette='paper'] .product-name,
+html[data-palette='paper'] .price,
+html[data-palette='paper'] .deal-title,
+html[data-palette='paper'] .deal-price,
+html[data-palette='paper'] .summary-tile-value,
+html[data-palette='paper'] .compare-price,
+html[data-palette='paper'] .watch-price,
+html[data-palette='paper'] .watch-item-name,
+html[data-palette='paper'] .home-shortcut-title,
+html[data-palette='paper'] .tw-heading,
+html[data-palette='paper'] .example-card-top b {
+  font-family: var(--font-paper-serif);
+}
+
+html[data-palette='paper'] .button,
+html[data-palette='paper'] .icon-button,
+html[data-palette='paper'] .account-pill,
+html[data-palette='paper'] .brand-mark,
+html[data-palette='paper'] .chip,
+html[data-palette='paper'] .deals-tabs,
+html[data-palette='paper'] .deals-tabs button,
+html[data-palette='paper'] .deals-chips button,
+html[data-palette='paper'] .deals-segment button,
+html[data-palette='paper'] .deals-match-toggle,
+html[data-palette='paper'] .compare-views,
+html[data-palette='paper'] .compare-view,
+html[data-palette='paper'] .compare-group,
+html[data-palette='paper'] .dashboard-sort-segmented,
+html[data-palette='paper'] .dashboard-sort-btn,
+html[data-palette='paper'] .watch-chip,
+html[data-palette='paper'] .pocket-shop-pill,
+html[data-palette='paper'] .fuel-type-pill,
+html[data-palette='paper'] .fuel-day-tab,
+html[data-palette='paper'] .collection-seg-btn,
+html[data-palette='paper'] .currency-seg-btn,
+html[data-palette='paper'] .currency-toggle-btn,
+html[data-palette='paper'] .deal-badge,
+html[data-palette='paper'] .deal-votes,
+html[data-palette='paper'] .deal-ends,
+html[data-palette='paper'] .deal-save,
+html[data-palette='paper'] .deals-count,
+html[data-palette='paper'] .card,
+html[data-palette='paper'] .glass-surface,
+html[data-palette='paper'] .panel,
+html[data-palette='paper'] .detail-panel,
+html[data-palette='paper'] .this-week-panel,
+html[data-palette='paper'] .auth-shell,
+html[data-palette='paper'] .summary-tile,
+html[data-palette='paper'] .home-shortcut-card,
+html[data-palette='paper'] .home-shortcut-icon,
+html[data-palette='paper'] .product-thumb.is-ready,
+html[data-palette='paper'] .deal-thumb,
+html[data-palette='paper'] .shelf,
+html[data-palette='paper'] .shelf-ticket,
+html[data-palette='paper'] input,
+html[data-palette='paper'] select,
+html[data-palette='paper'] textarea {
+  border-radius: 0;
+  box-shadow: none;
+}
+
+html[data-palette='paper'] .panel,
+html[data-palette='paper'] .theme-picker-panel,
+html[data-palette='paper'] .account-menu-panel {
+  border: 1px solid var(--text);
+  background: var(--surface-2);
+  box-shadow: none;
+}
+
+html[data-palette='paper'] .topbar {
+  background: var(--canvas);
+  border-bottom: 3px double var(--text);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+html[data-palette='paper'] .main-nav-bottom {
+  background: var(--canvas);
+  border-top: 2px solid var(--text);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+html[data-palette='paper'] .main-nav-bottom .main-nav-link svg {
+  border-radius: 0;
+}
+
+html[data-palette='paper'] .main-nav-bottom .main-nav-link.is-active svg {
+  background: transparent;
+  color: var(--brand);
+  border-bottom: 2px solid var(--brand);
+}
+
+html[data-palette='paper'] .main-nav-top .main-nav-link {
+  border-radius: 0;
+  font-size: var(--fs-xs);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  border-bottom: 2px solid transparent;
+}
+
+html[data-palette='paper'] .main-nav-top .main-nav-link.is-active {
+  background: transparent;
+  color: var(--brand);
+  border-bottom-color: var(--brand);
+}
+
+/* Paper landing hero: serif headline + double-rule frame + bordered engraving plate */
+html[data-palette='paper'] .guest-hero {
+  border: 3px double var(--text);
+  background: var(--surface-2);
+  box-shadow: none;
+}
+
+html[data-palette='paper'] .guest-hero h1 {
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+html[data-palette='paper'] .guest-hero h1 em {
+  color: var(--brand);
+  font-style: italic;
+}
+
+html[data-palette='paper'] .kangaroo-scene {
+  padding: var(--space-3);
+  border: 1px solid var(--text);
+  outline: 1px solid var(--line);
+  outline-offset: 4px;
+  background: var(--canvas);
+}
+
+html[data-palette='paper'] .guest-example,
+html[data-palette='paper'] .guest-retailers {
+  border: 0;
+  border-top: 3px double var(--text);
+  border-bottom: 1px solid var(--line);
+  background: transparent;
+  padding-inline: 0;
+}
+
+/* Paper overview & shortcuts */
+html[data-palette='paper'] .dashboard-overview {
+  border: 0;
+  border-top: 4px double var(--text);
+  border-bottom: 1px solid var(--text);
+  background: transparent;
+  padding-inline: 0;
+}
+
+html[data-palette='paper'] .summary-strip {
+  gap: 0;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+
+html[data-palette='paper'] .summary-tile {
+  border: 0;
+  border-right: 1px solid var(--paper-rule-soft);
+  background: transparent;
+}
+
+html[data-palette='paper'] .summary-tile:last-child {
+  border-right: 0;
+}
+
+html[data-palette='paper'] .summary-tile:hover,
+html[data-palette='paper'] .home-shortcut-card:hover,
+html[data-palette='paper'] .product-card:hover,
+html[data-palette='paper'] .deal-card:hover {
+  transform: none;
+  box-shadow: none;
+}
+
+html[data-palette='paper'] .summary-tile.is-interactive:hover,
+html[data-palette='paper'] .home-shortcut-card:hover {
+  background: color-mix(in srgb, var(--bg-accent) 48%, transparent);
+}
+
+html[data-palette='paper'] .home-shortcuts-grid {
+  gap: 0;
+  border-top: 1px solid var(--text);
+  border-bottom: 1px solid var(--text);
+}
+
+html[data-palette='paper'] .home-shortcut-card,
+html[data-palette='paper'] .home-shortcuts.is-compact .home-shortcut-card {
+  border: 0;
+  border-right: 1px solid var(--paper-rule-soft);
+  border-bottom: 1px solid var(--paper-rule-soft);
+  background: transparent;
+}
+
+html[data-palette='paper'] .home-shortcut-icon {
+  border: 1px solid var(--line);
+  background: var(--surface-2);
+  color: var(--text);
+}
+
+/* Paper section headers: double rule above + small-caps label */
+html[data-palette='paper'] .category-section,
+html[data-palette='paper'] .category-section.tone-mint,
+html[data-palette='paper'] .category-section.tone-sky,
+html[data-palette='paper'] .category-section.tone-peach,
+html[data-palette='paper'] .category-section.tone-lilac,
+html[data-palette='paper'] .category-section.tone-sand,
+html[data-palette='paper'] .category-section.tone-rose,
+html[data-palette='paper'] .category-section.tone-teal {
+  border: 0;
+  border-top: 3px double var(--text);
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+html[data-palette='paper'] .category-head {
+  border-bottom: 1px solid var(--line);
+}
+
+html[data-palette='paper'] .category-toggle {
+  padding: var(--space-3) var(--space-1);
+}
+
+html[data-palette='paper'] .category-name,
+html[data-palette='paper'] .guest-section-heading h2,
+html[data-palette='paper'] .tw-heading,
+html[data-palette='paper'] .watch-section-title {
+  font-variant-caps: all-small-caps;
+  letter-spacing: 0.08em;
+  font-weight: 700;
+}
+
+html[data-palette='paper'] .category-body {
+  padding: 0;
+}
+
+/* Paper ledger rows: single column list, name left, dotted leader, price right */
+html[data-palette='paper'] .product-grid {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0;
+}
+
+@container product-list (min-width: 720px) {
+  html[data-palette='paper'] .product-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@container product-list (min-width: 1100px) {
+  html[data-palette='paper'] .product-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+html[data-palette='paper'] .product-card {
+  min-width: 0;
+  border: 0;
+  border-bottom: 1px solid var(--paper-rule-soft);
+  border-radius: 0;
+  background: transparent;
+  padding: var(--space-3) var(--space-1);
+}
+
+html[data-palette='paper'] .product-card .rows {
+  min-width: 0;
+  width: 100%;
+}
+
+html[data-palette='paper'] .product-card .price-chart {
+  min-width: 0;
+  max-width: 100%;
+}
+
+html[data-palette='paper'] .product-card .card-edit-icon::before {
+  border-radius: 0;
+}
+
+html[data-palette='paper'] .product-card .goal-line {
+  border-radius: 0;
+  padding: 1px 7px 1px 6px;
+}
+
+html[data-palette='paper'] .product-card:hover {
+  background: color-mix(in srgb, var(--bg-accent) 42%, transparent);
+}
+
+html[data-palette='paper'] .product-card.is-selected {
+  border-left: 3px solid var(--brand);
+  padding-left: var(--space-3);
+  background: var(--surface-2);
+  box-shadow: none;
+}
+
+@media (min-width: 641px) {
+  html[data-palette='paper'] .product-card:not(.is-expanded-inline):not(.is-editing) .card-layout {
+    display: flex;
+    grid-template-columns: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2);
+  }
+
+  html[data-palette='paper'] .product-card:not(.is-expanded-inline):not(.is-editing) .card-main {
+    order: 1;
+    flex: 0 1 auto;
+    min-width: 0;
+  }
+
+  html[data-palette='paper'] .product-card:not(.is-expanded-inline):not(.is-editing) .card-open {
+    min-height: 44px;
+    align-items: center;
+  }
+
+  html[data-palette='paper'] .product-card:not(.is-expanded-inline):not(.is-editing) .card-layout::after {
+    content: '';
+    order: 2;
+    flex: 1 0 14px;
+    min-width: 10px;
+    align-self: center;
+    border-bottom: 1px dotted color-mix(in srgb, var(--text) 55%, transparent);
+  }
+
+  html[data-palette='paper'] .product-card:not(.is-expanded-inline):not(.is-editing) .price-rail {
+    order: 3;
+    width: auto;
+    flex: 0 1 auto;
+    max-width: 40%;
+    align-items: flex-end;
+    text-align: right;
+  }
+
+  html[data-palette='paper'] .product-card:not(.is-expanded-inline):not(.is-editing) .price-rail-primary,
+  html[data-palette='paper'] .product-card:not(.is-expanded-inline):not(.is-editing) .price-rail-secondary,
+  html[data-palette='paper'] .product-card:not(.is-expanded-inline):not(.is-editing) .rail-shop {
+    justify-content: flex-end;
+  }
+
+  html[data-palette='paper'] .product-card:not(.is-expanded-inline):not(.is-editing) .card-edit-icon {
+    order: 4;
+    flex: 0 0 auto;
+    align-self: center;
+  }
+}
+
+html[data-palette='paper'] .product-card .card-layout .card-thumb-slot .product-thumb.is-ready {
+  width: 44px;
+  height: 44px;
+  padding: 2px;
+  border: 1px solid var(--paper-rule-soft);
+  background: var(--surface-2);
+}
+
+html[data-palette='paper'] .product-name {
+  font-size: var(--fs-md);
+  font-weight: 700;
+}
+
+html[data-palette='paper'] .price {
+  font-size: var(--fs-lg);
+  font-weight: 700;
+}
+
+html[data-palette='paper'] .price.is-at-goal {
+  color: var(--brand);
+}
+
+@media (max-width: 640px) {
+  html[data-palette='paper'] .product-card .card-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    column-gap: var(--space-2);
+    row-gap: var(--space-2);
+    align-items: center;
+  }
+
+  html[data-palette='paper'] .product-card .card-layout.has-edit {
+    grid-template-columns: 44px minmax(0, 1fr);
+  }
+
+  html[data-palette='paper'] .product-card .card-layout::after {
+    content: none;
+    display: none;
+  }
+
+  html[data-palette='paper'] .product-card .card-main {
+    grid-column: 1 / -1;
+    grid-row: 1;
+    order: 0;
+    width: 100%;
+    min-width: 0;
+  }
+
+  html[data-palette='paper'] .product-card .card-open {
+    width: 100%;
+    min-height: 44px;
+    gap: var(--space-2);
+    align-items: flex-start;
+  }
+
+  html[data-palette='paper'] .product-card .card-layout .card-thumb-slot .product-thumb.is-ready {
+    width: 40px;
+    height: 40px;
+  }
+
+  html[data-palette='paper'] .product-card .product-title-copy {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    min-width: 0;
+    flex: 1 1 auto;
+  }
+
+  html[data-palette='paper'] .product-card .product-name {
+    font-size: 16px;
+    line-height: 1.3;
+    width: 100%;
+  }
+
+  html[data-palette='paper'] .product-card:not(.is-expanded-inline):not(.is-editing) .product-name {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    overflow: hidden;
+  }
+
+  html[data-palette='paper'] .product-card .product-card-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-1) var(--space-2);
+    margin-top: var(--space-1);
+    width: 100%;
+  }
+
+  html[data-palette='paper'] .product-card .card-edit-icon {
+    grid-column: 1;
+    grid-row: 2;
+    order: 0;
+    align-self: center;
+    justify-self: start;
+    width: 44px;
+    height: 44px;
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  html[data-palette='paper'] .product-card .price-rail {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    order: 0;
+    width: 100%;
+    max-width: none;
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: flex-end;
+    column-gap: var(--space-2);
+    row-gap: 2px;
+    text-align: right;
+  }
+
+  html[data-palette='paper'] .product-card .card-layout.has-edit .price-rail {
+    grid-column: 2;
+  }
+
+  html[data-palette='paper'] .product-card .price-rail::before {
+    content: '';
+    order: 2;
+    flex: 1 0 14px;
+    min-width: 14px;
+    border-bottom: 1px dotted color-mix(in srgb, var(--text) 55%, transparent);
+    transform: translateY(-3px);
+  }
+
+  html[data-palette='paper'] .product-card .price-rail-secondary {
+    order: 1;
+    flex: 0 1 auto;
+    min-width: 0;
+    justify-content: flex-start;
+    text-align: left;
+  }
+
+  html[data-palette='paper'] .product-card .price-rail-secondary .rail-shop {
+    justify-content: flex-start;
+  }
+
+  html[data-palette='paper'] .product-card .price-rail-primary {
+    order: 3;
+    flex: 0 1 auto;
+    max-width: 100%;
+    margin-left: auto;
+    justify-content: flex-end;
+    text-align: right;
+  }
+}
+
+/* Paper side panel, Watch, Compare, Auth */
+html[data-palette='paper'] .this-week-panel,
+html[data-palette='paper'] .detail-panel,
+html[data-palette='paper'] .watch-section,
+html[data-palette='paper'] .compare-summary,
+html[data-palette='paper'] .trip-overview,
+html[data-palette='paper'] .trip-stop {
+  border: 0;
+  border-top: 3px double var(--text);
+  border-bottom: 1px solid var(--line);
+  background: var(--surface-2);
+}
+
+html[data-palette='paper'] .auth-shell {
+  border: 3px double var(--text);
+  background: var(--surface-2);
+}
+
+html[data-palette='paper'] .compare-table-wrap {
+  border: 0;
+  border-top: 2px solid var(--text);
+  border-bottom: 2px solid var(--text);
+  background: var(--surface-2);
+}
+
+html[data-palette='paper'] .compare-table thead th {
+  border-bottom: 1px solid var(--text);
+  background: var(--bg-accent);
+  font-variant-caps: all-small-caps;
+  letter-spacing: 0.06em;
+}
+
+/* Paper Deals: single column mobile, multi-column newspaper list on desktop */
+html[data-palette='paper'] .deals-grid {
+  display: block;
+  columns: 1;
+}
+
+html[data-palette='paper'] .deal-card {
+  display: grid;
+  break-inside: avoid;
+  page-break-inside: avoid;
+  margin-bottom: var(--space-3);
+  padding: 0 0 var(--space-3);
+  border: 0;
+  border-bottom: 1px solid var(--paper-rule-soft);
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+html[data-palette='paper'] .deal-thumb {
+  width: 60px;
+  height: 60px;
+  border: 1px solid var(--line);
+}
+
+html[data-palette='paper'] .deal-price {
+  color: var(--brand);
+}
+
+html[data-palette='paper'] .deals-count {
+  background: var(--bg-accent);
+  color: var(--text);
+}
+
+html[data-palette='paper'] .deals-tabs button.is-active,
+html[data-palette='paper'] .compare-view.is-active,
+html[data-palette='paper'] .compare-group.is-active,
+html[data-palette='paper'] .dashboard-sort-btn.is-active {
+  background: var(--brand);
+  border-color: var(--brand);
+  color: #ffffff;
+}
+
+html[data-palette='paper'] .deals-tabs button.is-active .deals-count,
+html[data-palette='paper'] .compare-group.is-active .compare-group-count {
+  background: var(--surface-2);
+  color: var(--text);
+}
+
+@media (min-width: 960px) {
+  /* Centred newspaper masthead on desktop via CSS grid on existing header markup */
+  html[data-palette='paper'] .topbar {
+    padding-block: var(--space-3) var(--space-2);
+  }
+
+  html[data-palette='paper'] .topbar-inner {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(auto, 1fr);
+    grid-template-rows: auto auto;
+    align-items: center;
+    column-gap: var(--space-3);
+    row-gap: var(--space-2);
+  }
+
+  html[data-palette='paper'] .brand-link {
+    grid-column: 2;
+    grid-row: 1;
+    justify-self: center;
+  }
+
+  html[data-palette='paper'] .brand-mark {
+    border-color: var(--text);
+    background: var(--surface-2);
+  }
+
+  html[data-palette='paper'] .brand {
+    font-size: 30px;
+    line-height: 1.08;
+    letter-spacing: 0.04em;
+    font-weight: 700;
+  }
+
+  html[data-palette='paper'] .brand span {
+    color: var(--brand);
+    font-style: italic;
+  }
+
+  html[data-palette='paper'] .topbar-actions {
+    grid-column: 3;
+    grid-row: 1;
+    justify-self: end;
+  }
+
+  html[data-palette='paper'] .main-nav-top {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    margin-left: 0;
+    padding-top: var(--space-2);
+    border-top: 1px solid var(--paper-rule-soft);
+  }
+
+  html[data-palette='paper'] .main-nav-top ul {
+    justify-content: center;
+    gap: var(--space-4);
+  }
+
+  html[data-palette='paper'] .deals-grid {
+    columns: 2;
+    column-gap: var(--space-6);
+    column-rule: 1px solid var(--line);
+  }
+}
+
+@media (min-width: 1200px) {
+  html[data-palette='paper'] .deals-grid {
+    columns: 3;
+  }
+}
+
+/* Console (base: dark) — trading terminal & spreadsheet ------------------- */
+
+html[data-palette='console'][data-theme] {
+  color-scheme: dark;
+  --font-console-mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  --fs-xs: 12px;
+  --fs-sm: 12px;
+  --fs-base: 13px;
+  --fs-md: 14px;
+  --fs-lg: 16px;
+  --fs-xl: 20px;
+  --fs-hero: clamp(26px, 3.8vw, 44px);
+  --lh-xs: 1.3;
+  --lh-sm: 1.35;
+  --lh-base: 1.4;
+  --lh-md: 1.3;
+  --lh-lg: 1.2;
+  --lh-xl: 1.15;
+  --radius-sm: 0px;
+  --radius-md: 0px;
+  --radius-lg: 0px;
+  --radius: 0px;
+  --canvas: #000000;
+  --surface: #050805;
+  --surface-strong: #050805;
+  --surface-1: #030603;
+  --surface-2: #050805;
+  --surface-3: #0c170f;
+  --line: #14331f;
+  --console-ui-line: #2b6e42;
+  --bg: var(--canvas);
+  --bg-accent: #0c170f;
+  --card: var(--surface-2);
+  --border: var(--line);
+  --text: #d6ffd9;
+  --muted: #7ec489;
+  --brand: #39ff88;
+  --brand-soft: #0a2614;
+  --accent-cyan: #5ce1ff;
+  --accent: #ffc34d;
+  --accent-soft: #261d06;
+  --accent-bright: #39ff88;
+  --danger: #ff5d5d;
+  --danger-soft: #2b0c0c;
+  --warn: #ffc34d;
+  --warn-soft: #261d06;
+  --shrink-fg: #ffc34d;
+  --shrink-bg: #261d06;
+  --info: #5ce1ff;
+  --info-soft: #09222b;
+  --blocked: #cfa3ff;
+  --blocked-soft: #1f1130;
+  --success: #39ff88;
+  --success-soft: #0a2614;
+  --stock: #e8d468;
+  --stock-soft: #24210b;
+  --topbar-bg: #000000;
+  --shadow-1: none;
+  --shadow-2: none;
+  --shadow-soft: none;
+  --shadow-hover: none;
+  --ring: 0 0 0 2px #000000, 0 0 0 4px var(--brand);
+  --glass-border: var(--console-ui-line);
+  --glass-inset: transparent;
+  --glass-spot: transparent;
+  --ticket-bg: #050805;
+  --ticket-price: #39ff88;
+  --ticket-off-bg: #2b0c0c;
+  --ticket-off-price: #ff5d5d;
+  --ticket-half-bg: #261d06;
+  --ticket-half-price: #ffc34d;
+  --shelf-bg: #030603;
+  --shelf-border: #2b6e42;
+  --desktop-grid-line: rgba(57, 255, 136, 0.06);
+}
+
+html[data-palette='console'][data-theme] .eat-page,
+html[data-palette='console'][data-theme] .eat-in-deals {
+  --eat-bg: var(--canvas);
+  --eat-card: var(--surface-2);
+  --eat-surface-soft: var(--bg-accent);
+  --eat-line: var(--console-ui-line);
+  --eat-ink: var(--text);
+  --eat-muted: var(--muted);
+  --eat-accent: var(--brand);
+  --eat-accent-2: var(--accent);
+  --eat-accent-soft: var(--brand-soft);
+  --eat-chip-bg: var(--surface-3);
+  --eat-tomorrow-bg: var(--warn-soft);
+  --eat-tomorrow-border: var(--warn);
+  --eat-price-bg: var(--success-soft);
+  --eat-price-ink: var(--success);
+  --eat-pill-app-bg: var(--warn-soft);
+  --eat-pill-app-ink: var(--warn);
+  --eat-geo-bg: var(--info-soft);
+  --eat-geo-ink: var(--info);
+  --eat-geo-border: var(--info);
+  --eat-pin-bg: var(--surface-2);
+  --eat-pin-ring: var(--brand);
+  --eat-pin-ink: #021208;
+  --eat-pin-fallback-ink: var(--text);
+  --eat-shadow: none;
+  --eat-shadow-2: none;
+  --eat-ring: var(--ring);
+}
+
+html[data-palette='console'] body {
+  font-family: var(--font-console-mono);
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+html[data-palette='console'] .ambient-background {
+  opacity: 0;
+}
+
+/* Faint CRT scanline overlay (disabled for reduced motion or high contrast) */
+html[data-palette='console'] .theme-ambient-primary {
+  display: block;
+  z-index: 60;
+  background: repeating-linear-gradient(
+    to bottom,
+    transparent 0 2px,
+    rgba(57, 255, 136, 0.032) 2px 3px
+  );
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-palette='console'] .theme-ambient-primary {
+    display: none;
+  }
+}
+
+@media (prefers-contrast: more) {
+  html[data-palette='console'] .theme-ambient-primary {
+    display: none;
+  }
+}
+
+@keyframes console-cursor-blink {
+  0%, 49% {
+    opacity: 1;
+  }
+  50%, 100% {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html[data-palette='console'] main h1::after {
+    content: '';
+    display: inline-block;
+    width: 0.55em;
+    height: 0.95em;
+    margin-left: 6px;
+    vertical-align: -0.1em;
+    background: var(--brand);
+    animation: console-cursor-blink 1.05s steps(1, end) infinite;
+  }
+}
+
+html[data-palette='console'] .button,
+html[data-palette='console'] .icon-button,
+html[data-palette='console'] .account-pill,
+html[data-palette='console'] .brand-mark,
+html[data-palette='console'] .chip,
+html[data-palette='console'] .deals-tabs,
+html[data-palette='console'] .deals-tabs button,
+html[data-palette='console'] .deals-chips button,
+html[data-palette='console'] .deals-segment button,
+html[data-palette='console'] .deals-match-toggle,
+html[data-palette='console'] .compare-views,
+html[data-palette='console'] .compare-view,
+html[data-palette='console'] .compare-group,
+html[data-palette='console'] .dashboard-sort-segmented,
+html[data-palette='console'] .dashboard-sort-btn,
+html[data-palette='console'] .watch-chip,
+html[data-palette='console'] .pocket-shop-pill,
+html[data-palette='console'] .fuel-type-pill,
+html[data-palette='console'] .fuel-day-tab,
+html[data-palette='console'] .collection-seg-btn,
+html[data-palette='console'] .currency-seg-btn,
+html[data-palette='console'] .currency-toggle-btn,
+html[data-palette='console'] .deal-badge,
+html[data-palette='console'] .deal-votes,
+html[data-palette='console'] .deal-ends,
+html[data-palette='console'] .deal-save,
+html[data-palette='console'] .deals-count,
+html[data-palette='console'] .card,
+html[data-palette='console'] .glass-surface,
+html[data-palette='console'] .panel,
+html[data-palette='console'] .detail-panel,
+html[data-palette='console'] .this-week-panel,
+html[data-palette='console'] .auth-shell,
+html[data-palette='console'] .summary-tile,
+html[data-palette='console'] .home-shortcut-card,
+html[data-palette='console'] .home-shortcut-icon,
+html[data-palette='console'] .product-thumb.is-ready,
+html[data-palette='console'] .deal-thumb,
+html[data-palette='console'] .shelf,
+html[data-palette='console'] .shelf-ticket,
+html[data-palette='console'] input,
+html[data-palette='console'] select,
+html[data-palette='console'] textarea {
+  border-radius: 0;
+  box-shadow: none;
+}
+
+html[data-palette='console'] .button,
+html[data-palette='console'] .icon-button,
+html[data-palette='console'] .account-pill,
+html[data-palette='console'] .brand-mark,
+html[data-palette='console'] .deals-tabs,
+html[data-palette='console'] .deals-chips button,
+html[data-palette='console'] .deals-segment button,
+html[data-palette='console'] .deals-match-toggle,
+html[data-palette='console'] .compare-views,
+html[data-palette='console'] .compare-group,
+html[data-palette='console'] .dashboard-sort-segmented,
+html[data-palette='console'] .auth-shell,
+html[data-palette='console'] .glass-surface,
+html[data-palette='console'] .card,
+html[data-palette='console'] .this-week-panel,
+html[data-palette='console'] .detail-panel,
+html[data-palette='console'] input,
+html[data-palette='console'] select,
+html[data-palette='console'] textarea {
+  border: 1px solid var(--console-ui-line);
+}
+
+html[data-palette='console'] .panel,
+html[data-palette='console'] .theme-picker-panel,
+html[data-palette='console'] .account-menu-panel {
+  background: var(--surface-2);
+  border: 1px solid var(--brand);
+  box-shadow: none;
+}
+
+html[data-palette='console'][data-theme] .button.primary {
+  color: #021208;
+  background: var(--brand);
+  border: 1px solid var(--brand);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+html[data-palette='console'][data-theme] .button.primary:hover {
+  color: #021208;
+  background: color-mix(in srgb, var(--brand) 84%, #ffffff);
+  border-color: var(--brand);
+  transform: none;
+  box-shadow: none;
+}
+
+html[data-palette='console'] .topbar {
+  background: #000000;
+  border-bottom: 1px solid var(--console-ui-line);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  padding-block: 6px;
+}
+
+html[data-palette='console'] .brand {
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+html[data-palette='console'] .brand span {
+  color: var(--brand);
+}
+
+/* Console top nav: [ DEALS ] bracketed terminal commands */
+html[data-palette='console'] .main-nav-top .main-nav-link {
+  border-radius: 0;
+  padding: 0 8px;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  border: 1px solid transparent;
+}
+
+html[data-palette='console'] .main-nav-top .main-nav-link > span:not(.main-nav-icon):not(.sr-only)::before {
+  content: '[ ';
+  color: var(--muted);
+}
+
+html[data-palette='console'] .main-nav-top .main-nav-link > span:not(.main-nav-icon):not(.sr-only)::after {
+  content: ' ]';
+  color: var(--muted);
+}
+
+html[data-palette='console'] .main-nav-top .main-nav-link.is-active {
+  background: var(--brand-soft);
+  color: var(--brand);
+  border-color: var(--brand);
+}
+
+html[data-palette='console'] .main-nav-top .main-nav-link.is-active > span:not(.main-nav-icon):not(.sr-only)::before,
+html[data-palette='console'] .main-nav-top .main-nav-link.is-active > span:not(.main-nav-icon):not(.sr-only)::after {
+  color: var(--brand);
+}
+
+/* Console mobile bottom nav: command-bar style with bracketed labels */
+html[data-palette='console'] .main-nav-bottom {
+  background: #000000;
+  border-top: 1px solid var(--brand);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+html[data-palette='console'] .main-nav-bottom .main-nav-link {
+  border-radius: 0;
+  min-height: 52px;
+  padding: 0 2px;
+  font-size: 12px;
+  letter-spacing: -0.02em;
+}
+
+html[data-palette='console'] .main-nav-bottom .main-nav-link svg {
+  padding: 2px 6px;
+  border-radius: 0;
+}
+
+html[data-palette='console'] .main-nav-bottom .main-nav-link.is-active svg {
+  background: var(--brand-soft);
+  color: var(--brand);
+}
+
+html[data-palette='console'] .main-nav-bottom .main-nav-link > span:not(.main-nav-icon):not(.sr-only) {
+  white-space: nowrap;
+}
+
+html[data-palette='console'] .main-nav-bottom .main-nav-link > span:not(.main-nav-icon):not(.sr-only)::before {
+  content: '[';
+  color: var(--muted);
+}
+
+html[data-palette='console'] .main-nav-bottom .main-nav-link > span:not(.main-nav-icon):not(.sr-only)::after {
+  content: ']';
+  color: var(--muted);
+}
+
+html[data-palette='console'] .main-nav-bottom .main-nav-link.is-active > span:not(.main-nav-icon):not(.sr-only)::before,
+html[data-palette='console'] .main-nav-bottom .main-nav-link.is-active > span:not(.main-nav-icon):not(.sr-only)::after {
+  color: var(--brand);
+}
+
+/* Console overview: single compact ticker strip */
+html[data-palette='console'] .dashboard-overview.is-strip {
+  padding: 10px 12px;
+  gap: var(--space-2);
+  background: var(--surface-1);
+}
+
+html[data-palette='console'] .summary-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0;
+  border: 1px solid var(--console-ui-line);
+  background: var(--surface-2);
+}
+
+html[data-palette='console'] .summary-tile {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: 6px 10px;
+  border: 0;
+  border-right: 1px solid var(--line);
+  background: transparent;
+}
+
+html[data-palette='console'] .summary-tile:last-child {
+  border-right: 0;
+}
+
+html[data-palette='console'] .summary-tile-label {
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+html[data-palette='console'] .summary-tile-value {
+  color: var(--brand);
+  font-size: 16px;
+  font-weight: 700;
+}
+
+html[data-palette='console'] .summary-tile.is-interactive:hover,
+html[data-palette='console'] .home-shortcut-card:hover,
+html[data-palette='console'] .product-card:hover,
+html[data-palette='console'] .deal-card:hover {
+  transform: none;
+  box-shadow: none;
+  border-color: var(--brand);
+}
+
+@media (max-width: 760px) {
+  html[data-palette='console'] .summary-tile {
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 6px 8px;
+  }
+
+  html[data-palette='console'] .summary-spark {
+    display: none;
+  }
+}
+
+/* Console shortcuts: compact terminal strip */
+html[data-palette='console'] .home-shortcuts-grid {
+  gap: var(--space-1);
+}
+
+html[data-palette='console'] .home-shortcut-card,
+html[data-palette='console'] .home-shortcuts.is-compact .home-shortcut-card {
+  padding: 8px 10px;
+  min-height: 48px;
+  background: var(--surface-2);
+  border: 1px solid var(--console-ui-line);
+}
+
+html[data-palette='console'] .home-shortcut-title {
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  font-size: 13px;
+}
+
+/* Console category sections & dense spreadsheet product rows */
+html[data-palette='console'] .category-section,
+html[data-palette='console'] .category-section.tone-mint,
+html[data-palette='console'] .category-section.tone-sky,
+html[data-palette='console'] .category-section.tone-peach,
+html[data-palette='console'] .category-section.tone-lilac,
+html[data-palette='console'] .category-section.tone-sand,
+html[data-palette='console'] .category-section.tone-rose,
+html[data-palette='console'] .category-section.tone-teal {
+  background: var(--surface-1);
+  border: 1px solid var(--console-ui-line);
+  border-radius: 0;
+  box-shadow: none;
+}
+
+html[data-palette='console'] .category-toggle {
+  padding: 8px 10px;
+}
+
+html[data-palette='console'] .category-name {
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--brand);
+  font-size: 13px;
+}
+
+html[data-palette='console'] .category-body {
+  padding: 0;
+}
+
+html[data-palette='console'] .product-list-container {
+  position: relative;
+  padding-top: 28px;
+  border-top: 1px solid var(--console-ui-line);
+}
+
+html[data-palette='console'] .product-list-container::before,
+html[data-palette='console'] .product-list-container::after {
+  position: absolute;
+  top: 0;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+  background: var(--surface-3);
+  border-bottom: 1px solid var(--console-ui-line);
+  pointer-events: none;
+}
+
+html[data-palette='console'] .product-list-container::before {
+  content: 'ITEM / GOAL';
+  left: 0;
+  right: 0;
+  padding: 0 10px;
+}
+
+html[data-palette='console'] .product-list-container::after {
+  content: 'PRICE';
+  right: 0;
+  padding: 0 10px;
+  border-left: 1px solid var(--line);
+}
+
+html[data-palette='console'] .product-grid {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0;
+}
+
+@container product-list (min-width: 720px) {
+  html[data-palette='console'] .product-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@container product-list (min-width: 1100px) {
+  html[data-palette='console'] .product-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+html[data-palette='console'] .product-card {
+  min-width: 0;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  padding: 8px 10px;
+  background: var(--surface-2);
+}
+
+html[data-palette='console'] .product-card .rows {
+  min-width: 0;
+  width: 100%;
+}
+
+html[data-palette='console'] .product-card .price-chart {
+  min-width: 0;
+  max-width: 100%;
+  border-color: var(--console-ui-line);
+}
+
+html[data-palette='console'] .product-card .goal-line {
+  border-radius: 0;
+}
+
+html[data-palette='console'] .product-card .card-edit-icon::before {
+  border-radius: 0;
+  border-color: var(--console-ui-line);
+}
+
+html[data-palette='console'] .product-card:nth-child(even) {
+  background: var(--surface-3);
+}
+
+html[data-palette='console'] .product-card.is-selected {
+  border-left: 3px solid var(--brand);
+  background: var(--brand-soft);
+}
+
+html[data-palette='console'] .product-card .card-layout .card-thumb-slot .product-thumb.is-ready {
+  width: 36px;
+  height: 36px;
+  padding: 2px;
+  border: 1px solid var(--line);
+  background: var(--canvas);
+}
+
+@media (min-width: 641px) {
+  html[data-palette='console'] .product-card:not(.is-expanded-inline):not(.is-editing) .card-layout {
+    grid-template-columns: minmax(0, 1fr) minmax(136px, 12.5rem);
+    align-items: center;
+    gap: var(--space-2);
+  }
+
+  html[data-palette='console'] .product-card:not(.is-expanded-inline):not(.is-editing) .card-layout.has-edit {
+    grid-template-columns: minmax(0, 1fr) minmax(136px, 12.5rem) 44px;
+  }
+
+  html[data-palette='console'] .product-card:not(.is-expanded-inline):not(.is-editing) .card-main {
+    grid-column: 1;
+    grid-row: 1;
+    min-width: 0;
+  }
+
+  html[data-palette='console'] .product-card:not(.is-expanded-inline):not(.is-editing) .card-open {
+    min-height: 40px;
+    align-items: center;
+  }
+
+  html[data-palette='console'] .product-card .price-rail {
+    position: static;
+    padding-left: var(--space-3);
+    border-left: 1px solid var(--line);
+    align-items: flex-end;
+    text-align: right;
+  }
+
+  html[data-palette='console'] .product-card:not(.is-expanded-inline):not(.is-editing) .price-rail {
+    grid-column: 2;
+    grid-row: 1;
+    width: auto;
+    max-width: 100%;
+  }
+
+  html[data-palette='console'] .product-card:not(.is-expanded-inline):not(.is-editing) .price-rail-primary,
+  html[data-palette='console'] .product-card:not(.is-expanded-inline):not(.is-editing) .price-rail-secondary,
+  html[data-palette='console'] .product-card:not(.is-expanded-inline):not(.is-editing) .rail-shop {
+    justify-content: flex-end;
+  }
+
+  html[data-palette='console'] .product-card:not(.is-expanded-inline):not(.is-editing) .card-edit-icon {
+    grid-column: 3;
+    grid-row: 1;
+    align-self: center;
+    justify-self: end;
+  }
+}
+
+@media (max-width: 640px) {
+  html[data-palette='console'] .product-card .card-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    column-gap: var(--space-2);
+    row-gap: var(--space-2);
+    align-items: center;
+  }
+
+  html[data-palette='console'] .product-card .card-layout.has-edit {
+    grid-template-columns: 44px minmax(0, 1fr);
+  }
+
+  html[data-palette='console'] .product-card .card-main {
+    grid-column: 1 / -1;
+    grid-row: 1;
+    width: 100%;
+    min-width: 0;
+  }
+
+  html[data-palette='console'] .product-card .card-open {
+    width: 100%;
+    min-height: 44px;
+    gap: var(--space-2);
+    align-items: flex-start;
+  }
+
+  html[data-palette='console'] .product-card:not(.is-expanded-inline):not(.is-editing) .product-name {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    overflow: hidden;
+  }
+
+  html[data-palette='console'] .product-card .card-edit-icon {
+    grid-column: 1;
+    grid-row: 2;
+    align-self: center;
+    justify-self: start;
+    width: 44px;
+    height: 44px;
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  html[data-palette='console'] .product-card .price-rail {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    position: static;
+    width: 100%;
+    max-width: none;
+    padding-left: 0;
+    border-left: 0;
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    column-gap: var(--space-2);
+    row-gap: 2px;
+    text-align: right;
+  }
+
+  html[data-palette='console'] .product-card .card-layout.has-edit .price-rail {
+    grid-column: 2;
+  }
+
+  html[data-palette='console'] .product-card .price-rail-secondary {
+    order: 1;
+    flex: 0 1 auto;
+    min-width: 0;
+    justify-content: flex-start;
+    text-align: left;
+  }
+
+  html[data-palette='console'] .product-card .price-rail-secondary .rail-shop {
+    justify-content: flex-start;
+  }
+
+  html[data-palette='console'] .product-card .price-rail-primary {
+    order: 2;
+    flex: 0 1 auto;
+    max-width: 100%;
+    margin-left: auto;
+    justify-content: flex-end;
+    text-align: right;
+  }
+}
+
+html[data-palette='console'] .product-name {
+  font-size: 13px;
+  font-weight: 700;
+}
+
+html[data-palette='console'] .price {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--brand);
+}
+
+html[data-palette='console'] .price.is-stale {
+  color: var(--muted);
+}
+
+/* Console Deals, Compare, Watch, Tabs & Active Controls */
+html[data-palette='console'] .deals-grid {
+  gap: 0;
+  border-top: 1px solid var(--console-ui-line);
+  border-left: 1px solid var(--console-ui-line);
+}
+
+html[data-palette='console'] .deal-card {
+  padding: 10px;
+  border: 0;
+  border-right: 1px solid var(--console-ui-line);
+  border-bottom: 1px solid var(--console-ui-line);
+  background: var(--surface-2);
+}
+
+html[data-palette='console'] .deal-card:nth-child(even) {
+  background: var(--surface-3);
+}
+
+html[data-palette='console'] .deal-price {
+  color: var(--brand);
+  font-size: 15px;
+}
+
+html[data-palette='console'] .compare-table-wrap {
+  border: 1px solid var(--console-ui-line);
+  background: var(--surface-2);
+}
+
+html[data-palette='console'] .compare-table thead th {
+  background: var(--surface-3);
+  color: var(--brand);
+  text-transform: uppercase;
+  font-size: 12px;
+  border-bottom: 1px solid var(--console-ui-line);
+}
+
+html[data-palette='console'] .compare-table tbody tr:nth-child(even) {
+  background: var(--surface-3);
+}
+
+html[data-palette='console'] .watch-row:nth-child(even) {
+  background: var(--surface-3);
+}
+
+html[data-palette='console'] .deals-count {
+  background: var(--surface-3);
+  color: var(--text);
+  border: 1px solid var(--line);
+}
+
+html[data-palette='console'] .deals-tabs button.is-active,
+html[data-palette='console'] .deals-chips button[aria-pressed='true'],
+html[data-palette='console'] .deals-segment button[aria-pressed='true'],
+html[data-palette='console'] .deals-match-toggle[aria-pressed='true'],
+html[data-palette='console'] .compare-view.is-active,
+html[data-palette='console'] .compare-group.is-active,
+html[data-palette='console'] .dashboard-sort-btn.is-active,
+html[data-palette='console'] .fuel-day-tab.is-active,
+html[data-palette='console'] .fuel-type-pill.is-active,
+html[data-palette='console'] .pocket-shop-pill.is-active,
+html[data-palette='console'] .watch-chip.is-active {
+  background: var(--brand-soft);
+  border: 1px solid var(--brand);
+  color: var(--brand);
+  font-weight: 700;
+}
+
+html[data-palette='console'] .guest-hero h1 em {
+  color: var(--brand);
+}
+
+/* Bento (base: light) — bright friendly pastel tile mosaic ---------------- */
+
+html[data-palette='bento'][data-theme] {
+  color-scheme: light;
+  --font-bento-display: ui-rounded, 'SF Pro Rounded', 'Nunito', system-ui, sans-serif;
+  --radius-sm: 14px;
+  --radius-md: 20px;
+  --radius-lg: 28px;
+  --radius: 28px;
+  --canvas: #fbf8f3;
+  --surface: rgba(255, 255, 255, 0.92);
+  --surface-strong: #ffffff;
+  --surface-1: #ffffff;
+  --surface-2: #ffffff;
+  --surface-3: #f1ece3;
+  --bento-mint: #d8f5e6;
+  --bento-peach: #ffe3d1;
+  --bento-sky: #d9ecff;
+  --bento-butter: #fff2bf;
+  --bento-lilac: #e6defd;
+  --line: rgba(27, 27, 47, 0.14);
+  --bg: var(--canvas);
+  --bg-accent: #f1ece3;
+  --card: var(--surface-2);
+  --border: var(--line);
+  --text: #1b1b2f;
+  --muted: #4a4866;
+  --brand: #5b3df5;
+  --brand-soft: #ede9ff;
+  --accent-cyan: #185094;
+  --accent: #b5226a;
+  --accent-soft: #fce6f1;
+  --accent-bright: #5b3df5;
+  --danger: #b81f38;
+  --danger-soft: #ffe2e7;
+  --warn: #7c4900;
+  --warn-soft: #fff0c4;
+  --shrink-fg: #7c4900;
+  --shrink-bg: #fff0c4;
+  --info: #185094;
+  --info-soft: #d9ecff;
+  --blocked: #5b338a;
+  --blocked-soft: #ede4ff;
+  --success: #116641;
+  --success-soft: #d8f5e6;
+  --stock: #664f06;
+  --stock-soft: #f7eec9;
+  --topbar-bg: rgba(255, 255, 255, 0.92);
+  --shadow-1:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.75),
+    0 8px 22px rgba(91, 61, 245, 0.08),
+    0 2px 6px rgba(27, 27, 47, 0.05);
+  --shadow-2:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.88),
+    0 14px 32px rgba(91, 61, 245, 0.14),
+    0 4px 10px rgba(27, 27, 47, 0.07);
+  --shadow-soft: var(--shadow-1);
+  --shadow-hover: var(--shadow-2);
+  --ring: 0 0 0 2px #ffffff, 0 0 0 4px var(--brand);
+  --glass-border: rgba(27, 27, 47, 0.1);
+  --glass-inset: rgba(255, 255, 255, 0.8);
+  --glass-spot: rgba(255, 255, 255, 0.45);
+  --ticket-bg: #ffffff;
+  --ticket-price: #1b1b2f;
+  --ticket-off-bg: #ffe3d1;
+  --ticket-off-price: #b81f38;
+  --ticket-half-bg: #fff2bf;
+  --ticket-half-price: #7c4900;
+  --shelf-bg: #ffffff;
+  --shelf-border: rgba(27, 27, 47, 0.14);
+  --desktop-grid-line: rgba(91, 61, 245, 0.05);
+}
+
+html[data-palette='bento'][data-theme] .eat-page,
+html[data-palette='bento'][data-theme] .eat-in-deals {
+  --eat-bg: var(--canvas);
+  --eat-card: var(--surface-2);
+  --eat-surface-soft: var(--bg-accent);
+  --eat-line: var(--line);
+  --eat-ink: var(--text);
+  --eat-muted: var(--muted);
+  --eat-accent: var(--brand);
+  --eat-accent-2: var(--accent);
+  --eat-accent-soft: var(--brand-soft);
+  --eat-chip-bg: var(--surface-2);
+  --eat-tomorrow-bg: var(--bento-butter);
+  --eat-tomorrow-border: color-mix(in srgb, var(--warn) 28%, transparent);
+  --eat-price-bg: var(--bento-mint);
+  --eat-price-ink: var(--success);
+  --eat-pill-app-bg: var(--bento-peach);
+  --eat-pill-app-ink: var(--warn);
+  --eat-geo-bg: var(--bento-sky);
+  --eat-geo-ink: var(--info);
+  --eat-geo-border: color-mix(in srgb, var(--info) 24%, transparent);
+  --eat-pin-bg: var(--surface-2);
+  --eat-pin-ring: var(--brand);
+  --eat-pin-ink: #ffffff;
   --eat-pin-fallback-ink: var(--text);
   --eat-shadow: var(--shadow-1);
   --eat-shadow-2: var(--shadow-2);
   --eat-ring: var(--ring);
 }
 
-html[data-palette='dusk'][data-theme] .button.primary {
-  color: #1a1226;
+html[data-palette='bento'] .ambient-background {
+  opacity: 0;
+}
+
+/* Chunky 700-weight rounded display typography */
+html[data-palette='bento'] h1,
+html[data-palette='bento'] h2,
+html[data-palette='bento'] h3,
+html[data-palette='bento'] .brand,
+html[data-palette='bento'] .category-name,
+html[data-palette='bento'] .product-name,
+html[data-palette='bento'] .home-shortcut-title,
+html[data-palette='bento'] .deal-title,
+html[data-palette='bento'] .price,
+html[data-palette='bento'] .deal-price,
+html[data-palette='bento'] .summary-tile-value,
+html[data-palette='bento'] .compare-price,
+html[data-palette='bento'] .watch-price {
+  font-family: var(--font-bento-display);
+  font-weight: 700;
+}
+
+html[data-palette='bento'] .price,
+html[data-palette='bento'] .deal-price {
+  font-size: clamp(20px, 2.2vw, 26px);
+  line-height: 1.08;
+  letter-spacing: -0.025em;
+}
+
+/* Bento pills (999px) and big rounded tiles (28px) */
+html[data-palette='bento'] .button,
+html[data-palette='bento'] .icon-button,
+html[data-palette='bento'] .account-pill,
+html[data-palette='bento'] .chip,
+html[data-palette='bento'] .main-nav-top .main-nav-link,
+html[data-palette='bento'] .dashboard-sort-segmented,
+html[data-palette='bento'] .dashboard-sort-btn,
+html[data-palette='bento'] .currency-seg-btn,
+html[data-palette='bento'] .currency-toggle-btn,
+html[data-palette='bento'] .watch-chip,
+html[data-palette='bento'] .pocket-shop-pill,
+html[data-palette='bento'] .fuel-type-pill,
+html[data-palette='bento'] .fuel-day-tab,
+html[data-palette='bento'] .collection-seg-btn,
+html[data-palette='bento'] .trip-quick-chip {
+  border-radius: 999px;
+}
+
+html[data-palette='bento'][data-theme] .button.primary {
+  color: #ffffff;
   background: var(--brand);
   border-color: var(--brand);
+  box-shadow: 0 6px 16px rgba(91, 61, 245, 0.24);
 }
 
-html[data-palette='dusk'][data-theme] .button.primary:hover {
-  color: #1a1226;
-  background: color-mix(in srgb, var(--brand) 88%, #ffffff);
-  border-color: color-mix(in srgb, var(--brand) 88%, #ffffff);
+html[data-palette='bento'][data-theme] .button.primary:hover {
+  color: #ffffff;
+  background: color-mix(in srgb, var(--brand) 88%, #000000);
+  border-color: color-mix(in srgb, var(--brand) 88%, #000000);
 }
 
-html[data-palette='dusk'] .ambient-background {
-  opacity: 0.22;
+html[data-palette='bento'] .card,
+html[data-palette='bento'] .glass-surface,
+html[data-palette='bento'] .category-section,
+html[data-palette='bento'] .dashboard-overview,
+html[data-palette='bento'] .this-week-panel,
+html[data-palette='bento'] .detail-panel,
+html[data-palette='bento'] .auth-shell,
+html[data-palette='bento'] .summary-tile,
+html[data-palette='bento'] .home-shortcut-card,
+html[data-palette='bento'] .deal-card,
+html[data-palette='bento'] .product-card {
+  border-radius: 28px;
+  border: 1px solid rgba(27, 27, 47, 0.08);
+  box-shadow: var(--shadow-1);
 }
 
-html[data-palette='dusk'] .theme-ambient-primary {
-  display: block;
-  background:
-    radial-gradient(ellipse 75% 45% at 80% 10%, color-mix(in srgb, var(--accent) 20%, transparent), transparent 68%),
-    radial-gradient(ellipse 70% 42% at 22% 92%, color-mix(in srgb, var(--brand) 18%, transparent), transparent 68%);
+html[data-palette='bento'] .panel,
+html[data-palette='bento'] .theme-picker-panel,
+html[data-palette='bento'] .account-menu-panel {
+  border-radius: 24px;
+  background: #ffffff;
+  border: 1px solid rgba(91, 61, 245, 0.16);
+  box-shadow: var(--shadow-2);
 }
 
-html[data-palette='dusk'] .summary-tile-value {
+html[data-palette='bento'] .theme-picker-option {
+  border-radius: 14px;
+}
+
+/* Bento rotating pastel tile sets via :nth-child */
+html[data-palette='bento'] .summary-tile:nth-child(3n + 1) {
+  background: var(--bento-mint);
+}
+
+html[data-palette='bento'] .summary-tile:nth-child(3n + 2) {
+  background: var(--bento-peach);
+}
+
+html[data-palette='bento'] .summary-tile:nth-child(3n + 3) {
+  background: var(--bento-sky);
+}
+
+html[data-palette='bento'] .summary-tile-icon {
+  background: #ffffff;
+  color: var(--brand);
+  border-radius: 12px;
+}
+
+html[data-palette='bento'] .guest-hero {
+  background: var(--bento-lilac);
+}
+
+html[data-palette='bento'] .guest-hero h1 em {
   color: var(--brand);
 }
 
-html[data-palette='dusk'] .product-card.is-selected {
-  border-color: var(--brand);
-  box-shadow:
-    0 0 0 1.5px var(--brand),
-    0 0 20px color-mix(in srgb, var(--brand) 30%, transparent),
-    var(--shadow-2);
+html[data-palette='bento'] .guest-example {
+  background: var(--bento-mint);
 }
 
-@media (hover: hover) {
-  html[data-palette='dusk'] .product-card:hover,
-  html[data-palette='dusk'] .deal-card:hover,
-  html[data-palette='dusk'] .home-shortcut-card:hover,
-  html[data-palette='dusk'] .summary-tile.is-interactive:hover {
-    border-color: color-mix(in srgb, var(--brand) 48%, var(--line));
+html[data-palette='bento'] .guest-retailers {
+  background: var(--bento-peach);
+}
+
+html[data-palette='bento'] .example-card {
+  border-radius: 22px;
+  background: #ffffff;
+}
+
+/* Bento HomeShortcuts: big square-ish pastel tiles with large icons */
+html[data-palette='bento'] .home-shortcuts-grid {
+  gap: var(--space-3);
+}
+
+html[data-palette='bento'] .home-shortcut-card,
+html[data-palette='bento'] .home-shortcuts.is-compact .home-shortcut-card {
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-3);
+  min-height: 128px;
+  padding: var(--space-4);
+  border-radius: 28px;
+}
+
+html[data-palette='bento'] .home-shortcuts-grid > li:nth-child(4n + 1) .home-shortcut-card {
+  background: var(--bento-mint);
+}
+
+html[data-palette='bento'] .home-shortcuts-grid > li:nth-child(4n + 2) .home-shortcut-card {
+  background: var(--bento-peach);
+}
+
+html[data-palette='bento'] .home-shortcuts-grid > li:nth-child(4n + 3) .home-shortcut-card {
+  background: var(--bento-sky);
+}
+
+html[data-palette='bento'] .home-shortcuts-grid > li:nth-child(4n + 4) .home-shortcut-card {
+  background: var(--bento-butter);
+}
+
+html[data-palette='bento'] .home-shortcut-icon,
+html[data-palette='bento'] .home-shortcuts.is-compact .home-shortcut-icon {
+  width: 52px;
+  height: 52px;
+  border-radius: 18px;
+  background: #ffffff;
+  color: var(--brand);
+  box-shadow: 0 4px 12px rgba(27, 27, 47, 0.06);
+}
+
+html[data-palette='bento'] .home-shortcut-icon svg,
+html[data-palette='bento'] .home-shortcuts.is-compact .home-shortcut-icon svg {
+  width: 26px;
+  height: 26px;
+}
+
+/* Bento categories & product mosaic grid (2-col mobile, 3-4 col desktop) */
+html[data-palette='bento'] .category-section,
+html[data-palette='bento'] .category-section.tone-mint,
+html[data-palette='bento'] .category-section.tone-sky,
+html[data-palette='bento'] .category-section.tone-peach,
+html[data-palette='bento'] .category-section.tone-lilac,
+html[data-palette='bento'] .category-section.tone-sand,
+html[data-palette='bento'] .category-section.tone-rose,
+html[data-palette='bento'] .category-section.tone-teal {
+  background: #ffffff;
+}
+
+html[data-palette='bento'] .product-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
+  align-items: stretch;
+}
+
+html[data-palette='bento'] .product-card:nth-child(5n + 1) {
+  background: var(--bento-mint);
+}
+
+html[data-palette='bento'] .product-card:nth-child(5n + 2) {
+  background: var(--bento-peach);
+}
+
+html[data-palette='bento'] .product-card:nth-child(5n + 3) {
+  background: var(--bento-sky);
+}
+
+html[data-palette='bento'] .product-card:nth-child(5n + 4) {
+  background: var(--bento-butter);
+}
+
+html[data-palette='bento'] .product-card:nth-child(5n + 5) {
+  background: var(--bento-lilac);
+}
+
+html[data-palette='bento'] .product-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-width: 0;
+  padding: var(--space-4);
+}
+
+html[data-palette='bento'] .product-card.is-expanded-inline,
+html[data-palette='bento'] .product-card.is-editing {
+  justify-content: flex-start;
+  gap: var(--space-3);
+}
+
+html[data-palette='bento'] .product-card .rows {
+  min-width: 0;
+  width: 100%;
+}
+
+html[data-palette='bento'] .product-card .price-chart {
+  min-width: 0;
+  max-width: 100%;
+  background: var(--surface-2);
+}
+
+html[data-palette='bento'] .product-card:not(.is-expanded-inline):not(.is-editing) .card-layout {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  height: 100%;
+  min-width: 0;
+  gap: var(--space-3);
+}
+
+html[data-palette='bento'] .product-card:not(.is-expanded-inline):not(.is-editing) .card-main {
+  width: 100%;
+  min-width: 0;
+}
+
+html[data-palette='bento'] .product-card:not(.is-expanded-inline):not(.is-editing) .card-open {
+  position: relative;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+}
+
+html[data-palette='bento'] .product-card:not(.is-expanded-inline):not(.is-editing) .product-title-copy {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  width: 100%;
+  min-width: 0;
+}
+
+html[data-palette='bento'] .product-card:not(.is-expanded-inline):not(.is-editing) .product-name {
+  width: 100%;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  overflow: hidden;
+}
+
+html[data-palette='bento'] .product-card:not(.is-expanded-inline):not(.is-editing) .card-chevron {
+  position: absolute;
+  top: 16px;
+  right: 2px;
+  margin-left: 0;
+}
+
+html[data-palette='bento'] .product-card:not(.is-expanded-inline):not(.is-editing) .card-layout.has-edit .card-chevron {
+  right: 42px;
+}
+
+html[data-palette='bento'] .product-card:not(.is-expanded-inline):not(.is-editing) .card-edit-icon {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  z-index: 2;
+}
+
+html[data-palette='bento'] .product-card:not(.is-expanded-inline):not(.is-editing) .price-rail {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  text-align: left;
+  width: 100%;
+  min-width: 0;
+  gap: 3px;
+}
+
+html[data-palette='bento'] .product-card:not(.is-expanded-inline):not(.is-editing) .price-rail-primary,
+html[data-palette='bento'] .product-card:not(.is-expanded-inline):not(.is-editing) .price-rail-secondary,
+html[data-palette='bento'] .product-card:not(.is-expanded-inline):not(.is-editing) .rail-shop {
+  justify-content: flex-start;
+  width: 100%;
+}
+
+@container product (min-width: 560px) {
+  html[data-palette='bento'] .product-card:not(.is-expanded-inline):not(.is-editing) .card-layout {
+    display: flex;
+    grid-template-columns: none;
+  }
+
+  html[data-palette='bento'] .product-card:not(.is-expanded-inline):not(.is-editing) .price-rail {
+    width: 100%;
+    align-items: flex-start;
+    text-align: left;
+  }
+}
+
+html[data-palette='bento'] .product-card .card-layout .card-thumb-slot .product-thumb.is-ready {
+  width: 56px;
+  height: 56px;
+  border-radius: 16px;
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+}
+
+html[data-palette='bento'] .product-card .card-edit-icon {
+  background: transparent;
+  border: 0;
+}
+
+html[data-palette='bento'] .product-card .card-edit-icon::before,
+html[data-palette='bento'] .product-card .chip {
+  background: color-mix(in srgb, var(--surface-2) 86%, transparent);
+  border-color: var(--line);
+}
+
+html[data-palette='bento'] .product-card .card-edit-icon::before {
+  border-radius: 999px;
+}
+
+html[data-palette='bento'] .product-card.is-selected {
+  border-color: var(--brand);
+  box-shadow: 0 0 0 2px var(--brand), var(--shadow-2);
+}
+
+@media (max-width: 760px) {
+  html[data-palette='bento'] .product-grid {
+    gap: var(--space-2);
+  }
+
+  html[data-palette='bento'] .product-card {
+    padding: var(--space-3);
+    border-radius: 22px;
+  }
+
+  /* Bento mobile nav: floating pill dock detached from screen edges */
+  html[data-palette='bento'] .main-nav-bottom {
+    left: 12px;
+    right: 12px;
+    bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+    padding: 4px 6px;
+    border: 1px solid rgba(91, 61, 245, 0.18);
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.94);
+    box-shadow: 0 12px 30px rgba(91, 61, 245, 0.16), 0 2px 8px rgba(27, 27, 47, 0.08);
+  }
+
+  html[data-palette='bento'] .main-nav-bottom .main-nav-link {
+    min-height: 52px;
+    border-radius: 999px;
+  }
+
+  html[data-palette='bento'] .page {
+    padding-bottom: calc(var(--space-8) + 78px + env(safe-area-inset-bottom, 0px));
+  }
+}
+
+@media (max-width: 640px) {
+  html[data-palette='bento'] .category-body {
+    padding: 0 10px 10px;
+  }
+
+  html[data-palette='bento'] .product-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-2);
+  }
+
+  html[data-palette='bento'] .product-card {
+    padding: 12px;
+    border-radius: 22px;
+  }
+
+  html[data-palette='bento'] .product-card:not(.is-expanded-inline):not(.is-editing) .card-layout {
+    gap: var(--space-2);
+  }
+
+  html[data-palette='bento'] .product-card .card-layout .card-thumb-slot .product-thumb.is-ready {
+    width: 48px;
+    height: 48px;
+    border-radius: 14px;
+  }
+
+  html[data-palette='bento'] .product-card:not(.is-expanded-inline):not(.is-editing) .product-name {
+    font-size: 14px;
+    line-height: 1.28;
+    overflow-wrap: break-word;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    line-clamp: 3;
+    overflow: hidden;
+  }
+
+  html[data-palette='bento'] .product-card:not(.is-expanded-inline):not(.is-editing) .product-card-meta {
+    width: 100%;
+    margin-top: var(--space-1);
+    gap: var(--space-1);
+  }
+
+  html[data-palette='bento'] .product-card:not(.is-expanded-inline):not(.is-editing) .goal-line {
+    width: 100%;
+    justify-content: flex-start;
+    padding: 3px 8px;
+    border-radius: 12px;
+    white-space: normal;
+  }
+
+  html[data-palette='bento'] .product-card:not(.is-expanded-inline):not(.is-editing) .goal-line-text {
+    flex-wrap: wrap;
+    row-gap: 2px;
+  }
+
+  html[data-palette='bento'] .product-card .price-rail-secondary {
+    gap: 4px 6px;
+  }
+
+  html[data-palette='bento'] .product-card .price {
+    font-size: 19px;
+  }
+}
+
+@media (max-width: 355px) {
+  html[data-palette='bento'] .product-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  html[data-palette='bento'] .product-card:not(.is-expanded-inline):not(.is-editing) .card-open {
+    flex-direction: row;
+    align-items: flex-start;
+  }
+
+  html[data-palette='bento'] .product-card:not(.is-expanded-inline):not(.is-editing) .card-chevron {
+    position: static;
+    margin-left: auto;
+  }
+
+  html[data-palette='bento'] .product-card:not(.is-expanded-inline):not(.is-editing) .card-edit-icon {
+    position: relative;
+    top: auto;
+    right: auto;
+    align-self: flex-start;
+  }
+
+  html[data-palette='bento'] .product-card:not(.is-expanded-inline):not(.is-editing) .goal-line {
+    width: auto;
+  }
+}
+
+/* Bento Deals: square pastel tiles with image on top */
+html[data-palette='bento'] .deal-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-4);
+}
+
+html[data-palette='bento'] .deal-card:nth-child(5n + 1) {
+  background: var(--bento-mint);
+}
+
+html[data-palette='bento'] .deal-card:nth-child(5n + 2) {
+  background: var(--bento-peach);
+}
+
+html[data-palette='bento'] .deal-card:nth-child(5n + 3) {
+  background: var(--bento-sky);
+}
+
+html[data-palette='bento'] .deal-card:nth-child(5n + 4) {
+  background: var(--bento-butter);
+}
+
+html[data-palette='bento'] .deal-card:nth-child(5n + 5) {
+  background: var(--bento-lilac);
+}
+
+html[data-palette='bento'] .deal-thumb {
+  order: -1;
+  width: 100%;
+  height: 140px;
+  padding: var(--space-2);
+  border-radius: 20px;
+  background: #ffffff;
+  border: 1px solid rgba(27, 27, 47, 0.08);
+}
+
+html[data-palette='bento'] .deals-count {
+  background: rgba(27, 27, 47, 0.08);
+  color: var(--text);
+}
+
+html[data-palette='bento'] .deals-tabs button.is-active,
+html[data-palette='bento'] .compare-view.is-active,
+html[data-palette='bento'] .compare-group.is-active,
+html[data-palette='bento'] .dashboard-sort-btn.is-active {
+  background: var(--brand);
+  border-color: var(--brand);
+  color: #ffffff;
+  font-weight: 700;
+}
+
+html[data-palette='bento'] .deals-tabs button.is-active .deals-count,
+html[data-palette='bento'] .compare-group.is-active .compare-group-count {
+  background: #ffffff;
+  color: var(--brand);
+}
+
+html[data-palette='bento'] .deal-votes,
+html[data-palette='bento'] .deal-ends {
+  background: rgba(255, 255, 255, 0.82);
+}
+
+/* Bento Compare & Watch tiles */
+html[data-palette='bento'] .compare-tiles > li {
+  border-radius: 22px;
+  border: 1px solid rgba(27, 27, 47, 0.08);
+}
+
+html[data-palette='bento'] .compare-tiles > li:nth-child(5n + 1) {
+  background: var(--bento-mint);
+}
+
+html[data-palette='bento'] .compare-tiles > li:nth-child(5n + 2) {
+  background: var(--bento-peach);
+}
+
+html[data-palette='bento'] .compare-tiles > li:nth-child(5n + 3) {
+  background: var(--bento-sky);
+}
+
+html[data-palette='bento'] .compare-tiles > li:nth-child(5n + 4) {
+  background: var(--bento-butter);
+}
+
+html[data-palette='bento'] .compare-tiles > li:nth-child(5n + 5) {
+  background: var(--bento-lilac);
+}
+
+html[data-palette='bento'] .this-week-panel {
+  background: var(--bento-lilac);
+}
+
+html[data-palette='bento'] .tw-row {
+  background: rgba(255, 255, 255, 0.78);
+  border-radius: 18px;
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  html[data-palette='bento'] .product-card:hover,
+  html[data-palette='bento'] .deal-card:hover,
+  html[data-palette='bento'] .home-shortcut-card:hover,
+  html[data-palette='bento'] .summary-tile.is-interactive:hover {
+    transform: translateY(-2px);
     box-shadow: var(--shadow-2);
   }
 }
 
 @media (min-width: 960px) {
-  html[data-palette='dusk'] .card,
-  html[data-palette='dusk'] .product-card,
-  html[data-palette='dusk'] .category-section,
-  html[data-palette='dusk'] .this-week-panel,
-  html[data-palette='dusk'] .deal-card,
-  html[data-palette='dusk'] .home-shortcut-card,
-  html[data-palette='dusk'] .summary-tile,
-  html[data-palette='dusk'] .glass-surface {
-    background-color: color-mix(in srgb, var(--surface-2) 76%, transparent);
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
+  /* Bento desktop topbar: floating pill */
+  html[data-palette='bento'] .topbar {
+    top: 12px;
+    width: calc(100% - 24px);
+    max-width: var(--page-max-wide);
+    margin: 12px auto 0;
+    padding: 8px 18px;
+    border: 1px solid rgba(91, 61, 245, 0.16);
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.9);
+    box-shadow: 0 10px 28px rgba(91, 61, 245, 0.1), 0 2px 8px rgba(27, 27, 47, 0.05);
   }
 
-  @supports not ((backdrop-filter: blur(10px)) or (-webkit-backdrop-filter: blur(10px))) {
-    html[data-palette='dusk'] .card,
-    html[data-palette='dusk'] .product-card,
-    html[data-palette='dusk'] .category-section,
-    html[data-palette='dusk'] .this-week-panel,
-    html[data-palette='dusk'] .deal-card,
-    html[data-palette='dusk'] .home-shortcut-card,
-    html[data-palette='dusk'] .summary-tile,
-    html[data-palette='dusk'] .glass-surface {
-      background-color: var(--surface-2);
-    }
+  /* Bento desktop-only static blurred pastel blobs */
+  html[data-palette='bento'] .theme-ambient-primary {
+    display: block;
+    background:
+      radial-gradient(circle 340px at 8% 16%, color-mix(in srgb, var(--bento-lilac) 86%, transparent), transparent 72%),
+      radial-gradient(circle 320px at 92% 14%, color-mix(in srgb, var(--bento-peach) 84%, transparent), transparent 72%),
+      radial-gradient(circle 360px at 84% 82%, color-mix(in srgb, var(--bento-mint) 84%, transparent), transparent 72%),
+      radial-gradient(circle 300px at 14% 84%, color-mix(in srgb, var(--bento-sky) 82%, transparent), transparent 72%);
+    filter: blur(28px);
+    opacity: 0.9;
   }
 
-  html[data-palette='dusk'] .guest-hero {
-    background-image:
-      linear-gradient(
-        125deg,
-        color-mix(in srgb, var(--surface-2) 94%, transparent) 0%,
-        color-mix(in srgb, var(--surface-2) 76%, transparent) 44%,
-        color-mix(in srgb, var(--surface-2) 22%, transparent) 74%,
-        transparent 100%
-      ),
-      url('/themes/dusk/banner.webp');
-    background-position: center bottom;
-    background-size: cover;
-    background-repeat: no-repeat;
+  /* Bento desktop workspace: This week spans 2 columns as a feature tile above products */
+  html[data-palette='bento'] .dashboard-mobile-week {
+    display: none;
   }
 
-  html[data-palette='dusk'] .dashboard-overview .overview-copy {
-    position: relative;
-    z-index: 1;
+  html[data-palette='bento'] .dashboard-workspace {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-4);
+    align-items: start;
+    margin-top: var(--space-4);
   }
 
-  html[data-palette='dusk'] .dashboard-overview::before {
-    content: '';
-    position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    height: 138px;
-    pointer-events: none;
-    z-index: 0;
-    border-bottom: 1px solid var(--line);
-    background-image:
-      linear-gradient(
-        125deg,
-        color-mix(in srgb, var(--surface-2) 94%, transparent) 0%,
-        color-mix(in srgb, var(--surface-2) 76%, transparent) 44%,
-        color-mix(in srgb, var(--surface-2) 22%, transparent) 74%,
-        transparent 100%
-      ),
-      url('/themes/dusk/banner.webp');
-    background-position: center bottom;
-    background-size: cover;
-    background-repeat: no-repeat;
+  html[data-palette='bento'] .dashboard-aside {
+    display: block;
+    grid-column: 1 / -1;
+    grid-row: 1;
+    min-width: 0;
   }
 
-  html[data-palette='dusk'] .dashboard-overview:not(.is-strip) {
-    min-height: 138px;
-    align-items: flex-end;
+  html[data-palette='bento'] .dashboard-aside-sticky {
+    position: static;
+    max-height: none;
+    overflow: visible;
   }
 
-  html[data-palette='dusk'] .dashboard-overview.is-strip .overview-top {
-    min-height: 106px;
-    align-items: flex-end;
-    padding-bottom: var(--space-2);
+  html[data-palette='bento'] .dashboard-aside .tw-groups {
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: var(--space-3);
+    align-items: start;
+  }
+
+  html[data-palette='bento'] .dashboard-main {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    min-width: 0;
+  }
+
+  html[data-palette='bento'] .product-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-4);
+  }
+
+  html[data-palette='bento'] .home-shortcut-card,
+  html[data-palette='bento'] .home-shortcuts.is-compact .home-shortcut-card {
+    min-height: 148px;
+    padding: var(--space-5);
+  }
+
+  html[data-palette='bento'] .deals-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-4);
   }
 }
 
-@media (max-width: 520px) {
-  html[data-palette='dusk'] .theme-ambient-primary {
-    opacity: 0.5;
+@media (min-width: 1280px) {
+  html[data-palette='bento'] .product-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  html[data-palette='bento'] .deals-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@container product-list (min-width: 720px) {
+  html[data-palette='bento'] .product-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@container product-list (min-width: 1040px) {
+  html[data-palette='bento'] .product-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
 
