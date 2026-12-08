@@ -3,10 +3,12 @@ name: Browser tests
 # Runs the Playwright suite against the public site. It never fails the build
 # and is not a required check. No repo secrets are used: the sample list is
 # entered with its public button, and the write tests skip themselves.
+# Once a day instead of after every merge: each run opens ~200 pages on the
+# live site, and Fluid Active CPU on the free plan is limited to 4 hours.
 on:
   workflow_dispatch:
-  push:
-    branches: [main]
+  schedule:
+    - cron: "23 18 * * *"
 
 permissions:
   contents: read
