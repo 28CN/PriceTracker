@@ -5,7 +5,7 @@ import { useState } from 'react';
 
 import RetailerLogo from '@/components/RetailerLogo';
 import { browserCanLoadImage, type ThumbSource } from '@/lib/productImage';
-import { retailerKey } from '@/lib/retailer';
+import { retailerKey } from '@/lib/retailerMeta';
 
 type Resolved = { src: string } | 'gone';
 

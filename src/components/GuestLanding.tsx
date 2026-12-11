@@ -5,7 +5,7 @@ import HomeShortcuts from '@/components/HomeShortcuts';
 import InfoTip from '@/components/InfoTip';
 import KangarooPriceAnimation from '@/components/KangarooPriceAnimation';
 import RetailerLogo from '@/components/RetailerLogo';
-import { SUPPORTED_RETAILERS } from '@/lib/retailer';
+import { SUPPORTED_RETAILERS } from '@/lib/retailerMeta';
 
 export default function GuestLanding() {
   return (

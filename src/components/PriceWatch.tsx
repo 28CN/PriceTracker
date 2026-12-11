@@ -14,22 +14,21 @@ import {
   TrendingUp,
   TriangleAlert
 } from 'lucide-react';
+import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 
-import BoughtSection from '@/components/BoughtSection';
-import CatalogueHighlightsSection from '@/components/CatalogueHighlightsSection';
 import { useCurrency } from '@/components/CurrencyProvider';
 import InfoTip from '@/components/InfoTip';
 import PausedPriceNote from '@/components/PausedPriceNote';
 import ProductVisual from '@/components/ProductVisual';
 import RetailerLogo from '@/components/RetailerLogo';
-import { emptyCatalogueHighlights, type CatalogueHighlightsResult } from '@/lib/catalogueHighlights';
+import type { CatalogueHighlightsResult } from '@/lib/catalogueHighlights';
 import { formatSmallerPackTip } from '@/lib/packSize';
 import { isLinkPaused } from '@/lib/pausedShops';
 import { productThumb } from '@/lib/productImage';
 import type { Purchase } from '@/lib/purchases';
-import { restockSuggestions, type Suggestion } from '@/lib/restock';
+import type { Suggestion } from '@/lib/restock';
 import type { ProductView } from '@/lib/types';
 import type { PricePosition, SaleCycle, WatchItem } from '@/lib/watch';
 import type { WatchView } from '@/lib/watchData';
@@ -38,6 +37,33 @@ import {
   isWoolworthsLink,
   type WoolworthsHalfPriceCycle
 } from '@/lib/woolworthsCycle';
+
+const EMPTY_CATALOGUE_HIGHLIGHTS: CatalogueHighlightsResult = {
+  groups: [],
+  shownCount: 0,
+  totalMatched: 0,
+  hiddenCount: 0
+};
+
+const BoughtSection = dynamic(() => import('@/components/BoughtSection'), {
+  loading: () => (
+    <section className="watch-section glass-surface" id="bought" role="status" aria-busy="true" aria-label="Loading bought items">
+      <div className="watch-section-head">
+        <span className="watch-section-title">Bought</span>
+      </div>
+    </section>
+  )
+});
+
+const CatalogueHighlightsSection = dynamic(() => import('@/components/CatalogueHighlightsSection'), {
+  loading: () => (
+    <section className="watch-section glass-surface" id="catalogue" role="status" aria-busy="true" aria-label="Loading catalogue highlights">
+      <div className="watch-section-head">
+        <span className="watch-section-title">Catalogue highlights</span>
+      </div>
+    </section>
+  )
+});
 
 const perthShortDateFormatter = new Intl.DateTimeFormat('en-AU', {
   day: 'numeric',
@@ -269,10 +295,12 @@ function WatchSection({
 export default function PriceWatch({
   view,
   purchases = [],
-  catalogueHighlights = emptyCatalogueHighlights()
+  restock = [],
+  catalogueHighlights = EMPTY_CATALOGUE_HIGHLIGHTS
 }: {
   view: WatchView;
   purchases?: Purchase[];
+  restock?: Suggestion[];
   catalogueHighlights?: CatalogueHighlightsResult;
 }) {
   const { formatPrice: formatDisplay } = useCurrency();
@@ -280,7 +308,6 @@ export default function PriceWatch({
   const productsById = new Map(products.map((product) => [product.id, product]));
   const itemsById = new Map(items.map((item) => [item.id, item]));
   const calendarCount = calendar.reduce((sum, week) => sum + week.entries.length, 0);
-  const restock = restockSuggestions(purchases);
 
   const chips = [
     {
@@ -489,7 +516,9 @@ export default function PriceWatch({
             </WatchSection>
           ) : null}
 
-          <CatalogueHighlightsSection highlights={catalogueHighlights} />
+          {catalogueHighlights.shownCount > 0 ? (
+            <CatalogueHighlightsSection highlights={catalogueHighlights} />
+          ) : null}
 
           {hasMoves ? (
             <div className={`watch-moves${hasBothMoves ? ' has-both' : ''}`}>

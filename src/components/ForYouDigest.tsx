@@ -4,7 +4,7 @@ import { ArrowRight, Tag } from 'lucide-react';
 import Link from 'next/link';
 
 import RetailerLogo from '@/components/RetailerLogo';
-import { DEAL_SHOPS } from '@/lib/deals';
+import { DEAL_SHOPS } from '@/lib/dealShops';
 import { useForYou } from '@/lib/useForYou';
 
 /** Small dashboard card: deals for you since your last Deals visit. Hidden when there are none. */
