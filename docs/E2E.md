@@ -7,7 +7,7 @@ It reads only; nothing is written to production.
 
 ```bash
 npm i
-npm run e2e                 # whole suite, against the public site
+scripts/local-test.sh e2e   # whole suite, against a local server (see RELEASE.md)
 npx playwright test e2e/theme.spec.ts --project=desktop
 npm run e2e:report          # open the HTML report
 ```
@@ -18,7 +18,7 @@ The report and traces go to `node_modules/.cache/pricetracker-e2e/` (not committ
 
 | Variable | Default | What it does |
 | --- | --- | --- |
-| `E2E_BASE_URL` | `https://pricetracker-au.vercel.app` | Site to test |
+| `E2E_BASE_URL` | `http://localhost:3100` | Site to test. The live site is refused unless `E2E_ALLOW_PROD=1` |
 | `E2E_CHROME` | `/usr/bin/google-chrome` | Chrome to launch (`--no-sandbox`). On CI, unset means Playwright's own Chromium |
 | `E2E_LOCAL` | unset | `1` builds and starts the app on port 3100 (`next build && next start`) and tests that. The sample list needs the Supabase env in `.env.local` |
 | `E2E_USER`, `E2E_PASSWORD` | unset | A **throwaway test account**. Turns on the write tests |
@@ -63,6 +63,7 @@ red until the fix lands. Test-side fixes go in `e2e/`; app fixes are separate pu
 
 ## CI
 
-`.github/workflows/e2e.yml` runs on manual start and once a day (scheduled), against the production
-URL. It is `continue-on-error`, not a required check, and uses no secrets. The HTML report is
-uploaded as the `e2e-report` artifact. A push to `main` can run before Vercel finishes deploying.
+`.github/workflows/e2e.yml` builds and starts the app inside the CI job and runs `public.spec.ts` and
+`theme.spec.ts` against it (pull requests that touch the app, or manual start). It never calls the live site,
+is `continue-on-error`, and is not a required check. The HTML report is uploaded as the `e2e-report` artifact.
+The sample-list and signed-in suites run on the box: `scripts/local-test.sh e2e --signed`.

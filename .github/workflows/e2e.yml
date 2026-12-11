@@ -1,14 +1,28 @@
 name: Browser tests
 
-# Runs the Playwright suite against the public site. It never fails the build
-# and is not a required check. No repo secrets are used: the sample list is
-# entered with its public button, and the write tests skip themselves.
-# Once a day instead of after every merge: each run opens ~200 pages on the
-# live site, and Fluid Active CPU on the free plan is limited to 4 hours.
+# Runs the public-page browser tests against a server that this job builds and
+# starts itself. It never touches the production site, so it costs no Vercel
+# CPU. Not a required check and it never fails the build.
+#
+# Only the specs that need no secrets run here (public pages and the theme
+# picker). The sample-list and signed-in suites need accounts and run on the
+# box with scripts/local-test.sh (see docs/RELEASE.md).
+#
+# The Supabase URL and public (publishable) key come from repository
+# variables SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY. Without them the job
+# skips itself.
 on:
   workflow_dispatch:
-  schedule:
-    - cron: "23 18 * * *"
+  pull_request:
+    paths:
+      - "src/**"
+      - "e2e/**"
+      - "public/**"
+      - "package.json"
+      - "package-lock.json"
+      - "playwright.config.ts"
+      - "next.config.mjs"
+      - ".github/workflows/e2e.yml"
 
 permissions:
   contents: read
@@ -19,20 +33,50 @@ jobs:
     timeout-minutes: 20
     continue-on-error: true
     env:
-      E2E_BASE_URL: https://pricetracker-au.vercel.app
+      SUPABASE_URL: ${{ vars.SUPABASE_URL }}
+      NEXT_PUBLIC_SUPABASE_URL: ${{ vars.SUPABASE_URL }}
+      NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ vars.SUPABASE_PUBLISHABLE_KEY }}
+      SUPABASE_SERVICE_ROLE_KEY: sb_secret_ci_placeholder
+      NEXT_PUBLIC_SITE_URL: http://localhost:3100
+      E2E_BASE_URL: http://localhost:3100
     steps:
+      - name: Check settings
+        id: cfg
+        run: |
+          if [ -z "$SUPABASE_URL" ] || [ -z "$NEXT_PUBLIC_SUPABASE_ANON_KEY" ]; then
+            echo "Repository variables SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY are not set; skipping."
+            echo "run=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          fi
       - uses: actions/checkout@v4
+        if: steps.cfg.outputs.run == 'true'
       - uses: actions/setup-node@v4
+        if: steps.cfg.outputs.run == 'true'
         with:
           node-version-file: .nvmrc # Node 22
           cache: npm
       - run: npm ci
+        if: steps.cfg.outputs.run == 'true'
       - name: Install Chromium
-        if: env.E2E_CHROME == ''
+        if: steps.cfg.outputs.run == 'true'
         run: npx playwright install --with-deps chromium
-      - run: npm run e2e
+      - name: Build and start the app
+        if: steps.cfg.outputs.run == 'true'
+        run: |
+          npm run build
+          nohup npm run start -- -p 3100 > server.log 2>&1 &
+          for i in $(seq 1 60); do
+            curl -fs -o /dev/null http://localhost:3100/login && exit 0
+            sleep 1
+          done
+          tail -30 server.log
+          exit 1
+      - name: Run browser tests
+        if: steps.cfg.outputs.run == 'true'
+        run: npx playwright test e2e/public.spec.ts e2e/theme.spec.ts --no-deps
       - uses: actions/upload-artifact@v4
-        if: always()
+        if: always() && steps.cfg.outputs.run == 'true'
         with:
           name: e2e-report
           path: node_modules/.cache/pricetracker-e2e/report

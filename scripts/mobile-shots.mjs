@@ -1,9 +1,9 @@
 // Capture public pages at phone and desktop widths, light and dark.
-// Usage: BASE=https://pricetracker-au.vercel.app node scripts/mobile-shots.mjs
+// Usage: scripts/local-test.sh shots   (or BASE=http://localhost:3100 node scripts/mobile-shots.mjs)
 import { execFileSync } from 'node:child_process';
 import { mkdirSync } from 'node:fs';
 
-const base = process.env.BASE || 'https://pricetracker-au.vercel.app';
+const base = process.env.BASE || 'http://localhost:3100';
 const pages = ['/', '/login', '/register', '/demo-shop'];
 const sizes = { phone: '390,844', desktop: '1440,900' };
 mkdirSync('/tmp/shots', { recursive: true });

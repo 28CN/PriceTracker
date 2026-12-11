@@ -2,7 +2,12 @@ import { defineConfig } from '@playwright/test';
 
 // Browser tests for the public site. See docs/E2E.md.
 const local = process.env.E2E_LOCAL === '1';
-const baseURL = process.env.E2E_BASE_URL || (local ? 'http://localhost:3100' : 'https://pricetracker-au.vercel.app');
+// Local server by default (scripts/local-test.sh starts it). The live site is
+// refused unless E2E_ALLOW_PROD=1, so tests never spend production CPU by accident.
+const baseURL = process.env.E2E_BASE_URL || 'http://localhost:3100';
+if (/(^|\/\/)pricetracker-au\.vercel\.app/i.test(baseURL) && process.env.E2E_ALLOW_PROD !== '1') {
+  throw new Error('Refusing to run browser tests against production. Use scripts/local-test.sh e2e (see docs/RELEASE.md).');
+}
 const out = 'node_modules/.cache/pricetracker-e2e';
 
 const use = {
