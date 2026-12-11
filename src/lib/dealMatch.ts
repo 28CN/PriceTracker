@@ -1,7 +1,13 @@
 import { brandInTitle, brandsForProducts, phrasePattern, type DealBrand } from '@/lib/dealBrands';
 import { matchDealsToProducts, type DealRow } from '@/lib/deals';
 import { normalizeSearchText } from '@/lib/searchMatch';
-import type { ProductView } from '@/lib/types';
+
+export type MatchableProduct = {
+  id: string;
+  name: string;
+  categoryName?: string | null;
+  links?: readonly { url: string }[];
+};
 
 export type BrandState = 'follow' | 'mute';
 export type BrandPref = { key: string; label: string; state: BrandState };
@@ -39,7 +45,7 @@ export function brandsWithPrefs(brands: readonly DealBrand[], prefs: readonly Br
 /** Exact items first; otherwise a brand or show on the list (not muted) or followed. */
 export function matchDeals(
   deals: readonly Pick<DealRow, 'node_id' | 'title'>[],
-  products: readonly ProductView[],
+  products: readonly MatchableProduct[],
   prefs: readonly BrandPref[]
 ): Map<number, DealMatch> {
   const result = new Map<number, DealMatch>();

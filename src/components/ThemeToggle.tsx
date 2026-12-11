@@ -116,7 +116,15 @@ function saveThemeToAccount(id: ThemeId) {
   });
 }
 
-export default function ThemeToggle({ accountSync = false }: { accountSync?: boolean }) {
+export default function ThemeToggle({
+  accountSync = false,
+  initialTheme = null,
+  initialThemeSynced = false
+}: {
+  accountSync?: boolean;
+  initialTheme?: ThemeId | null;
+  initialThemeSynced?: boolean;
+}) {
   const [theme, setTheme] = useState<ThemeId>('system');
   const [open, setOpen] = useState(false);
   const [focusedIndex, setFocusedIndex] = useState(0);
@@ -124,7 +132,7 @@ export default function ThemeToggle({ accountSync = false }: { accountSync?: boo
   const buttonRef = useRef<HTMLButtonElement>(null);
   const itemRefs = useRef<Array<HTMLButtonElement | null>>([]);
   const userChoseRef = useRef(false);
-  const syncedRef = useRef(false);
+  const syncedRef = useRef(initialThemeSynced);
   const menuId = useId();
   const headingId = useId();
 
@@ -142,6 +150,15 @@ export default function ThemeToggle({ accountSync = false }: { accountSync?: boo
     media.addEventListener('change', syncSystem);
     return () => media.removeEventListener('change', syncSystem);
   }, []);
+
+  useEffect(() => {
+    if (!initialThemeSynced || userChoseRef.current) return;
+    syncedRef.current = true;
+    if (initialTheme && initialTheme !== readAppliedTheme()) {
+      setTheme(initialTheme);
+      applyTheme(initialTheme, true);
+    }
+  }, [initialTheme, initialThemeSynced]);
 
   useEffect(() => {
     if (!accountSync || syncedRef.current) return;

@@ -17,7 +17,7 @@ import {
   isValidAudCnyRate,
   type DisplayCurrency,
   type FxRate
-} from '@/lib/fx';
+} from '@/lib/fxFormat';
 import { formatUnitPrice as formatDisplayUnitPrice, type UnitPrice } from '@/lib/unitPrice';
 
 type CurrencyContextValue = {

@@ -175,7 +175,7 @@ async function fetchCheckStates(
   // requested_by, runner and last_error are not readable here.
   const { data, error } = await supabase
     .from('crawl_jobs')
-    .select('id, product_id, link_id, status, created_at')
+    .select('product_id, status')
     .in('product_id', productIds)
     .in('status', ['pending', 'running'])
     .gte('created_at', since);
@@ -212,7 +212,6 @@ function parseStockStatus(value: string | null | undefined): LinkView['stockStat
 
 type RawEvent = {
   link_id: string | null;
-  message: string | null;
   created_at: string;
 };
 
@@ -227,7 +226,7 @@ async function fetchUnavailableEvents(
 
   const { data, error } = await supabase
     .from('crawl_events')
-    .select('link_id, message, created_at')
+    .select('link_id, created_at')
     .in('link_id', linkIds)
     .ilike('message', '%currently unavailable%')
     .order('created_at', { ascending: false })
@@ -254,6 +253,11 @@ export type FetchProductsOptions = {
    * roles without GRANT/RLS on those tables never query them.
    */
   includeOwnerMetadata?: boolean;
+  /**
+   * Include open `crawl_jobs` check states (`queued` / `checking`). Defaults
+   * to `includeOwnerMetadata`; set to `false` on routes that do not render check state.
+   */
+  includeCheckStates?: boolean;
 };
 
 export async function fetchProducts(
@@ -262,6 +266,7 @@ export async function fetchProducts(
   options?: FetchProductsOptions
 ): Promise<ProductView[]> {
   const includeOwnerMetadata = options?.includeOwnerMetadata !== false;
+  const includeCheckStates = options?.includeCheckStates ?? includeOwnerMetadata;
 
   let products: RawProduct[] = [];
   for (const columns of PRODUCT_SELECTS) {
@@ -286,10 +291,13 @@ export async function fetchProducts(
     return [];
   }
 
-  const linksByProduct = await fetchLinks(
-    supabase,
-    products.map((product) => product.id)
-  );
+  const productIds = products.map((product) => product.id);
+  const [linksByProduct, checkStates] = await Promise.all([
+    fetchLinks(supabase, productIds),
+    includeCheckStates
+      ? fetchCheckStates(supabase, productIds)
+      : Promise.resolve(new Map<string, 'queued' | 'checking'>())
+  ]);
 
   const allLinks = [...linksByProduct.values()].flat();
   const linkIds = allLinks.map((link) => link.id);
@@ -297,17 +305,11 @@ export async function fetchProducts(
   const unknownStockIds = allLinks
     .filter((link) => parseStockStatus(link.stock_status) === 'unknown')
     .map((link) => link.id);
-  const [latestPrices, unavailableEvents, checkStates] = await Promise.all([
+  const [latestPrices, unavailableEvents] = await Promise.all([
     fetchLatestPrices(supabase, linkIds),
     includeOwnerMetadata
       ? fetchUnavailableEvents(supabase, unknownStockIds)
-      : Promise.resolve(new Map<string, RawEvent>()),
-    includeOwnerMetadata
-      ? fetchCheckStates(
-          supabase,
-          products.map((product) => product.id)
-        )
-      : Promise.resolve(new Map<string, 'queued' | 'checking'>())
+      : Promise.resolve(new Map<string, RawEvent>())
   ]);
 
   return products.map((product) => {

@@ -10,7 +10,7 @@ import ProductVisual from '@/components/ProductVisual';
 import { formatLastSeen } from '@/lib/format';
 import type { OverviewEntry, OverviewResponse } from '@/lib/overview';
 import { productThumb } from '@/lib/productImage';
-import { retailerKey } from '@/lib/retailer';
+import { retailerKey } from '@/lib/retailerMeta';
 import type { ProductView } from '@/lib/types';
 
 type OverviewStatus = 'loading' | 'ready' | 'error';

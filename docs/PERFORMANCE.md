@@ -116,6 +116,23 @@ What the numbers say, honestly:
 
 These are lab numbers on one machine, not field data from production.
 
+## Dashboard & Price watch bundle and query pass (11 Dec 2026)
+
+Measured on 11 Dec 2026 on this branch (`feat/dashboard-perf`) using `npm run build` (Next.js 15.5.29 route table) for First Load JS, and static code inspection of the Server Component render tree and mount-time API routes for Supabase query counts. No live production timings were taken in this pass, and price cache semantics (`force-dynamic` / `force-no-store`) are unchanged.
+
+| Route | First Load JS (before → after) | Supabase queries per request (before → after) |
+| --- | --- | --- |
+| `/` (signed-in SSR) | 177 kB → 154 kB (−23 kB) | 14–15 → 9–10 (plus 1 fewer sequential waterfall in `RootLayout`) |
+| `/` (signed-in mount API fan-out) | — | 20–26 across 6 routes → 11–16 across 5 routes |
+| `/watch` (signed-in SSR) | 130 kB → 126 kB (−4 kB; route 14 kB → 8.6 kB) | 19–20 → 14–15 (and `price_link_daily` limited to headline link per product) |
+
+What changed:
+
+- **Per-request deduplication and merged layout reads:** `getViewer()` now uses Next.js 15's bundled `React.cache()` (feature-detected in `src/lib/reactCache.ts`, falling back to `inflight` in React 18 tests) so `RootLayout`, `TopBar`, `/` and `/watch` share one viewer lookup instead of repeating it after `RootLayout` settles. `RootLayout` fetches `getViewer()`, `fx_rates`, and one combined `user_preferences` row query (`theme`, `currency`, `category_layout`) in parallel, and `/` reuses that cached `category_layout` read.
+- **No redundant mount-time theme fetch or unused `is_admin` RPC:** `RootLayout` passes the already-loaded account theme to `TopBar` → `ThemeToggle` so signed-in pages skip the extra `GET /api/preferences/theme` invocation on mount. `getApiAuth()` only calls `rpc('is_admin')` when `{ checkAdmin: true }` is passed (`refresh`, `logs`, `diag`), dropping an unused Postgres RPC from every other API call.
+- **Leaner loaders:** `fetchProducts()` parallelises `fetchLinks` with `fetchCheckStates`, drops unused columns from `crawl_jobs` and `crawl_events`, and supports `{ includeCheckStates: false }` for `/watch`. `loadWatch()` queries `price_link_daily` only for each product's headline link and `crawl_events` back-in-stock only for fresh in-stock links. `loadForYou()` replaces full 5-query `fetchProducts()` with a single lightweight product/category/link-URL query in parallel with `deals_seen` and `deal_brand_prefs`. `/api/notifications` uses `latest_link_prices` RPC before falling back to a `price_history` scan.
+- **Smaller phone bundles:** `StarterPacks`, `ProductDetailPanel`, `ProductOfferRows` (in `ProductList`), `PicksForYou`, `ProductSearchHits`, `NotificationsPanel`, `BoughtSection`, and `CatalogueHighlightsSection` are dynamically imported with matching skeletons; `ProductSearch` lazy-loads the 53.5 KB shop catalogue JSON on focus/typing. Pure client helpers (`retailerMeta.ts`, `dealShops.ts`, `fxFormat.ts`) keep server-only SSRF IP tables, deal-matching/brand regexes and FX fetchers out of `/` and `/watch`. `PriceWatch` receives server-computed restock suggestions and drops its runtime import of `catalogueHighlights.ts`. Unused `framer-motion` was removed.
+- **Regression guard:** `src/lib/bundleGuard.test.ts` fails if route-critical dashboard, `/watch`, or layout modules reintroduce top-level value imports of heavy charts, maps, modals, catalogue JSON, or server-only libs.
 
 ## What would be a bad shortcut
 

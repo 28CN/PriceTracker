@@ -7,16 +7,15 @@ import CurrencyProvider from '@/components/CurrencyProvider';
 import TopBar from '@/components/TopBar';
 import { getViewer } from '@/lib/auth';
 import {
-  fetchCurrencyPreference,
   fetchLatestFxRate,
   type DisplayCurrency,
   type FxRate
 } from '@/lib/fx';
 import { INSTALL_CAPTURE_SCRIPT } from '@/lib/installCapture';
+import { fetchLayoutPreferences } from '@/lib/layoutPreferences';
 import { createServerSupabaseClient } from '@/lib/supabase/server';
 import type { ThemeId } from '@/lib/theme';
 import {
-  fetchThemePreference,
   themeBootstrapScript,
   themeOwnerMarker
 } from '@/lib/themePreference';
@@ -103,16 +102,16 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     const userId = marker && marker !== 'anon' ? marker : null;
     const supabase = await createServerSupabaseClient();
     if (userId) {
-      const viewer = await getViewer();
+      const [viewer, prefs, rate] = await Promise.all([
+        getViewer(),
+        fetchLayoutPreferences(userId),
+        fetchLatestFxRate(supabase)
+      ]);
+      fxRate = rate;
       if (viewer && !viewer.isDemo) {
         owner = themeOwnerMarker(viewer.id);
-        [accountTheme, accountCurrency, fxRate] = await Promise.all([
-          fetchThemePreference(supabase, viewer.id),
-          fetchCurrencyPreference(supabase, viewer.id),
-          fetchLatestFxRate(supabase)
-        ]);
-      } else {
-        fxRate = await fetchLatestFxRate(supabase);
+        accountTheme = prefs.theme;
+        accountCurrency = prefs.currency;
       }
     } else {
       fxRate = await fetchLatestFxRate(supabase);
@@ -139,7 +138,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         >
           <div className="app-shell">
             <AmbientBackground />
-            <TopBar />
+            <TopBar initialTheme={accountTheme} initialThemeSynced={Boolean(owner)} />
             <div className="page">{children}</div>
           </div>
         </CurrencyProvider>

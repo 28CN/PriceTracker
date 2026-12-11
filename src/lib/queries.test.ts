@@ -98,4 +98,14 @@ describe('fetchProducts', () => {
     expect(tablesQueried).toContain('crawl_events');
     expect(tablesQueried).toContain('crawl_jobs');
   });
+
+  it('skips crawl_jobs when includeCheckStates is false (e.g. Price watch)', async () => {
+    const { supabase, tablesQueried } = createFakeSupabase();
+
+    const products = await fetchProducts(supabase, 'owner-1', { includeCheckStates: false });
+
+    expect(products).toHaveLength(1);
+    expect(tablesQueried).toContain('crawl_events');
+    expect(tablesQueried).not.toContain('crawl_jobs');
+  });
 });

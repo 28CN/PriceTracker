@@ -7,7 +7,6 @@ import { memo, useCallback, useEffect, useRef, useState, type MouseEvent } from 
 import { useCurrency } from '@/components/CurrencyProvider';
 import InfoTip from '@/components/InfoTip';
 import PausedPriceNote from '@/components/PausedPriceNote';
-import ProductOfferRows from '@/components/ProductOfferRows';
 import ProductVisual from '@/components/ProductVisual';
 import RetailerLogo from '@/components/RetailerLogo';
 import { hasNonEmptySelection, shouldToggleCardOnClick } from '@/lib/cardInteraction';
@@ -23,9 +22,17 @@ import { goalCelebrationKey, prefersReducedMotion } from '@/lib/motion';
 import { formatSmallerPackTip, productSmallerPack } from '@/lib/packSize';
 import { isLinkPaused } from '@/lib/pausedShops';
 import { productThumb } from '@/lib/productImage';
-import { hasCrawlerSupport, retailerKey } from '@/lib/retailer';
+import { hasCrawlerSupport, retailerKey } from '@/lib/retailerMeta';
 import type { ProductView } from '@/lib/types';
 import { linkUnitPrice } from '@/lib/unitPrice';
+
+const ProductOfferRows = dynamic(() => import('@/components/ProductOfferRows'), {
+  loading: () => (
+    <div className="row" role="status" aria-busy="true" aria-label="Loading shop prices">
+      <span className="hint">Loading shop prices…</span>
+    </div>
+  )
+});
 
 const EditProductForm = dynamic(() => import('@/components/EditProductForm'), {
   loading: () => (
