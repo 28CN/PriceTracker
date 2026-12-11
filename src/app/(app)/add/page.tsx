@@ -45,6 +45,10 @@ export default async function AddPage({ searchParams }: { searchParams: Promise<
   }
 
   const trackedUrls = products.flatMap((product) => product.links.map((link) => link.url));
+  const trackedProducts = products.map((product) => ({
+    name: product.name,
+    urls: product.links.map((link) => link.url)
+  }));
 
   const existing =
     shared.status === 'ok'
@@ -96,7 +100,7 @@ export default async function AddPage({ searchParams }: { searchParams: Promise<
 
       <StarterPacks trackedUrls={trackedUrls} readOnly={viewer.isDemo} />
 
-      <FollowSeries readOnly={viewer.isDemo} />
+      <FollowSeries readOnly={viewer.isDemo} trackedProducts={trackedProducts} />
 
       <AddTools />
     </main>

@@ -9,10 +9,10 @@ export const SPECIALS_LINKS = [
 ] as const;
 
 /**
- * A bookmark that only opens {origin}/add with the page's link and title.
+ * A bookmark that only opens {origin}/track with the page's link and title.
  * It reads nothing else from the page and sends nothing anywhere.
  */
 export function bookmarkletFor(origin: string): string {
-  const base = JSON.stringify(`${origin.replace(/\/$/, '')}/add?url=`);
+  const base = JSON.stringify(`${origin.replace(/\/$/, '')}/track?url=`);
   return `javascript:(()=>{location.href=${base}+encodeURIComponent(location.href)+'&title='+encodeURIComponent(document.title)})()`;
 }

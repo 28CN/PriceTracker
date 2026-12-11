@@ -1,24 +1,43 @@
 'use client';
 
-import { ArrowRight, LoaderCircle, Package, Plus, Sparkles, X } from 'lucide-react';
+import { ArrowRight, ChevronRight, LoaderCircle, Package, Plus, Sparkles, X } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { type FormEvent, useCallback, useEffect, useId, useMemo, useState } from 'react';
+import {
+  type FormEvent,
+  useCallback,
+  useEffect,
+  useId,
+  useMemo,
+  useRef,
+  useState
+} from 'react';
 
 import InfoTip from '@/components/InfoTip';
 import RetailerLogo from '@/components/RetailerLogo';
 import {
   availableSuggestions,
-  groupFindsByFollow,
   isNewFind,
   resolveFindThumb,
-  selectHomeDigestFinds,
   type FollowPref,
   type FollowsResponse,
   type SeriesFindView
 } from '@/lib/follows';
 import { formatMoney } from '@/lib/format';
 import { cleanHttpUrl } from '@/lib/productUrl';
+import {
+  defaultOpenGroupKey,
+  formatGroupCounts,
+  groupFindsBySeriesLine,
+  runSequentialTrack,
+  selectHomeDigestGroups,
+  selectTrackAllBatch,
+  trackAllButtonLabel,
+  type SeriesFindEntry,
+  type SeriesGroup,
+  type TrackedProductRef,
+  type TrackFindResult
+} from '@/lib/seriesGroups';
 
 import styles from './FollowSeries.module.css';
 
@@ -63,18 +82,23 @@ function FindThumb({ find }: { find: SeriesFindView }) {
 }
 
 function FindRow({
-  find,
+  entry,
   readOnly,
   tracking,
+  disabled,
+  rowError,
   onTrack,
   compact = false
 }: {
-  find: SeriesFindView;
+  entry: SeriesFindEntry;
   readOnly: boolean;
   tracking: boolean;
+  disabled: boolean;
+  rowError?: string | null;
   onTrack: (find: SeriesFindView) => void;
   compact?: boolean;
 }) {
+  const { find, caseWaveLabel, isTracked } = entry;
   const fresh = !compact && isNewFind(find.firstSeenAt);
 
   return (
@@ -97,16 +121,22 @@ function FindRow({
           {find.price !== null ? (
             <span className={styles.price}>{formatMoney(find.price)}</span>
           ) : null}
+          {caseWaveLabel ? <span className={styles.caseTag}>{caseWaveLabel}</span> : null}
           {fresh ? <span className={styles.newTag}>New</span> : null}
         </div>
+        {rowError ? (
+          <p className={styles.rowError} role="alert">
+            {rowError}
+          </p>
+        ) : null}
       </div>
-      {find.tracked ? (
+      {isTracked ? (
         <span className={styles.trackedBadge}>On your list</span>
       ) : (
         <button
           type="button"
           className={styles.trackButton}
-          disabled={readOnly || tracking}
+          disabled={readOnly || disabled || tracking}
           onClick={() => onTrack(find)}
           aria-label={`Track ${find.name}`}
         >
@@ -118,9 +148,19 @@ function FindRow({
   );
 }
 
-export default function FollowSeries({ readOnly = false }: { readOnly?: boolean }) {
+export default function FollowSeries({
+  readOnly = false,
+  trackedProducts
+}: {
+  readOnly?: boolean;
+  trackedProducts?: readonly TrackedProductRef[];
+}) {
   const router = useRouter();
   const inputId = useId();
+  const groupIdPrefix = useId();
+  const mountedRef = useRef(true);
+  const initializedOpenRef = useRef(false);
+
   const [follows, setFollows] = useState<FollowPref[]>([]);
   const [finds, setFinds] = useState<SeriesFindView[]>([]);
   const [loading, setLoading] = useState(true);
@@ -128,7 +168,22 @@ export default function FollowSeries({ readOnly = false }: { readOnly?: boolean 
   const [savingLabel, setSavingLabel] = useState<string | null>(null);
   const [busyKey, setBusyKey] = useState<string | null>(null);
   const [trackingId, setTrackingId] = useState<string | null>(null);
+  const [confirmGroupKey, setConfirmGroupKey] = useState<string | null>(null);
+  const [bulkTracking, setBulkTracking] = useState<{
+    groupKey: string;
+    done: number;
+    total: number;
+  } | null>(null);
+  const [rowErrors, setRowErrors] = useState<Record<string, string>>({});
+  const [openGroups, setOpenGroups] = useState<Record<string, boolean>>({});
   const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+    };
+  }, []);
 
   const load = useCallback(async (signal?: AbortSignal) => {
     try {
@@ -151,7 +206,33 @@ export default function FollowSeries({ readOnly = false }: { readOnly?: boolean 
   }, [load]);
 
   const suggestions = useMemo(() => availableSuggestions(follows), [follows]);
-  const groupedFinds = useMemo(() => groupFindsByFollow(follows, finds), [follows, finds]);
+  const seriesGroups = useMemo(
+    () => groupFindsBySeriesLine(follows, finds, trackedProducts),
+    [follows, finds, trackedProducts]
+  );
+
+  // Default open state: first group with new finds open, others collapsed.
+  useEffect(() => {
+    if (seriesGroups.length === 0) {
+      initializedOpenRef.current = false;
+      return;
+    }
+    if (!initializedOpenRef.current) {
+      initializedOpenRef.current = true;
+      const initialKey = defaultOpenGroupKey(seriesGroups);
+      setOpenGroups(initialKey ? { [initialKey]: true } : {});
+    }
+  }, [seriesGroups]);
+
+  const toggleGroup = useCallback((groupKey: string) => {
+    setOpenGroups((prev) => {
+      const nextOpen = !prev[groupKey];
+      if (!nextOpen) {
+        setConfirmGroupKey((current) => (current === groupKey ? null : current));
+      }
+      return { ...prev, [groupKey]: nextOpen };
+    });
+  }, []);
 
   async function addFollow(rawLabel: string) {
     const label = rawLabel.trim();
@@ -247,36 +328,117 @@ export default function FollowSeries({ readOnly = false }: { readOnly?: boolean 
     }
   }
 
-  async function handleTrack(find: SeriesFindView) {
-    if (readOnly || trackingId) return;
-    setTrackingId(find.id);
-    setError(null);
+  const markFindTracked = useCallback((find: SeriesFindView) => {
+    const targetUrl = cleanHttpUrl(find.url) || find.url;
+    setFinds((prev) =>
+      prev.map((entry) =>
+        entry.id === find.id || (cleanHttpUrl(entry.url) || entry.url) === targetUrl
+          ? { ...entry, tracked: true }
+          : entry
+      )
+    );
+    setRowErrors((prev) => {
+      if (!(find.id in prev)) return prev;
+      const next = { ...prev };
+      delete next[find.id];
+      return next;
+    });
+  }, []);
 
-    try {
-      const response = await fetch('/api/follows/track', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ findId: find.id })
-      });
-      const data = (await response.json().catch(() => ({}))) as { error?: string };
-      if (!response.ok) {
-        throw new Error(data.error || 'Could not track product.');
+  const trackSingleFind = useCallback(
+    async (find: SeriesFindView): Promise<TrackFindResult> => {
+      try {
+        const response = await fetch('/api/follows/track', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ findId: find.id })
+        });
+        const data = (await response.json().catch(() => ({}))) as { error?: string };
+        if (!response.ok) {
+          return {
+            ok: false,
+            error: data.error || 'Could not track product.',
+            rateLimited: response.status === 429
+          };
+        }
+        if (mountedRef.current) {
+          markFindTracked(find);
+        }
+        return { ok: true };
+      } catch (err) {
+        return {
+          ok: false,
+          error: err instanceof Error ? err.message : 'Could not track product.'
+        };
       }
-      const targetUrl = cleanHttpUrl(find.url) || find.url;
-      setFinds((prev) =>
-        prev.map((entry) =>
-          entry.id === find.id || (cleanHttpUrl(entry.url) || entry.url) === targetUrl
-            ? { ...entry, tracked: true }
-            : entry
-        )
-      );
+    },
+    [markFindTracked]
+  );
+
+  async function handleTrack(find: SeriesFindView) {
+    if (readOnly || trackingId || bulkTracking) return;
+    setTrackingId(find.id);
+    setConfirmGroupKey(null);
+    setRowErrors((prev) => {
+      if (!(find.id in prev)) return prev;
+      const next = { ...prev };
+      delete next[find.id];
+      return next;
+    });
+
+    const result = await trackSingleFind(find);
+    if (!mountedRef.current) return;
+
+    if (result.ok) {
       router.refresh();
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Could not track product.');
-    } finally {
-      setTrackingId(null);
+    } else {
+      setRowErrors((prev) => ({ ...prev, [find.id]: result.error }));
+    }
+    setTrackingId(null);
+  }
+
+  async function handleTrackAll(group: SeriesGroup) {
+    if (readOnly || trackingId || bulkTracking) return;
+    const batch = selectTrackAllBatch(group.finds);
+    if (batch.length === 0) {
+      setConfirmGroupKey(null);
+      return;
+    }
+
+    setConfirmGroupKey(null);
+    setBulkTracking({ groupKey: group.key, done: 0, total: batch.length });
+
+    const summary = await runSequentialTrack(batch, trackSingleFind, {
+      shouldStop: () => !mountedRef.current,
+      onStart: (find) => {
+        if (!mountedRef.current) return;
+        setTrackingId(find.id);
+        setRowErrors((prev) => {
+          if (!(find.id in prev)) return prev;
+          const next = { ...prev };
+          delete next[find.id];
+          return next;
+        });
+      },
+      onError: (find, message) => {
+        if (!mountedRef.current) return;
+        setRowErrors((prev) => ({ ...prev, [find.id]: message }));
+      },
+      onProgress: (done, total) => {
+        if (!mountedRef.current) return;
+        setBulkTracking({ groupKey: group.key, done, total });
+      }
+    });
+
+    if (!mountedRef.current) return;
+    setTrackingId(null);
+    setBulkTracking(null);
+    if (summary.succeeded > 0) {
+      router.refresh();
     }
   }
+
+  const isTrackingAny = Boolean(trackingId || bulkTracking);
 
   return (
     <section id="follow-series" className={styles.section} aria-labelledby="follow-series-title">
@@ -381,27 +543,121 @@ export default function FollowSeries({ readOnly = false }: { readOnly?: boolean 
         {!loading && follows.length > 0 ? (
           <div className={styles.findsBlock}>
             <h3 className={styles.subhead}>New in shops</h3>
-            {groupedFinds.length === 0 ? (
+            {seriesGroups.length === 0 ? (
               <p className={styles.emptyLine}>
                 Nothing new yet. Shops are checked once a day.
               </p>
             ) : (
-              groupedFinds.map(({ follow, finds: groupFinds }) => (
-                <div key={follow.key} className={styles.group}>
-                  <h4 className={styles.groupTitle}>{follow.label}</h4>
-                  <ul className={styles.findsGrid}>
-                    {groupFinds.map((find) => (
-                      <FindRow
-                        key={find.id}
-                        find={find}
-                        readOnly={readOnly}
-                        tracking={trackingId === find.id}
-                        onTrack={(target) => void handleTrack(target)}
-                      />
-                    ))}
-                  </ul>
-                </div>
-              ))
+              <div className={styles.groupsList}>
+                {seriesGroups.map((group) => {
+                  const isOpen = Boolean(openGroups[group.key]);
+                  const buttonId = `${groupIdPrefix}-btn-${group.key}`;
+                  const panelId = `${groupIdPrefix}-panel-${group.key}`;
+                  const counts = formatGroupCounts(group);
+                  const isConfirming = confirmGroupKey === group.key;
+                  const isRunningThis = bulkTracking?.groupKey === group.key;
+
+                  return (
+                    <div key={group.key} className={styles.group}>
+                      <h4 className={styles.groupHeading}>
+                        <button
+                          id={buttonId}
+                          type="button"
+                          className={styles.groupToggle}
+                          aria-expanded={isOpen}
+                          aria-controls={panelId}
+                          onClick={() => toggleGroup(group.key)}
+                        >
+                          <ChevronRight
+                            size={16}
+                            className={`${styles.groupChevron} ${isOpen ? styles.groupChevronOpen : ''}`}
+                            aria-hidden="true"
+                          />
+                          <span className={styles.groupName}>{group.line}</span>
+                          {counts ? (
+                            <>
+                              <span className={styles.groupDot} aria-hidden="true">
+                                ·
+                              </span>
+                              <span className={styles.groupCounts}>{counts}</span>
+                            </>
+                          ) : null}
+                        </button>
+                      </h4>
+
+                      <div
+                        id={panelId}
+                        role="region"
+                        aria-labelledby={buttonId}
+                        className={styles.groupBody}
+                        hidden={!isOpen}
+                      >
+                        {isOpen ? (
+                          <>
+                            <ul className={styles.findsGrid}>
+                              {group.finds.map((entry) => (
+                                <FindRow
+                                  key={entry.find.id}
+                                  entry={entry}
+                                  readOnly={readOnly}
+                                  tracking={trackingId === entry.find.id}
+                                  disabled={isTrackingAny}
+                                  rowError={rowErrors[entry.find.id] ?? null}
+                                  onTrack={(target) => void handleTrack(target)}
+                                />
+                              ))}
+                            </ul>
+
+                            {group.newCount > 0 || isRunningThis ? (
+                              <div className={styles.groupFooter}>
+                                {isRunningThis && bulkTracking ? (
+                                  <span
+                                    className={styles.trackAllProgress}
+                                    role="status"
+                                    aria-live="polite"
+                                  >
+                                    <LoaderCircle className="spin" size={14} aria-hidden="true" />
+                                    Tracking {Math.min(bulkTracking.done + 1, bulkTracking.total)}{' '}
+                                    of {bulkTracking.total}...
+                                  </span>
+                                ) : isConfirming ? (
+                                  <>
+                                    <button
+                                      type="button"
+                                      className={styles.trackAllConfirm}
+                                      disabled={readOnly || isTrackingAny}
+                                      onClick={() => void handleTrackAll(group)}
+                                    >
+                                      {trackAllButtonLabel(group.newCount, true)}
+                                    </button>
+                                    <button
+                                      type="button"
+                                      className={styles.trackAllCancel}
+                                      disabled={isTrackingAny}
+                                      onClick={() => setConfirmGroupKey(null)}
+                                    >
+                                      Cancel
+                                    </button>
+                                  </>
+                                ) : (
+                                  <button
+                                    type="button"
+                                    className={styles.trackAllButton}
+                                    disabled={readOnly || isTrackingAny}
+                                    onClick={() => setConfirmGroupKey(group.key)}
+                                  >
+                                    {trackAllButtonLabel(group.newCount, false)}
+                                  </button>
+                                )}
+                              </div>
+                            ) : null}
+                          </>
+                        ) : null}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
             )}
           </div>
         ) : null}
@@ -411,13 +667,20 @@ export default function FollowSeries({ readOnly = false }: { readOnly?: boolean 
 }
 
 /**
- * Compact home-page card showing up to 3 newest untracked finds from the last 14 days.
- * Hidden when the user has no follows or no recent untracked finds.
+ * Compact home-page card showing up to 3 series group summaries and up to 3 newest
+ * untracked finds from the last 14 days. Hidden when the user has no follows or recent finds.
  */
-export function NewInShopsDigest({ readOnly = false }: { readOnly?: boolean }) {
+export function NewInShopsDigest({
+  readOnly = false,
+  trackedProducts
+}: {
+  readOnly?: boolean;
+  trackedProducts?: readonly TrackedProductRef[];
+}) {
   const router = useRouter();
   const [data, setData] = useState<FollowsResponse | null>(null);
   const [trackingId, setTrackingId] = useState<string | null>(null);
+  const [rowErrors, setRowErrors] = useState<Record<string, string>>({});
 
   useEffect(() => {
     const controller = new AbortController();
@@ -431,8 +694,11 @@ export function NewInShopsDigest({ readOnly = false }: { readOnly?: boolean }) {
   }, []);
 
   const digest = useMemo(
-    () => (data && data.follows.length > 0 ? selectHomeDigestFinds(data.finds) : null),
-    [data]
+    () =>
+      data && data.follows.length > 0
+        ? selectHomeDigestGroups(data.follows, data.finds, { trackedProducts })
+        : null,
+    [data, trackedProducts]
   );
 
   if (!digest || digest.total === 0) return null;
@@ -440,13 +706,26 @@ export function NewInShopsDigest({ readOnly = false }: { readOnly?: boolean }) {
   async function handleTrack(find: SeriesFindView) {
     if (readOnly || trackingId) return;
     setTrackingId(find.id);
+    setRowErrors((prev) => {
+      if (!(find.id in prev)) return prev;
+      const next = { ...prev };
+      delete next[find.id];
+      return next;
+    });
     try {
       const response = await fetch('/api/follows/track', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ findId: find.id })
       });
-      if (!response.ok) return;
+      const payload = (await response.json().catch(() => ({}))) as { error?: string };
+      if (!response.ok) {
+        setRowErrors((prev) => ({
+          ...prev,
+          [find.id]: payload.error || 'Could not track product.'
+        }));
+        return;
+      }
       const targetUrl = cleanHttpUrl(find.url) || find.url;
       setData((prev) =>
         prev
@@ -461,6 +740,8 @@ export function NewInShopsDigest({ readOnly = false }: { readOnly?: boolean }) {
           : prev
       );
       router.refresh();
+    } catch {
+      setRowErrors((prev) => ({ ...prev, [find.id]: 'Could not track product.' }));
     } finally {
       setTrackingId(null);
     }
@@ -478,13 +759,28 @@ export function NewInShopsDigest({ readOnly = false }: { readOnly?: boolean }) {
           <ArrowRight size={14} aria-hidden="true" />
         </Link>
       </header>
+      {digest.groups.length > 0 ? (
+        <ul className={styles.homeGroups} aria-label="Series with new finds">
+          {digest.groups.map((group) => (
+            <li key={group.key} className={styles.homeGroupChip}>
+              <span className={styles.homeGroupLine}>{group.line}</span>
+              <span className={styles.homeGroupDot} aria-hidden="true">
+                ·
+              </span>
+              <span className={styles.homeGroupCount}>{group.newCount} new</span>
+            </li>
+          ))}
+        </ul>
+      ) : null}
       <ul className={styles.homeList}>
-        {digest.items.map((find) => (
+        {digest.items.map((entry) => (
           <FindRow
-            key={find.id}
-            find={find}
+            key={entry.find.id}
+            entry={entry}
             readOnly={readOnly}
-            tracking={trackingId === find.id}
+            tracking={trackingId === entry.find.id}
+            disabled={Boolean(trackingId)}
+            rowError={rowErrors[entry.find.id] ?? null}
             onTrack={(target) => void handleTrack(target)}
             compact
           />
