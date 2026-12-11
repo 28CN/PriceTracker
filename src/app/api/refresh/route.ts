@@ -8,7 +8,7 @@ import { isUuid } from '@/lib/validate';
 
 export async function POST(request: NextRequest) {
   try {
-    const guard = await getWritableApiAuth();
+    const guard = await getWritableApiAuth({ checkAdmin: true });
     if (!guard.ok) return guard.response;
     const auth = guard.auth;
     const allowed = await consumeAuthRateLimit(

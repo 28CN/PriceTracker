@@ -35,13 +35,8 @@ async function fetchLastParsed(
   supabase: SupabaseClient,
   linkIds: string[]
 ): Promise<Map<string, string>> {
-  const [prices, unavailable] = await Promise.all([
-    supabase
-      .from('price_history')
-      .select('link_id, created_at')
-      .in('link_id', linkIds)
-      .order('created_at', { ascending: false })
-      .limit(HEALTH_SCAN_LIMIT),
+  const [pricesViaRpc, unavailable] = await Promise.all([
+    supabase.rpc('latest_link_prices', { link_ids: linkIds }),
     supabase
       .from('crawl_events')
       .select('link_id, created_at')
@@ -51,8 +46,19 @@ async function fetchLastParsed(
       .limit(HEALTH_SCAN_LIMIT)
   ]);
 
+  let priceRows = pricesViaRpc.data as StampRow[] | null;
+  if (pricesViaRpc.error) {
+    const fallback = await supabase
+      .from('price_history')
+      .select('link_id, created_at')
+      .in('link_id', linkIds)
+      .order('created_at', { ascending: false })
+      .limit(HEALTH_SCAN_LIMIT);
+    priceRows = fallback.data as StampRow[] | null;
+  }
+
   const newest = new Map<string, string>();
-  for (const rows of [prices.data, unavailable.data]) {
+  for (const rows of [priceRows, unavailable.data]) {
     for (const row of (rows || []) as StampRow[]) {
       if (row.link_id) {
         newest.set(row.link_id, latestTimestamp([newest.get(row.link_id) ?? null, row.created_at])!);

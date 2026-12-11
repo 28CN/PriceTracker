@@ -9,7 +9,7 @@ import { demoReadOnlyResponse, isDemoUser, type SupabaseLike } from './demo';
  * Shared guard for every write API route: returns the auth context, or a ready
  * NextResponse (403 on cross-site write, 401 when signed out, 403 for the read-only demo account).
  */
-export async function getWritableApiAuth(): Promise<
+export async function getWritableApiAuth(options?: { checkAdmin?: boolean }): Promise<
   | { ok: true; auth: NonNullable<Awaited<ReturnType<typeof getApiAuth>>> }
   | { ok: false; response: NextResponse }
 > {
@@ -27,7 +27,7 @@ export async function getWritableApiAuth(): Promise<
     };
   }
 
-  const auth = await getApiAuth();
+  const auth = await getApiAuth(options);
   if (!auth) {
     return {
       ok: false,
