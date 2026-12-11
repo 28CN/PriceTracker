@@ -42,9 +42,22 @@ export default defineConfig({
       }
     : undefined,
   projects: [
+    // Secret-free visitor tests: run against a local build with no login and no demo session.
+    { name: 'visitor-mobile', testMatch: /visitor\.spec\.ts/, use: { viewport: { width: 390, height: 844 } } },
+    { name: 'visitor-desktop', testMatch: /visitor\.spec\.ts/, use: { viewport: { width: 1280, height: 900 } } },
     // One sign-in to the sample list per run (the sign-in is rate limited).
     { name: 'setup', testMatch: /sample\.setup\.ts/, use: { viewport: { width: 1280, height: 900 } } },
-    { name: 'mobile', testIgnore: /\.setup\.ts/, dependencies: ['setup'], use: { viewport: { width: 390, height: 844 } } },
-    { name: 'desktop', testIgnore: /\.setup\.ts/, dependencies: ['setup'], use: { viewport: { width: 1280, height: 900 } } }
+    {
+      name: 'mobile',
+      testIgnore: [/\.setup\.ts/, /visitor\.spec\.ts/],
+      dependencies: ['setup'],
+      use: { viewport: { width: 390, height: 844 } }
+    },
+    {
+      name: 'desktop',
+      testIgnore: [/\.setup\.ts/, /visitor\.spec\.ts/],
+      dependencies: ['setup'],
+      use: { viewport: { width: 1280, height: 900 } }
+    }
   ]
 });

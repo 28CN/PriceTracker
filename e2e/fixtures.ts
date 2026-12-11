@@ -73,6 +73,9 @@ export const test = base.extend<Fixtures & Options>({
         if (NOISE.test(msg.text()) || NOISE.test(where)) return;
         // The not-found page is meant to answer 404; the browser logs that for the page itself.
         if (where === page.url() && /status of 404/.test(msg.text())) return;
+        // /api/thumb intentionally answers 404 for retailer CDNs that block datacentre IPs
+        // (Big W, Woolworths) so ProductThumb falls back to its placeholder.
+        if (/\/api\/thumb\?/.test(where) && /status of 404/.test(msg.text())) return;
         // External retailer image CDNs (e.g. Shopify, Coles) occasionally drop connections;
         // ProductThumb falls back to the placeholder, so ignore third-party network resets.
         if (
