@@ -6,6 +6,7 @@ import { memo, useCallback, useEffect, useRef, useState, type MouseEvent } from 
 
 import { useCurrency } from '@/components/CurrencyProvider';
 import InfoTip from '@/components/InfoTip';
+import PausedPriceNote from '@/components/PausedPriceNote';
 import ProductOfferRows from '@/components/ProductOfferRows';
 import ProductVisual from '@/components/ProductVisual';
 import RetailerLogo from '@/components/RetailerLogo';
@@ -20,6 +21,7 @@ import {
 } from '@/lib/format';
 import { goalCelebrationKey, prefersReducedMotion } from '@/lib/motion';
 import { formatSmallerPackTip, productSmallerPack } from '@/lib/packSize';
+import { isLinkPaused } from '@/lib/pausedShops';
 import { productThumb } from '@/lib/productImage';
 import { hasCrawlerSupport, retailerKey } from '@/lib/retailer';
 import type { ProductView } from '@/lib/types';
@@ -177,8 +179,19 @@ const ProductCard = memo(function ProductCard({
     : product.links.length > 0
       ? product.links.map((link) => link.retailer).join(', ')
       : '';
-  const shopUnsupported = Boolean(shopSource && !hasCrawlerSupport(shopSource.url || shopSource.retailer));
-  const showChecked = Boolean(checkedAt) && (headline.kind === 'price' || headline.kind === 'unavailable');
+  const headlineIsPaused = Boolean(
+    headlineLink &&
+      (headline.kind === 'price' || headline.kind === 'stale') &&
+      isLinkPaused(headlineLink)
+  );
+  const shopIsPaused = isLinkPaused(shopSource);
+  const shopUnsupported = Boolean(
+    shopSource && !shopIsPaused && !hasCrawlerSupport(shopSource.url || shopSource.retailer)
+  );
+  const showChecked =
+    !headlineIsPaused &&
+    Boolean(checkedAt) &&
+    (headline.kind === 'price' || headline.kind === 'unavailable');
   const leadingUnit =
     headlineLink && (headline.kind === 'price' || headline.kind === 'stale')
       ? linkUnitPrice(headlineLink, product.name)
@@ -300,7 +313,7 @@ const ProductCard = memo(function ProductCard({
             {headline.kind === 'queued' ? <span className="price-state">Checking soon</span> : null}
             {headline.kind === 'none' ? <span className="price-state">No price yet</span> : null}
           </div>
-          {shopLabel || shopUnsupported || shrink || headline.kind === 'stale' || (showChecked && checkedAt) ? (
+          {shopLabel || shopUnsupported || shrink || headlineIsPaused || headline.kind === 'stale' || (showChecked && checkedAt) ? (
             <div className="price-rail-secondary">
               {shopLabel ? (
                 <span className="rail-shop">
@@ -309,8 +322,14 @@ const ProductCard = memo(function ProductCard({
                 </span>
               ) : null}
               {shopUnsupported ? <span className="shop-gap">Not checked here</span> : null}
-              {headline.kind === 'stale' ? <LastSeen iso={headline.lastSeenAt} /> : null}
-              {showChecked && checkedAt ? <CheckedOn iso={checkedAt} /> : null}
+              {headlineIsPaused ? (
+                <PausedPriceNote retailerOrUrl={headlineLink?.url} retailer={headlineLink?.retailer} />
+              ) : (
+                <>
+                  {headline.kind === 'stale' ? <LastSeen iso={headline.lastSeenAt} /> : null}
+                  {showChecked && checkedAt ? <CheckedOn iso={checkedAt} /> : null}
+                </>
+              )}
               {shrink ? (
                 <span className="chip is-shrink" onClick={(event) => event.stopPropagation()}>
                   <span>Smaller pack</span>

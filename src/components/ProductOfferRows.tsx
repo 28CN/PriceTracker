@@ -6,10 +6,12 @@ import BoughtButton from '@/components/BoughtButton';
 import CollectionControl from '@/components/CollectionControl';
 import { useCurrency } from '@/components/CurrencyProvider';
 import InfoTip from '@/components/InfoTip';
+import PausedPriceNote from '@/components/PausedPriceNote';
 import RetailerLogo from '@/components/RetailerLogo';
 import { resolveCardPrice, shopGapLabel } from '@/lib/cardState';
 import { formatCheckedAt, formatLastSeen, formatMoney } from '@/lib/format';
 import { formatSmallerPackTip, smallerPackForView } from '@/lib/packSize';
+import { isLinkPaused } from '@/lib/pausedShops';
 import { hasCrawlerSupport, retailerKey } from '@/lib/retailer';
 import type { ProductView } from '@/lib/types';
 import { linkUnitPrice } from '@/lib/unitPrice';
@@ -56,21 +58,20 @@ export default function ProductOfferRows({
   return (
     <>
       {product.links.map((link) => {
-        const isStalePrice =
-          link.priceStale && link.stockStatus !== 'unavailable' && link.latestPrice !== null;
+        const pausedShop = isLinkPaused(link);
+        const effectiveUnavailable = link.stockStatus === 'unavailable' && !pausedShop;
+        const hasPrice = link.latestPrice !== null && Number.isFinite(link.latestPrice);
+        const isStalePrice = link.priceStale && !effectiveUnavailable && hasPrice;
         const isCheapestFresh =
           link.isActive &&
           !link.priceStale &&
-          link.stockStatus !== 'unavailable' &&
+          !effectiveUnavailable &&
           lowestFreshPrice !== null &&
           link.latestPrice === lowestFreshPrice;
         const showCheapestTag = saving && isCheapestFresh;
         const shopSlug = retailerKey(link.url || link.retailer);
         const shrink = smallerPackForView(link);
-        const rowUnit =
-          link.stockStatus !== 'unavailable' && link.latestPrice !== null
-            ? linkUnitPrice(link, product.name)
-            : null;
+        const rowUnit = !effectiveUnavailable && hasPrice ? linkUnitPrice(link, product.name) : null;
         const rowPack = link.packSize?.trim() || null;
 
         return (
@@ -93,13 +94,19 @@ export default function ProductOfferRows({
                     </InfoTip>
                   </span>
                 ) : null}
-                {!hasCrawlerSupport(link.url || link.retailer) ? (
+                {!pausedShop && !hasCrawlerSupport(link.url || link.retailer) ? (
                   <span className="shop-gap">Not checked here</span>
                 ) : null}
               </div>
               {!link.isActive ? (
                 <div className="row-meta">Paused</div>
-              ) : isStalePrice ? null : (
+              ) : isStalePrice ? null : pausedShop ? (
+                hasPrice ? (
+                  <div className="row-meta">
+                    <PausedPriceNote retailerOrUrl={link.url} retailer={link.retailer} />
+                  </div>
+                ) : null
+              ) : (
                 <div className="row-meta">
                   {link.latestAt && formatCheckedAt(link.latestAt) ? (
                     <CheckedOn iso={link.latestAt} />
@@ -119,7 +126,11 @@ export default function ProductOfferRows({
                       {formatUnitPrice(rowUnit)}
                     </span>
                   ) : null}
-                  <LastSeen iso={link.latestAt} />
+                  {pausedShop ? (
+                    <PausedPriceNote retailerOrUrl={link.url} retailer={link.retailer} />
+                  ) : (
+                    <LastSeen iso={link.latestAt} />
+                  )}
                 </span>
               ) : rowUnit ? (
                 <span className="row-price-stack">
@@ -134,18 +145,18 @@ export default function ProductOfferRows({
               ) : (
                 <span
                   className={`row-price ${
-                    link.stockStatus === 'unavailable'
+                    effectiveUnavailable
                       ? 'unavailable'
-                      : link.latestPrice === null
+                      : !hasPrice
                         ? 'none'
                         : isCheapestFresh
                           ? 'best'
                           : ''
                   }`}
                 >
-                  {link.stockStatus === 'unavailable'
+                  {effectiveUnavailable
                     ? 'Unavailable'
-                    : link.latestPrice === null
+                    : !hasPrice
                       ? 'No price yet'
                       : formatPrice(link.latestPrice)}
                 </span>

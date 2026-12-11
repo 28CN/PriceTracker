@@ -5,11 +5,13 @@ import Link from 'next/link';
 import { useEffect, useId, useRef, useState } from 'react';
 
 import { useCurrency } from '@/components/CurrencyProvider';
+import PausedPriceNote from '@/components/PausedPriceNote';
 import ProductVisual from '@/components/ProductVisual';
 import RetailerLogo from '@/components/RetailerLogo';
 import type { CollectionMark } from '@/lib/collection';
 import { setCachedCollectionMark } from '@/lib/collectionClient';
 import { formatLastSeen } from '@/lib/format';
+import { isLinkPaused } from '@/lib/pausedShops';
 import { buildPocketFacts, type PocketReason, type PocketRow, type PocketViewModel } from '@/lib/pocketView';
 
 const REASON_META: Record<PocketReason, { label: string; tone: string }> = {
@@ -71,6 +73,8 @@ function PocketRowItem({
     }
   }, [isBoughtOpen]);
 
+  const shopLabel = row.knownShopKey || row.shopName;
+  const pausedShop = isLinkPaused({ url: row.shopUrl, retailer: shopLabel });
   const staleLabel = row.isStale ? formatLastSeen(row.staleAt) : '';
   const restockTiming = row.reasons.includes('restock_due')
     ? formatRestockTiming(row.restockDaysOverdue)
@@ -113,19 +117,24 @@ function PocketRowItem({
 
         <div className="pocket-row-price">
           {row.freshPrice !== null ? (
-            <span className={`pocket-price${belowGoal ? ' is-goal' : ''}`}>
-              {formatPrice(row.freshPrice)}
-            </span>
+            <>
+              <span className={`pocket-price${belowGoal ? ' is-goal' : ''}`}>
+                {formatPrice(row.freshPrice)}
+              </span>
+              {pausedShop ? <PausedPriceNote retailerOrUrl={row.shopUrl} retailer={shopLabel} /> : null}
+            </>
           ) : row.isStale && row.displayPrice !== null ? (
             <>
               <span className="pocket-price is-stale">{formatPrice(row.displayPrice)}</span>
-              {staleLabel ? (
+              {pausedShop ? (
+                <PausedPriceNote retailerOrUrl={row.shopUrl} retailer={shopLabel} />
+              ) : staleLabel ? (
                 <span className="pocket-last-seen">
                   Last seen <time dateTime={row.staleAt ?? undefined}>{staleLabel}</time>
                 </span>
               ) : null}
             </>
-          ) : row.isUnavailable ? (
+          ) : !pausedShop && row.isUnavailable ? (
             <span className="pocket-price is-muted">Unavailable</span>
           ) : (
             <span className="pocket-price is-muted">No price</span>

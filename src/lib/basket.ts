@@ -1,3 +1,4 @@
+import { isLinkPaused } from "./pausedShops";
 import { retailerKey } from "./retailer";
 import type { LinkView, ProductView } from "./types";
 import { linkUnitPrice, unitKindFor, type UnitPrice } from "./unitPrice";
@@ -120,7 +121,7 @@ export function shopCellFor(
   let unavailable: LinkView | null = null;
 
   for (const link of active) {
-    if (link.stockStatus === "unavailable") {
+    if (link.stockStatus === "unavailable" && !isLinkPaused(link)) {
       unavailable ??= link;
       continue;
     }

@@ -528,4 +528,20 @@ describe("pack-aware unit comparison", () => {
     ]);
     expect(byPricePlan.total).toBe(12.0);
   });
+
+  it("shows the last known price instead of unavailable for paused shops in shopCellFor", () => {
+    const withPrice = shopCellFor([
+      link("Woolworths", 4.5, {
+        stockStatus: "unavailable",
+        priceStale: true,
+        latestAt: "2026-12-07T00:00:00Z",
+      }),
+    ]);
+    expect(withPrice).toMatchObject({ kind: "stale", price: 4.5 });
+
+    const withoutPrice = shopCellFor([
+      link("Big W", null, { stockStatus: "unavailable" }),
+    ]);
+    expect(withoutPrice.kind).toBe("no_price");
+  });
 });

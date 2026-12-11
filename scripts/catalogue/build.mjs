@@ -25,6 +25,7 @@ import {
   parseWoolworths,
   pickMatch
 } from './parse.mjs';
+import { includePausedEnv, isPausedShop, loadPausedShops } from '../paused-shops.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '../..');
@@ -219,6 +220,13 @@ export function isBlockedStatusError(error) {
 }
 
 export async function searchShop(shopKey, query, options = {}) {
+  const paused =
+    options.pausedShops !== undefined
+      ? isPausedShop(shopKey, options.pausedShops)
+      : !includePausedEnv() && isPausedShop(shopKey);
+  if (paused) {
+    return [];
+  }
   const retryColesOnChallenge = options.retryColesOnChallenge !== false;
   if (challengedShops.has(shopKey)) {
     throw new Error(`${SHOP_DISPLAY_NAMES[shopKey] || shopKey} returned an anti-bot challenge; skipping remaining searches`);
@@ -432,6 +440,11 @@ async function downloadCatalogueImages(items, { packFilter = null } = {}) {
       continue;
     }
 
+    if (!includePausedEnv() && isPausedShop(rawImage)) {
+      skippedBlocked += 1;
+      continue;
+    }
+
     if (isBlockedHost(rawImage)) {
       console.warn(`  [images] skipping blocked host for ${item.id}: ${rawImage}`);
       item.image = null;
@@ -554,7 +567,7 @@ function parseArgs(argv) {
   };
 }
 
-async function resolveShopEntry(shopKey, spec) {
+async function resolveShopEntry(shopKey, spec, pausedShops) {
   const retailer = SHOP_DISPLAY_NAMES[shopKey];
   if (!retailer) {
     throw new Error(`Unknown shop key: ${shopKey}`);
@@ -571,8 +584,11 @@ async function resolveShopEntry(shopKey, spec) {
     };
   }
   if (!spec.query) return null;
+  if (isPausedShop(shopKey, pausedShops)) {
+    return { paused: true, shopKey, retailer };
+  }
   try {
-    const candidates = await searchShop(shopKey, spec.query);
+    const candidates = await searchShop(shopKey, spec.query, { pausedShops });
     const chosen = pickMatch(candidates, spec.must || [], spec.exclude || []);
     if (!chosen) {
       return { missed: { shopKey, retailer, query: spec.query, must: spec.must || [], count: candidates.length } };
@@ -598,11 +614,11 @@ async function resolveShopEntry(shopKey, spec) {
   }
 }
 
-async function buildPack(pack, misses, { shopFilter, merge, existingItemsById }) {
+async function buildPack(pack, misses, { shopFilter, merge, existingItemsById, pausedShops }) {
   const builtItems = [];
 
   for (const item of pack.items) {
-    const existingItem = merge ? existingItemsById.get(item.id) || null : null;
+    const existingItem = existingItemsById.get(item.id) || null;
     const allEntries = Object.entries(item.shops || {});
     const targetEntries = shopFilter
       ? allEntries.filter(([shopKey]) => shopFilter.has(shopKey))
@@ -618,14 +634,14 @@ async function buildPack(pack, misses, { shopFilter, merge, existingItemsById })
     }
 
     const resolved = await Promise.all(
-      targetEntries.map(([shopKey, spec]) => resolveShopEntry(shopKey, spec))
+      targetEntries.map(([shopKey, spec]) => resolveShopEntry(shopKey, spec, pausedShops))
     );
 
     const resolvedByRetailer = new Map();
     const newImages = [];
 
     for (const res of resolved) {
-      if (!res) continue;
+      if (!res || res.paused) continue;
       if (res.missed) {
         misses.push({ packId: pack.id, itemId: item.id, ...res.missed });
         continue;
@@ -644,14 +660,14 @@ async function buildPack(pack, misses, { shopFilter, merge, existingItemsById })
       links.push(link);
     };
 
-    if (merge && existingItem) {
-      const existingByRetailer = new Map();
-      for (const link of existingItem.links || []) {
-        if (!existingByRetailer.has(link.retailer)) {
-          existingByRetailer.set(link.retailer, link);
-        }
+    const existingByRetailer = new Map();
+    for (const link of existingItem?.links || []) {
+      if (!existingByRetailer.has(link.retailer)) {
+        existingByRetailer.set(link.retailer, link);
       }
+    }
 
+    if (merge && existingItem) {
       for (const [shopKey] of allEntries) {
         const retailer = SHOP_DISPLAY_NAMES[shopKey];
         if (!retailer) continue;
@@ -672,8 +688,11 @@ async function buildPack(pack, misses, { shopFilter, merge, existingItemsById })
     } else {
       for (const [shopKey] of targetEntries) {
         const retailer = SHOP_DISPLAY_NAMES[shopKey];
-        if (retailer && resolvedByRetailer.has(retailer)) {
+        if (!retailer) continue;
+        if (resolvedByRetailer.has(retailer)) {
           addLink(resolvedByRetailer.get(retailer));
+        } else if (isPausedShop(shopKey, pausedShops) && existingByRetailer.has(retailer)) {
+          addLink(existingByRetailer.get(retailer));
         }
       }
     }
@@ -728,8 +747,13 @@ async function main() {
     process.exit(1);
   }
 
+  const pausedShops = includePausedEnv() ? [] : loadPausedShops();
+  if (pausedShops.length > 0) {
+    console.log(`Paused shops: ${pausedShops.join(', ')} (see paused-shops.json)`);
+  }
+
   let existing = null;
-  if (packFilter || merge) {
+  if (packFilter || merge || pausedShops.length > 0) {
     try {
       existing = JSON.parse(await readFile(OUT_PATH, 'utf8'));
     } catch {
@@ -756,7 +780,7 @@ async function main() {
   const results = await Promise.all(
     targetPacks.map(async (pack) => {
       console.log(`Building pack: ${pack.id} (${pack.items.length} items)...`);
-      const built = await buildPack(pack, misses, { shopFilter, merge, existingItemsById });
+      const built = await buildPack(pack, misses, { shopFilter, merge, existingItemsById, pausedShops });
       return { pack, built };
     })
   );
@@ -799,7 +823,7 @@ async function main() {
   const nowIso = new Date().toISOString();
   const builtAtByShop = {};
 
-  if ((merge || packFilter) && existing) {
+  if ((merge || packFilter || pausedShops.length > 0) && existing) {
     if (existing.builtAtByShop && typeof existing.builtAtByShop === 'object') {
       Object.assign(builtAtByShop, existing.builtAtByShop);
     } else if (existing.builtAt) {
@@ -818,6 +842,7 @@ async function main() {
     ? [...shopFilter]
     : [...new Set(targetPacks.flatMap((p) => p.items.flatMap((it) => Object.keys(it.shops || {}))))];
   for (const shopKey of shopsBuiltThisRun) {
+    if (isPausedShop(shopKey, pausedShops)) continue;
     builtAtByShop[shopKey] = nowIso;
   }
 
