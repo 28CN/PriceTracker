@@ -17125,3 +17125,289 @@ button.compare-view.is-active {
     padding: 0 var(--space-3);
   }
 }
+
+/* Phone (390px) right-thumb scroll safety: keep top-right card/section corners
+   free of large tappable controls while preserving >= 44px hit areas. Desktop
+   layouts (> 720px) stay unchanged. */
+@media (max-width: 720px) {
+  /* Deals cards: move clickable thumbnail link to the left (matching other lists). */
+  .deal-card {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  .deal-thumb {
+    order: -1;
+    width: 48px;
+    height: 48px;
+  }
+
+  /* Category headers: move Pin button to the left with a compact 28px visual inside a 44px hit area. */
+  .category-head {
+    gap: 0;
+  }
+
+  .category-head .category-toggle {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .category-head:has(.category-pin) .category-toggle {
+    padding-left: var(--space-1);
+  }
+
+  .category-pin {
+    order: -1;
+    position: relative;
+    isolation: isolate;
+    width: 44px;
+    height: 44px;
+    min-width: 44px;
+    min-height: 44px;
+    margin: 0 0 0 var(--space-1);
+    border: 0;
+    background: transparent;
+  }
+
+  .category-pin::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    width: 28px;
+    height: 28px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    background: var(--surface-2);
+    transition: background-color 140ms ease, border-color 140ms ease;
+  }
+
+  .category-pin .pin-icon {
+    width: 14px;
+    height: 14px;
+  }
+
+  .category-pin:hover,
+  .category-pin.is-pinned {
+    background: transparent;
+    border-color: transparent;
+  }
+
+  .category-pin:hover::before {
+    background: var(--surface-3);
+    border-color: color-mix(in srgb, var(--text) 22%, var(--line));
+  }
+
+  .category-pin.is-pinned {
+    color: var(--accent);
+  }
+
+  .category-pin.is-pinned::before {
+    background: var(--accent-soft);
+    border-color: color-mix(in srgb, var(--accent) 42%, var(--line));
+  }
+
+  .category-pin:focus-visible {
+    outline: none;
+    box-shadow: none;
+  }
+
+  .category-pin:focus-visible::before {
+    box-shadow: var(--ring);
+    border-color: var(--brand);
+  }
+
+  /* Dashboard "New deals for you": move "See all" to bottom-left. */
+  .for-you-head {
+    display: contents;
+  }
+
+  .for-you-head h2 {
+    order: 1;
+  }
+
+  .for-you ul {
+    order: 2;
+  }
+
+  .for-you-all {
+    order: 3;
+    justify-self: start;
+    min-height: 44px;
+    margin: -6px 0 -8px;
+  }
+
+  /* Dashboard hero: keep "Alerts & profile" left-aligned below the title. */
+  .overview-top {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-2);
+  }
+
+  .account-pill {
+    min-height: 44px;
+  }
+
+  /* Search recent group: keep "Clear" beside the label on the left. */
+  .product-search-group-head:has(.product-search-clear-recent) {
+    justify-content: flex-start;
+    gap: var(--space-2);
+  }
+
+  .product-search-clear-recent {
+    min-height: 44px;
+    padding: 0 var(--space-2);
+    font-size: var(--fs-xs);
+  }
+
+  /* Price watch Bought rows: move destructive remove (×) button to the left. */
+  .bought-row {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+  }
+
+  .bought-row .watch-row-main {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  .bought-row .watch-row-end {
+    display: contents;
+  }
+
+  .bought-row .watch-price {
+    grid-column: 3;
+    grid-row: 1;
+    justify-self: end;
+  }
+
+  .watch-list .bought-row .bought-remove {
+    grid-column: 1;
+    grid-row: 1;
+    position: relative;
+    isolation: isolate;
+    width: 44px;
+    height: 44px;
+    min-width: 44px;
+    min-height: 44px;
+    margin: -6px 0 -6px -8px;
+    border: 0;
+    background: transparent;
+  }
+
+  .watch-list .bought-row .bought-remove::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    width: 28px;
+    height: 28px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    background: var(--surface-2);
+    transition: background-color 140ms ease, border-color 140ms ease;
+  }
+
+  .watch-list .bought-row .bought-remove:hover::before {
+    background: var(--surface-3);
+    border-color: color-mix(in srgb, var(--text) 22%, var(--line));
+  }
+
+  .watch-list .bought-row .bought-remove:focus-visible {
+    outline: none;
+    box-shadow: none;
+  }
+
+  .watch-list .bought-row .bought-remove:focus-visible::before {
+    box-shadow: var(--ring);
+    border-color: var(--brand);
+  }
+
+  /* Notifications panel: move "Mark read" to the left below the panel title. */
+  .panel-title {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-1);
+  }
+
+  .panel-title .button {
+    min-height: 44px;
+    margin: -4px 0 -4px -8px;
+    padding: 0 var(--space-2);
+    font-size: var(--fs-xs);
+  }
+
+  /* Manage page product cards: un-pin Edit from top-right and place on the left. */
+  .manage-products .card-head-row {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-2);
+  }
+
+  .manage-products .card-head-row > .row {
+    width: 100%;
+  }
+
+  .manage-products .card-head-row .card-edit-btn {
+    position: relative;
+    isolation: isolate;
+    top: auto;
+    right: auto;
+    min-width: 44px;
+    min-height: 44px;
+    margin: -6px 0 -6px;
+    padding: 0 var(--space-3);
+    border: 0;
+    background: transparent;
+  }
+
+  .manage-products .card-head-row .card-edit-btn::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset: 7px 0;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    background: var(--surface-2);
+    transition: background-color 140ms ease, border-color 140ms ease;
+  }
+
+  .manage-products .card-head-row .card-edit-btn:hover::before {
+    background: var(--surface-3);
+    border-color: color-mix(in srgb, var(--text) 22%, var(--line));
+  }
+
+  .manage-products .card-head-row .card-edit-btn:focus-visible {
+    outline: none;
+    box-shadow: none;
+  }
+
+  .manage-products .card-head-row .card-edit-btn:focus-visible::before {
+    box-shadow: var(--ring);
+    border-color: var(--brand);
+  }
+
+  /* Account page: stack CSV preview Clear and admin Manage action left-aligned. */
+  .list-csv-preview-header,
+  .account-page-heading {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .list-csv-clear {
+    min-height: 44px;
+    padding: 0 var(--space-3);
+  }
+
+  /* Trip plan: keep Weekend trip action buttons below the heading on the left. */
+  .trip-run-bar {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-2);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .category-pin::before,
+  .watch-list .bought-row .bought-remove::before,
+  .manage-products .card-head-row .card-edit-btn::before {
+    transition: none;
+  }
+}

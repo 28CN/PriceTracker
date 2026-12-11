@@ -1,3 +1,4 @@
+import { isLinkPaused } from './pausedShops';
 import type { StockStatus } from './types';
 
 export type CheckState = 'queued' | 'checking';
@@ -72,8 +73,10 @@ export function resolveCardPrice<T extends CardOffer>(input: {
   checkState?: CheckState | null;
 }): CardPriceDecision<T> {
   const activeLinks = input.links.filter((link) => link.isActive);
+  const isLinkUnavailable = (link: T) => link.stockStatus === 'unavailable' && !isLinkPaused(link);
+  const allActivePaused = activeLinks.length > 0 && activeLinks.every((link) => isLinkPaused(link));
   const allUnavailable =
-    activeLinks.length > 0 && activeLinks.every((link) => link.stockStatus === 'unavailable');
+    activeLinks.length > 0 && activeLinks.every((link) => isLinkUnavailable(link));
 
   if (allUnavailable) {
     return {
@@ -91,7 +94,7 @@ export function resolveCardPrice<T extends CardOffer>(input: {
   const freshOffers: { retailer: string; price: number; url?: string | null }[] = [];
 
   for (const link of activeLinks) {
-    if (link.stockStatus === 'unavailable') continue;
+    if (isLinkUnavailable(link)) continue;
     if (link.latestPrice === null || !Number.isFinite(link.latestPrice)) continue;
 
     if (!link.priceStale) {
@@ -130,7 +133,7 @@ export function resolveCardPrice<T extends CardOffer>(input: {
     price: cheapestFreshLink?.latestPrice ?? null,
     stalePrice: cheapestFreshLink ? null : (newestStaleLink?.latestPrice ?? null),
     staleAt: cheapestFreshLink ? null : (newestStaleLink?.latestAt ?? null),
-    checkState: input.checkState
+    checkState: allActivePaused ? null : input.checkState
   });
 
   return {

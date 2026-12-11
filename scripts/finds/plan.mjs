@@ -22,6 +22,30 @@ const TRACKING_KEYS = new Set([
   'twclid'
 ]);
 
+/** Normalise shop names/keys case-insensitively (e.g. "Big W" / "BigW" -> "bigw"). */
+export function normaliseShopKey(raw) {
+  return String(raw || '')
+    .trim()
+    .toLowerCase()
+    .replace(/^the\s+/, '')
+    .replace(/[^a-z0-9]+/g, '');
+}
+
+/** Split a list of shop keys into active vs paused shops using normalised matching. */
+export function filterActiveShops(shops, pausedShops = []) {
+  const pausedSet = new Set((pausedShops || []).map((s) => normaliseShopKey(s)).filter(Boolean));
+  const active = [];
+  const paused = [];
+  for (const shop of shops || []) {
+    if (pausedSet.has(normaliseShopKey(shop))) {
+      paused.push(shop);
+    } else {
+      active.push(shop);
+    }
+  }
+  return { active, paused };
+}
+
 /** Lowercase, strip accents and punctuation, collapse spaces (mirrors brandKey). */
 export function normaliseText(raw) {
   return String(raw || '')

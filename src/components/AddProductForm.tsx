@@ -28,11 +28,7 @@ function supportedShopForUrl(rawUrl: string): { name: string; domain: string } |
 
 type LinkDraft = { url: string; retailer: string };
 
-const emptyLinks = (): LinkDraft[] => [
-  { url: '', retailer: '' },
-  { url: '', retailer: '' },
-  { url: '', retailer: '' }
-];
+const emptyLinks = (): LinkDraft[] => [{ url: '', retailer: '' }];
 
 function startingLinks(url?: string): LinkDraft[] {
   const links = emptyLinks();
@@ -303,7 +299,7 @@ export default function AddProductForm({
                 type="url"
                 inputMode="url"
                 aria-label={`Shop link ${index + 1}`}
-                placeholder="https://www.toymate.com.au/..."
+                placeholder="Paste a shop link"
                 value={link.url}
                 onChange={(event) => updateLink(index, { url: event.target.value })}
               />

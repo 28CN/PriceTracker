@@ -2,6 +2,7 @@ import Link from 'next/link';
 
 import DisplayMoney from '@/components/DisplayMoney';
 import DisplayUnitPrice from '@/components/DisplayUnitPrice';
+import PausedPriceNote from '@/components/PausedPriceNote';
 import ProductVisual from '@/components/ProductVisual';
 import RetailerLogo from '@/components/RetailerLogo';
 import {
@@ -12,6 +13,7 @@ import {
   type TripSingleShop
 } from '@/lib/basket';
 import { formatLastSeen } from '@/lib/format';
+import { isLinkPaused } from '@/lib/pausedShops';
 import { productThumb } from '@/lib/productImage';
 
 function countLabel(count: number, singular: string, plural: string): string {
@@ -53,6 +55,7 @@ function SingleShopLine({ singleShop }: { singleShop: TripSingleShop }) {
 function UnpricedState({ row, summary }: { row: GroupRow; summary: GroupSummary }) {
   const stale = newestStaleOffer(row, summary.group.shops);
   if (stale) {
+    const paused = isLinkPaused({ url: stale.shop.url, retailer: stale.shop.key });
     const seen = formatLastSeen(stale.at);
     return (
       <span className="trip-unpriced-state">
@@ -61,7 +64,12 @@ function UnpricedState({ row, summary }: { row: GroupRow; summary: GroupSummary 
         </span>
         <small className="trip-unpriced-meta">
           {stale.shop.name}
-          {seen && stale.at ? (
+          {paused ? (
+            <>
+              {' · '}
+              <PausedPriceNote retailerOrUrl={stale.shop.url} retailer={stale.shop.key} />
+            </>
+          ) : seen && stale.at ? (
             <>
               {' · Last seen '}
               <time dateTime={stale.at}>{seen}</time>
@@ -72,7 +80,9 @@ function UnpricedState({ row, summary }: { row: GroupRow; summary: GroupSummary 
     );
   }
 
-  const outOfStock = summary.group.shops.some(({ key }) => row.cells[key]?.kind === 'unavailable');
+  const outOfStock = summary.group.shops.some(
+    ({ key, url }) => !isLinkPaused({ url, retailer: key }) && row.cells[key]?.kind === 'unavailable'
+  );
   return (
     <span className="trip-unpriced-state">
       <small className="trip-unpriced-meta">{outOfStock ? 'Out of stock' : 'No price yet'}</small>
@@ -117,6 +127,7 @@ export default function TripStops({
           <div className={`trip-stops is-${stopCols}`}>
             {plan.stops.map((stop) => {
               const small = smallByShop.get(stop.shop.key);
+              const stopPaused = isLinkPaused({ url: stop.shop.url, retailer: stop.shop.key });
               return (
                 <article key={stop.shop.key} className="trip-stop glass-surface">
                   <header className="trip-stop-head">
@@ -172,6 +183,9 @@ export default function TripStops({
                                 {cell.packSize && cell.unitPrice ? ' · ' : null}
                                 {cell.unitPrice ? <DisplayUnitPrice unit={cell.unitPrice} /> : null}
                               </small>
+                            ) : null}
+                            {stopPaused ? (
+                              <PausedPriceNote retailerOrUrl={stop.shop.url} retailer={stop.shop.key} />
                             ) : null}
                           </span>
                         </li>

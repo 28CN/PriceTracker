@@ -339,6 +339,19 @@
   flex-shrink: 0;
 }
 
+.thumbFallbackShop {
+  background: color-mix(in srgb, var(--shop-accent) 12%, var(--surface-3));
+  border-color: color-mix(in srgb, var(--shop-accent) 26%, var(--line));
+}
+
+.thumbFallbackShop :global(.retailer-logo) {
+  width: 24px;
+  height: 24px;
+  padding: 3px;
+  border-radius: var(--radius-sm);
+  border-color: color-mix(in srgb, var(--shop-accent) 22%, var(--line));
+}
+
 .findBody {
   display: grid;
   gap: 4px;
@@ -507,13 +520,99 @@
   background: var(--surface-1);
 }
 
+/* Phone (390px): move Track and See all out of the top-right thumb scroll zone. */
+@media (max-width: 720px) {
+  .homeHead {
+    display: contents;
+  }
+
+  .homeTitle {
+    order: 1;
+  }
+
+  .homeList {
+    order: 2;
+  }
+
+  .homeLink {
+    order: 3;
+    justify-self: start;
+    min-height: 44px;
+    padding: 0;
+  }
+
+  .findRow,
+  .homeItem {
+    grid-template-columns: 44px minmax(0, 1fr);
+    align-items: start;
+    column-gap: var(--space-2);
+    row-gap: var(--space-1);
+  }
+
+  .findRow .trackButton,
+  .homeItem .trackButton {
+    grid-column: 2;
+    justify-self: start;
+    position: relative;
+    isolation: isolate;
+    min-width: 44px;
+    min-height: 44px;
+    margin: -3px 0 -5px;
+    padding: 0 12px;
+    border: 0;
+    background: transparent;
+    font-size: var(--fs-xs);
+  }
+
+  .findRow .trackButton::before,
+  .homeItem .trackButton::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset: 7px 0;
+    border: 1px solid color-mix(in srgb, var(--brand) 55%, var(--line));
+    border-radius: var(--radius-sm);
+    background: var(--surface-2);
+    transition: background-color 140ms ease-out, border-color 140ms ease-out;
+  }
+
+  .findRow .trackButton:hover:not(:disabled),
+  .homeItem .trackButton:hover:not(:disabled) {
+    background: transparent;
+  }
+
+  .findRow .trackButton:hover:not(:disabled)::before,
+  .homeItem .trackButton:hover:not(:disabled)::before {
+    background: var(--brand-soft);
+    border-color: var(--brand);
+  }
+
+  .findRow .trackButton:focus-visible,
+  .homeItem .trackButton:focus-visible {
+    box-shadow: none;
+  }
+
+  .findRow .trackButton:focus-visible::before,
+  .homeItem .trackButton:focus-visible::before {
+    box-shadow: var(--ring);
+    border-color: var(--brand);
+  }
+
+  .findRow .trackedBadge,
+  .homeItem .trackedBadge {
+    grid-column: 2;
+    justify-self: start;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .followButton,
   .suggestionChip,
   .switchTrack,
   .switchThumb,
   .removeButton,
-  .trackButton {
+  .trackButton,
+  .trackButton::before {
     transition: none;
   }
 
