@@ -7,12 +7,14 @@ It reads only; nothing is written to production.
 
 ```bash
 npm i
-scripts/local-test.sh e2e   # whole suite, against a local server (see RELEASE.md)
+scripts/local-test.sh e2e                     # whole suite, against a local server (see RELEASE.md)
+scripts/local-test.sh e2e e2e/visitor.spec.ts # secret-free visitor checks (390 and 1280, no demo setup)
 npx playwright test e2e/theme.spec.ts --project=desktop
-npm run e2e:report          # open the HTML report
+npm run e2e:report                            # open the HTML report
 ```
 
 The report and traces go to `node_modules/.cache/pricetracker-e2e/` (not committed).
+Local runs of the sample-session and signed-in specs need `SUPABASE_SERVICE_ROLE_KEY` and `DEMO_ACCOUNT_PASSWORD` in `~/.config/pricetracker/local.env`.
 
 ## Environment variables
 
@@ -27,15 +29,18 @@ Never put credentials in a file or in the workflow.
 
 ## What runs
 
-Two Chromium projects: `mobile` (390×844) and `desktop` (1280×900). A `setup` project
-enters the sample list once per run with the button on `/` (form action `/demo`), because that
-sign-in is rate limited. The sample list is read-only.
+Chromium projects:
+
+- `visitor-mobile` (390×844) and `visitor-desktop` (1280×900): run `visitor.spec.ts` directly with no `setup` dependency and no login or demo secrets, so they are local-runnable without credentials.
+- `mobile` (390×844) and `desktop` (1280×900): depend on a `setup` project that enters the sample list once per run with the button on `/` (form action `/demo`), because that sign-in is rate limited. The sample list is read-only. Both skip `visitor.spec.ts` so it is not run twice.
 
 | File | Covers |
 | --- | --- |
+| `visitor.spec.ts` | Signed-out visitor regressions (`visitor-mobile` and `visitor-desktop`, no secrets): `/demo-shop` public profile (heading, no "Alerts & profile" button, no side scroll), `/deals` at 390 (deal card tag link avoids the top-right corner with >= 44px hit area), landing page `/` (theme button visible, no A$/RMB toggle in top bar), and `/login` (`method="post"` form) |
 | `public.spec.ts` | Home, `/deals`, `/eat` (redirect), `/install`, `/login`, `/register`, a bad `/s/<token>` (404 and `noindex`), in all 7 themes |
 | `smoke.spec.ts` | Signed-in regression smoke for `/`, `/watch`, `/collection`, `/compare`, `/today`, and `/fuel`: asserts each page's main heading is visible, the document is not stuck on `Loading…`, `<main>` is non-empty, no sideways scroll, and no console/page errors. Runs against the sample session (no secrets) in both `mobile` and `desktop`, plus an optional real-account check when `E2E_USER` and `E2E_PASSWORD` are set |
 | `sample.spec.ts` | Dashboard, `/watch`, `/compare`, Plan my trip in all 7 themes; bottom nav at 390; expanded card and detail panel at 1280; Price lately, Sale calendar, Buy now rows; the Buy now / Wait pill on the chart |
+| `card-phone.spec.ts` | Phone (390px) card and menu interactions using `SAMPLE_STATE`: open a category, tap the price half to expand/collapse a product card, no `+$`/`-$` comparison chips on collapsed cards, >= 44px `Edit` button left of card centre and below the name (`/preview/cards`), Account menu `AUD`/`~RMB` switch (`≈ ¥` surviving reload, then restoring `AUD`), and Theme menu Dark switch + restore |
 | `theme.spec.ts` | Theme picker: choose each of the 7, reload, it stays (`data-palette`, `localStorage`) |
 | `writes.spec.ts` | Starter packs with Undo, search to track, follow a series, Bought it |
 | `signed-clickthrough.spec.ts` | End-to-end signed-in click-through at 390 and 1280: dashboard sort, Compare per unit, `/today`, `/fuel`, AUD / ~RMB toggle, Woolworths half-price hint, `/collection` (disposable `ptbot-test-` item), Plan my trip, Partner view (create, verify, confirm Turn off, verify 404), and light/dark/pop theme + axe pass. Reuses one saved session (`storageState`, serial, `--workers=1`) and cleans up all test data afterwards |
