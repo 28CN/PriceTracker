@@ -11,26 +11,26 @@ import {
   availableSuggestions,
   groupFindsByFollow,
   isNewFind,
+  resolveFindThumb,
   selectHomeDigestFinds,
   type FollowPref,
   type FollowsResponse,
   type SeriesFindView
 } from '@/lib/follows';
 import { formatMoney } from '@/lib/format';
-import { browserCanLoadImage } from '@/lib/productImage';
 import { cleanHttpUrl } from '@/lib/productUrl';
 
 import styles from './FollowSeries.module.css';
 
 function FindThumb({ find }: { find: SeriesFindView }) {
   const [broken, setBroken] = useState(false);
-  const canLoad = Boolean(find.imageUrl && browserCanLoadImage(find.imageUrl) && !broken);
+  const display = resolveFindThumb(find, broken);
 
-  if (canLoad && find.imageUrl) {
+  if (display.kind === 'image') {
     return (
       // eslint-disable-next-line @next/next/no-img-element -- external retailer product thumbnail
       <img
-        src={find.imageUrl}
+        src={display.src}
         alt=""
         width={44}
         height={44}
@@ -40,6 +40,18 @@ function FindThumb({ find }: { find: SeriesFindView }) {
         referrerPolicy="no-referrer"
         onError={() => setBroken(true)}
       />
+    );
+  }
+
+  if (display.kind === 'shop') {
+    return (
+      <span
+        className={`${styles.thumbFallback} ${styles.thumbFallbackShop}`}
+        data-shop={display.slug ?? undefined}
+        aria-hidden="true"
+      >
+        <RetailerLogo retailer={display.retailer} url={display.url} />
+      </span>
     );
   }
 

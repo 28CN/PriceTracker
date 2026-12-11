@@ -339,6 +339,19 @@
   flex-shrink: 0;
 }
 
+.thumbFallbackShop {
+  background: color-mix(in srgb, var(--shop-accent) 12%, var(--surface-3));
+  border-color: color-mix(in srgb, var(--shop-accent) 26%, var(--line));
+}
+
+.thumbFallbackShop :global(.retailer-logo) {
+  width: 24px;
+  height: 24px;
+  padding: 3px;
+  border-radius: var(--radius-sm);
+  border-color: color-mix(in srgb, var(--shop-accent) 22%, var(--line));
+}
+
 .findBody {
   display: grid;
   gap: 4px;

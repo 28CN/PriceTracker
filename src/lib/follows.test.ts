@@ -6,6 +6,7 @@ import {
   isFindTracked,
   isNewFind,
   normaliseTrackedUrlSet,
+  resolveFindThumb,
   selectHomeDigestFinds,
   type FollowPref,
   type SeriesFindView
@@ -75,5 +76,67 @@ describe('follows helpers', () => {
     expect(grouped).toHaveLength(1);
     expect(grouped[0].follow.key).toBe('hot wheels premium');
     expect(grouped[0].finds.map((f) => f.id)).toEqual(['b', 'a']);
+  });
+
+  it('resolves series-find thumbnails to photo, shop logo tile, or placeholder', () => {
+    expect(
+      resolveFindThumb(
+        makeFind({
+          retailer: 'Target',
+          url: 'https://www.target.com.au/p/hw-premium/100',
+          imageUrl: 'https://www.target.com.au/medias/hw.jpg'
+        })
+      )
+    ).toEqual({ kind: 'image', src: 'https://www.target.com.au/medias/hw.jpg' });
+
+    expect(
+      resolveFindThumb(
+        makeFind({
+          retailer: 'Woolworths',
+          url: 'https://www.woolworths.com.au/shop/productdetails/123',
+          imageUrl: 'https://cdn0.woolworths.media/content/123.jpg'
+        })
+      )
+    ).toEqual({
+      kind: 'shop',
+      retailer: 'Woolworths',
+      url: 'https://www.woolworths.com.au/shop/productdetails/123',
+      slug: 'woolworths'
+    });
+
+    expect(
+      resolveFindThumb(
+        makeFind({
+          retailer: 'Big W',
+          url: 'https://www.bigw.com.au/product/123',
+          imageUrl: 'https://www.bigw.com.au/medias/123.jpg'
+        })
+      )
+    ).toEqual({
+      kind: 'shop',
+      retailer: 'Big W',
+      url: 'https://www.bigw.com.au/product/123',
+      slug: 'bigw'
+    });
+
+    expect(
+      resolveFindThumb(
+        makeFind({
+          retailer: 'Target',
+          url: 'https://www.target.com.au/p/hw-premium/100',
+          imageUrl: 'https://www.target.com.au/medias/hw.jpg'
+        }),
+        true
+      )
+    ).toEqual({
+      kind: 'shop',
+      retailer: 'Target',
+      url: 'https://www.target.com.au/p/hw-premium/100',
+      slug: 'target'
+    });
+
+    expect(resolveFindThumb(makeFind({ retailer: '   ', url: '', imageUrl: null }))).toEqual({
+      kind: 'placeholder'
+    });
   });
 });
