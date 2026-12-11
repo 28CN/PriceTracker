@@ -18,6 +18,7 @@ Who is `owner`, `agy` (Antigravity), or `agent`. Details live in the commit/PR.
 
 ---
 
+- 2026-12-11 · agent · Theme button always shows the palette icon, so signed-out visitors can spot the theme switch on the home page, Deals and public profiles.
 - 2026-12-08 · agent · Save server CPU: /api/thumb reuses resized pictures within a server instance, /robots.txt is a static file that asks crawlers to stay away, and the browser tests run once a day instead of after every merge.
 - 2026-12-08 · agent · Bento: the edit pencil moves from the top right of the product tile to the bottom left.
 - 2026-12-08 · agy · Keep Perth fuel Near me, Suburb and Map controls on one row on phones, and omit redundant series labels from Activity find meta lines.
