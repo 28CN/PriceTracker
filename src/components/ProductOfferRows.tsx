@@ -1,5 +1,6 @@
 'use client';
 
+import { shopDisplayName } from '@/lib/retailer';
 import { ExternalLink } from 'lucide-react';
 
 import BoughtButton from '@/components/BoughtButton';
@@ -84,7 +85,7 @@ export default function ProductOfferRows({
               <div className="row-shop">
                 <span className="shop-dot" aria-hidden="true" />
                 <RetailerLogo retailer={link.retailer} url={link.url} />
-                <span>{link.retailer}</span>
+                <span>{shopDisplayName(link.retailer, link.url)}</span>
                 {showCheapestTag ? <span className="best-tag">Cheapest</span> : null}
                 {shrink ? (
                   <span className="chip is-shrink">

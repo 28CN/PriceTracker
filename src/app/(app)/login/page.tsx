@@ -2,6 +2,7 @@ import { redirect } from 'next/navigation';
 
 import AuthPanel from '@/components/AuthPanel';
 import { getViewer } from '@/lib/auth';
+import { safeNextPath } from '@/lib/authValidation';
 import { isEmailUiEnabled } from '@/lib/emailFeature';
 
 export const dynamic = 'force-dynamic';
@@ -12,8 +13,10 @@ export default async function LoginPage({
   searchParams: Promise<{ next?: string; demo?: string; created?: string }>;
 }) {
   const viewer = await getViewer();
-  if (viewer) redirect('/');
   const { next, demo, created } = await searchParams;
+  // Someone already signed in (or a refresh that raced the sign-in) still goes
+  // where they were headed, e.g. back to the /track picker, not to the dashboard.
+  if (viewer) redirect(safeNextPath(next));
   const createdNotice =
     created === '1'
       ? isEmailUiEnabled()

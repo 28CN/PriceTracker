@@ -31,7 +31,16 @@ const RETAILERS: RetailerEntry[] = [
   { match: /(^|\.)terrywhitechemmart\.com\.au$/, name: 'Terry White', key: 'terrywhite', domain: 'terrywhitechemmart.com.au' },
   { match: /(^|\.)repco\.com\.au$/, name: 'Repco', key: 'repco', domain: 'repco.com.au' },
   { match: /(^|\.)supercheapauto\.com\.au$/, name: 'Supercheap Auto', key: 'supercheapauto', domain: 'supercheapauto.com.au' },
-  { match: /(^|\.)autobarn\.com\.au$/, name: 'Autobarn', key: 'autobarn', domain: 'autobarn.com.au' }
+  { match: /(^|\.)autobarn\.com\.au$/, name: 'Autobarn', key: 'autobarn', domain: 'autobarn.com.au' },
+  // Named here so links show the shop's own name. Not in DEDICATED_RETAILER_DOMAINS,
+  // so this does not claim a price crawler for them.
+  { match: /(^|\.)jbhifi\.com\.au$/, name: 'JB Hi-Fi', key: 'jbhifi', domain: 'jbhifi.com.au' },
+  { match: /(^|\.)officeworks\.com\.au$/, name: 'Officeworks', key: 'officeworks', domain: 'officeworks.com.au' },
+  { match: /(^|\.)harveynorman\.com\.au$/, name: 'Harvey Norman', key: 'harveynorman', domain: 'harveynorman.com.au' },
+  { match: /(^|\.)thegoodguys\.com\.au$/, name: 'The Good Guys', key: 'thegoodguys', domain: 'thegoodguys.com.au' },
+  { match: /(^|\.)danmurphys\.com\.au$/, name: "Dan Murphy's", key: 'danmurphys', domain: 'danmurphys.com.au' },
+  { match: /(^|\.)petbarn\.com\.au$/, name: 'Petbarn', key: 'petbarn', domain: 'petbarn.com.au' },
+  { match: /(^|\.)amazon\.com$/, name: 'Amazon', key: 'amazonus', domain: 'amazon.com' }
 ];
 
 const DEDICATED_RETAILER_DOMAINS = new Set([
@@ -183,6 +192,30 @@ export function retailerLogoSource(retailerOrUrl: string): RetailerLogoSource | 
     src: `https://www.google.com/s2/favicons?domain=${encodeURIComponent(domain)}&sz=64`,
     local: false
   };
+}
+
+/**
+ * The name to show for a saved link. Links saved before a shop was listed got a
+ * name guessed from the domain ("Jbhifi"), so a known shop's own name wins when
+ * the saved name is empty or is just that guess. A name someone typed is kept.
+ */
+export function shopDisplayName(retailer: string | null | undefined, url: string | null | undefined): string {
+  const saved = (retailer ?? '').trim();
+  const link = (url ?? '').trim();
+  let guessed = '';
+  let known = '';
+  if (link) {
+    try {
+      const host = new URL(link).hostname.toLowerCase();
+      known = findRetailer(host)?.name ?? '';
+      const bare = host.replace(/^www\./, '').split('.')[0];
+      guessed = bare ? bare.charAt(0).toUpperCase() + bare.slice(1) : '';
+    } catch {
+      // Not a URL; fall back to the saved name.
+    }
+  }
+  if (known && (!saved || saved === guessed || saved.toLowerCase() === 'unknown shop')) return known;
+  return saved || known || guessed;
 }
 
 /** Canonical slug for per-shop CSS colour tokens, or null for unknown shops. */
