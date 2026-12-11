@@ -28,7 +28,7 @@ async function countsFor(url: string, key: string) {
 }
 
 export async function GET() {
-  const auth = await getApiAuth();
+  const auth = await getApiAuth({ checkAdmin: true });
   if (!auth) {
     return NextResponse.json({ error: 'Sign in required.' }, { status: 401 });
   }

@@ -1,4 +1,4 @@
-import { hasCrawlerSupport } from '@/lib/retailer';
+import { hasCrawlerSupport } from '@/lib/retailerMeta';
 
 const TRACKING_PREFIXES = ['utm_'];
 const TRACKING_KEYS = new Set([

@@ -47,7 +47,8 @@ export async function GET() {
       .select('brand_key, label, auto_add')
       .eq('user_id', userId)
       .eq('state', 'follow')
-      .order('updated_at', { ascending: false });
+      .order('updated_at', { ascending: false })
+      .limit(200);
 
     if (prefError) {
       return NextResponse.json({ error: 'Could not load followed series.' }, { status: 500 });
@@ -78,6 +79,7 @@ export async function GET() {
         .from('tracked_links')
         .select('url, products!inner(owner_id)')
         .eq('products.owner_id', userId)
+        .limit(2000)
     ]);
 
     if (findsRes.error) {

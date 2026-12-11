@@ -10,7 +10,7 @@ import {
   Search,
   X
 } from 'lucide-react';
-import Link from 'next/link';
+import dynamic from 'next/dynamic';
 import { useRouter } from 'next/navigation';
 import {
   FormEvent,
@@ -27,11 +27,10 @@ import {
 import InfoTip from '@/components/InfoTip';
 import ProductVisual from '@/components/ProductVisual';
 import RetailerLogo from '@/components/RetailerLogo';
-import { getCatalogue, isItemTracked, type CatalogueItem } from '@/lib/catalogue';
-import { lowestCataloguePrice, searchCatalogue } from '@/lib/catalogueSearch';
+import type { CatalogueItem } from '@/lib/catalogue';
 import { formatLastSeen, formatMoney } from '@/lib/format';
 import { browserCanLoadImage } from '@/lib/productImage';
-import type { ShopHit, ShopOffer } from '@/lib/productSearch';
+import type { ShopHit } from '@/lib/productSearch';
 import { cleanHttpUrl } from '@/lib/productUrl';
 import {
   addRecentSearch,
@@ -42,6 +41,31 @@ import {
 import { trackedSearchCandidate, type TrackedSearchItem } from '@/lib/trackedSearch';
 
 import catalogueStyles from './ProductSearchCatalogue.module.css';
+
+type CatalogueClientModule = typeof import('@/lib/catalogueClient');
+
+let catalogueModulePromise: Promise<CatalogueClientModule> | null = null;
+let resolvedCatalogueModule: CatalogueClientModule | null = null;
+
+function loadCatalogueModule(): Promise<CatalogueClientModule> {
+  if (!catalogueModulePromise) {
+    catalogueModulePromise = import('@/lib/catalogueClient').then((mod) => {
+      resolvedCatalogueModule = mod;
+      return mod;
+    });
+  }
+  return catalogueModulePromise;
+}
+
+const ProductSearchHits = dynamic(() => import('@/components/ProductSearchHits'), {
+  loading: () => (
+    <div className="product-search-results" aria-hidden="true">
+      {[0, 1, 2].map((n) => (
+        <div key={n} className="product-search-skel" />
+      ))}
+    </div>
+  )
+});
 
 type Limited = 'demo' | 'off' | 'user_day' | 'user_month' | 'site_day' | 'error';
 
@@ -81,7 +105,6 @@ const MIN_CACHE_CHARS = 3;
 const MIN_CATALOGUE_CHARS = 2;
 const MAX_OWN_RESULTS = 5;
 const MAX_CATALOGUE_RESULTS = 8;
-const CATALOGUE_ITEMS = getCatalogue().items;
 
 function canShowCatalogueThumb(src: string | null | undefined): src is string {
   if (!src) return false;
@@ -140,8 +163,6 @@ const EMPTY_LIVE: LiveState = {
   limited: null,
   cached: false
 };
-
-const money = (value: number | null) => (value === null ? '' : formatMoney(value));
 
 function urlKey(url: string): string {
   return cleanHttpUrl(url) || url.trim();
@@ -218,6 +239,9 @@ export default function ProductSearch({
   const [openId, setOpenId] = useState<string | null>(null);
   const [doneIds, setDoneIds] = useState<Map<string, string>>(() => new Map());
   const [catalogueQuery, setCatalogueQuery] = useState('');
+  const [catalogueMod, setCatalogueMod] = useState<CatalogueClientModule | null>(
+    () => resolvedCatalogueModule
+  );
   const [checkedCatalogueIds, setCheckedCatalogueIds] = useState<Set<string>>(() => new Set());
   const [shopsByItemId, setShopsByItemId] = useState<Record<string, string[]>>({});
   const [addedCatalogueUrls, setAddedCatalogueUrls] = useState<string[]>([]);
@@ -323,7 +347,18 @@ export default function ProductSearch({
     return rankPreparedItems(deferredTrimmed, preparedTracked, MAX_OWN_RESULTS).map((entry) => entry.item);
   }, [deferredTrimmed, preparedTracked]);
 
-  // 1b. Local catalogue search once user types >= 2 chars (debounced, no quota).
+  // 1b. Lazy-load the shop catalogue bundle once the user focuses or starts typing.
+  useEffect(() => {
+    if (catalogueMod || (!focused && trimmed.length === 0)) return;
+    let cancelled = false;
+    void loadCatalogueModule().then((mod) => {
+      if (!cancelled) setCatalogueMod(mod);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [catalogueMod, focused, trimmed.length]);
+
   useEffect(() => {
     if (trimmed.length < MIN_CATALOGUE_CHARS) {
       setCatalogueQuery('');
@@ -340,17 +375,24 @@ export default function ProductSearch({
   }, [trimmed]);
 
   const catalogueMatches = useMemo(() => {
-    if (catalogueQuery.length < MIN_CATALOGUE_CHARS) return [];
-    return searchCatalogue(catalogueQuery, CATALOGUE_ITEMS, MAX_CATALOGUE_RESULTS);
-  }, [catalogueQuery]);
+    if (!catalogueMod || catalogueQuery.length < MIN_CATALOGUE_CHARS) return [];
+    return catalogueMod.searchCatalogue(
+      catalogueQuery,
+      catalogueMod.getCatalogue().items,
+      MAX_CATALOGUE_RESULTS
+    );
+  }, [catalogueMod, catalogueQuery]);
 
   const selectedCatalogueItems = useMemo(
     () =>
-      catalogueMatches.filter(
-        (item) =>
-          checkedCatalogueIds.has(item.id) && !isItemTracked(item, effectiveTrackedUrlSet)
-      ),
-    [catalogueMatches, checkedCatalogueIds, effectiveTrackedUrlSet]
+      catalogueMod
+        ? catalogueMatches.filter(
+            (item) =>
+              checkedCatalogueIds.has(item.id) &&
+              !catalogueMod.isItemTracked(item, effectiveTrackedUrlSet)
+          )
+        : [],
+    [catalogueMod, catalogueMatches, checkedCatalogueIds, effectiveTrackedUrlSet]
   );
 
   const toggleCatalogueItem = useCallback(
@@ -1081,12 +1123,14 @@ export default function ProductSearch({
 
               <div className={catalogueStyles.list}>
                 {catalogueMatches.map((item) => {
-                  const alreadyTracked = isItemTracked(item, effectiveTrackedUrlSet);
+                  const alreadyTracked = catalogueMod
+                    ? catalogueMod.isItemTracked(item, effectiveTrackedUrlSet)
+                    : false;
                   const checked = !alreadyTracked && checkedCatalogueIds.has(item.id);
                   const chosenShops =
                     shopsByItemId[item.id] ?? item.links.map((link) => link.retailer);
                   const chosenSet = new Set(chosenShops);
-                  const lowest = lowestCataloguePrice(item);
+                  const lowest = catalogueMod ? catalogueMod.lowestCataloguePrice(item) : null;
 
                   return (
                     <div
@@ -1171,37 +1215,28 @@ export default function ProductSearch({
               ) : null}
 
               {shops.length > 0 ? (
-                <div className="product-search-results">
-                  {shops.map((hit, idx) => {
-                    const optIndex = shopStartIndex + idx;
-                    const isActive = activeIndex === optIndex;
-                    const trackedId = trackedMatchByHitId.get(hit.id);
-                    return (
-                      <SearchHitCard
-                        key={hit.id}
-                        optionId={`${listboxId}-opt-${optIndex}`}
-                        active={isActive}
-                        hit={hit}
-                        open={openId === hit.id}
-                        doneId={doneIds.get(hit.id) ?? null}
-                        trackedMatchId={trackedId ?? null}
-                        isAlreadyTracked={trackedId !== undefined}
-                        isDemo={isDemo}
-                        tracked={trackedUrlSet}
-                        onHover={() => setActiveIndex(optIndex)}
-                        onJumpTracked={jumpToTracked}
-                        onToggle={() => {
-                          if (trimmed.length >= 2) recordRecent(trimmed);
-                          setOpenId((current) => (current === hit.id ? null : hit.id));
-                        }}
-                        onDone={(productId) => {
-                          setDoneIds((current) => new Map(current).set(hit.id, productId));
-                          setOpenId(null);
-                        }}
-                      />
-                    );
-                  })}
-                </div>
+                <ProductSearchHits
+                  listboxId={listboxId}
+                  shops={shops}
+                  shopStartIndex={shopStartIndex}
+                  activeIndex={activeIndex}
+                  openId={openId}
+                  doneIds={doneIds}
+                  trackedMatchByHitId={trackedMatchByHitId}
+                  isDemo={isDemo}
+                  trackedUrlSet={trackedUrlSet}
+                  trimmed={trimmed}
+                  onHoverIndex={setActiveIndex}
+                  onJumpTracked={jumpToTracked}
+                  onToggleHit={(hitId, trimmedQuery) => {
+                    if (trimmedQuery.length >= 2) recordRecent(trimmedQuery);
+                    setOpenId((current) => (current === hitId ? null : hitId));
+                  }}
+                  onDoneHit={(hitId, productId) => {
+                    setDoneIds((current) => new Map(current).set(hitId, productId));
+                    setOpenId(null);
+                  }}
+                />
               ) : null}
             </div>
           ) : null}
@@ -1274,298 +1309,5 @@ export default function ProductSearch({
         </div>
       ) : null}
     </section>
-  );
-}
-
-function SearchHitCard({
-  optionId,
-  active,
-  hit,
-  open,
-  doneId,
-  trackedMatchId,
-  isAlreadyTracked,
-  isDemo,
-  tracked,
-  onHover,
-  onJumpTracked,
-  onToggle,
-  onDone
-}: {
-  optionId: string;
-  active: boolean;
-  hit: ShopHit;
-  open: boolean;
-  doneId: string | null;
-  trackedMatchId: string | null;
-  isAlreadyTracked: boolean;
-  isDemo: boolean;
-  tracked: Set<string>;
-  onHover: () => void;
-  onJumpTracked: (productId: string) => void;
-  onToggle: () => void;
-  onDone: (productId: string) => void;
-}) {
-  const staleDate = hit.stale && hit.fetchedAt ? formatLastSeen(hit.fetchedAt) : '';
-
-  return (
-    <article
-      className={`product-search-hit${open ? ' is-open' : ''}${active ? ' is-active' : ''}`}
-    >
-      <div
-        id={optionId}
-        role="option"
-        aria-selected={active}
-        className="product-search-row"
-        onMouseEnter={onHover}
-      >
-        {hit.imageUrl ? (
-          // eslint-disable-next-line @next/next/no-img-element -- arbitrary retailer image hosts
-          <img src={hit.imageUrl} alt="" width={64} height={64} loading="lazy" />
-        ) : (
-          <span className="product-search-photo" aria-hidden="true" />
-        )}
-        <div className="product-search-text">
-          <strong>{hit.name}</strong>
-          <span className="product-search-meta-row">
-            <span className="product-search-shop-label">
-              <RetailerLogo retailer={hit.shop} />
-              {hit.shop}
-            </span>
-            {isAlreadyTracked && !doneId ? (
-              trackedMatchId ? (
-                <button
-                  type="button"
-                  className="product-search-onlist-mark"
-                  onClick={(event) => {
-                    event.stopPropagation();
-                    onJumpTracked(trackedMatchId);
-                  }}
-                >
-                  <Check size={12} aria-hidden="true" /> On your list
-                </button>
-              ) : (
-                <span className="product-search-onlist-mark">
-                  <Check size={12} aria-hidden="true" /> On your list
-                </span>
-              )
-            ) : null}
-          </span>
-        </div>
-        <b className={`product-search-price${staleDate ? ' is-stale' : ''}`}>
-          {hit.price === null ? 'No price yet' : money(hit.price)}
-          <small>{staleDate ? `Prices from ${staleDate}` : 'Listed price'}</small>
-        </b>
-        {doneId ? (
-          <span className="product-search-done" role="status">
-            <Check size={15} aria-hidden="true" /> Tracked
-            <a
-              href={`#p-${doneId}`}
-              onClick={(event) => {
-                event.preventDefault();
-                onJumpTracked(doneId);
-              }}
-            >
-              View on my list
-            </a>
-          </span>
-        ) : (
-          <button
-            className={`button ${hit.supported ? 'primary' : ''}`}
-            type="button"
-            aria-expanded={open}
-            onClick={onToggle}
-          >
-            {open ? 'Close' : hit.supported ? 'Track' : 'View shops'}
-            {open ? <X size={15} aria-hidden="true" /> : null}
-          </button>
-        )}
-      </div>
-      {open ? (
-        <TrackPanel hit={hit} isDemo={isDemo} tracked={tracked} onDone={onDone} />
-      ) : null}
-    </article>
-  );
-}
-
-function TrackPanel({
-  hit,
-  isDemo,
-  tracked,
-  onDone
-}: {
-  hit: ShopHit;
-  isDemo: boolean;
-  tracked: Set<string>;
-  onDone: (productId: string) => void;
-}) {
-  const router = useRouter();
-  const [offers, setOffers] = useState<ShopOffer[] | null>(null);
-  const [limited, setLimited] = useState<Limited | null>(null);
-  const [picked, setPicked] = useState<Set<string>>(() => new Set());
-  const [goal, setGoal] = useState('');
-  const [saving, setSaving] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-
-  useEffect(() => {
-    const controller = new AbortController();
-    void (async () => {
-      const response = await fetch('/api/search/shops', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ id: hit.id, token: hit.token }),
-        signal: controller.signal
-      }).catch(() => null);
-      if (controller.signal.aborted) return;
-      const data = (await response?.json().catch(() => null)) as
-        | { offers?: ShopOffer[]; limited?: Limited }
-        | null;
-      if (controller.signal.aborted) return;
-      const list = data?.offers || [];
-      setOffers(list);
-      setLimited(response?.ok ? data?.limited || null : 'error');
-      setPicked(
-        new Set(
-          list
-            .filter((offer) => offer.trackable && !tracked.has(urlKey(offer.url)))
-            .map((offer) => offer.url)
-        )
-      );
-    })();
-    return () => {
-      controller.abort();
-    };
-    // Load once per opened card.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [hit.id]);
-
-  async function save() {
-    if (!offers || picked.size === 0) return;
-    setSaving(true);
-    setError(null);
-    const response = await fetch('/api/products', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        name: hit.name,
-        targetPrice: goal || null,
-        imageUrl: hit.imageUrl,
-        links: offers
-          .filter((offer) => picked.has(offer.url))
-          .map((offer) => ({ url: offer.url, retailer: offer.shop }))
-      })
-    }).catch(() => null);
-    const data = (await response?.json().catch(() => null)) as {
-      error?: string;
-      productId?: string;
-    } | null;
-    setSaving(false);
-    if (!response?.ok) {
-      setError(data?.error || 'Could not add it. Please try again.');
-      return;
-    }
-    const productId = data?.productId || '';
-    onDone(productId);
-    if (productId) {
-      void fetch('/api/refresh', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ productId })
-      }).catch(() => null);
-    }
-    router.refresh();
-  }
-
-  if (!offers) {
-    return (
-      <div className="track-panel" role="status" aria-label="Loading shops">
-        <LoaderCircle className="spin" size={18} aria-hidden="true" />
-      </div>
-    );
-  }
-
-  const trackable = offers.filter((offer) => offer.trackable);
-
-  return (
-    <div className="track-panel">
-      {limited ? <p className="hint">{LIMIT_TEXT[limited]}</p> : null}
-      {offers.length > 0 ? (
-        <ul className="track-offers">
-          {offers.map((offer) => {
-            const already = tracked.has(urlKey(offer.url));
-            return (
-              <li key={offer.url}>
-                {offer.trackable && !already ? (
-                  <label>
-                    <input
-                      type="checkbox"
-                      checked={picked.has(offer.url)}
-                      onChange={(event) =>
-                        setPicked((current) => {
-                          const next = new Set(current);
-                          if (event.target.checked) next.add(offer.url);
-                          else next.delete(offer.url);
-                          return next;
-                        })
-                      }
-                    />
-                    <RetailerLogo retailer={offer.shop} url={offer.url} />
-                    <span>{offer.shop}</span>
-                  </label>
-                ) : (
-                  <span className="track-offer-name">
-                    {already ? (
-                      <>
-                        <Check size={15} aria-hidden="true" />
-                        <span className="sr-only">Already tracking </span>
-                      </>
-                    ) : null}
-                    <RetailerLogo retailer={offer.shop} url={offer.url} />
-                    <span>{offer.shop}</span>
-                  </span>
-                )}
-                <b>{money(offer.price)}</b>
-                {offer.trackable ? null : (
-                  <a href={offer.url} target="_blank" rel="noreferrer" className="track-open">
-                    Open shop <ExternalLink size={13} aria-hidden="true" />
-                  </a>
-                )}
-              </li>
-            );
-          })}
-        </ul>
-      ) : null}
-
-      {isDemo ? (
-        <Link className="button primary" href="/register">
-          Make my own list
-        </Link>
-      ) : trackable.length > 0 ? (
-        <div className="track-actions">
-          <label className="track-goal">
-            <span>Goal price</span>
-            <input
-              type="number"
-              step="0.01"
-              min="0"
-              inputMode="decimal"
-              placeholder="Optional"
-              value={goal}
-              onChange={(event) => setGoal(event.target.value)}
-            />
-          </label>
-          <button
-            className="button primary"
-            type="button"
-            disabled={saving || picked.size === 0}
-            onClick={save}
-          >
-            {saving ? <LoaderCircle className="spin" size={16} aria-hidden="true" /> : null}
-            {saving ? 'Adding…' : 'Start tracking'}
-          </button>
-        </div>
-      ) : null}
-      {error ? <p className="hint error" role="alert">{error}</p> : null}
-    </div>
   );
 }

@@ -2,6 +2,7 @@ import { ChartNoAxesCombined, Settings2 } from 'lucide-react';
 import Link from 'next/link';
 
 import { getViewer } from '@/lib/auth';
+import type { ThemeId } from '@/lib/theme';
 
 import AccountMenu from './AccountMenu';
 import BrandLogo from './BrandLogo';
@@ -11,7 +12,13 @@ import NotificationsBell from './NotificationsBell';
 import RefreshButton from './RefreshButton';
 import ThemeToggle from './ThemeToggle';
 
-export default async function TopBar() {
+export default async function TopBar({
+  initialTheme = null,
+  initialThemeSynced = false
+}: {
+  initialTheme?: ThemeId | null;
+  initialThemeSynced?: boolean;
+} = {}) {
   const viewer = await getViewer();
 
   return (
@@ -42,7 +49,11 @@ export default async function TopBar() {
               Sign in
             </Link>
           )}
-          <ThemeToggle accountSync={Boolean(viewer && !viewer.isDemo)} />
+          <ThemeToggle
+            accountSync={Boolean(viewer && !viewer.isDemo)}
+            initialTheme={initialTheme}
+            initialThemeSynced={initialThemeSynced}
+          />
           {viewer ? <NotificationsBell /> : null}
           {viewer?.isAdmin ? <RefreshButton /> : null}
           {viewer ? (

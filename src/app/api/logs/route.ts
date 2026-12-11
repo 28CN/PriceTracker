@@ -9,7 +9,7 @@ export const fetchCache = 'force-no-store';
 // Recent crawler notices. Administrators only; the service role sees run
 // summaries that are not tied to one link. Local agents should use `npm run logs`.
 export async function GET(request: Request) {
-  const auth = await getApiAuth();
+  const auth = await getApiAuth({ checkAdmin: true });
   if (!auth) {
     return NextResponse.json({ error: 'Sign in required.' }, { status: 401 });
   }

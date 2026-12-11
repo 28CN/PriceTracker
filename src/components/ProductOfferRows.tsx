@@ -12,7 +12,7 @@ import { resolveCardPrice, shopGapLabel } from '@/lib/cardState';
 import { formatCheckedAt, formatLastSeen, formatMoney } from '@/lib/format';
 import { formatSmallerPackTip, smallerPackForView } from '@/lib/packSize';
 import { isLinkPaused } from '@/lib/pausedShops';
-import { hasCrawlerSupport, retailerKey } from '@/lib/retailer';
+import { hasCrawlerSupport, retailerKey } from '@/lib/retailerMeta';
 import type { ProductView } from '@/lib/types';
 import { linkUnitPrice } from '@/lib/unitPrice';
 

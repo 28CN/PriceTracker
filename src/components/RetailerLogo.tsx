@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 
-import { retailerLogoSource } from '@/lib/retailer';
+import { retailerLogoSource } from '@/lib/retailerMeta';
 
 export default function RetailerLogo({
   retailer,

@@ -95,16 +95,34 @@ export type WatchView = {
 
 /** Everything the Price watch page needs for one person, read-only. */
 export async function loadWatch(db: SupabaseClient, userId: string, now = new Date()): Promise<WatchView> {
-  const products = await fetchProducts(db, userId);
+  const products = await fetchProducts(db, userId, { includeCheckStates: false });
   const linkIds = products.flatMap((product) => product.links.map((link) => link.id));
   if (linkIds.length === 0) return { products, items: [], sections: watchSections([], now), calendar: [] };
+
+  const headByProductId = new Map<string, LinkView | null>();
+  const headlineLinkIds: string[] = [];
+  const seenHeadlineIds = new Set<string>();
+  const backInStockCandidateIds: string[] = [];
+  for (const product of products) {
+    const head = resolveCardPrice({ links: product.links }).headlineLink ?? null;
+    headByProductId.set(product.id, head);
+    if (head && !seenHeadlineIds.has(head.id)) {
+      seenHeadlineIds.add(head.id);
+      headlineLinkIds.push(head.id);
+    }
+    for (const link of product.links) {
+      if (link.stockStatus === 'in_stock' && link.latestPrice !== null && !link.priceStale) {
+        backInStockCandidateIds.push(link.id);
+      }
+    }
+  }
 
   const fromDay = new Date(now.getTime() - HISTORY_DAYS * DAY_MS).toISOString().slice(0, 10);
   const since = new Date(now.getTime() - BACK_IN_STOCK_DAYS * DAY_MS).toISOString();
   const [daily, stats, lastOutOfStock] = await Promise.all([
-    loadDaily(db, linkIds, fromDay),
+    loadDaily(db, headlineLinkIds, fromDay),
     db.from('price_link_stats').select('link_id, all_time_low, all_time_low_at').in('link_id', linkIds),
-    loadOutOfStockEvents(db, linkIds, since)
+    loadOutOfStockEvents(db, backInStockCandidateIds, since)
   ]);
 
   const pointsByLink = new Map<string, PricePoint[]>();
@@ -116,7 +134,7 @@ export async function loadWatch(db: SupabaseClient, userId: string, now = new Da
   const statsByLink = new Map(((stats.data ?? []) as StatsRow[]).map((row) => [row.link_id, row]));
 
   const items = products.map((product) => {
-    const head = resolveCardPrice({ links: product.links }).headlineLink ?? null;
+    const head = headByProductId.get(product.id) ?? null;
     let low: { price: number; at: string } | null = null;
     for (const link of product.links) {
       const row = statsByLink.get(link.id);

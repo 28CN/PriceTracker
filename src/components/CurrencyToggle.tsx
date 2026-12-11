@@ -2,7 +2,7 @@
 
 import { ArrowLeftRight } from 'lucide-react';
 
-import { formatFxInfoTip } from '@/lib/fx';
+import { formatFxInfoTip } from '@/lib/fxFormat';
 
 import { useCurrency } from './CurrencyProvider';
 import InfoTip from './InfoTip';
