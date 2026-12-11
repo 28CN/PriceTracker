@@ -1,6 +1,6 @@
 'use client';
 
-import { Check, Laptop, Moon, Palette, Sun } from 'lucide-react';
+import { Check, Palette } from 'lucide-react';
 import { Fragment, useCallback, useEffect, useId, useRef, useState, type KeyboardEvent } from 'react';
 
 import {
@@ -273,14 +273,9 @@ export default function ThemeToggle({ accountSync = false }: { accountSync?: boo
   }
 
   const currentOption = THEMES.find((option) => option.id === theme) ?? THEMES[0];
-  const activePalette = paletteOf(theme);
-  const Icon = activePalette
-    ? Palette
-    : theme === 'light'
-      ? Sun
-      : theme === 'dark'
-        ? Moon
-        : Laptop;
+  // Always the palette icon, so signed-out visitors (who start on Auto and used to
+  // see a laptop icon) recognise the button as the theme switch, same as signed-in users.
+  const Icon = Palette;
   const label = `Theme: ${currentOption.label}`;
 
   return (
