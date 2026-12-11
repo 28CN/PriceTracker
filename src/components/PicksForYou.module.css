@@ -191,9 +191,87 @@
   display: inline-flex;
 }
 
+/* Phone (390px): move the Track (+) button from top-right to bottom-left. */
+@media (max-width: 720px) {
+  .cardTop {
+    display: contents;
+  }
+
+  .thumb,
+  .thumbFallback {
+    order: 1;
+  }
+
+  .name {
+    order: 2;
+  }
+
+  .reason {
+    order: 3;
+  }
+
+  .shops {
+    order: 4;
+    margin-top: 0;
+  }
+
+  .addButton {
+    order: 5;
+    align-self: flex-start;
+    margin: auto 0 -7px -7px;
+    position: relative;
+    isolation: isolate;
+    width: 44px;
+    height: 44px;
+    min-width: 44px;
+    min-height: 44px;
+    border: 0;
+    background: transparent;
+  }
+
+  .addButton::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    width: 30px;
+    height: 30px;
+    border: 1px solid color-mix(in srgb, var(--brand) 48%, var(--line));
+    border-radius: var(--radius-sm);
+    background: var(--brand-soft);
+    transition: background-color 140ms ease-out, border-color 140ms ease-out;
+  }
+
+  .addButton:hover:not(:disabled) {
+    background: transparent;
+    color: var(--surface-2);
+    transform: none;
+  }
+
+  .addButton:hover:not(:disabled)::before {
+    border-color: var(--brand);
+    background: var(--brand);
+  }
+
+  .addButton:focus-visible {
+    box-shadow: none;
+  }
+
+  .addButton:focus-visible::before {
+    box-shadow: var(--ring);
+    border-color: var(--brand);
+  }
+
+  .addedBadge {
+    order: 5;
+    align-self: flex-start;
+    margin-top: auto;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .card,
-  .addButton {
+  .addButton,
+  .addButton::before {
     transition: none;
   }
 
