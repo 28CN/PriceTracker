@@ -40,6 +40,14 @@ from playwright.sync_api import sync_playwright
 from supabase import create_client
 from supabase.lib.client_options import SyncClientOptions
 
+from paused_shops import (
+    PAUSED_SHOPS_PATH,
+    include_paused_env,
+    is_shop_paused,
+    load_paused_shops,
+    normalise_shop_key,
+)
+
 try:
     from playwright_stealth import Stealth  # playwright-stealth v2.x
 except Exception:
@@ -1334,13 +1342,27 @@ def fetch_kmart_price(sku: str) -> Optional[Decimal]:
 
 
 def filter_links_by_retailer(links: list) -> list:
-    """Split the work between machines.
+    """Split the work between machines and skip shops paused in paused-shops.json.
 
     Target, Big W and Toymate only answer a browser driven from a desktop
     session, so the scheduled cloud run skips them and a local run picks them
     up. Kmart links with a SKU use Kmart's public search API instead of the
     bot-walled site, so CI and CRAWL_SKIP_RETAILERS keep them.
+    Paused shops are always skipped unless CRAWL_INCLUDE_PAUSED=1.
     """
+
+    paused = [] if include_paused_env() else load_paused_shops()
+    if paused:
+        print(f"[INFO] Paused shops: {', '.join(paused)} (see paused-shops.json)")
+        links = [
+            row
+            for row in links
+            if not is_shop_paused(
+                str(row.get("retailer") or ""),
+                str(row.get("url") or ""),
+                paused=paused,
+            )
+        ]
 
     only = _retailer_needles("CRAWL_RETAILERS")
     skip = _retailer_needles("CRAWL_SKIP_RETAILERS")
@@ -2064,6 +2086,10 @@ def run_with_page(handler) -> None:
 
 def run_test_mode(test_url: str) -> None:
     retailer = infer_retailer_from_hostname(urlparse(test_url).hostname or "")
+    paused = [] if include_paused_env() else load_paused_shops()
+    if paused and is_shop_paused(retailer, test_url, paused=paused):
+        print(f"[INFO] Paused shops: {', '.join(paused)} (see paused-shops.json)")
+        return
 
     def handler(page) -> None:
         try:
@@ -2120,8 +2146,22 @@ def run() -> None:
 
     try:
         raw_links = select_links_for_run(supabase, jobs)
+        paused = [] if include_paused_env() else load_paused_shops()
+        unpaused_raw_links = (
+            [
+                row
+                for row in raw_links
+                if not is_shop_paused(
+                    str(row.get("retailer") or ""),
+                    str(row.get("url") or ""),
+                    paused=paused,
+                )
+            ]
+            if paused
+            else raw_links
+        )
         links = filter_links_by_retailer(raw_links)
-        done_ids, requeue_ids = split_finished_jobs(jobs, raw_links, links)
+        done_ids, requeue_ids = split_finished_jobs(jobs, unpaused_raw_links, links)
 
         if not links:
             print("[INFO] No active tracked links matched the current filter.")

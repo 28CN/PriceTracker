@@ -13,23 +13,27 @@
  *   FINDS_KEYS="hot wheels premium,matchbox moving parts" node scripts/finds/run.mjs --dry-run
  */
 
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { createClient } from '@supabase/supabase-js';
 
 import { isShopChallenged, searchShop } from '../catalogue/build.mjs';
 import { SHOP_DISPLAY_NAMES } from '../catalogue/parse.mjs';
+import { includePausedEnv, isPausedShop, loadPausedShops } from '../paused-shops.mjs';
 import {
   AUTO_ADD_WINDOW_DAYS,
   MAX_AUTO_ADD_PER_USER_KEY,
   MAX_FOLLOW_KEYS,
   chooseFindChanges,
+  filterActiveShops,
   parseFindsKeysEnv,
   pickDistinctFollows,
   planAutoAdds
 } from './plan.mjs';
 
-const FAST_SHOPS = ['woolworths', 'toyworld', 'target', 'bunnings', 'supercheapauto'];
-const LAST_SHOPS = ['coles'];
-const ALL_SHOPS = [...FAST_SHOPS, ...LAST_SHOPS];
+export const FAST_SHOPS = ['woolworths', 'toyworld', 'target', 'bunnings', 'supercheapauto'];
+export const LAST_SHOPS = ['coles'];
+export const ALL_SHOPS = [...FAST_SHOPS, ...LAST_SHOPS];
 const FOLLOWED_CATEGORY_NAME = 'Followed';
 
 function parseArgs(argv) {
@@ -56,25 +60,34 @@ function createServiceClient() {
   });
 }
 
-async function searchOneShop(shopKey, label) {
+export async function searchOneShop(shopKey, label, options = {}) {
   const retailer = SHOP_DISPLAY_NAMES[shopKey] || shopKey;
-  if (isShopChallenged(shopKey)) {
-    return { shopKey, retailer, items: [], skipped: true, challenged: true, error: null };
+  const paused =
+    options.pausedShops !== undefined
+      ? isPausedShop(shopKey, options.pausedShops)
+      : !includePausedEnv() && isPausedShop(shopKey);
+  if (paused) {
+    return { shopKey, retailer, items: [], skipped: true, paused: true, challenged: false, error: null };
   }
+  if (isShopChallenged(shopKey)) {
+    return { shopKey, retailer, items: [], skipped: true, paused: false, challenged: true, error: null };
+  }
+  const searchFn = options.searchFn || searchShop;
   try {
-    const raw = await searchShop(shopKey, label, { retryColesOnChallenge: false });
+    const raw = await searchFn(shopKey, label, { retryColesOnChallenge: false });
     const items = (raw || []).map((item) => ({ ...item, retailer }));
-    return { shopKey, retailer, items, skipped: false, challenged: false, error: null };
+    return { shopKey, retailer, items, skipped: false, paused: false, challenged: false, error: null };
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
     if (isShopChallenged(shopKey)) {
-      return { shopKey, retailer, items: [], skipped: true, challenged: true, error: message };
+      return { shopKey, retailer, items: [], skipped: true, paused: false, challenged: true, error: message };
     }
     return {
       shopKey,
       retailer,
       items: [],
       skipped: false,
+      paused: false,
       challenged: false,
       error: message
     };
@@ -157,13 +170,22 @@ async function main() {
   }
 
   const nowIso = new Date().toISOString();
+  const pausedShops = includePausedEnv() ? [] : loadPausedShops();
+  const { active: activeFastShops, paused: pausedFast } = filterActiveShops(FAST_SHOPS, pausedShops);
+  const { active: activeLastShops, paused: pausedLast } = filterActiveShops(LAST_SHOPS, pausedShops);
+  const pausedInRun = new Set([...pausedFast, ...pausedLast]);
+  if (pausedShops.length > 0) {
+    console.log(`Paused shops: ${pausedShops.join(', ')} (see paused-shops.json)`);
+  }
+
   const candidatesByKey = new Map(targets.map((t) => [t.key, []]));
   const shopStats = Object.fromEntries(
-    ALL_SHOPS.map((s) => [s, { results: 0, errors: 0, challenged: false }])
+    ALL_SHOPS.map((s) => [s, { results: 0, errors: 0, challenged: false, paused: pausedInRun.has(s) }])
   );
   let totalRawResults = 0;
 
   const recordShopFailure = (res, label) => {
+    if (res.paused) return;
     if (res.challenged) {
       if (!shopStats[res.shopKey].challenged) {
         shopStats[res.shopKey].challenged = true;
@@ -181,7 +203,9 @@ async function main() {
 
   // Phase 1: fast shops (concurrent across shops; build.mjs enforces per-shop serial pacing).
   for (const target of targets) {
-    const results = await Promise.all(FAST_SHOPS.map((shopKey) => searchOneShop(shopKey, target.label)));
+    const results = await Promise.all(
+      activeFastShops.map((shopKey) => searchOneShop(shopKey, target.label, { pausedShops }))
+    );
     const bucket = candidatesByKey.get(target.key);
     for (const res of results) {
       totalRawResults += res.items.length;
@@ -193,12 +217,12 @@ async function main() {
 
   // Phase 2: Coles last, paced as in build.mjs, stops on first challenge.
   for (const target of targets) {
-    for (const shopKey of LAST_SHOPS) {
+    for (const shopKey of activeLastShops) {
       if (isShopChallenged(shopKey)) {
         shopStats[shopKey].challenged = true;
         continue;
       }
-      const res = await searchOneShop(shopKey, target.label);
+      const res = await searchOneShop(shopKey, target.label, { pausedShops });
       totalRawResults += res.items.length;
       shopStats[shopKey].results += res.items.length;
       recordShopFailure(res, target.label);
@@ -369,7 +393,13 @@ async function main() {
   console.log('\nShop breakdown:');
   for (const shopKey of ALL_SHOPS) {
     const stat = shopStats[shopKey];
-    const note = stat.challenged ? ' (blocked, skipped)' : stat.errors > 0 ? ` (errors=${stat.errors})` : '';
+    const note = stat.paused
+      ? ' (paused, skipped)'
+      : stat.challenged
+        ? ' (blocked, skipped)'
+        : stat.errors > 0
+          ? ` (errors=${stat.errors})`
+          : '';
     console.log(`  ${(SHOP_DISPLAY_NAMES[shopKey] || shopKey).padEnd(16)} results=${stat.results}${note}`);
   }
 
@@ -378,7 +408,9 @@ async function main() {
   );
 }
 
-main().catch((error) => {
-  console.error(error);
-  process.exit(1);
-});
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  main().catch((error) => {
+    console.error(error);
+    process.exit(1);
+  });
+}

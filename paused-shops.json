@@ -1,0 +1,14 @@
+{
+  "paused": [
+    {
+      "shop": "woolworths",
+      "since": "2026-12-08",
+      "reason": "Site offline after a cyber-attack"
+    },
+    {
+      "shop": "bigw",
+      "since": "2026-12-08",
+      "reason": "Site offline after a cyber-attack"
+    }
+  ]
+}
