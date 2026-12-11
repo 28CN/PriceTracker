@@ -9,6 +9,14 @@ Follow a series or keyword (for example `Hot Wheels Premium`, `Car Culture`, `Ma
 3. Existing rows keep their original `first_seen_at` and only refresh `last_seen_at`, `price`, and `image_url`.
 4. New finds appear under **Follow a series** on `/add` and (when there are untracked finds from the last 14 days) in a compact **New in shops** card on the signed-in home page. Tapping **Track** adds the product to the user's **Followed** category and queues its first price check.
 
+## Groups
+
+Finds under **Follow a series** are grouped by derived product line (`src/lib/seriesGroups.ts`) using each title and followed key — for example **Car Culture**, **Fast & Furious**, **Boulevard**, **Team Transport**, **Silver Series**, **Pop Culture**, **Moving Parts**, **Collectors**, **Mainline**, or **Other** for unknown titles. Year, case letter, and wave/mix labels reuse `src/lib/caseWave.ts`.
+
+- Within each group, finds are sorted newest first with counts for new (untracked) and already-tracked items (matched by normalised URL or exact title).
+- On `/add`, groups render as collapsible sections with the first group that has new finds open by default and a bottom-left **Track all** button (two-tap inline confirm, capped at 10 per tap, running the single Track action sequentially with per-row progress and errors).
+- On the home page, **New in shops** stays compact: up to 3 group summary headers with counts, the top 3 newest finds, and the **See all** link.
+
 ## Shops searched
 
 - Woolworths
