@@ -1,6 +1,13 @@
 import { describe, expect, it } from 'vitest';
 
-import { isValidHttpUrl, retailerKey } from './retailer';
+import {
+  detectRetailer,
+  hasCrawlerSupport,
+  isValidHttpUrl,
+  retailerKey,
+  shopDisplayName,
+  SUPPORTED_RETAILERS
+} from './retailer';
 
 describe('retailerKey', () => {
   it('resolves known Australian shops from both URLs and names', () => {
@@ -106,5 +113,28 @@ describe('isValidHttpUrl', () => {
     expect(isValidHttpUrl('https://example.com:8443/')).toBe(false);
     expect(isValidHttpUrl('http://example.com:8080/')).toBe(false);
     expect(isValidHttpUrl('https://www.kmart.com.au:3000/product/x')).toBe(false);
+  });
+});
+
+describe('shop names', () => {
+  it('knows JB Hi-Fi, Officeworks and other shops by their own names', () => {
+    expect(detectRetailer('https://www.jbhifi.com.au/products/hot-wheels-fast-and-furious-premium')).toBe('JB Hi-Fi');
+    expect(detectRetailer('https://www.officeworks.com.au/shop/officeworks/p/x')).toBe('Officeworks');
+    expect(detectRetailer('https://www.kmart.com.au/product/x-1/')).toBe('Kmart');
+  });
+
+  it('does not claim a price crawler for the newly named shops', () => {
+    expect(hasCrawlerSupport('https://www.jbhifi.com.au/products/x')).toBe(false);
+    expect(SUPPORTED_RETAILERS.some((shop) => shop.name === 'JB Hi-Fi')).toBe(false);
+  });
+
+  it('shows the proper name for links saved with a guessed name', () => {
+    const jb = 'https://www.jbhifi.com.au/products/hot-wheels-fast-and-furious-premium';
+    expect(shopDisplayName('Jbhifi', jb)).toBe('JB Hi-Fi');
+    expect(shopDisplayName('', jb)).toBe('JB Hi-Fi');
+    expect(shopDisplayName('JB Hi-Fi', jb)).toBe('JB Hi-Fi');
+    expect(shopDisplayName('My local JB', jb)).toBe('My local JB');
+    expect(shopDisplayName('Kmart', 'https://www.kmart.com.au/product/x-1/')).toBe('Kmart');
+    expect(shopDisplayName('Someshop', 'https://www.someshop.example/p/1')).toBe('Someshop');
   });
 });

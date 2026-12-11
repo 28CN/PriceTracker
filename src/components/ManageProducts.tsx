@@ -9,7 +9,7 @@ import PausedPriceNote from '@/components/PausedPriceNote';
 import RetailerLogo from '@/components/RetailerLogo';
 import { formatLastSeen, formatMoney } from '@/lib/format';
 import { isLinkPaused } from '@/lib/pausedShops';
-import { hasCrawlerSupport } from '@/lib/retailer';
+import { hasCrawlerSupport, shopDisplayName } from '@/lib/retailer';
 import type { LinkView, ProductView } from '@/lib/types';
 
 function linkNeedsAttention(link: LinkView): boolean {
@@ -156,7 +156,7 @@ export default function ManageProducts({ products }: { products: ProductView[] }
                               <div className="row-main">
                                 <div className="row-shop">
                                   <RetailerLogo retailer={link.retailer} url={link.url} />
-                                  <span>{link.retailer}</span>
+                                  <span>{shopDisplayName(link.retailer, link.url)}</span>
                                 </div>
                                 <div className="row-meta">
                                   {!pausedShop && link.stockStatus === 'unavailable' ? (

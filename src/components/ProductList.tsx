@@ -1,5 +1,6 @@
 'use client';
 
+import { shopDisplayName } from '@/lib/retailerMeta';
 import { Check, ChevronDown, Clock, Pencil, Target } from 'lucide-react';
 import dynamic from 'next/dynamic';
 import { memo, useCallback, useEffect, useRef, useState, type MouseEvent } from 'react';
@@ -182,9 +183,9 @@ const ProductCard = memo(function ProductCard({
   const shopSlug = shopSource ? retailerKey(shopSource.url || shopSource.retailer) : null;
   const thumb = productThumb(product, shopSource?.id, { direct: directImages });
   const shopLabel = shopRetailer
-    ? shopRetailer
+    ? shopDisplayName(shopRetailer, shopUrl)
     : product.links.length > 0
-      ? product.links.map((link) => link.retailer).join(', ')
+      ? product.links.map((link) => shopDisplayName(link.retailer, link.url)).join(', ')
       : '';
   const headlineIsPaused = Boolean(
     headlineLink &&
