@@ -4,6 +4,7 @@ export {
   detectRetailer,
   hasCrawlerSupport,
   retailerKey,
+  shopDisplayName,
   retailerLogoSource,
   SUPPORTED_RETAILERS,
   type RetailerEntry,

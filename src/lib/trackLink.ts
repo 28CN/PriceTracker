@@ -168,23 +168,82 @@ export function extractTrackUrl(params: {
 /**
  * Cleans the page title for a new product name, falling back to `text` without the URL.
  */
+const BOT_CHECK_TITLE =
+  /^(just a moment|attention required|access denied|robot check|are you a human|security check|verify you are human|checking your browser|please wait|403 forbidden|error)\b/i;
+
+/** Titles that are only the shop, or a bot check, say nothing about the product. */
+function usableTitle(title: string): boolean {
+  if (!title) return false;
+  if (BOT_CHECK_TITLE.test(title)) return false;
+  if (/^[a-z0-9-]+(\.[a-z0-9-]+)+$/i.test(title)) return false;
+  return true;
+}
+
+const SLUG_SKIP = new Set(['product', 'products', 'p', 'pd', 'dp', 'gp', 'buy', 'shop', 'item', 'itm', 'au', 'en']);
+const SLUG_SMALL_WORDS = new Set(['and', 'with', 'for', 'of', 'the', 'in', 'to', 'by', 'on']);
+
+/**
+ * A name from the product address: /product/hot-wheels-speedway-hauler-42978220/
+ * gives "Hot Wheels Speedway Hauler". Trailing product numbers are dropped.
+ */
+export function nameFromUrlSlug(rawUrl: string): string {
+  let url: URL;
+  try {
+    url = new URL(rawUrl);
+  } catch {
+    return '';
+  }
+  const parts = url.pathname.split('/').filter(Boolean).map((part) => {
+    try {
+      return decodeURIComponent(part);
+    } catch {
+      return part;
+    }
+  });
+  const candidates = parts
+    .filter((part) => !SLUG_SKIP.has(part.toLowerCase()))
+    .map((part) => part.replace(/\.(html?|aspx?|php)$/i, ''))
+    .filter((part) => /[a-z]/i.test(part) && /[-_]/.test(part));
+  if (candidates.length === 0) return '';
+  // The most descriptive segment, usually the last one with words in it.
+  const slug = candidates.sort((a, b) => b.split(/[-_]/).length - a.split(/[-_]/).length)[0];
+  let words = slug.split(/[-_+]+/).filter(Boolean);
+  while (words.length > 1 && /^\d{4,}$/.test(words[words.length - 1])) words = words.slice(0, -1);
+  if (words.length > 0 && /^p?\d{5,}$/i.test(words[words.length - 1])) words = words.slice(0, -1);
+  if (words.filter((w) => /[a-z]/i.test(w)).length < 2) return '';
+  return words
+    .map((word, index) => {
+      const lower = word.toLowerCase();
+      if (index > 0 && SLUG_SMALL_WORDS.has(lower)) return lower;
+      return lower.charAt(0).toUpperCase() + lower.slice(1);
+    })
+    .join(' ')
+    .slice(0, 120)
+    .trim();
+}
+
 export function suggestedName(params: {
   title?: string | string[] | null;
   text?: string | string[] | null;
+  url?: string | string[] | null;
 }): string {
   const rawTitle = oneParam(params.title, MAX_PARAM_CHARS);
   const rawText = oneParam(params.text, MAX_PARAM_CHARS);
 
   const titleWithoutUrl = rawTitle.replace(/https?:\/\/[^\s<>"']+/gi, '').trim();
   const fromTitle = cleanSharedTitle(titleWithoutUrl);
-  if (fromTitle) return fromTitle;
+  if (usableTitle(fromTitle)) return fromTitle;
 
   const textWithoutUrl = rawText
     .replace(/https?:\/\/[^\s<>"']+/gi, '')
     .replace(/\s+via\s+[a-z][a-z0-9 .-]{1,24}$/i, '')
     .replace(/\s+/g, ' ')
     .trim();
-  return cleanSharedTitle(textWithoutUrl);
+  const fromText = cleanSharedTitle(textWithoutUrl);
+  if (usableTitle(fromText)) return fromText;
+
+  const url = extractTrackUrl(params);
+  return url ? nameFromUrlSlug(url) : '';
 }
 
 /** Validates an optional https image URL from query params. */

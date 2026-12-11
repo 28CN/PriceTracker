@@ -8,6 +8,7 @@ import {
   parseTrackPrice,
   rankProductsForLink,
   sameShopLink,
+  nameFromUrlSlug,
   suggestedName,
   trackPathFor,
   type TrackCandidate
@@ -281,5 +282,49 @@ describe('findExisting & sameShopLink', () => {
     expect(
       sameShopLink(products[0], 'https://www.bigw.com.au/product/bluey-plush/p/123')
     ).toBeNull();
+  });
+});
+
+describe('suggestedName fallbacks', () => {
+  const kmart = 'https://www.kmart.com.au/product/hot-wheels-speedway-hauler-42978220/';
+
+  it('builds a name from the URL slug when there is no title', () => {
+    expect(suggestedName({ url: kmart })).toBe('Hot Wheels Speedway Hauler');
+  });
+
+  it('ignores a bot-check title and uses the slug', () => {
+    expect(suggestedName({ url: kmart, title: 'Just a moment...' })).toBe('Hot Wheels Speedway Hauler');
+    expect(suggestedName({ url: kmart, title: 'Attention Required! | Cloudflare' })).toBe(
+      'Hot Wheels Speedway Hauler'
+    );
+  });
+
+  it('ignores a title that is only the shop host', () => {
+    expect(suggestedName({ url: kmart, title: 'kmart.com.au' })).toBe('Hot Wheels Speedway Hauler');
+  });
+
+  it('keeps a real title over the slug', () => {
+    expect(suggestedName({ url: kmart, title: 'Hot Wheels Speedway Hauler - Kmart' })).toBe(
+      'Hot Wheels Speedway Hauler'
+    );
+    expect(suggestedName({ url: kmart, title: 'My own name' })).toBe('My own name');
+  });
+
+  it('reads slugs from other shops and drops trailing product numbers', () => {
+    expect(nameFromUrlSlug('https://www.jbhifi.com.au/products/hot-wheels-fast-and-furious-premium')).toBe(
+      'Hot Wheels Fast and Furious Premium'
+    );
+    expect(nameFromUrlSlug('https://www.bunnings.com.au/kaboodle-450mm-cabinet_p0812345')).toBe(
+      'Kaboodle 450mm Cabinet'
+    );
+    expect(nameFromUrlSlug('https://www.target.com.au/p/bluey-heeler-plush/68123456')).toBe(
+      'Bluey Heeler Plush'
+    );
+  });
+
+  it('returns nothing when the address has no words', () => {
+    expect(nameFromUrlSlug('https://www.kmart.com.au/')).toBe('');
+    expect(nameFromUrlSlug('https://www.amazon.com.au/dp/B09L898DCY')).toBe('');
+    expect(suggestedName({ url: 'https://www.amazon.com.au/dp/B09L898DCY' })).toBe('');
   });
 });
