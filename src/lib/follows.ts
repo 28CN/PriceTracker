@@ -1,5 +1,7 @@
 import { brandKey } from '@/lib/dealMatch';
+import { browserCanLoadImage } from '@/lib/productImage';
 import { cleanHttpUrl } from '@/lib/productUrl';
+import { retailerKey } from '@/lib/retailer';
 
 export type FollowPref = {
   key: string;
@@ -97,6 +99,31 @@ export function availableSuggestions(follows: readonly FollowPref[]): string[] {
     const key = brandKey(label);
     return key !== null && !followed.has(key);
   });
+}
+
+export type FindThumbDisplay =
+  | { kind: 'image'; src: string }
+  | { kind: 'shop'; retailer: string; url: string; slug: string | null }
+  | { kind: 'placeholder' };
+
+/** Pick the thumbnail representation for a series find: photo, shop logo tile, or generic icon. */
+export function resolveFindThumb(
+  find: Pick<SeriesFindView, 'imageUrl' | 'retailer' | 'url'>,
+  broken = false
+): FindThumbDisplay {
+  if (find.imageUrl && !broken && browserCanLoadImage(find.imageUrl)) {
+    return { kind: 'image', src: find.imageUrl };
+  }
+  const retailer = find.retailer.trim();
+  if (retailer) {
+    return {
+      kind: 'shop',
+      retailer,
+      url: find.url,
+      slug: retailerKey(find.url || retailer)
+    };
+  }
+  return { kind: 'placeholder' };
 }
 
 /** Group finds under each followed series (newest first within each group). */
