@@ -4,6 +4,7 @@ import Link from "next/link";
 import DisplayMoney from "@/components/DisplayMoney";
 import DisplayUnitPrice from "@/components/DisplayUnitPrice";
 import InfoTip from "@/components/InfoTip";
+import PausedPriceNote from "@/components/PausedPriceNote";
 import ProductVisual from "@/components/ProductVisual";
 import RetailerLogo from "@/components/RetailerLogo";
 import TripPlan from "@/components/TripPlan";
@@ -20,6 +21,7 @@ import {
   type ShopCell,
 } from "@/lib/basket";
 import { formatLastSeen } from "@/lib/format";
+import { isShopPaused } from "@/lib/pausedShops";
 import { productThumb } from "@/lib/productImage";
 import { loadPurchases, type Purchase } from "@/lib/purchases";
 import { fetchProducts } from "@/lib/queries";
@@ -58,6 +60,7 @@ function ShopLogo({ shop }: { shop: GroupShop }) {
 }
 
 function PriceCell({ cell, row, shop }: { cell: ShopCell; row: GroupRow; shop: string }) {
+  const paused = isShopPaused(shop);
   if (cell.kind === "not_tracked") {
     return (
       <td className="compare-cell is-missing">
@@ -67,7 +70,7 @@ function PriceCell({ cell, row, shop }: { cell: ShopCell; row: GroupRow; shop: s
     );
   }
   if (cell.kind === "unavailable") {
-    return <td className="compare-cell is-missing">Out of stock</td>;
+    return <td className="compare-cell is-missing">{paused ? "No price yet" : "Out of stock"}</td>;
   }
   if (cell.kind === "no_price") {
     return <td className="compare-cell is-missing">No price yet</td>;
@@ -84,7 +87,9 @@ function PriceCell({ cell, row, shop }: { cell: ShopCell; row: GroupRow; shop: s
             {cell.unitPrice ? <DisplayUnitPrice unit={cell.unitPrice} /> : null}
           </small>
         ) : null}
-        {seen && cell.at ? (
+        {paused ? (
+          <PausedPriceNote retailerOrUrl={shop} />
+        ) : seen && cell.at ? (
           <small>
             Last seen <time dateTime={cell.at}>{seen}</time>
           </small>
@@ -109,6 +114,7 @@ function PriceCell({ cell, row, shop }: { cell: ShopCell; row: GroupRow; shop: s
           {unit ? <DisplayUnitPrice unit={unit} /> : null}
         </small>
       ) : null}
+      {paused ? <PausedPriceNote retailerOrUrl={shop} /> : null}
     </td>
   );
 }

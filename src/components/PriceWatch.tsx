@@ -21,10 +21,12 @@ import BoughtSection from '@/components/BoughtSection';
 import CatalogueHighlightsSection from '@/components/CatalogueHighlightsSection';
 import { useCurrency } from '@/components/CurrencyProvider';
 import InfoTip from '@/components/InfoTip';
+import PausedPriceNote from '@/components/PausedPriceNote';
 import ProductVisual from '@/components/ProductVisual';
 import RetailerLogo from '@/components/RetailerLogo';
 import { emptyCatalogueHighlights, type CatalogueHighlightsResult } from '@/lib/catalogueHighlights';
 import { formatSmallerPackTip } from '@/lib/packSize';
+import { isLinkPaused } from '@/lib/pausedShops';
 import { productThumb } from '@/lib/productImage';
 import type { Purchase } from '@/lib/purchases';
 import { restockSuggestions, type Suggestion } from '@/lib/restock';
@@ -176,6 +178,8 @@ function WatchRow({
 }) {
   const { formatPrice: formatDisplay } = useCurrency();
   const shopName = item.shop ?? shopOverride ?? null;
+  const pausedPrice =
+    item.price !== null && isLinkPaused({ url: item.url, retailer: item.shop });
   const woolworthsCycle =
     item.woolworthsHalfPrice && isWoolworthsLink(shopName, shopOverride ? null : item.url)
       ? item.woolworthsHalfPrice
@@ -216,6 +220,7 @@ function WatchRow({
 
       <div className="watch-row-end">
         <span className="watch-price">{formatWatchPrice(item.price, formatDisplay)}</span>
+        {pausedPrice ? <PausedPriceNote retailerOrUrl={item.url} retailer={item.shop} /> : null}
         {badge}
       </div>
     </li>
@@ -714,7 +719,14 @@ export default function PriceWatch({
                             </div>
                           </div>
                         </th>
-                        <td className="is-num">{formatWatchPrice(item.price, formatDisplay)}</td>
+                        <td className="is-num">
+                          <span>{formatWatchPrice(item.price, formatDisplay)}</span>
+                          {item.price !== null && isLinkPaused({ url: item.url, retailer: item.shop }) ? (
+                            <div>
+                              <PausedPriceNote retailerOrUrl={item.url} retailer={item.shop} />
+                            </div>
+                          ) : null}
+                        </td>
                         <td className="is-num is-muted">{formatWatchPrice(item.usual, formatDisplay)}</td>
                         <td className="is-num">
                           {item.allTimeLow ? (
@@ -764,6 +776,9 @@ export default function PriceWatch({
                         </Link>
                         <span className="watch-price">{formatWatchPrice(item.price, formatDisplay)}</span>
                       </div>
+                      {item.price !== null && isLinkPaused({ url: item.url, retailer: item.shop }) ? (
+                        <PausedPriceNote retailerOrUrl={item.url} retailer={item.shop} />
+                      ) : null}
                       <div className="watch-all-row-meta">
                         <span>Usual {formatWatchPrice(item.usual, formatDisplay)}</span>
                         <span aria-hidden="true">·</span>
