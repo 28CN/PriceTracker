@@ -5,6 +5,7 @@ import type { NextRequest } from 'next/server';
 
 import { cookieFingerprint, inflight } from './inflight';
 import { validatePassword } from './passwordChange';
+import { requestCache } from './reactCache';
 import { createAdminSupabaseClient } from './supabase/admin';
 import { createServerSupabaseClient } from './supabase/server';
 import { normalizeUsername, syntheticAuthEmail, validateUsername } from './username';
@@ -39,10 +40,14 @@ async function verifiedUserId(supabase: Awaited<ReturnType<typeof createServerSu
   return error || typeof userId !== 'string' ? null : userId;
 }
 
-export async function getApiAuth() {
+export async function getApiAuth(options?: { checkAdmin?: boolean }) {
   const supabase = await createServerSupabaseClient();
   const userId = await verifiedUserId(supabase);
   if (!userId) return null;
+
+  if (!options?.checkAdmin) {
+    return { supabase, userId, isAdmin: false };
+  }
 
   const { data: adminResult } = await supabase.rpc('is_admin');
   return { supabase, userId, isAdmin: adminResult === true };
@@ -100,15 +105,19 @@ export async function consumeAuthRateLimit(
   }
 }
 
-// Shares one read when the top bar and the page ask together.
-// The promise is dropped as soon as it finishes. See inflight.
+// Shares one read across RootLayout, TopBar and the page within one request via
+// React.cache(), with in-flight deduplication as a fallback outside RSC renders.
 const viewerPromises = new Map<string, Promise<Viewer | null>>();
 
-export async function getViewer(): Promise<Viewer | null> {
+const getCachedViewer = requestCache(async (): Promise<Viewer | null> => {
   const supabase = await createServerSupabaseClient();
   const cookieStore = await cookies();
   const key = cookieFingerprint(cookieStore.getAll());
   return inflight(viewerPromises, key, () => loadViewer(supabase));
+});
+
+export async function getViewer(): Promise<Viewer | null> {
+  return getCachedViewer();
 }
 
 async function loadViewer(supabase: Awaited<ReturnType<typeof createServerSupabaseClient>>): Promise<Viewer | null> {

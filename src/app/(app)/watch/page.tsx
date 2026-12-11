@@ -6,6 +6,7 @@ import { requireViewer } from '@/lib/auth';
 import { buildCatalogueHighlights, emptyCatalogueHighlights } from '@/lib/catalogueHighlights';
 import { loadCatalogueDealInputs } from '@/lib/catalogueHighlightsData';
 import { loadPurchases, type Purchase } from '@/lib/purchases';
+import { restockSuggestions } from '@/lib/restock';
 import { createServerSupabaseClient } from '@/lib/supabase/server';
 import { loadWatch, type WatchView } from '@/lib/watchData';
 
@@ -32,6 +33,7 @@ export default async function WatchPage() {
   ]);
 
   const { view, loadError } = watchOutcome;
+  const restock = restockSuggestions(purchases);
   const catalogueHighlights = view
     ? buildCatalogueHighlights({
         deals: catalogueInputs.deals,
@@ -57,7 +59,12 @@ export default async function WatchPage() {
           Could not load prices. Try again.
         </div>
       ) : (
-        <PriceWatch view={view} purchases={purchases} catalogueHighlights={catalogueHighlights} />
+        <PriceWatch
+          view={view}
+          purchases={purchases}
+          restock={restock}
+          catalogueHighlights={catalogueHighlights}
+        />
       )}
     </main>
   );

@@ -1,18 +1,27 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 
-import { isNewFor, matchDeals, newSince, type BrandPref, type BrandState } from '@/lib/dealMatch';
+import {
+  isNewFor,
+  matchDeals,
+  newSince,
+  type BrandPref,
+  type BrandState,
+  type MatchableProduct
+} from '@/lib/dealMatch';
 import { isDealLive, priceFromTitle, type DealRow } from '@/lib/deals';
-import { fetchProducts } from '@/lib/queries';
 
 export const DEALS_SEEN_KEY = 'deals_seen';
 export const DEAL_ROW_COLUMNS =
   'node_id, title, deal_url, shop, tab, votes_pos, votes_neg, posted_at, starts_at, expires_at, first_seen_at, image_url';
+const BRAND_PREFS_LIMIT = 200;
+const MATCH_PRODUCTS_LIMIT = 500;
 
 export async function loadBrandPrefs(supabase: SupabaseClient, userId: string): Promise<BrandPref[]> {
   const { data, error } = await supabase
     .from('deal_brand_prefs')
     .select('brand_key, label, state')
-    .eq('user_id', userId);
+    .eq('user_id', userId)
+    .limit(BRAND_PREFS_LIMIT);
   if (error) {
     console.error('[deals] brand prefs not loaded:', error.message);
     return [];
@@ -51,26 +60,64 @@ export type ForYouItem = {
   kind: 'item' | 'brand';
 };
 
+type RawMatchProduct = {
+  id: string;
+  name: string;
+  categories: { name: string } | { name: string }[] | null;
+  tracked_links: { url: string | null }[] | null;
+};
+
+/** Lightweight product fields for deal/brand matching: skips prices, crawl events and crawl jobs. */
+async function loadProductsForDealMatching(
+  supabase: SupabaseClient,
+  userId: string
+): Promise<MatchableProduct[]> {
+  const { data, error } = await supabase
+    .from('products')
+    .select('id, name, categories(name), tracked_links(url)')
+    .eq('owner_id', userId)
+    .order('name', { ascending: true })
+    .limit(MATCH_PRODUCTS_LIMIT);
+  if (error) {
+    console.error('[deals] tracked products not loaded:', error.message);
+    return [];
+  }
+  return ((data ?? []) as unknown as RawMatchProduct[]).map((row) => {
+    const cat = Array.isArray(row.categories) ? row.categories[0] : row.categories;
+    const links = (row.tracked_links ?? [])
+      .filter((link): link is { url: string } => typeof link.url === 'string' && link.url.length > 0);
+    return {
+      id: row.id,
+      name: row.name,
+      categoryName: cat?.name ?? null,
+      links
+    };
+  });
+}
+
 /** Deals for this person that arrived since their last Deals visit, newest first. */
 export async function loadForYou(
   supabase: SupabaseClient,
   userId: string,
   now = Date.now()
 ): Promise<{ count: number; items: ForYouItem[] }> {
-  const seenAt = await loadDealsSeenAt(supabase, userId);
-  const sinceMs = newSince(seenAt, now);
-  const since = new Date(sinceMs).toISOString();
-  const [dealsResult, products, prefs] = await Promise.all([
-    supabase
-      .from('ozb_deals')
-      .select(DEAL_ROW_COLUMNS)
-      .eq('is_expired', false)
-      .gt('first_seen_at', since)
-      .order('first_seen_at', { ascending: false })
-      .limit(200),
-    fetchProducts(supabase, userId).catch(() => []),
+  const [seenAt, products, prefs] = await Promise.all([
+    loadDealsSeenAt(supabase, userId),
+    loadProductsForDealMatching(supabase, userId),
     loadBrandPrefs(supabase, userId)
   ]);
+  if (products.length === 0 && !prefs.some((pref) => pref.state === 'follow')) {
+    return { count: 0, items: [] };
+  }
+  const sinceMs = newSince(seenAt, now);
+  const since = new Date(sinceMs).toISOString();
+  const dealsResult = await supabase
+    .from('ozb_deals')
+    .select(DEAL_ROW_COLUMNS)
+    .eq('is_expired', false)
+    .gt('first_seen_at', since)
+    .order('first_seen_at', { ascending: false })
+    .limit(200);
   const rows = ((dealsResult.data ?? []) as DealRow[]).filter(
     (deal) => isDealLive(deal, now) && isNewFor(deal, sinceMs)
   );

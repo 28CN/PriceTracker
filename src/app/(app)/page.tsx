@@ -3,7 +3,8 @@ import { headers } from 'next/headers';
 import DashboardWorkspace from '@/components/DashboardWorkspace';
 import GuestLanding from '@/components/GuestLanding';
 import { getViewer } from '@/lib/auth';
-import { fetchCategoryLayout, type CategoryLayout } from '@/lib/categoryLayout';
+import type { CategoryLayout } from '@/lib/categoryLayout';
+import { fetchLayoutPreferences } from '@/lib/layoutPreferences';
 import { groupProductsByCategory } from '@/lib/productSort';
 import { fetchProducts } from '@/lib/queries';
 import { rememberServerTiming } from '@/lib/installServerTiming';
@@ -19,11 +20,11 @@ export const fetchCache = 'force-no-store';
 
 async function loadList(userId: string) {
   const supabase = await createServerSupabaseClient();
-  const [products, layout] = await Promise.all([
+  const [products, prefs] = await Promise.all([
     fetchProducts(supabase, userId),
-    fetchCategoryLayout(supabase, userId)
+    fetchLayoutPreferences(userId)
   ]);
-  return { products, layout };
+  return { products, layout: prefs.categoryLayout };
 }
 
 export default async function HomePage() {
