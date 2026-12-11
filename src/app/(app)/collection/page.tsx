@@ -5,6 +5,7 @@ import type { ReactNode } from 'react';
 
 import DisplayMoney from '@/components/DisplayMoney';
 import InfoTip from '@/components/InfoTip';
+import PausedPriceNote from '@/components/PausedPriceNote';
 import ProductVisual from '@/components/ProductVisual';
 import RetailerLogo from '@/components/RetailerLogo';
 import { requireViewer } from '@/lib/auth';
@@ -27,6 +28,7 @@ import {
   type CollectionMark
 } from '@/lib/collection';
 import { formatLastSeen, formatMoney } from '@/lib/format';
+import { isLinkPaused } from '@/lib/pausedShops';
 import { productThumb } from '@/lib/productImage';
 import { fetchProducts } from '@/lib/queries';
 import { createServerSupabaseClient } from '@/lib/supabase/server';
@@ -90,6 +92,7 @@ function CollectionRow({ entry }: { entry: CollectionEntry }) {
     belowGoal
   } = entry;
   const staleLabel = isStale ? formatLastSeen(staleAt) : '';
+  const pausedShop = isLinkPaused({ url: shopUrl, retailer: shop });
 
   return (
     <li className="watch-row">
@@ -135,11 +138,16 @@ function CollectionRow({ entry }: { entry: CollectionEntry }) {
 
       <div className="watch-row-end">
         {freshPrice !== null ? (
-          <span className="watch-price"><DisplayMoney value={freshPrice} /></span>
+          <>
+            <span className="watch-price"><DisplayMoney value={freshPrice} /></span>
+            {pausedShop ? <PausedPriceNote retailerOrUrl={shopUrl} retailer={shop} /> : null}
+          </>
         ) : isStale && displayPrice !== null ? (
           <>
             <span className="watch-price collection-price-stale"><DisplayMoney value={displayPrice} /></span>
-            {staleLabel ? (
+            {pausedShop ? (
+              <PausedPriceNote retailerOrUrl={shopUrl} retailer={shop} />
+            ) : staleLabel ? (
               <span className="collection-last-seen">
                 Last seen <time dateTime={staleAt ?? undefined}>{staleLabel}</time>
               </span>

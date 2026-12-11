@@ -5,13 +5,16 @@ import { useRouter } from 'next/navigation';
 import { useMemo, useState } from 'react';
 
 import EditProductForm from '@/components/EditProductForm';
+import PausedPriceNote from '@/components/PausedPriceNote';
 import RetailerLogo from '@/components/RetailerLogo';
 import { formatLastSeen, formatMoney } from '@/lib/format';
+import { isLinkPaused } from '@/lib/pausedShops';
 import { hasCrawlerSupport } from '@/lib/retailer';
 import type { LinkView, ProductView } from '@/lib/types';
 
 function linkNeedsAttention(link: LinkView): boolean {
   if (!link.isActive) return false;
+  if (isLinkPaused(link)) return false;
   if (link.stockStatus === 'unavailable') return true;
   if (!hasCrawlerSupport(link.url || link.retailer)) return true;
   return link.latestPrice === null;
@@ -143,41 +146,50 @@ export default function ManageProducts({ products }: { products: ProductView[] }
                       />
                     ) : (
                       <div className="rows">
-                        {product.links.map((link) => (
-                          <div
-                            className={`row ${link.isActive ? '' : 'inactive'}`}
-                            key={link.id}
-                          >
-                            <div className="row-main">
-                              <div className="row-shop">
-                                <RetailerLogo retailer={link.retailer} url={link.url} />
-                                <span>{link.retailer}</span>
-                              </div>
-                              <div className="row-meta">
-                                {link.stockStatus === 'unavailable' ? (
-                                  'Unavailable'
-                                ) : link.latestPrice === null ? (
-                                  'No price yet'
-                                ) : link.priceStale ? (
-                                  <span className="price-stale-inline">
-                                    {formatMoney(link.latestPrice)}
-                                    {link.latestAt && formatLastSeen(link.latestAt) ? (
-                                      <>
-                                        {' · Last seen '}
-                                        <time dateTime={link.latestAt}>
-                                          {formatLastSeen(link.latestAt)}
-                                        </time>
-                                      </>
-                                    ) : null}
-                                  </span>
-                                ) : (
-                                  formatMoney(link.latestPrice)
-                                )}
-                                {link.isActive ? '' : ' - paused'}
+                        {product.links.map((link) => {
+                          const pausedShop = isLinkPaused(link);
+                          return (
+                            <div
+                              className={`row ${link.isActive ? '' : 'inactive'}`}
+                              key={link.id}
+                            >
+                              <div className="row-main">
+                                <div className="row-shop">
+                                  <RetailerLogo retailer={link.retailer} url={link.url} />
+                                  <span>{link.retailer}</span>
+                                </div>
+                                <div className="row-meta">
+                                  {!pausedShop && link.stockStatus === 'unavailable' ? (
+                                    'Unavailable'
+                                  ) : link.latestPrice === null ? (
+                                    'No price yet'
+                                  ) : pausedShop ? (
+                                    <span className="price-stale-inline">
+                                      {formatMoney(link.latestPrice)}
+                                      {' · '}
+                                      <PausedPriceNote retailerOrUrl={link.url} retailer={link.retailer} />
+                                    </span>
+                                  ) : link.priceStale ? (
+                                    <span className="price-stale-inline">
+                                      {formatMoney(link.latestPrice)}
+                                      {link.latestAt && formatLastSeen(link.latestAt) ? (
+                                        <>
+                                          {' · Last seen '}
+                                          <time dateTime={link.latestAt}>
+                                            {formatLastSeen(link.latestAt)}
+                                          </time>
+                                        </>
+                                      ) : null}
+                                    </span>
+                                  ) : (
+                                    formatMoney(link.latestPrice)
+                                  )}
+                                  {link.isActive ? '' : ' - paused'}
+                                </div>
                               </div>
                             </div>
-                          </div>
-                        ))}
+                          );
+                        })}
                       </div>
                     )}
                   </article>

@@ -18,6 +18,7 @@ Who is `owner`, `agy` (Antigravity), or `agent`. Details live in the commit/PR.
 
 ---
 
+- 2026-12-11 · agy · Pause Woolworths and Big W behind `paused-shops.json`: crawler, finds and catalogue scripts skip paused shops quietly with zero fetches, and UI shows their last known price with a muted "Last price before the outage" label instead of error/unavailable states (`docs/PAUSED-SHOPS.md`).
 - 2026-12-11 · agy · Series-find thumbnails show the shop logo tile when a photo is blocked or fails to load (including dashboard New in shops), and the Add form starts with one shop-link row and a neutral placeholder.
 - 2026-12-11 · agent · Release workflow: test locally with scripts/local-test.sh, merge features into `develop` and release to `main` in batches (docs/RELEASE.md). Browser tests in CI run against a server built in the job, not the live site. Vercel skips builds for feature branches and for docs- or test-only changes.
 - 2026-12-11 · agent · Theme button always shows the palette icon, so signed-out visitors can spot the theme switch on the home page, Deals and public profiles.

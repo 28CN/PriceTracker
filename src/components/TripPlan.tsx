@@ -5,6 +5,7 @@ import { useMemo, useState } from 'react';
 
 import DisplayMoney from '@/components/DisplayMoney';
 import InfoTip from '@/components/InfoTip';
+import PausedPriceNote from '@/components/PausedPriceNote';
 import ProductVisual from '@/components/ProductVisual';
 import TripStops from '@/components/TripStops';
 import {
@@ -15,6 +16,7 @@ import {
   type TripPlan as TripPlanData
 } from '@/lib/basket';
 import { formatLastSeen } from '@/lib/format';
+import { isShopPaused } from '@/lib/pausedShops';
 import { productThumb } from '@/lib/productImage';
 import {
   filterSummaryForTrip,
@@ -318,6 +320,7 @@ export default function TripPlan({
               const id = row.product.id;
               const checked = draftSet.has(id);
               const offer = bestOfferMeta(row, summary);
+              const offerPaused = Boolean(offer.shopName && isShopPaused(offer.shopName));
               const buyNow = buyNowSet.has(id);
               const restock = restockSet.has(id);
               const belowGoal = isRowBelowGoal(row);
@@ -356,15 +359,20 @@ export default function TripPlan({
                             <DisplayMoney value={offer.price} />
                           </span>
                           <small className="trip-item-unit">{offer.shopName}</small>
+                          {offerPaused ? <PausedPriceNote retailerOrUrl={offer.shopName} /> : null}
                         </>
                       ) : offer.kind === 'stale' && offer.price !== undefined ? (
                         <>
                           <span className="trip-unpriced-price">
                             <DisplayMoney value={offer.price} />
                           </span>
-                          <small className="trip-unpriced-meta">
-                            {seen ? `Last seen ${seen}` : offer.shopName}
-                          </small>
+                          {offerPaused ? (
+                            <PausedPriceNote retailerOrUrl={offer.shopName} />
+                          ) : (
+                            <small className="trip-unpriced-meta">
+                              {seen ? `Last seen ${seen}` : offer.shopName}
+                            </small>
+                          )}
                         </>
                       ) : (
                         <small className="trip-unpriced-meta">

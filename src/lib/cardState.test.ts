@@ -339,3 +339,49 @@ describe('shopGapDetail', () => {
     ).toBeNull();
   });
 });
+
+describe('resolveCardPrice with paused shops', () => {
+  it('shows the last known price instead of Unavailable for a paused shop link', () => {
+    const result = resolveCardPrice({
+      links: [
+        offer({
+          id: 'ww',
+          retailer: 'Woolworths',
+          url: 'https://www.woolworths.com.au/shop/productdetails/36066',
+          stockStatus: 'unavailable',
+          latestPrice: 5.5,
+          priceStale: true,
+          latestAt: '2026-12-07T02:00:00.000Z'
+        })
+      ]
+    });
+
+    expect(result.allUnavailable).toBe(false);
+    expect(result.headline).toEqual({
+      kind: 'stale',
+      price: 5.5,
+      lastSeenAt: '2026-12-07T02:00:00.000Z'
+    });
+    expect(result.headlineLink?.id).toBe('ww');
+  });
+
+  it('never shows Unavailable or Checking soon when a paused shop has no saved price', () => {
+    const result = resolveCardPrice({
+      links: [
+        offer({
+          id: 'bw',
+          retailer: 'Big W',
+          url: 'https://www.bigw.com.au/product/car/p/123',
+          stockStatus: 'unavailable',
+          latestPrice: null,
+          latestAt: null
+        })
+      ],
+      checkState: 'queued'
+    });
+
+    expect(result.allUnavailable).toBe(false);
+    expect(result.headline).toEqual({ kind: 'none' });
+    expect(result.headlineLink).toBeNull();
+  });
+});
