@@ -221,6 +221,15 @@ export default function DashboardWorkspace({
     [products]
   );
 
+  const trackedProducts = useMemo(
+    () =>
+      products.map((product) => ({
+        name: product.name,
+        urls: product.links.map((link) => link.url)
+      })),
+    [products]
+  );
+
   const closeDetail = useCallback(() => {
     const closingId = selectedIdRef.current;
     runViewTransition(
@@ -275,7 +284,7 @@ export default function DashboardWorkspace({
 
       <ForYouDigest />
 
-      <NewInShopsDigest readOnly={isDemo} />
+      <NewInShopsDigest readOnly={isDemo} trackedProducts={trackedProducts} />
 
       <HomeShortcuts signedIn />
 
