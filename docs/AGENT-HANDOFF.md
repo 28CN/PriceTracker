@@ -16,7 +16,7 @@ vault ids in this file, in commits, or in pull request text.
 
 ## History
 
-All work lands on `main` through squash-merged pull requests.
+All work lands on `develop` through squash-merged pull requests, and `develop` is merged into `main` in batches. See [RELEASE.md](RELEASE.md) for the workflow and how to test locally.
 
 | PRs | What changed |
 | --- | --- |
@@ -69,8 +69,8 @@ PR #1 (beta shop search page) is still open and not part of `main`.
 
 - **Website**: Vercel project `pricetracker-au`, team `shingsino-2481s-projects`,
   production at `https://pricetracker-au.vercel.app`. Functions run in `hnd1`
-  (Tokyo), set in `vercel.json`. Every push to a branch gets a preview deployment;
-  previews sit behind Vercel Authentication.
+  (Tokyo), set in `vercel.json`. Only `main` and `develop` get builds
+  (`scripts/vercel-ignore.sh`); previews sit behind Vercel Authentication.
 - **Database and auth**: Supabase project ref `yvvreaqbxzcemvgimbpa`, region Tokyo.
 - **Weekly crawl in the cloud**: GitHub Actions `.github/workflows/crawl-prices.yml`
   (started Mon/Thu 03:00 UTC by the database scheduler, also by the refresh
