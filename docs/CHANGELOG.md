@@ -18,6 +18,7 @@ Who is `owner`, `agy` (Antigravity), or `agent`. Details live in the commit/PR.
 
 ---
 
+- 2026-12-11 · agent · Release workflow: test locally with scripts/local-test.sh, merge features into `develop` and release to `main` in batches (docs/RELEASE.md). Browser tests in CI run against a server built in the job, not the live site. Vercel skips builds for feature branches and for docs- or test-only changes.
 - 2026-12-08 · agent · Save server CPU: /api/thumb reuses resized pictures within a server instance, /robots.txt is a static file that asks crawlers to stay away, and the browser tests run once a day instead of after every merge.
 - 2026-12-08 · agent · Bento: the edit pencil moves from the top right of the product tile to the bottom left.
 - 2026-12-08 · agy · Keep Perth fuel Near me, Suburb and Map controls on one row on phones, and omit redundant series labels from Activity find meta lines.
