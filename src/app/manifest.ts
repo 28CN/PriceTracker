@@ -1,7 +1,7 @@
 import type { MetadataRoute } from 'next';
 
 // Installing the site (Android: Chrome menu, "Add to home screen") puts
-// PriceTracker in the share sheet. A shared shop page opens /add.
+// PriceTracker in the share sheet. A shared shop page opens /track.
 export default function manifest(): MetadataRoute.Manifest {
   return {
     id: '/',
@@ -45,7 +45,7 @@ export default function manifest(): MetadataRoute.Manifest {
       }
     ],
     share_target: {
-      action: '/add',
+      action: '/track',
       method: 'GET',
       params: { title: 'title', text: 'text', url: 'url' }
     }
