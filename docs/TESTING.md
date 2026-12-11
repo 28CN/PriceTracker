@@ -27,6 +27,8 @@ Fixture pages (not linked from the nav, `noindex`, static sample data only, no S
 
 - `/preview/cards` — individual card states and narrow columns (280, 360, 520 px).
 - `/preview/dashboard` (local and Vercel preview deployments only; returns 404 in production) — full signed-in `DashboardWorkspace` with summary strip, **This week** panel (including the Matchbox $3.50 → $4.00 usual-price rise), search combobox, card grid, and side panel across 8 sample products.
+- `/preview/track` (local and Vercel preview deployments only; returns 404 in production) — read-only `TrackPicker` with sample candidates for 390 px, popup, and theme checks. Covered by `src/lib/trackLink.test.ts` and `e2e/track.spec.ts`.
+- `scripts/test-extension.mjs` — loads `extension/` into Chromium against a local server and checks the toolbar click and right-click entry open `/track` with the page link and title (`PT_PORT=3101 node scripts/test-extension.mjs`).
 
 Checked in headless Chrome, light and dark, viewport widths 320, 375, 768, 1024, and 1440. At each width the price column's right edge was the same on the first six cards (spread 0px), shop and state text did not overflow its box, and the page did not scroll sideways. Screenshots at 390 and 1440, light and dark, are in the pull request.
 

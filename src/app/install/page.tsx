@@ -5,22 +5,29 @@ import {
   BookOpen,
   ChevronDown,
   Copy,
+  Download,
   EllipsisVertical,
   LayoutDashboard,
   Monitor,
   Plus,
+  Puzzle,
   Settings,
   Share,
   Share2,
   Smartphone,
-  SquarePlus
+  SquarePlus,
+  Tag
 } from 'lucide-react';
 
+import CopyCodePill from '@/components/CopyCodePill';
+import InfoTip from '@/components/InfoTip';
 import InstallButton from '@/components/InstallButton';
+
+import trackStyles from './InstallTrack.module.css';
 
 export const metadata: Metadata = {
   title: 'Install the app · PriceTracker',
-  description: 'Install PriceTracker on your computer or phone. No app store and no extension needed.'
+  description: 'Install PriceTracker on your computer or phone. No app store needed.'
 };
 
 const BENEFITS = [
@@ -59,6 +66,11 @@ const QUESTIONS = [
     question: 'How do I uninstall it?',
     answer:
       'Chrome on a computer: open the app, then ⋮ menu, Uninstall PriceTracker. Or go to chrome://apps, right-click it, Remove from Chrome. Edge: go to edge://apps. Android: long-press the icon, then Uninstall or Remove. iPhone: long-press the home-screen icon, then Delete Bookmark or Remove App. It is a web app, so it is not in your Extensions list and cannot change other websites.'
+  },
+  {
+    question: 'Why does the address bar say Track price?',
+    answer:
+      'The "Track price" button in Chrome’s address bar is Chrome’s own built-in feature. It only saves items to Chrome’s shopping list and does not add them to PriceTracker. Use the pinned PriceTracker extension button, right-click "Track in PriceTracker", or Android Share instead.'
   }
 ];
 
@@ -245,6 +257,130 @@ export default function InstallPage() {
             <figcaption>Illustration</figcaption>
           </figure>
         </article>
+      </section>
+
+      <section className="about-section glass-surface" aria-labelledby="track-any-shop">
+        <div className={trackStyles.sectionHead}>
+          <h2 id="track-any-shop" style={{ margin: 0 }}>
+            Track from any shop
+          </h2>
+          <InfoTip label="About Chrome Track price">
+            Chrome’s own &ldquo;Track price&rdquo; button in the address bar only saves to Chrome’s
+            shopping list, not PriceTracker.
+          </InfoTip>
+        </div>
+
+        <div className={trackStyles.cards}>
+          <article className={trackStyles.card}>
+            <h3 className={trackStyles.cardTitle}>
+              <Puzzle size={18} aria-hidden="true" />
+              Computer: Chrome extension
+            </h3>
+            <ol className="install-steps">
+              <li>
+                <span className="install-step-text">Download the extension zip file.</span>
+                <a
+                  href="/pricetracker-extension.zip"
+                  download
+                  className={trackStyles.downloadLink}
+                >
+                  <Download size={15} aria-hidden="true" />
+                  <span>Download extension (.zip)</span>
+                </a>
+              </li>
+              <li>
+                <span className="install-step-text">
+                  Unzip it into a folder you will keep on your computer.
+                </span>
+              </li>
+              <li>
+                <span className="install-step-text">
+                  Open a new tab and go to <CopyCodePill value="chrome://extensions" />.
+                </span>
+              </li>
+              <li>
+                <span className="install-step-text">
+                  Turn on <strong>Developer mode</strong> (top right).
+                </span>
+              </li>
+              <li>
+                <span className="install-step-text">
+                  Click <strong>Load unpacked</strong> and pick the unzipped folder.
+                </span>
+              </li>
+              <li>
+                <span className="install-step-text">
+                  Click the puzzle-piece icon in the toolbar and pin <strong>PriceTracker</strong>.
+                </span>
+              </li>
+              <li>
+                <span className="install-step-text">
+                  On any product page, click the PriceTracker button, or right-click and pick{' '}
+                  <strong>Track in PriceTracker</strong>.
+                </span>
+              </li>
+            </ol>
+          </article>
+
+          <article className={trackStyles.card}>
+            <h3 className={trackStyles.cardTitle}>
+              <Share2 size={18} aria-hidden="true" />
+              Android: Share from a shop
+            </h3>
+            <ol className="install-steps">
+              <li>
+                <span className="install-step-text">
+                  Install the PriceTracker app first using the Android steps above.
+                </span>
+              </li>
+              <li>
+                <span className="install-step-text">
+                  Open any shop product page and tap <strong>Share</strong>.
+                </span>
+              </li>
+              <li>
+                <span className="install-step-text">
+                  Choose <strong>PriceTracker</strong> to save it as a new item or add it to one you
+                  already track.
+                </span>
+              </li>
+            </ol>
+
+            <figure className="install-figure">
+              <div className="phone-mock" aria-hidden="true">
+                <div className="phone-bar">
+                  <span className="phone-url">kmart.com.au/product/…</span>
+                  <span className="phone-bar-btn is-active">
+                    <Share2 size={14} />
+                  </span>
+                </div>
+                <div className="phone-screen phone-screen-ios">
+                  <div className="phone-sheet">
+                    <div className="phone-sheet-handle" />
+                    <div className="phone-row">
+                      <Copy size={13} />
+                      <span>Copy link</span>
+                    </div>
+                    <div className="phone-row is-highlight">
+                      <Tag size={13} />
+                      <span>PriceTracker</span>
+                    </div>
+                    <div className="phone-row">
+                      <Share size={13} />
+                      <span>Messages</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <figcaption>Illustration</figcaption>
+            </figure>
+          </article>
+        </div>
+
+        <p className={trackStyles.note}>
+          The &ldquo;Track price&rdquo; button in Chrome’s address bar is Chrome’s own feature and
+          only saves to Chrome’s shopping list, not PriceTracker.
+        </p>
       </section>
 
       <section className="about-section glass-surface" aria-labelledby="install-faq">
