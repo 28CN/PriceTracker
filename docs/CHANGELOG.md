@@ -18,6 +18,7 @@ Who is `owner`, `agy` (Antigravity), or `agent`. Details live in the commit/PR.
 
 ---
 
+- 2026-12-11 · agy · Dashboard and Price watch speed/CPU pass: cut `/` First Load JS from 177 kB to 154 kB and `/watch` from 130 kB to 126 kB via dynamic imports and lazy catalogue loading, deduped per-request `getViewer()` and `user_preferences` with `React.cache()`, skipped unused `is_admin` RPCs and mount-time `/api/preferences/theme`, lightened `loadForYou`/`loadWatch`/`fetchProducts`, removed unused `framer-motion`, and added `bundleGuard.test.ts` (`docs/PERFORMANCE.md`).
 - 2026-12-11 · agy · Phone scroll mistap fixes: move top-right card and section controls to the left or bottom-left at <=720px while keeping >=44px hit areas (Deals thumbnails, category pin buttons, New in shops Track & See all, Picked for you +, catalogue search checkboxes, Bought remove buttons, notifications Mark read, Manage Edit, CSV Clear, hero Alerts & profile, and Weekend trip actions).
 - 2026-12-11 · agy · Pause Woolworths and Big W behind `paused-shops.json`: crawler, finds and catalogue scripts skip paused shops quietly with zero fetches, and UI shows their last known price with a muted "Last price before the outage" label instead of error/unavailable states (`docs/PAUSED-SHOPS.md`).
 - 2026-12-11 · agy · Series-find thumbnails show the shop logo tile when a photo is blocked or fails to load (including dashboard New in shops), and the Add form starts with one shop-link row and a neutral placeholder.
