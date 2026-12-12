@@ -4,11 +4,15 @@ import { Pause, Play, Save, Trash2, X } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 
+import { CATEGORY_NAME_MAX_LENGTH, UNCATEGORISED_LABEL } from '@/lib/categoryName';
 import { detectRetailer } from '@/lib/retailer';
-import type { ProductView } from '@/lib/types';
+import type { CategoryView, ProductView } from '@/lib/types';
+
+const NEW_CATEGORY_VALUE = '__new__';
 
 type Props = {
   product: ProductView;
+  categories?: CategoryView[];
   onClose: () => void;
 };
 
@@ -65,10 +69,12 @@ function PhotoTile({
   );
 }
 
-export default function EditProductForm({ product, onClose }: Props) {
+export default function EditProductForm({ product, categories = [], onClose }: Props) {
   const router = useRouter();
 
   const [name, setName] = useState(product.name);
+  const [selectedCategory, setSelectedCategory] = useState<string>(product.categoryId ?? '');
+  const [newCategoryName, setNewCategoryName] = useState('');
   const [targetPrice, setTargetPrice] = useState(
     product.targetPrice === null ? '' : String(product.targetPrice)
   );
@@ -88,6 +94,16 @@ export default function EditProductForm({ product, onClose }: Props) {
   const [busy, setBusy] = useState(false);
   const [feedback, setFeedback] = useState<{ tone: 'ok' | 'error'; text: string } | null>(null);
 
+  const categoryOptions =
+    product.categoryId &&
+    product.categoryName &&
+    !categories.some((cat) => cat.id === product.categoryId)
+      ? [
+          { id: product.categoryId, name: product.categoryName, isPublic: true },
+          ...categories
+        ]
+      : categories;
+
   async function saveProductFields() {
     const chosenImage = pastedImage.trim() || imageChoice;
     const payload: Record<string, unknown> = {
@@ -96,6 +112,16 @@ export default function EditProductForm({ product, onClose }: Props) {
     };
     if ((chosenImage || null) !== (product.imageUrl || null)) {
       payload.imageUrl = chosenImage || null;
+    }
+
+    if (selectedCategory === NEW_CATEGORY_VALUE) {
+      const trimmedCategory = newCategoryName.trim();
+      if (!trimmedCategory) {
+        throw new Error('Enter a category name.');
+      }
+      payload.categoryName = trimmedCategory;
+    } else if (selectedCategory !== (product.categoryId ?? '')) {
+      payload.categoryId = selectedCategory || null;
     }
 
     const response = await fetch(`/api/products/${product.id}`, {
@@ -220,6 +246,43 @@ export default function EditProductForm({ product, onClose }: Props) {
           onChange={(event) => setName(event.target.value)}
         />
       </div>
+
+      <div className="field">
+        <label htmlFor={`edit-category-${product.id}`}>Category</label>
+        <select
+          id={`edit-category-${product.id}`}
+          value={selectedCategory}
+          onChange={(event) => {
+            setSelectedCategory(event.target.value);
+            if (event.target.value !== NEW_CATEGORY_VALUE) {
+              setNewCategoryName('');
+            }
+          }}
+        >
+          <option value="">{UNCATEGORISED_LABEL}</option>
+          {categoryOptions.map((category) => (
+            <option key={category.id} value={category.id}>
+              {category.name}
+            </option>
+          ))}
+          <option value={NEW_CATEGORY_VALUE}>New category...</option>
+        </select>
+      </div>
+
+      {selectedCategory === NEW_CATEGORY_VALUE ? (
+        <div className="field">
+          <label htmlFor={`edit-new-category-${product.id}`}>New category name</label>
+          <input
+            id={`edit-new-category-${product.id}`}
+            type="text"
+            required
+            maxLength={CATEGORY_NAME_MAX_LENGTH}
+            placeholder="Toys"
+            value={newCategoryName}
+            onChange={(event) => setNewCategoryName(event.target.value)}
+          />
+        </div>
+      ) : null}
 
       <div className="field">
         <label htmlFor={`edit-target-${product.id}`}>Goal price (optional)</label>

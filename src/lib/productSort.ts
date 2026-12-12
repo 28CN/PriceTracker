@@ -142,6 +142,7 @@ export function sortProducts(
 
 export type CategoryGroup = {
   category: string;
+  categoryId?: string | null;
   products: ProductView[];
 };
 
@@ -182,6 +183,7 @@ export function groupProductsByCategory(
   }
   return [...grouped.entries()].map(([category, items]) => ({
     category,
+    categoryId: category === 'Uncategorised' ? null : (items[0]?.categoryId ?? null),
     products: sortProducts(items, mode, metrics)
   }));
 }

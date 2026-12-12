@@ -271,3 +271,6 @@ fuel_refresh_state,last_dispatch_at,timestamp with time zone,YES
 fuel_refresh_state,last_morning_day,date,YES
 fuel_refresh_state,last_ok_at,timestamp with time zone,YES
 fuel_refresh_state,last_tomorrow_day,date,YES
+pick_dismissals,created_at,timestamp with time zone,NO
+pick_dismissals,item_id,text,NO
+pick_dismissals,owner_id,uuid,NO

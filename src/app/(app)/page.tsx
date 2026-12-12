@@ -6,11 +6,11 @@ import { getViewer } from '@/lib/auth';
 import type { CategoryLayout } from '@/lib/categoryLayout';
 import { fetchLayoutPreferences } from '@/lib/layoutPreferences';
 import { groupProductsByCategory } from '@/lib/productSort';
-import { fetchProducts } from '@/lib/queries';
+import { fetchCategories, fetchProducts } from '@/lib/queries';
 import { rememberServerTiming } from '@/lib/installServerTiming';
 import { serverTimingHeader } from '@/lib/serverTiming';
 import { createServerSupabaseClient } from '@/lib/supabase/server';
-import type { ProductView } from '@/lib/types';
+import type { CategoryView, ProductView } from '@/lib/types';
 
 // Prices change behind the scenes, so never serve a cached snapshot. Marking the
 // route dynamic is not enough on its own: Vercel's Data Cache would still answer
@@ -20,11 +20,12 @@ export const fetchCache = 'force-no-store';
 
 async function loadList(userId: string) {
   const supabase = await createServerSupabaseClient();
-  const [products, prefs] = await Promise.all([
+  const [products, categories, prefs] = await Promise.all([
     fetchProducts(supabase, userId),
+    fetchCategories(supabase, userId),
     fetchLayoutPreferences(userId)
   ]);
-  return { products, layout: prefs.categoryLayout };
+  return { products, categories, layout: prefs.categoryLayout };
 }
 
 export default async function HomePage() {
@@ -43,6 +44,7 @@ export default async function HomePage() {
   // Profile and the product list both need the database. Start them together.
   const viewerPromise = getViewer();
   let products: ProductView[] = [];
+  let categories: CategoryView[] = [];
   let loadError: string | null = null;
   let layout: CategoryLayout | null = null;
 
@@ -50,6 +52,7 @@ export default async function HomePage() {
     if (marker) {
       const [loaded] = await Promise.all([loadList(marker), viewerPromise]);
       products = loaded.products;
+      categories = loaded.categories;
       layout = loaded.layout;
     }
   } catch (error) {
@@ -61,6 +64,7 @@ export default async function HomePage() {
     try {
       const loaded = await loadList(viewer.id);
       products = loaded.products;
+      categories = loaded.categories;
       layout = loaded.layout;
     } catch (error) {
       loadError = error instanceof Error ? error.message : 'Failed to load products.';
@@ -78,6 +82,7 @@ export default async function HomePage() {
   return (
     <DashboardWorkspace
       products={products}
+      categories={categories}
       groups={groups}
       savedLayout={layout}
       isDemo={viewer.isDemo}

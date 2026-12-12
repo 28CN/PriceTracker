@@ -3,12 +3,22 @@ import { NextResponse, type NextRequest } from 'next/server';
 import { consumeAuthRateLimit } from '@/lib/auth';
 
 import { getItems, getPack, planPackAdd } from '@/lib/catalogue';
+import { validateCategoryName } from '@/lib/categoryName';
 import { getWritableApiAuth } from '@/lib/demoGuard';
+import { escapeLike } from '@/lib/escapeLike';
 import { dispatchCrawl } from '@/lib/github/dispatch';
+import { isLinkPaused } from '@/lib/pausedShops';
+import {
+  analysePickAttach,
+  planAttachOperations,
+  type ExistingProductInput,
+  type ShopConflictAction
+} from '@/lib/pickAttach';
 import { cleanHttpUrl } from '@/lib/productUrl';
 import { isValidHttpUrl } from '@/lib/retailer';
 import { absoluteUrl } from '@/lib/siteUrl';
 import { createAdminSupabaseClient } from '@/lib/supabase/admin';
+import { isUuid } from '@/lib/validate';
 
 export const dynamic = 'force-dynamic';
 
@@ -19,7 +29,12 @@ type TrackBody = {
   retailers?: unknown;
   perItemRetailers?: unknown;
   category?: 'pack' | null;
+  categoryId?: unknown;
+  categoryName?: unknown;
   packId?: unknown;
+  skipPaused?: unknown;
+  targetProductId?: unknown;
+  shopActions?: unknown;
 };
 
 const MAX_SHOPS_PER_ITEM = 50;
@@ -82,6 +97,27 @@ function parsePerItemRetailers(
   return { ok: true, value: out };
 }
 
+function parseShopActions(
+  raw: unknown
+): { ok: true; value: Record<string, ShopConflictAction> } | { ok: false; error: string } {
+  if (raw === undefined || raw === null) {
+    return { ok: true, value: {} };
+  }
+  if (typeof raw !== 'object' || Array.isArray(raw)) {
+    return { ok: false, error: 'Invalid shop actions.' };
+  }
+  const out: Record<string, ShopConflictAction> = Object.create(null);
+  for (const [key, value] of Object.entries(raw as Record<string, unknown>)) {
+    const cleanedKey = key.trim().toLowerCase();
+    if (!cleanedKey) continue;
+    if (value !== 'replace' && value !== 'keep') {
+      return { ok: false, error: 'Choose keep or replace for each matching shop.' };
+    }
+    out[cleanedKey] = value;
+  }
+  return { ok: true, value: out };
+}
+
 function candidateUrlsFor(urls: string[]): string[] {
   const out = new Set<string>();
   for (const raw of urls) {
@@ -104,6 +140,45 @@ function resolveProductImageUrl(raw: string | null | undefined): string | null {
   return candidate.startsWith('https://') && candidate.length < 2000 && isValidHttpUrl(candidate)
     ? candidate
     : null;
+}
+
+async function queueAndDispatchCrawl(userId: string, productIds: string[]) {
+  if (productIds.length === 0) return;
+
+  try {
+    const admin = createAdminSupabaseClient();
+    const jobs = productIds.map((productId) => ({
+      requested_by: userId,
+      product_id: productId,
+      link_id: null,
+      status: 'pending'
+    }));
+    const { error: jobError } = await admin.from('crawl_jobs').insert(jobs);
+    if (jobError && !/crawl_jobs|does not exist|42P01/i.test(jobError.message)) {
+      console.warn('[catalogue/track] could not queue crawl_jobs:', jobError.message);
+    }
+  } catch (error) {
+    console.warn(
+      '[catalogue/track] crawl_jobs skipped:',
+      error instanceof Error ? error.message : String(error)
+    );
+  }
+
+  try {
+    const dispatch = await dispatchCrawl({
+      product_id: productIds[0],
+      link_id: '',
+      force_refresh: 'true'
+    });
+    if (!dispatch.ok && dispatch.reason !== 'NOT_CONFIGURED') {
+      console.warn(`[catalogue/track] ${dispatch.message}`);
+    }
+  } catch (error) {
+    console.warn(
+      '[catalogue/track] dispatch failed:',
+      error instanceof Error ? error.message : String(error)
+    );
+  }
 }
 
 export async function POST(request: NextRequest) {
@@ -143,6 +218,144 @@ export async function POST(request: NextRequest) {
       );
     }
 
+    // Never trust URLs from the client: look up every item strictly from catalogue.json.
+    const rawItems = getItems(rawIds);
+
+    // Attach-to-existing mode: attach a single catalogue item's non-paused links to an owned product.
+    if (body.targetProductId !== undefined && body.targetProductId !== null && body.targetProductId !== '') {
+      if (typeof body.targetProductId !== 'string' || !isUuid(body.targetProductId)) {
+        return NextResponse.json({ error: 'Product not found.' }, { status: 404 });
+      }
+      const targetProductId = body.targetProductId;
+      const item = rawItems[0];
+      if (!item) {
+        return NextResponse.json({ error: 'Item not found.' }, { status: 404 });
+      }
+
+      const parsedActions = parseShopActions(body.shopActions);
+      if (!parsedActions.ok) {
+        return NextResponse.json({ error: parsedActions.error }, { status: 400 });
+      }
+
+      const { data: userProducts, error: productsError } = await supabase
+        .from('products')
+        .select('id, name')
+        .eq('owner_id', userId);
+
+      if (productsError) {
+        return NextResponse.json({ error: 'Could not check your tracked list.' }, { status: 500 });
+      }
+
+      const productRows = (userProducts ?? []) as Array<{ id: string; name: string }>;
+      const targetRow = productRows.find((row) => row.id === targetProductId);
+      if (!targetRow) {
+        return NextResponse.json({ error: 'Product not found.' }, { status: 404 });
+      }
+
+      const { data: rawLinks, error: linksError } = await supabase
+        .from('tracked_links')
+        .select('id, product_id, retailer, url, is_active')
+        .in(
+          'product_id',
+          productRows.map((row) => row.id)
+        );
+
+      if (linksError) {
+        return NextResponse.json({ error: 'Could not check your tracked list.' }, { status: 500 });
+      }
+
+      const linksByProduct = new Map<string, ExistingProductInput['links'][number][]>();
+      for (const link of (rawLinks ?? []) as Array<{
+        id: string;
+        product_id: string;
+        retailer: string | null;
+        url: string | null;
+        is_active?: boolean | null;
+      }>) {
+        if (!link.url) continue;
+        const entry = {
+          id: link.id,
+          retailer: link.retailer ?? '',
+          url: link.url,
+          isActive: link.is_active !== false
+        };
+        const bucket = linksByProduct.get(link.product_id);
+        if (bucket) bucket.push(entry);
+        else linksByProduct.set(link.product_id, [entry]);
+      }
+
+      const allProducts: ExistingProductInput[] = productRows.map((row) => ({
+        id: row.id,
+        name: row.name,
+        links: linksByProduct.get(row.id) ?? []
+      }));
+      const targetProduct = allProducts.find((p) => p.id === targetProductId)!;
+
+      const analysis = analysePickAttach({
+        pickLinks: item.links,
+        targetProduct,
+        allProducts
+      });
+      const ops = planAttachOperations(analysis, parsedActions.value);
+
+      for (const replacement of ops.toReplace) {
+        const { error: updateError } = await supabase
+          .from('tracked_links')
+          .update({
+            url: replacement.url,
+            retailer: replacement.retailer,
+            is_active: true
+          })
+          .eq('id', replacement.existingLinkId);
+
+        if (updateError) {
+          console.error('[catalogue/track] replace link failed:', updateError.message);
+          return NextResponse.json({ error: 'Could not update the existing shop link.' }, { status: 500 });
+        }
+
+        // Clear stale unread notices for the replaced link, matching PATCH /api/links/[id].
+        const { error: noticeError } = await supabase
+          .from('crawl_events')
+          .update({ is_read: true })
+          .eq('link_id', replacement.existingLinkId)
+          .eq('is_read', false);
+        if (noticeError) {
+          console.warn('[catalogue/track] could not clear notices:', noticeError.message);
+        }
+      }
+
+      if (ops.toAdd.length > 0) {
+        const insertRows = ops.toAdd.map((link) => ({
+          product_id: targetProductId,
+          url: link.url,
+          retailer: link.retailer,
+          is_active: true
+        }));
+        const { error: insertError } = await supabase.from('tracked_links').insert(insertRows);
+        if (insertError) {
+          console.error('[catalogue/track] attach links failed:', insertError.message);
+          return NextResponse.json({ error: 'Could not save shop links.' }, { status: 500 });
+        }
+      }
+
+      if (ops.toAdd.length > 0 || ops.toReplace.length > 0) {
+        await queueAndDispatchCrawl(userId, [targetProductId]);
+      }
+
+      return NextResponse.json({
+        ok: true,
+        attached: {
+          itemId: item.id,
+          productId: targetProductId,
+          added: ops.toAdd.length,
+          replaced: ops.toReplace.length,
+          kept: ops.toKeep.length,
+          skippedPaused: analysis.skippedPaused.length,
+          alreadyTracked: analysis.alreadyOnTarget.length + analysis.alreadyElsewhere.length
+        }
+      });
+    }
+
     const retailers = Array.isArray(body.retailers)
       ? body.retailers
           .filter((r): r is string => typeof r === 'string')
@@ -156,15 +369,59 @@ export async function POST(request: NextRequest) {
     }
     const perItemRetailers = parsedPerItem.value;
 
-    const packId = typeof body.packId === 'string' ? body.packId.trim() : '';
-    const requestedPack = packId ? getPack(packId) : undefined;
-    const usePackCategory = body.category !== null;
+    const skipPaused = body.skipPaused === true;
+    const items = skipPaused
+      ? rawItems.map((item) => ({
+          ...item,
+          links: item.links.filter((link) => !isLinkPaused(link))
+        }))
+      : rawItems;
 
-    // Never trust URLs from the client: look up every item strictly from catalogue.json.
-    const items = getItems(rawIds);
     if (items.length === 0) {
       return NextResponse.json({ added: [], skipped: [] });
     }
+
+    // Optional explicit category override for new product(s): categoryName or categoryId.
+    let explicitCategoryMode: 'none' | 'id' | 'name' | 'uncategorised' = 'none';
+    let explicitCategoryId: string | null = null;
+    let explicitCategoryName: string | null = null;
+
+    if (body.categoryName !== undefined && body.categoryName !== null) {
+      const checked = validateCategoryName(body.categoryName);
+      if (!checked.ok) {
+        return NextResponse.json({ error: checked.error }, { status: 400 });
+      }
+      explicitCategoryMode = 'name';
+      explicitCategoryName = checked.name;
+    } else if (body.categoryId !== undefined) {
+      if (body.categoryId === null || body.categoryId === '') {
+        explicitCategoryMode = 'uncategorised';
+      } else if (typeof body.categoryId === 'string') {
+        if (!isUuid(body.categoryId)) {
+          return NextResponse.json({ error: 'Category not found.' }, { status: 404 });
+        }
+        const { data: ownedCategory, error: catError } = await supabase
+          .from('categories')
+          .select('id')
+          .eq('id', body.categoryId)
+          .eq('owner_id', userId)
+          .maybeSingle();
+        if (catError) {
+          return NextResponse.json({ error: 'Could not verify category.' }, { status: 500 });
+        }
+        if (!ownedCategory) {
+          return NextResponse.json({ error: 'Category not found.' }, { status: 404 });
+        }
+        explicitCategoryMode = 'id';
+        explicitCategoryId = ownedCategory.id;
+      } else {
+        return NextResponse.json({ error: 'Invalid category.' }, { status: 400 });
+      }
+    }
+
+    const packId = typeof body.packId === 'string' ? body.packId.trim() : '';
+    const requestedPack = packId ? getPack(packId) : undefined;
+    const usePackCategory = explicitCategoryMode === 'none' && body.category !== null;
 
     const allCandidates = candidateUrlsFor(
       items.flatMap((item) => item.links.map((link) => link.url))
@@ -198,7 +455,7 @@ export async function POST(request: NextRequest) {
         .from('categories')
         .select('id')
         .eq('owner_id', userId)
-        .ilike('name', categoryName)
+        .ilike('name', escapeLike(categoryName))
         .maybeSingle();
 
       if (existing?.id) {
@@ -223,10 +480,18 @@ export async function POST(request: NextRequest) {
     const added: Array<{ itemId: string; productId: string }> = [];
 
     for (const entry of plan.toInsert) {
-      const categoryName = usePackCategory
-        ? requestedPack?.category || getPack(entry.item.packIds[0] || '')?.category || null
-        : null;
-      const categoryId = await resolveCategoryId(categoryName);
+      let categoryId: string | null = null;
+      if (explicitCategoryMode === 'id') {
+        categoryId = explicitCategoryId;
+      } else if (explicitCategoryMode === 'name') {
+        categoryId = await resolveCategoryId(explicitCategoryName);
+      } else if (explicitCategoryMode === 'uncategorised') {
+        categoryId = null;
+      } else if (usePackCategory) {
+        const categoryName =
+          requestedPack?.category || getPack(entry.item.packIds[0] || '')?.category || null;
+        categoryId = await resolveCategoryId(categoryName);
+      }
 
       const imageUrl = resolveProductImageUrl(entry.item.image);
 
@@ -261,42 +526,11 @@ export async function POST(request: NextRequest) {
       added.push({ itemId: entry.item.id, productId: product.id });
     }
 
-    // Queue first prices via the existing crawl_jobs + dispatchCrawl mechanism.
     if (added.length > 0) {
-      try {
-        const admin = createAdminSupabaseClient();
-        const jobs = added.map(({ productId }) => ({
-          requested_by: userId,
-          product_id: productId,
-          link_id: null,
-          status: 'pending'
-        }));
-        const { error: jobError } = await admin.from('crawl_jobs').insert(jobs);
-        if (jobError && !/crawl_jobs|does not exist|42P01/i.test(jobError.message)) {
-          console.warn('[catalogue/track] could not queue crawl_jobs:', jobError.message);
-        }
-      } catch (error) {
-        console.warn(
-          '[catalogue/track] crawl_jobs skipped:',
-          error instanceof Error ? error.message : String(error)
-        );
-      }
-
-      try {
-        const dispatch = await dispatchCrawl({
-          product_id: added[0].productId,
-          link_id: '',
-          force_refresh: 'true'
-        });
-        if (!dispatch.ok && dispatch.reason !== 'NOT_CONFIGURED') {
-          console.warn(`[catalogue/track] ${dispatch.message}`);
-        }
-      } catch (error) {
-        console.warn(
-          '[catalogue/track] dispatch failed:',
-          error instanceof Error ? error.message : String(error)
-        );
-      }
+      await queueAndDispatchCrawl(
+        userId,
+        added.map((entry) => entry.productId)
+      );
     }
 
     return NextResponse.json({ added, skipped: plan.skipped });

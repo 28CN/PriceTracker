@@ -72,18 +72,24 @@ vi.mock('@/lib/catalogue', async (importOriginal) => {
 
 function createFakeSupabase({
   existingUrls = [],
-  existingCategory = null
+  existingCategory = null,
+  userProducts = [],
+  userLinks = []
 }: {
   existingUrls?: string[];
   existingCategory?: { id: string } | null;
+  userProducts?: Array<{ id: string; name: string }>;
+  userLinks?: Array<{ id: string; product_id: string; retailer: string; url: string; is_active?: boolean }>;
 } = {}) {
   const insertedProducts: Array<Record<string, unknown>> = [];
   const insertedLinks: Array<Record<string, unknown>> = [];
+  const updatedLinks: Array<Record<string, unknown>> = [];
+  const updatedNotices: Array<Record<string, unknown>> = [];
   const insertedCategories: Array<Record<string, unknown>> = [];
   let seq = 0;
 
   const from = (table: string) => {
-    const state = { action: 'select' as 'select' | 'insert', payload: null as unknown };
+    const state = { action: 'select' as 'select' | 'insert' | 'update', payload: null as unknown };
     const builder: Record<string, unknown> = {};
     for (const op of ['select', 'eq', 'in', 'ilike']) {
       builder[op] = () => builder;
@@ -101,6 +107,16 @@ function createFakeSupabase({
       }
       return builder;
     };
+    builder.update = (payload: unknown) => {
+      state.action = 'update';
+      state.payload = payload;
+      if (table === 'tracked_links') {
+        updatedLinks.push(payload as Record<string, unknown>);
+      } else if (table === 'crawl_events') {
+        updatedNotices.push(payload as Record<string, unknown>);
+      }
+      return builder;
+    };
     builder.maybeSingle = async () => {
       if (table === 'categories') return { data: existingCategory, error: null };
       return { data: null, error: null };
@@ -112,7 +128,13 @@ function createFakeSupabase({
       return { data: null, error: null };
     };
     builder.then = (resolve: (v: unknown) => unknown, reject: (e: unknown) => unknown) => {
+      if (table === 'products' && state.action === 'select') {
+        return Promise.resolve({ data: userProducts, error: null }).then(resolve, reject);
+      }
       if (table === 'tracked_links' && state.action === 'select') {
+        if (userLinks.length > 0) {
+          return Promise.resolve({ data: userLinks, error: null }).then(resolve, reject);
+        }
         return Promise.resolve({
           data: existingUrls.map((url) => ({ url })),
           error: null
@@ -127,6 +149,8 @@ function createFakeSupabase({
     supabase: { from },
     insertedProducts,
     insertedLinks,
+    updatedLinks,
+    updatedNotices,
     insertedCategories
   };
 }
@@ -360,5 +384,92 @@ describe('POST /api/catalogue/track', () => {
       perItemRetailers: tooMany
     });
     expect(resTooMany.status).toBe(400);
+  });
+
+  it('supports explicit categoryName and skipPaused when adding a new product from a pick', async () => {
+    const db = createFakeSupabase();
+    const { admin } = createFakeAdmin();
+    getWritableApiAuth.mockResolvedValue({
+      ok: true,
+      auth: { supabase: db.supabase, userId: 'u1', isAdmin: false }
+    });
+    createAdminSupabaseClient.mockReturnValue(admin);
+
+    const res = await post({
+      itemIds: ['milk-2l'],
+      categoryName: 'Fridge',
+      skipPaused: true
+    });
+    expect(res.status).toBe(200);
+    expect(db.insertedCategories).toEqual([{ name: 'Fridge', owner_id: 'u1' }]);
+    expect(db.insertedProducts).toHaveLength(1);
+    // Woolworths link is paused and skipped; Coles link is inserted.
+    expect(db.insertedLinks).toHaveLength(1);
+    expect(db.insertedLinks[0].retailer).toBe('Coles');
+  });
+
+  it('attaches pick links to an existing product: skips paused shops, updates conflicts in place on replace, and adds new shops', async () => {
+    const prodId = '11111111-1111-4111-8111-111111111111';
+    const db = createFakeSupabase({
+      userProducts: [{ id: prodId, name: 'My Milk' }],
+      userLinks: [
+        {
+          id: 'lnk-coles-old',
+          product_id: prodId,
+          retailer: 'Coles',
+          url: 'https://www.coles.com.au/product/old-milk-0001',
+          is_active: true
+        }
+      ]
+    });
+    const { admin } = createFakeAdmin();
+    getWritableApiAuth.mockResolvedValue({
+      ok: true,
+      auth: { supabase: db.supabase, userId: 'u1', isAdmin: false }
+    });
+    createAdminSupabaseClient.mockReturnValue(admin);
+
+    // Keep existing Coles link: no insert, no update, Woolworths paused skipped.
+    const resKeep = await post({
+      itemIds: ['milk-2l'],
+      targetProductId: prodId,
+      shopActions: { coles: 'keep' }
+    });
+    expect(resKeep.status).toBe(200);
+    const keepBody = await resKeep.json();
+    expect(keepBody.attached).toMatchObject({
+      productId: prodId,
+      added: 0,
+      replaced: 0,
+      kept: 1,
+      skippedPaused: 1
+    });
+    expect(db.insertedLinks).toHaveLength(0);
+    expect(db.updatedLinks).toHaveLength(0);
+
+    // Replace existing Coles link in place (preserves price_history, never duplicates).
+    const resReplace = await post({
+      itemIds: ['milk-2l'],
+      targetProductId: prodId,
+      shopActions: { coles: 'replace' }
+    });
+    expect(resReplace.status).toBe(200);
+    const replaceBody = await resReplace.json();
+    expect(replaceBody.attached).toMatchObject({
+      productId: prodId,
+      added: 0,
+      replaced: 1,
+      kept: 0,
+      skippedPaused: 1
+    });
+    expect(db.insertedLinks).toHaveLength(0);
+    expect(db.updatedLinks).toEqual([
+      {
+        url: 'https://www.coles.com.au/product/dairy-farmers-2l-1234',
+        retailer: 'Coles',
+        is_active: true
+      }
+    ]);
+    expect(db.updatedNotices).toEqual([{ is_read: true }]);
   });
 });

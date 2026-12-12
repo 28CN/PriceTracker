@@ -31,6 +31,45 @@
   font-weight: 600;
 }
 
+.toast {
+  margin-bottom: var(--space-3);
+  padding: 4px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface-2);
+  color: var(--text);
+  font-size: var(--fs-sm);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  box-shadow: var(--shadow-1);
+}
+
+.undoButton {
+  min-height: 44px;
+  padding: 0 var(--space-2);
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  border: 0;
+  background: transparent;
+  color: var(--brand);
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.undoButton:focus-visible {
+  outline: none;
+  box-shadow: var(--ring);
+  border-radius: var(--radius-sm);
+}
+
+.undoButton:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
 .grid {
   display: flex;
   gap: var(--space-2);
@@ -191,7 +230,93 @@
   display: inline-flex;
 }
 
-/* Phone (390px): move the Track (+) button from top-right to bottom-left. */
+.dismissButton {
+  align-self: flex-start;
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  min-height: 44px;
+  margin: 2px 0 -8px -8px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  transition: color 140ms ease-out;
+}
+
+.dismissButton::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  width: 28px;
+  height: 28px;
+  border-radius: var(--radius-sm);
+  border: 1px solid transparent;
+  background: transparent;
+  transition: background-color 140ms ease-out, border-color 140ms ease-out;
+}
+
+.dismissButton:hover {
+  color: var(--text);
+}
+
+.dismissButton:hover::before {
+  background: var(--surface-1);
+  border-color: var(--line);
+}
+
+.dismissButton:focus-visible {
+  outline: none;
+}
+
+.dismissButton:focus-visible::before {
+  box-shadow: var(--ring);
+  border-color: var(--brand);
+}
+
+.footerActions {
+  margin-top: var(--space-3);
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.footerBtn {
+  min-height: 44px;
+  padding: 0 var(--space-3);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  color: var(--text);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 140ms ease-out, border-color 140ms ease-out;
+}
+
+.footerBtn:hover {
+  background: var(--surface-3);
+  border-color: color-mix(in srgb, var(--text) 22%, var(--line));
+}
+
+.footerBtn:focus-visible {
+  outline: none;
+  box-shadow: var(--ring);
+  border-color: var(--brand);
+}
+
+/* Phone (390px): move the Track (+) button from top-right to bottom-left,
+   with Not interested placed below it so they cannot be mis-tapped together. */
 @media (max-width: 720px) {
   .cardTop {
     display: contents;
@@ -266,12 +391,21 @@
     align-self: flex-start;
     margin-top: auto;
   }
+
+  .dismissButton {
+    order: 6;
+    align-self: flex-start;
+    margin: 8px 0 -8px -8px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .card,
   .addButton,
-  .addButton::before {
+  .addButton::before,
+  .dismissButton,
+  .dismissButton::before,
+  .footerBtn {
     transition: none;
   }
 

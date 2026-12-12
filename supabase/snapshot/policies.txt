@@ -82,3 +82,8 @@ fuel_prices | fuel prices are public | SELECT | PERMISSIVE | anon,authenticated 
 fx_rates | fx rates are public | SELECT | PERMISSIVE | anon,authenticated | true | -
 trip_runs | users read own trip runs | SELECT | PERMISSIVE | authenticated | (owner_id = ( SELECT auth.uid() AS uid)) | -
 trip_run_items | users read own trip run items | SELECT | PERMISSIVE | authenticated | (EXISTS ( SELECT 1 FROM trip_runs r WHERE ((r.id = trip_run_items.trip_id) AND (r.owner_id = ( SELECT auth.uid() AS uid))))) | -
+pick_dismissals | demo users cannot delete | DELETE | RESTRICTIVE | authenticated | (NOT ( SELECT is_demo_user() AS is_demo_user)) | -
+pick_dismissals | demo users cannot insert | INSERT | RESTRICTIVE | authenticated | - | (NOT ( SELECT is_demo_user() AS is_demo_user))
+pick_dismissals | users add own pick dismissals | INSERT | PERMISSIVE | authenticated | - | (owner_id = ( SELECT auth.uid() AS uid))
+pick_dismissals | users delete own pick dismissals | DELETE | PERMISSIVE | authenticated | (owner_id = ( SELECT auth.uid() AS uid)) | -
+pick_dismissals | users read own pick dismissals | SELECT | PERMISSIVE | authenticated | (owner_id = ( SELECT auth.uid() AS uid)) | -
