@@ -67,3 +67,16 @@ The new migration grants `SELECT` on five `crawl_jobs` columns (`id`, `product_i
 - [ ] Open a chart twice and confirm the second open is quicker, and that a second account does not see the first account's chart.
 - [ ] Keyboard: Tab through a card, Edit, Show last price, and the deal dialog. Focus returns to the button that opened the dialog.
 - [ ] Phone: 390px light and dark on the deployed site, not only headless.
+
+## Human-journey CRUD checklist
+
+Walk through these flows as a real signed-in shopper before shipping changes to products, categories, or recommendations:
+
+- [ ] **Create:** Add a product from `/manage` or Picked for you (`+` → **New product** → pick an existing category, `Uncategorised`, or **New category...** → **Save**). Confirm it appears in the expected group without a full page reload.
+- [ ] **View:** Expand a category and a product card (and the desktop side panel). Check price, shop, Goal, last-checked / `Last seen` date, and chart render cleanly in light and dark themes.
+- [ ] **Rename / edit:** Tap the pencil icon on the left of a category header (dashboard and `/manage`), rename with Enter, and cancel another with Escape. Verify `Uncategorised` has no rename button and category privacy toggles on `/account` still save.
+- [ ] **Move / reassign category:** Edit a product from a card, the desktop detail panel, and `/manage`. Switch its Category to another existing category, to `Uncategorised`, and to **New category...**. Confirm the dashboard regroups cleanly after saving.
+- [ ] **Duplicate / conflict handling:** Try renaming a category to an existing category name (different case) and confirm a clear error without merging. In Picked for you (`+` → **Add to existing**), pick a product that already has the same shop: verify **Keep existing** leaves the old link untouched and **Replace with new link** updates the URL in place (keeping price history, no duplicate shop row) while adding other active shops and skipping paused shops (Woolworths, Big W).
+- [ ] **Dismiss / delete:** Tap **Not interested** on a Picked for you card and confirm it stays hidden after reload (only for this user). Remove a shop link in Edit and confirm the confirmation prompt appears before deletion.
+- [ ] **Undo:** Immediately tap **Undo** on the Picked for you hidden toast and confirm the card returns and stays visible after reload.
+- [ ] **Signed-in mobile (390px):** Check dashboard, `/manage`, Picked for you cards, **Show more** / **Refresh**, and the Picked for you bottom sheet at 390px in light and dark themes: no horizontal scroll, >=44px touch targets, no mis-tappable controls in the top-right corner, and **Not interested** sits clearly separated below `+`.
