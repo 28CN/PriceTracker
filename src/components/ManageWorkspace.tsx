@@ -57,7 +57,7 @@ export default function ManageWorkspace({
 
       {tab === 'products' ? (
         <section aria-label="Tracked products">
-          <ManageProducts products={products} />
+          <ManageProducts products={products} categories={categories} />
         </section>
       ) : (
         <section className="manage-add-panel" aria-label="Add products">

@@ -26,7 +26,7 @@ import {
   type ProductSortMode
 } from '@/lib/productSort';
 import { toTrackedSearchItems } from '@/lib/trackedSearch';
-import type { ProductView } from '@/lib/types';
+import type { CategoryView, ProductView } from '@/lib/types';
 
 type DetailTransitionMode = 'open' | 'close' | 'switch';
 
@@ -121,6 +121,7 @@ function runViewTransition(
 
 export default function DashboardWorkspace({
   products,
+  categories = [],
   groups,
   savedLayout,
   isDemo,
@@ -129,6 +130,7 @@ export default function DashboardWorkspace({
   initialOverview
 }: {
   products: ProductView[];
+  categories?: CategoryView[];
   groups: CategoryGroup[];
   savedLayout: CategoryLayout | null;
   isDemo: boolean;
@@ -361,6 +363,7 @@ export default function DashboardWorkspace({
           {loadError || products.length > 0 ? (
             <CategoryList
               groups={groups}
+              categories={categories}
               savedLayout={savedLayout}
               readOnly={isDemo}
               singleColumnBoard
@@ -372,7 +375,13 @@ export default function DashboardWorkspace({
             />
           ) : null}
 
-          {products.length > 0 ? <PicksForYou readOnly={isDemo} /> : null}
+          {products.length > 0 ? (
+            <PicksForYou
+              readOnly={isDemo}
+              categories={categories}
+              products={products}
+            />
+          ) : null}
         </div>
 
         <div className="dashboard-aside">
@@ -380,6 +389,7 @@ export default function DashboardWorkspace({
             {isWide && selectedProduct ? (
               <ProductDetailPanel
                 product={selectedProduct}
+                categories={categories}
                 readOnly={isDemo}
                 onClose={closeDetail}
               />

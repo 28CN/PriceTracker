@@ -1,16 +1,21 @@
 'use client';
 
-import { ChevronDown, Pencil, TriangleAlert, X } from 'lucide-react';
+import { Check, ChevronDown, Pencil, TriangleAlert, X } from 'lucide-react';
 import { useRouter } from 'next/navigation';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState, type FormEvent, type KeyboardEvent } from 'react';
 
 import EditProductForm from '@/components/EditProductForm';
 import PausedPriceNote from '@/components/PausedPriceNote';
 import RetailerLogo from '@/components/RetailerLogo';
+import {
+  CATEGORY_NAME_MAX_LENGTH,
+  UNCATEGORISED_LABEL,
+  validateCategoryName
+} from '@/lib/categoryName';
 import { formatLastSeen, formatMoney } from '@/lib/format';
 import { isLinkPaused } from '@/lib/pausedShops';
 import { hasCrawlerSupport, shopDisplayName } from '@/lib/retailer';
-import type { LinkView, ProductView } from '@/lib/types';
+import type { CategoryView, LinkView, ProductView } from '@/lib/types';
 
 function linkNeedsAttention(link: LinkView): boolean {
   if (!link.isActive) return false;
@@ -25,19 +30,40 @@ function productNeedsAttention(product: ProductView): boolean {
 }
 
 function groupByCategory(products: ProductView[]) {
-  const groups = new Map<string, ProductView[]>();
+  const groups = new Map<string, { categoryId: string | null; items: ProductView[] }>();
   for (const product of products) {
-    const key = product.categoryName || 'Uncategorised';
+    const key = product.categoryName || UNCATEGORISED_LABEL;
     const bucket = groups.get(key);
-    if (bucket) bucket.push(product);
-    else groups.set(key, [product]);
+    if (bucket) {
+      bucket.items.push(product);
+    } else {
+      groups.set(key, {
+        categoryId: key === UNCATEGORISED_LABEL ? null : product.categoryId,
+        items: [product]
+      });
+    }
   }
-  return [...groups.entries()].sort(([a], [b]) => a.localeCompare(b));
+  return [...groups.entries()].sort(([a], [b]) => {
+    if (a === UNCATEGORISED_LABEL) return 1;
+    if (b === UNCATEGORISED_LABEL) return -1;
+    return a.localeCompare(b);
+  });
 }
 
-export default function ManageProducts({ products }: { products: ProductView[] }) {
+export default function ManageProducts({
+  products,
+  categories = []
+}: {
+  products: ProductView[];
+  categories?: CategoryView[];
+}) {
   const router = useRouter();
   const [editingId, setEditingId] = useState<string | null>(null);
+  const [renamingCategoryId, setRenamingCategoryId] = useState<string | null>(null);
+  const [renameDraft, setRenameDraft] = useState('');
+  const [renameBusy, setRenameBusy] = useState(false);
+  const [renameError, setRenameError] = useState<string | null>(null);
+  const renameInputRef = useRef<HTMLInputElement>(null);
   const [filter, setFilter] = useState<'all' | 'issues'>('all');
   const issueCount = useMemo(
     () => products.filter(productNeedsAttention).length,
@@ -49,6 +75,69 @@ export default function ManageProducts({ products }: { products: ProductView[] }
     [filter, products]
   );
   const groups = useMemo(() => groupByCategory(visible), [visible]);
+
+  useEffect(() => {
+    if (!renamingCategoryId) return;
+    renameInputRef.current?.focus();
+    renameInputRef.current?.select();
+  }, [renamingCategoryId]);
+
+  function startCategoryRename(categoryId: string, currentName: string) {
+    setRenamingCategoryId(categoryId);
+    setRenameDraft(currentName);
+    setRenameError(null);
+  }
+
+  function cancelCategoryRename() {
+    setRenamingCategoryId(null);
+    setRenameDraft('');
+    setRenameError(null);
+  }
+
+  function handleRenameKeyDown(event: KeyboardEvent<HTMLInputElement>) {
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      cancelCategoryRename();
+    }
+  }
+
+  async function submitCategoryRename(
+    event: FormEvent<HTMLFormElement>,
+    categoryId: string,
+    currentName: string
+  ) {
+    event.preventDefault();
+    if (renameBusy) return;
+    const checked = validateCategoryName(renameDraft);
+    if (!checked.ok) {
+      setRenameError(checked.error);
+      return;
+    }
+    if (checked.name === currentName) {
+      cancelCategoryRename();
+      return;
+    }
+    setRenameBusy(true);
+    setRenameError(null);
+    try {
+      const response = await fetch(`/api/categories/${categoryId}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name: checked.name })
+      });
+      const result = (await response.json().catch(() => null)) as { error?: string } | null;
+      if (!response.ok) {
+        setRenameError(result?.error || 'Could not rename category.');
+        return;
+      }
+      cancelCategoryRename();
+      router.refresh();
+    } catch {
+      setRenameError('Could not rename category.');
+    } finally {
+      setRenameBusy(false);
+    }
+  }
 
   if (products.length === 0) {
     return (
@@ -86,117 +175,181 @@ export default function ManageProducts({ products }: { products: ProductView[] }
         </div>
       ) : (
         <div className="manage-category-stack">
-          {groups.map(([category, items]) => (
-            <details
-              key={category}
-              className="manage-category"
-              open={filter === 'issues' || groups.length === 1}
-            >
-              <summary>
-                <ChevronDown size={16} aria-hidden="true" />
-                <span>{category}</span>
-                <span className="manage-category-count">
-                  {items.length} product{items.length === 1 ? '' : 's'}
-                </span>
-              </summary>
-              <div className="stack">
-                {items.map((product) => (
-                  <article className="card tight" key={product.id}>
-                    <div className="card-head-row">
-                      <div className="row" style={{ flex: 1, minWidth: 0 }}>
-                        <div className="row-main">
-                          <h2 className="product-name">{product.name}</h2>
-                          {productNeedsAttention(product) ? (
-                            <span className="chip warn">Needs attention</span>
-                          ) : null}
-                        </div>
-                        <div className="price-block">
-                          <span className="price-note">
-                            {product.targetPrice === null
-                              ? 'No goal'
-                              : `Goal ${formatMoney(product.targetPrice)}`}
-                          </span>
-                        </div>
-                      </div>
+          {groups.map(([category, group]) => {
+            const { categoryId, items } = group;
+            const isRenamingThis = Boolean(categoryId && renamingCategoryId === categoryId);
+            const canRename = Boolean(categoryId && category !== UNCATEGORISED_LABEL);
+
+            return (
+              <details
+                key={categoryId || category}
+                className="manage-category"
+                open={filter === 'issues' || groups.length === 1 || isRenamingThis}
+              >
+                <summary>
+                  <ChevronDown size={16} aria-hidden="true" />
+                  <span>{category}</span>
+                  {canRename && !isRenamingThis ? (
+                    <button
+                      type="button"
+                      className="category-rename-btn manage-category-rename"
+                      aria-label={`Rename ${category}`}
+                      title="Rename category"
+                      onClick={(event) => {
+                        event.preventDefault();
+                        event.stopPropagation();
+                        if (categoryId) startCategoryRename(categoryId, category);
+                      }}
+                    >
+                      <Pencil className="rename-icon" size={13} aria-hidden="true" />
+                    </button>
+                  ) : null}
+                  <span className="manage-category-count">
+                    {items.length} product{items.length === 1 ? '' : 's'}
+                  </span>
+                </summary>
+                {isRenamingThis && categoryId ? (
+                  <form
+                    className="category-rename-form manage-category-rename-form"
+                    onSubmit={(event) => submitCategoryRename(event, categoryId, category)}
+                  >
+                    <input
+                      ref={renameInputRef}
+                      type="text"
+                      className="category-rename-input"
+                      aria-label="Category name"
+                      maxLength={CATEGORY_NAME_MAX_LENGTH}
+                      value={renameDraft}
+                      disabled={renameBusy}
+                      onChange={(event) => setRenameDraft(event.target.value)}
+                      onKeyDown={handleRenameKeyDown}
+                    />
+                    <div className="category-rename-actions">
+                      <button
+                        type="submit"
+                        className="button primary category-rename-save"
+                        disabled={renameBusy || !renameDraft.trim()}
+                      >
+                        <Check size={14} aria-hidden="true" />
+                        {renameBusy ? 'Saving...' : 'Save'}
+                      </button>
                       <button
                         type="button"
-                        className="card-edit-btn"
-                        onClick={() =>
-                          setEditingId((current) =>
-                            current === product.id ? null : product.id
-                          )
-                        }
+                        className="button category-rename-cancel"
+                        disabled={renameBusy}
+                        onClick={cancelCategoryRename}
                       >
-                        {editingId === product.id ? (
-                          <X size={13} aria-hidden="true" />
-                        ) : (
-                          <Pencil size={13} aria-hidden="true" />
-                        )}
-                        {editingId === product.id ? 'Close' : 'Edit'}
+                        <X size={14} aria-hidden="true" />
+                        Cancel
                       </button>
                     </div>
+                    {renameError ? (
+                      <p className="category-rename-error" role="alert">
+                        {renameError}
+                      </p>
+                    ) : null}
+                  </form>
+                ) : null}
+                <div className="stack">
+                  {items.map((product) => (
+                    <article className="card tight" key={product.id}>
+                      <div className="card-head-row">
+                        <div className="row" style={{ flex: 1, minWidth: 0 }}>
+                          <div className="row-main">
+                            <h2 className="product-name">{product.name}</h2>
+                            {productNeedsAttention(product) ? (
+                              <span className="chip warn">Needs attention</span>
+                            ) : null}
+                          </div>
+                          <div className="price-block">
+                            <span className="price-note">
+                              {product.targetPrice === null
+                                ? 'No goal'
+                                : `Goal ${formatMoney(product.targetPrice)}`}
+                            </span>
+                          </div>
+                        </div>
+                        <button
+                          type="button"
+                          className="card-edit-btn"
+                          onClick={() =>
+                            setEditingId((current) =>
+                              current === product.id ? null : product.id
+                            )
+                          }
+                        >
+                          {editingId === product.id ? (
+                            <X size={13} aria-hidden="true" />
+                          ) : (
+                            <Pencil size={13} aria-hidden="true" />
+                          )}
+                          {editingId === product.id ? 'Close' : 'Edit'}
+                        </button>
+                      </div>
 
-                    {editingId === product.id ? (
-                      <EditProductForm
-                        product={product}
-                        onClose={() => {
-                          setEditingId(null);
-                          router.refresh();
-                        }}
-                      />
-                    ) : (
-                      <div className="rows">
-                        {product.links.map((link) => {
-                          const pausedShop = isLinkPaused(link);
-                          return (
-                            <div
-                              className={`row ${link.isActive ? '' : 'inactive'}`}
-                              key={link.id}
-                            >
-                              <div className="row-main">
-                                <div className="row-shop">
-                                  <RetailerLogo retailer={link.retailer} url={link.url} />
-                                  <span>{shopDisplayName(link.retailer, link.url)}</span>
-                                </div>
-                                <div className="row-meta">
-                                  {!pausedShop && link.stockStatus === 'unavailable' ? (
-                                    'Unavailable'
-                                  ) : link.latestPrice === null ? (
-                                    'No price yet'
-                                  ) : pausedShop ? (
-                                    <span className="price-stale-inline">
-                                      {formatMoney(link.latestPrice)}
-                                      {' · '}
-                                      <PausedPriceNote retailerOrUrl={link.url} retailer={link.retailer} />
-                                    </span>
-                                  ) : link.priceStale ? (
-                                    <span className="price-stale-inline">
-                                      {formatMoney(link.latestPrice)}
-                                      {link.latestAt && formatLastSeen(link.latestAt) ? (
-                                        <>
-                                          {' · Last seen '}
-                                          <time dateTime={link.latestAt}>
-                                            {formatLastSeen(link.latestAt)}
-                                          </time>
-                                        </>
-                                      ) : null}
-                                    </span>
-                                  ) : (
-                                    formatMoney(link.latestPrice)
-                                  )}
-                                  {link.isActive ? '' : ' - paused'}
+                      {editingId === product.id ? (
+                        <EditProductForm
+                          product={product}
+                          categories={categories}
+                          onClose={() => {
+                            setEditingId(null);
+                            router.refresh();
+                          }}
+                        />
+                      ) : (
+                        <div className="rows">
+                          {product.links.map((link) => {
+                            const pausedShop = isLinkPaused(link);
+                            return (
+                              <div
+                                className={`row ${link.isActive ? '' : 'inactive'}`}
+                                key={link.id}
+                              >
+                                <div className="row-main">
+                                  <div className="row-shop">
+                                    <RetailerLogo retailer={link.retailer} url={link.url} />
+                                    <span>{shopDisplayName(link.retailer, link.url)}</span>
+                                  </div>
+                                  <div className="row-meta">
+                                    {!pausedShop && link.stockStatus === 'unavailable' ? (
+                                      'Unavailable'
+                                    ) : link.latestPrice === null ? (
+                                      'No price yet'
+                                    ) : pausedShop ? (
+                                      <span className="price-stale-inline">
+                                        {formatMoney(link.latestPrice)}
+                                        {' · '}
+                                        <PausedPriceNote retailerOrUrl={link.url} retailer={link.retailer} />
+                                      </span>
+                                    ) : link.priceStale ? (
+                                      <span className="price-stale-inline">
+                                        {formatMoney(link.latestPrice)}
+                                        {link.latestAt && formatLastSeen(link.latestAt) ? (
+                                          <>
+                                            {' · Last seen '}
+                                            <time dateTime={link.latestAt}>
+                                              {formatLastSeen(link.latestAt)}
+                                            </time>
+                                          </>
+                                        ) : null}
+                                      </span>
+                                    ) : (
+                                      formatMoney(link.latestPrice)
+                                    )}
+                                    {link.isActive ? '' : ' - paused'}
+                                  </div>
                                 </div>
                               </div>
-                            </div>
-                          );
-                        })}
-                      </div>
-                    )}
-                  </article>
-                ))}
-              </div>
-            </details>
-          ))}
+                            );
+                          })}
+                        </div>
+                      )}
+                    </article>
+                  ))}
+                </div>
+              </details>
+            );
+          })}
         </div>
       )}
     </div>

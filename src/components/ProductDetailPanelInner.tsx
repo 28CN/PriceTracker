@@ -1,8 +1,8 @@
 'use client';
 
-import { Check, Target, X } from 'lucide-react';
+import { Check, Pencil, Target, X } from 'lucide-react';
 import dynamic from 'next/dynamic';
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 import ProductOfferRows from '@/components/ProductOfferRows';
 import ProductVisual from '@/components/ProductVisual';
@@ -10,7 +10,15 @@ import { resolveCardPrice } from '@/lib/cardState';
 import { formatMoney } from '@/lib/format';
 import { productThumb } from '@/lib/productImage';
 import { retailerKey } from '@/lib/retailerMeta';
-import type { ProductView } from '@/lib/types';
+import type { CategoryView, ProductView } from '@/lib/types';
+
+const EditProductForm = dynamic(() => import('@/components/EditProductForm'), {
+  loading: () => (
+    <div className="edit-panel" aria-busy="true" role="status">
+      <p className="hint">Loading editor…</p>
+    </div>
+  )
+});
 
 const PriceChart = dynamic(() => import('@/components/PriceChart'), {
   loading: () => (
@@ -24,16 +32,20 @@ const PriceChart = dynamic(() => import('@/components/PriceChart'), {
 
 export default function ProductDetailPanel({
   product,
+  categories,
   readOnly,
   onClose
 }: {
   product: ProductView;
+  categories?: CategoryView[];
   readOnly: boolean;
   onClose: () => void;
 }) {
   const headingRef = useRef<HTMLHeadingElement>(null);
+  const [isEditing, setIsEditing] = useState(false);
 
   useEffect(() => {
+    setIsEditing(false);
     headingRef.current?.focus({ preventScroll: true });
   }, [product.id]);
 
@@ -41,12 +53,16 @@ export default function ProductDetailPanel({
     function onKeyDown(event: KeyboardEvent) {
       if (event.key === 'Escape') {
         event.preventDefault();
-        onClose();
+        if (isEditing) {
+          setIsEditing(false);
+        } else {
+          onClose();
+        }
       }
     }
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [onClose]);
+  }, [isEditing, onClose]);
 
   const activeLinks = product.links.filter((link) => link.isActive);
   const cardPrice = resolveCardPrice({ links: product.links, checkState: product.checkState });
@@ -98,18 +114,39 @@ export default function ProductDetailPanel({
             </div>
           </div>
         </div>
-        <button
-          type="button"
-          className="icon-button detail-panel-close"
-          onClick={onClose}
-          aria-label="Close details"
-          title="Close"
-        >
-          <X size={16} aria-hidden="true" />
-        </button>
+        <div className="detail-panel-head-actions">
+          {!readOnly ? (
+            <button
+              type="button"
+              className="icon-button detail-panel-edit"
+              onClick={() => setIsEditing((current) => !current)}
+              aria-label={isEditing ? 'Close edit form' : 'Edit product'}
+              aria-pressed={isEditing}
+              title={isEditing ? 'Close editor' : 'Edit'}
+            >
+              <Pencil size={15} aria-hidden="true" />
+            </button>
+          ) : null}
+          <button
+            type="button"
+            className="icon-button detail-panel-close"
+            onClick={onClose}
+            aria-label="Close details"
+            title="Close"
+          >
+            <X size={16} aria-hidden="true" />
+          </button>
+        </div>
       </header>
 
       <div className="detail-panel-body">
+        {isEditing ? (
+          <EditProductForm
+            product={product}
+            categories={categories}
+            onClose={() => setIsEditing(false)}
+          />
+        ) : null}
         {product.links.length > 0 ? <PriceChart productId={product.id} /> : null}
         <div className="rows">
           <ProductOfferRows product={product} readOnly={readOnly} />

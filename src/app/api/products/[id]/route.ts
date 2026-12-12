@@ -1,6 +1,8 @@
 import { NextResponse } from 'next/server';
 
+import { validateCategoryName } from '@/lib/categoryName';
 import { getWritableApiAuth } from '@/lib/demoGuard';
+import { escapeLike } from '@/lib/escapeLike';
 import { clampText, isUuid } from '@/lib/validate';
 
 export const dynamic = 'force-dynamic';
@@ -20,6 +22,8 @@ export async function PATCH(request: Request, { params }: RouteContext) {
       name?: string;
       targetPrice?: string | number | null;
       imageUrl?: string | null;
+      categoryId?: string | null;
+      categoryName?: string | null;
     };
 
     const patch: Record<string, unknown> = {};
@@ -70,6 +74,78 @@ export async function PATCH(request: Request, { params }: RouteContext) {
         );
       }
       patch.target_price = targetPrice;
+    }
+
+    if (body.categoryName !== undefined && body.categoryName !== null) {
+      const checked = validateCategoryName(body.categoryName);
+      if (!checked.ok) {
+        return NextResponse.json({ error: checked.error }, { status: 400 });
+      }
+      const { data: existing, error: findError } = await auth.supabase
+        .from('categories')
+        .select('id')
+        .eq('owner_id', auth.userId)
+        .ilike('name', escapeLike(checked.name))
+        .maybeSingle();
+
+      if (findError) {
+        console.error('[products/[id]]', findError.message);
+        return NextResponse.json({ error: 'Something went wrong. Try again.' }, { status: 500 });
+      }
+
+      if (existing?.id) {
+        patch.category_id = existing.id;
+      } else {
+        const { data: created, error: createError } = await auth.supabase
+          .from('categories')
+          .insert({ name: checked.name, owner_id: auth.userId })
+          .select('id')
+          .single();
+
+        if (createError?.code === '23505') {
+          const { data: raced } = await auth.supabase
+            .from('categories')
+            .select('id')
+            .eq('owner_id', auth.userId)
+            .ilike('name', escapeLike(checked.name))
+            .maybeSingle();
+          if (raced?.id) {
+            patch.category_id = raced.id;
+          } else {
+            return NextResponse.json({ error: 'Something went wrong. Try again.' }, { status: 500 });
+          }
+        } else if (createError || !created?.id) {
+          console.error('[products/[id]]', createError?.message);
+          return NextResponse.json({ error: 'Something went wrong. Try again.' }, { status: 500 });
+        } else {
+          patch.category_id = created.id;
+        }
+      }
+    } else if (body.categoryId !== undefined) {
+      if (body.categoryId === null || body.categoryId === '') {
+        patch.category_id = null;
+      } else if (typeof body.categoryId === 'string') {
+        if (!isUuid(body.categoryId)) {
+          return NextResponse.json({ error: 'Category not found.' }, { status: 404 });
+        }
+        const { data: ownedCategory, error: catError } = await auth.supabase
+          .from('categories')
+          .select('id')
+          .eq('id', body.categoryId)
+          .eq('owner_id', auth.userId)
+          .maybeSingle();
+
+        if (catError) {
+          console.error('[products/[id]]', catError.message);
+          return NextResponse.json({ error: 'Something went wrong. Try again.' }, { status: 500 });
+        }
+        if (!ownedCategory) {
+          return NextResponse.json({ error: 'Category not found.' }, { status: 404 });
+        }
+        patch.category_id = ownedCategory.id;
+      } else {
+        return NextResponse.json({ error: 'Invalid category.' }, { status: 400 });
+      }
     }
 
     if (Object.keys(patch).length === 0) {
