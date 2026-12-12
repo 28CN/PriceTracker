@@ -2,14 +2,18 @@ import { NextResponse, type NextRequest } from 'next/server';
 
 import { aiRerank, filterAiPicks, type AiPickCandidate } from '@/lib/aiPicks';
 import { consumeAuthRateLimit, getApiAuth } from '@/lib/auth';
-import { getCatalogue, type CatalogueItem } from '@/lib/catalogue';
+import { getCatalogue, type CatalogueItem, type CatalogueLink } from '@/lib/catalogue';
+import { isLinkPaused } from '@/lib/pausedShops';
+import { loadDismissedPickIds } from '@/lib/pickDismissals';
 import { rulePicks, type RulePick } from '@/lib/picks';
 
 export const dynamic = 'force-dynamic';
 export const fetchCache = 'force-no-store';
 
-const CANDIDATE_LIMIT = 20;
-const RETURN_LIMIT = 8;
+const CANDIDATE_LIMIT = 32;
+const RETURN_LIMIT = 32;
+const AI_CANDIDATE_LIMIT = 20;
+const AI_RETURN_LIMIT = 12;
 const AI_RATE_LIMIT = 10;
 const AI_RATE_WINDOW_SECONDS = 3600;
 
@@ -21,12 +25,17 @@ type RawProduct = {
 type RawLink = {
   product_id: string;
   url: string | null;
+  retailer?: string | null;
 };
 
-function uniqueShops(item: CatalogueItem): string[] {
+function activeLinksFor(item: CatalogueItem): CatalogueLink[] {
+  return item.links.filter((link) => !isLinkPaused(link));
+}
+
+function uniqueShops(links: readonly CatalogueLink[]): string[] {
   const seen = new Set<string>();
   const shops: string[] = [];
-  for (const link of item.links) {
+  for (const link of links) {
     if (link.retailer && !seen.has(link.retailer)) {
       seen.add(link.retailer);
       shops.push(link.retailer);
@@ -44,11 +53,14 @@ export async function GET(request: NextRequest) {
 
     const { supabase, userId } = auth;
 
-    const { data: rawProducts, error: productsError } = await supabase
-      .from('products')
-      .select('id, name')
-      .eq('owner_id', userId)
-      .order('name', { ascending: true });
+    const [{ data: rawProducts, error: productsError }, dismissedItemIds] = await Promise.all([
+      supabase
+        .from('products')
+        .select('id, name')
+        .eq('owner_id', userId)
+        .order('name', { ascending: true }),
+      loadDismissedPickIds(supabase, userId)
+    ]);
 
     if (productsError) {
       return NextResponse.json({ error: 'Could not load your list.' }, { status: 500 });
@@ -56,11 +68,12 @@ export async function GET(request: NextRequest) {
 
     const productRows = (rawProducts ?? []) as RawProduct[];
     const urlsByProduct = new Map<string, string[]>();
+    const retailersByProduct = new Map<string, string[]>();
 
     if (productRows.length > 0) {
       const { data: rawLinks, error: linksError } = await supabase
         .from('tracked_links')
-        .select('product_id, url')
+        .select('product_id, url, retailer')
         .in(
           'product_id',
           productRows.map((product) => product.id)
@@ -71,16 +84,24 @@ export async function GET(request: NextRequest) {
       }
 
       for (const link of (rawLinks ?? []) as RawLink[]) {
-        if (!link.url) continue;
-        const bucket = urlsByProduct.get(link.product_id);
-        if (bucket) bucket.push(link.url);
-        else urlsByProduct.set(link.product_id, [link.url]);
+        if (link.url) {
+          const bucket = urlsByProduct.get(link.product_id);
+          if (bucket) bucket.push(link.url);
+          else urlsByProduct.set(link.product_id, [link.url]);
+        }
+        if (link.retailer) {
+          const rBucket = retailersByProduct.get(link.product_id);
+          if (rBucket) rBucket.push(link.retailer);
+          else retailersByProduct.set(link.product_id, [link.retailer]);
+        }
       }
     }
 
     const products = productRows.map((product) => ({
+      id: product.id,
       name: product.name,
-      urls: urlsByProduct.get(product.id) ?? []
+      urls: urlsByProduct.get(product.id) ?? [],
+      retailers: retailersByProduct.get(product.id) ?? []
     }));
 
     const catalogue = getCatalogue();
@@ -91,9 +112,11 @@ export async function GET(request: NextRequest) {
       products,
       items: catalogue.items,
       packs: catalogue.packs,
-      limit: CANDIDATE_LIMIT
+      limit: CANDIDATE_LIMIT,
+      dismissedItemIds
     });
 
+    const ruleById = new Map(ruleCandidates.map((pick) => [pick.itemId, pick]));
     let chosen: RulePick[] = ruleCandidates.slice(0, RETURN_LIMIT);
     let source: 'ai' | 'rules' = 'rules';
 
@@ -108,7 +131,8 @@ export async function GET(request: NextRequest) {
       );
 
       if (allowed) {
-        const aiCandidates: AiPickCandidate[] = ruleCandidates
+        const aiPool = ruleCandidates.slice(0, AI_CANDIDATE_LIMIT);
+        const aiCandidates: AiPickCandidate[] = aiPool
           .map((pick) => {
             const item = itemById.get(pick.itemId);
             if (!item) return null;
@@ -121,11 +145,26 @@ export async function GET(request: NextRequest) {
           const reranked = await aiRerank({
             productNames: products.map((product) => product.name),
             candidates: aiCandidates,
-            limit: RETURN_LIMIT
+            limit: AI_RETURN_LIMIT
           });
-          const valid = reranked ? filterAiPicks(reranked, aiCandidates, RETURN_LIMIT) : null;
+          const valid = reranked ? filterAiPicks(reranked, aiCandidates, AI_RETURN_LIMIT) : null;
           if (valid && valid.length > 0) {
-            chosen = valid;
+            const seen = new Set(valid.map((p) => p.itemId));
+            const enrichedAi: RulePick[] = valid.map((p) => {
+              const base = ruleById.get(p.itemId);
+              return {
+                itemId: p.itemId,
+                reason: p.reason,
+                ...(base?.relatedProductId
+                  ? {
+                      relatedProductId: base.relatedProductId,
+                      relatedProductName: base.relatedProductName
+                    }
+                  : {})
+              };
+            });
+            const tail = ruleCandidates.filter((p) => !seen.has(p.itemId));
+            chosen = [...enrichedAi, ...tail].slice(0, RETURN_LIMIT);
             source = 'ai';
           }
         } catch {
@@ -138,12 +177,25 @@ export async function GET(request: NextRequest) {
       .map((pick) => {
         const item = itemById.get(pick.itemId);
         if (!item) return null;
+        const activeLinks = activeLinksFor(item);
+        if (activeLinks.length === 0) return null;
         return {
           itemId: item.id,
           name: item.name,
           image: item.image,
-          shops: uniqueShops(item),
-          reason: pick.reason
+          shops: uniqueShops(activeLinks),
+          links: activeLinks.map((link) => ({
+            retailer: link.retailer,
+            url: link.url,
+            price: link.price
+          })),
+          reason: pick.reason,
+          ...(pick.relatedProductId
+            ? {
+                relatedProductId: pick.relatedProductId,
+                relatedProductName: pick.relatedProductName ?? null
+              }
+            : {})
         };
       })
       .filter((entry): entry is NonNullable<typeof entry> => entry !== null)
@@ -151,7 +203,7 @@ export async function GET(request: NextRequest) {
 
     return NextResponse.json(
       { picks, source },
-      { headers: { 'Cache-Control': 'private, max-age=300' } }
+      { headers: { 'Cache-Control': 'private, no-store' } }
     );
   } catch {
     return NextResponse.json({ error: 'Could not load picks.' }, { status: 500 });

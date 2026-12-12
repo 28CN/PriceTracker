@@ -13,6 +13,7 @@ import {
   type ProductPriceMetricsMap,
   type ProductSortMode
 } from '@/lib/productSort';
+import type { CategoryView } from '@/lib/types';
 
 const PIN_STORAGE_KEY = 'pricetracker.pinnedCategories';
 const OTHER_ORDER_KEY = 'pricetracker.otherCategoryOrder';
@@ -94,6 +95,7 @@ function captureRects(root: HTMLElement | null): Map<string, DOMRect> {
 
 export default function CategoryList({
   groups,
+  categories,
   savedLayout,
   readOnly = false,
   directImages = false,
@@ -105,6 +107,7 @@ export default function CategoryList({
   priceMetrics
 }: {
   groups: CategoryGroup[];
+  categories?: CategoryView[];
   savedLayout: CategoryLayout | null;
   readOnly?: boolean;
   directImages?: boolean;
@@ -242,6 +245,15 @@ export default function CategoryList({
     }
     setPinned([...pinned, category]);
     setOtherOrder(otherOrder.filter((name) => name !== category));
+  }
+
+  function handleCategoryRenamed(oldName: string, newName: string) {
+    if (pinned.includes(oldName)) {
+      setPinned((current) => current.map((name) => (name === oldName ? newName : name)));
+    }
+    if (otherOrder.includes(oldName)) {
+      setOtherOrder((current) => current.map((name) => (name === oldName ? newName : name)));
+    }
   }
 
   function activeStack(zone: Zone): HTMLElement | null {
@@ -393,7 +405,7 @@ export default function CategoryList({
     if (event.button !== 0) {
       return;
     }
-    if ((event.target as HTMLElement).closest('.category-pin')) {
+    if ((event.target as HTMLElement).closest('.category-pin, .category-rename-btn, .category-rename-form')) {
       return;
     }
 
@@ -468,12 +480,15 @@ export default function CategoryList({
 
     return (
       <CategorySection
-        key={group.category}
+        key={group.categoryId || group.category}
         category={group.category}
+        categoryId={group.categoryId ?? null}
+        categories={categories}
         products={group.products}
         defaultOpen={!isReordering && (isPinned || hasDeal)}
         isPinned={isPinned}
         onTogglePin={readOnly ? undefined : () => togglePin(group.category)}
+        onRenamed={readOnly ? undefined : handleCategoryRenamed}
         isReordering={isReordering}
         isDragging={dragging === group.category}
         readOnly={readOnly}

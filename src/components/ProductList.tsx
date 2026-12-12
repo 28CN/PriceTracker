@@ -24,7 +24,7 @@ import { formatSmallerPackTip, productSmallerPack } from '@/lib/packSize';
 import { isLinkPaused } from '@/lib/pausedShops';
 import { productThumb } from '@/lib/productImage';
 import { hasCrawlerSupport, retailerKey } from '@/lib/retailerMeta';
-import type { ProductView } from '@/lib/types';
+import type { CategoryView, ProductView } from '@/lib/types';
 import { linkUnitPrice } from '@/lib/unitPrice';
 
 const ProductOfferRows = dynamic(() => import('@/components/ProductOfferRows'), {
@@ -100,6 +100,7 @@ function LastSeen({ iso }: { iso: string | null | undefined }) {
 // Memoised: selecting one card or typing in search does not re-render the others.
 const ProductCard = memo(function ProductCard({
   product,
+  categories,
   readOnly,
   directImages,
   hideCategoryChip,
@@ -108,6 +109,7 @@ const ProductCard = memo(function ProductCard({
   onToggleSelect
 }: {
   product: ProductView;
+  categories?: CategoryView[];
   readOnly: boolean;
   directImages: boolean;
   hideCategoryChip: boolean;
@@ -365,7 +367,13 @@ const ProductCard = memo(function ProductCard({
         ) : null}
       </div>
 
-      {isEditing ? <EditProductForm product={product} onClose={() => setIsEditing(false)} /> : null}
+      {isEditing ? (
+        <EditProductForm
+          product={product}
+          categories={categories}
+          onClose={() => setIsEditing(false)}
+        />
+      ) : null}
 
       {showInlineDetails ? (
         <div className="rows">
@@ -379,6 +387,7 @@ const ProductCard = memo(function ProductCard({
 
 const ProductList = memo(function ProductList({
   products,
+  categories,
   readOnly = false,
   directImages = false,
   hideCategoryChip = false,
@@ -387,6 +396,7 @@ const ProductList = memo(function ProductList({
   onToggleSelect
 }: {
   products: ProductView[];
+  categories?: CategoryView[];
   readOnly?: boolean;
   directImages?: boolean;
   hideCategoryChip?: boolean;
@@ -409,6 +419,7 @@ const ProductList = memo(function ProductList({
           <ProductCard
             key={product.id}
             product={product}
+            categories={categories}
             readOnly={readOnly}
             directImages={directImages}
             hideCategoryChip={hideCategoryChip}

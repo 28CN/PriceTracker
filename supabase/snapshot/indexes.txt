@@ -79,3 +79,4 @@ trip_runs | trip_runs_owner_id_idx | CREATE INDEX trip_runs_owner_id_idx ON publ
 trip_runs | trip_runs_pkey | CREATE UNIQUE INDEX trip_runs_pkey ON public.trip_runs USING btree (id)
 trip_run_items | trip_run_items_pkey | CREATE UNIQUE INDEX trip_run_items_pkey ON public.trip_run_items USING btree (trip_id, product_id)
 trip_run_items | trip_run_items_product_id_idx | CREATE INDEX trip_run_items_product_id_idx ON public.trip_run_items USING btree (product_id)
+pick_dismissals | pick_dismissals_pkey | CREATE UNIQUE INDEX pick_dismissals_pkey ON public.pick_dismissals USING btree (owner_id, item_id)

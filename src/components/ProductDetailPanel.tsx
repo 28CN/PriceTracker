@@ -2,7 +2,7 @@
 
 import dynamic from 'next/dynamic';
 
-import type { ProductView } from '@/lib/types';
+import type { CategoryView, ProductView } from '@/lib/types';
 
 const ProductDetailPanelInner = dynamic(() => import('@/components/ProductDetailPanelInner'), {
   loading: () => (
@@ -20,6 +20,7 @@ const ProductDetailPanelInner = dynamic(() => import('@/components/ProductDetail
 
 export default function ProductDetailPanel(props: {
   product: ProductView;
+  categories?: CategoryView[];
   readOnly: boolean;
   onClose: () => void;
 }) {

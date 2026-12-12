@@ -1,27 +1,23 @@
 'use client';
 
-import { Check, LoaderCircle, Package, Plus } from 'lucide-react';
+import { Check, EyeOff, Package, Plus, RefreshCw, Undo2 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import InfoTip from '@/components/InfoTip';
+import PickTrackDialog, { type CataloguePickView } from '@/components/PickTrackDialog';
 import RetailerLogo from '@/components/RetailerLogo';
 import { browserCanLoadImage } from '@/lib/productImage';
+import type { CategoryView, ProductView } from '@/lib/types';
 
 import styles from './PicksForYou.module.css';
 
-type CataloguePick = {
-  itemId: string;
-  name: string;
-  image: string | null;
-  shops: string[];
-  reason: string;
-};
-
 type PicksResponse = {
-  picks?: CataloguePick[];
+  picks?: CataloguePickView[];
   source?: 'ai' | 'rules';
 };
+
+const PAGE_SIZE = 12;
 
 function canShowThumb(src: string | null | undefined): src is string {
   if (!src) return false;
@@ -56,12 +52,26 @@ function PickThumb({ image, firstShop }: { image: string | null; firstShop?: str
   );
 }
 
-export default function PicksForYou({ readOnly = false }: { readOnly?: boolean }) {
+export default function PicksForYou({
+  readOnly = false,
+  categories = [],
+  products = []
+}: {
+  readOnly?: boolean;
+  categories?: CategoryView[];
+  products?: ProductView[];
+}) {
   const router = useRouter();
-  const [picks, setPicks] = useState<CataloguePick[]>([]);
-  const [addingIds, setAddingIds] = useState<Set<string>>(() => new Set());
+  const [picks, setPicks] = useState<CataloguePickView[]>([]);
   const [addedIds, setAddedIds] = useState<Set<string>>(() => new Set());
+  const [dismissedIds, setDismissedIds] = useState<Set<string>>(() => new Set());
+  const [lastDismissed, setLastDismissed] = useState<{ itemId: string; name: string } | null>(null);
+  const [undoBusy, setUndoBusy] = useState(false);
+  const [activePick, setActivePick] = useState<CataloguePickView | null>(null);
+  const [batchOffset, setBatchOffset] = useState(0);
+  const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const lastTriggerRef = useRef<HTMLButtonElement | null>(null);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -80,56 +90,127 @@ export default function PicksForYou({ readOnly = false }: { readOnly?: boolean }
     return () => controller.abort();
   }, []);
 
-  if (picks.length === 0) {
-    return null;
-  }
+  const availablePicks = useMemo(
+    () => picks.filter((pick) => !dismissedIds.has(pick.itemId)),
+    [picks, dismissedIds]
+  );
 
-  async function handleTrack(pick: CataloguePick) {
-    if (readOnly || addingIds.has(pick.itemId) || addedIds.has(pick.itemId)) return;
+  const visiblePicks = useMemo(() => {
+    const total = availablePicks.length;
+    if (total === 0) return [];
+    const safeOffset = ((batchOffset % total) + total) % total;
+    const rotated = [
+      ...availablePicks.slice(safeOffset),
+      ...availablePicks.slice(0, safeOffset)
+    ];
+    return rotated.slice(0, Math.min(visibleCount, total));
+  }, [availablePicks, batchOffset, visibleCount]);
 
+  const handleCloseDialog = useCallback(() => {
+    setActivePick(null);
+    window.requestAnimationFrame(() => {
+      if (lastTriggerRef.current && lastTriggerRef.current.isConnected) {
+        lastTriggerRef.current.focus();
+      }
+    });
+  }, []);
+
+  const handleDialogSaved = useCallback(
+    (itemId: string) => {
+      setAddedIds((prev) => {
+        const next = new Set(prev);
+        next.add(itemId);
+        return next;
+      });
+      setActivePick(null);
+      router.refresh();
+      window.requestAnimationFrame(() => {
+        if (lastTriggerRef.current && lastTriggerRef.current.isConnected) {
+          lastTriggerRef.current.focus();
+        }
+      });
+    },
+    [router]
+  );
+
+  async function handleDismiss(pick: CataloguePickView) {
+    if (readOnly) return;
     setErrorMessage(null);
-    setAddingIds((prev) => {
+    setDismissedIds((prev) => {
       const next = new Set(prev);
       next.add(pick.itemId);
       return next;
     });
+    setLastDismissed({ itemId: pick.itemId, name: pick.name });
 
     try {
-      const response = await fetch('/api/catalogue/track', {
+      const response = await fetch('/api/catalogue/picks/dismiss', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          itemIds: [pick.itemId],
-          category: null
-        })
+        body: JSON.stringify({ itemId: pick.itemId })
       });
-      const data = (await response.json().catch(() => ({}))) as {
-        added?: Array<{ itemId: string; productId: string }>;
-        error?: string;
-      };
       if (!response.ok) {
-        throw new Error(data.error || 'Could not add product.');
-      }
-
-      setAddedIds((prev) => {
-        const next = new Set(prev);
-        next.add(pick.itemId);
-        return next;
-      });
-
-      if ((data.added?.length ?? 0) > 0) {
-        router.refresh();
+        const data = (await response.json().catch(() => null)) as { error?: string } | null;
+        throw new Error(data?.error || 'Could not hide item.');
       }
     } catch (error) {
-      setErrorMessage(error instanceof Error ? error.message : 'Could not add product.');
-    } finally {
-      setAddingIds((prev) => {
+      setDismissedIds((prev) => {
         const next = new Set(prev);
         next.delete(pick.itemId);
         return next;
       });
+      setLastDismissed((current) => (current?.itemId === pick.itemId ? null : current));
+      setErrorMessage(error instanceof Error ? error.message : 'Could not hide item.');
     }
   }
+
+  async function handleUndoDismiss() {
+    if (!lastDismissed || undoBusy) return;
+    const target = lastDismissed;
+    setUndoBusy(true);
+    setErrorMessage(null);
+    try {
+      const response = await fetch(
+        `/api/catalogue/picks/dismiss?itemId=${encodeURIComponent(target.itemId)}`,
+        { method: 'DELETE' }
+      );
+      if (!response.ok) {
+        const data = (await response.json().catch(() => null)) as { error?: string } | null;
+        throw new Error(data?.error || 'Could not restore item.');
+      }
+      setDismissedIds((prev) => {
+        const next = new Set(prev);
+        next.delete(target.itemId);
+        return next;
+      });
+      setLastDismissed(null);
+    } catch (error) {
+      setErrorMessage(error instanceof Error ? error.message : 'Could not restore item.');
+    } finally {
+      setUndoBusy(false);
+    }
+  }
+
+  function handleShowMore() {
+    setVisibleCount((current) => Math.min(current + PAGE_SIZE, availablePicks.length));
+  }
+
+  function handleRefreshBatch() {
+    if (availablePicks.length <= PAGE_SIZE) return;
+    setBatchOffset((current) => (current + PAGE_SIZE) % availablePicks.length);
+    setVisibleCount(PAGE_SIZE);
+  }
+
+  if (picks.length === 0) {
+    return null;
+  }
+
+  if (availablePicks.length === 0 && !lastDismissed) {
+    return null;
+  }
+
+  const canShowMore = visiblePicks.length < availablePicks.length;
+  const canRefresh = availablePicks.length > PAGE_SIZE;
 
   return (
     <section className={styles.section} aria-label="Picked for you">
@@ -148,56 +229,121 @@ export default function PicksForYou({ readOnly = false }: { readOnly?: boolean }
         </div>
       ) : null}
 
-      <div className={styles.grid} role="region" tabIndex={0} aria-label="Picked for you">
-        {picks.map((pick) => {
-          const isAdding = addingIds.has(pick.itemId);
-          const isAdded = addedIds.has(pick.itemId);
+      {lastDismissed ? (
+        <div className={styles.toast} role="status" aria-live="polite">
+          <span>Hidden.</span>
+          <button
+            type="button"
+            className={styles.undoButton}
+            disabled={undoBusy}
+            onClick={handleUndoDismiss}
+          >
+            <Undo2 size={14} aria-hidden="true" />
+            <span>Undo</span>
+          </button>
+        </div>
+      ) : null}
 
-          return (
-            <article key={pick.itemId} className={styles.card}>
-              <div className={styles.cardTop}>
-                <PickThumb image={pick.image} firstShop={pick.shops[0]} />
-                {isAdded ? (
-                  <span className={styles.addedBadge} role="status">
-                    <Check size={13} strokeWidth={2.4} aria-hidden="true" />
-                    Added
-                  </span>
-                ) : (
+      {visiblePicks.length > 0 ? (
+        <div className={styles.grid} role="region" tabIndex={0} aria-label="Picked for you">
+          {visiblePicks.map((pick) => {
+            const isAdded = addedIds.has(pick.itemId);
+
+            return (
+              <article key={pick.itemId} className={styles.card}>
+                <div className={styles.cardTop}>
+                  <PickThumb image={pick.image} firstShop={pick.shops[0]} />
+                  {isAdded ? (
+                    <span className={styles.addedBadge} role="status">
+                      <Check size={13} strokeWidth={2.4} aria-hidden="true" />
+                      Added
+                    </span>
+                  ) : (
+                    <button
+                      type="button"
+                      className={styles.addButton}
+                      aria-label={`Track ${pick.name}`}
+                      disabled={readOnly}
+                      title={readOnly ? 'Saving is off on the sample list' : undefined}
+                      onClick={(event) => {
+                        if (readOnly) return;
+                        lastTriggerRef.current = event.currentTarget;
+                        setErrorMessage(null);
+                        setActivePick(pick);
+                      }}
+                    >
+                      <Plus size={16} strokeWidth={2.2} aria-hidden="true" />
+                    </button>
+                  )}
+                </div>
+
+                <h3 className={styles.name}>{pick.name}</h3>
+                <p className={styles.reason} title={pick.reason}>
+                  {pick.reason}
+                </p>
+
+                {pick.shops.length > 0 ? (
+                  <div className={styles.shops} aria-label={`At ${pick.shops.join(', ')}`}>
+                    {pick.shops.map((shop) => (
+                      <span key={shop} className={styles.shopLogo} title={shop}>
+                        <RetailerLogo retailer={shop} />
+                      </span>
+                    ))}
+                  </div>
+                ) : null}
+
+                {!readOnly && !isAdded ? (
                   <button
                     type="button"
-                    className={styles.addButton}
-                    aria-label={`Track ${pick.name}`}
-                    disabled={readOnly || isAdding}
-                    title={readOnly ? 'Saving is off on the sample list' : undefined}
-                    onClick={() => handleTrack(pick)}
+                    className={styles.dismissButton}
+                    aria-label={`Not interested in ${pick.name}`}
+                    title="Not interested"
+                    onClick={() => handleDismiss(pick)}
                   >
-                    {isAdding ? (
-                      <LoaderCircle className="spin" size={15} aria-hidden="true" />
-                    ) : (
-                      <Plus size={16} strokeWidth={2.2} aria-hidden="true" />
-                    )}
+                    <EyeOff size={15} aria-hidden="true" />
                   </button>
-                )}
-              </div>
+                ) : null}
+              </article>
+            );
+          })}
+        </div>
+      ) : null}
 
-              <h3 className={styles.name}>{pick.name}</h3>
-              <p className={styles.reason} title={pick.reason}>
-                {pick.reason}
-              </p>
+      {canShowMore || canRefresh ? (
+        <div className={styles.footerActions}>
+          {canShowMore ? (
+            <button
+              type="button"
+              className={styles.footerBtn}
+              onClick={handleShowMore}
+            >
+              Show more ({availablePicks.length - visiblePicks.length} left)
+            </button>
+          ) : null}
+          {canRefresh ? (
+            <button
+              type="button"
+              className={styles.footerBtn}
+              onClick={handleRefreshBatch}
+            >
+              <RefreshCw size={14} aria-hidden="true" />
+              <span>Refresh</span>
+            </button>
+          ) : null}
+        </div>
+      ) : null}
 
-              {pick.shops.length > 0 ? (
-                <div className={styles.shops} aria-label={`At ${pick.shops.join(', ')}`}>
-                  {pick.shops.map((shop) => (
-                    <span key={shop} className={styles.shopLogo} title={shop}>
-                      <RetailerLogo retailer={shop} />
-                    </span>
-                  ))}
-                </div>
-              ) : null}
-            </article>
-          );
-        })}
-      </div>
+      {activePick ? (
+        <PickTrackDialog
+          key={activePick.itemId}
+          pick={activePick}
+          categories={categories}
+          products={products}
+          readOnly={readOnly}
+          onClose={handleCloseDialog}
+          onSaved={handleDialogSaved}
+        />
+      ) : null}
     </section>
   );
 }

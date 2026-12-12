@@ -17406,8 +17406,168 @@ button.compare-view.is-active {
 
 @media (prefers-reduced-motion: reduce) {
   .category-pin::before,
+  .category-rename-btn,
+  .category-rename-btn::before,
   .watch-list .bought-row .bought-remove::before,
   .manage-products .card-head-row .card-edit-btn::before {
     transition: none;
+  }
+}
+
+/* Inline category rename (left-aligned, mobile-safe) and detail panel edit action. */
+.category-rename-btn {
+  flex-shrink: 0;
+  align-self: center;
+  position: relative;
+  isolation: isolate;
+  width: 34px;
+  height: 34px;
+  margin-left: var(--space-2);
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--line);
+  background: var(--surface-2);
+  color: var(--muted);
+  cursor: pointer;
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+}
+
+.category-rename-btn:hover {
+  color: var(--text);
+  background: var(--surface-3);
+  border-color: color-mix(in srgb, var(--text) 22%, var(--line));
+}
+
+.category-rename-btn:focus-visible {
+  outline: none;
+  box-shadow: var(--ring);
+  border-color: var(--brand);
+}
+
+.category-head:has(.category-rename-btn) .category-toggle {
+  padding-left: var(--space-2);
+}
+
+.category-head.is-renaming {
+  padding: var(--space-3) var(--space-4);
+}
+
+.category-rename-form {
+  width: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.category-rename-input {
+  flex: 1 1 180px;
+  min-width: 0;
+  min-height: 40px;
+  padding: 6px 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  color: var(--text);
+  font: inherit;
+  font-size: var(--fs-base);
+}
+
+.category-rename-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex-shrink: 0;
+}
+
+.category-rename-save,
+.category-rename-cancel {
+  min-height: 40px;
+  padding: 0 var(--space-3);
+  font-size: var(--fs-sm);
+}
+
+.category-rename-error {
+  flex: 1 0 100%;
+  margin: 0;
+  font-size: var(--fs-xs);
+  color: var(--danger);
+  font-weight: 600;
+}
+
+.manage-category-rename {
+  margin-left: var(--space-1);
+}
+
+.manage-category-rename-form {
+  padding: 0 14px 12px;
+}
+
+.detail-panel-head-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex-shrink: 0;
+}
+
+.detail-panel-edit[aria-pressed='true'] {
+  background: var(--brand-soft);
+  border-color: color-mix(in srgb, var(--brand) 48%, var(--line));
+  color: var(--brand);
+}
+
+@media (max-width: 720px) {
+  .category-rename-btn {
+    width: 44px;
+    height: 44px;
+    min-width: 44px;
+    min-height: 44px;
+    margin: 0;
+    border: 0;
+    background: transparent;
+  }
+
+  .category-rename-btn::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    width: 28px;
+    height: 28px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    background: var(--surface-2);
+    transition: background-color 140ms ease, border-color 140ms ease;
+  }
+
+  .category-rename-btn:hover {
+    background: transparent;
+    border-color: transparent;
+  }
+
+  .category-rename-btn:hover::before {
+    background: var(--surface-3);
+    border-color: color-mix(in srgb, var(--text) 22%, var(--line));
+  }
+
+  .category-rename-btn:focus-visible {
+    box-shadow: none;
+  }
+
+  .category-rename-btn:focus-visible::before {
+    box-shadow: var(--ring);
+    border-color: var(--brand);
+  }
+
+  .category-head.is-renaming {
+    padding: var(--space-2) var(--space-3);
+  }
+
+  .category-rename-input,
+  .category-rename-save,
+  .category-rename-cancel {
+    min-height: 44px;
   }
 }
