@@ -3,10 +3,15 @@ import {
   isItemTracked,
   normaliseTrackedUrls,
   type CatalogueItem,
+  type CatalogueLink,
   type CataloguePack
 } from '@/lib/catalogue';
+import { isLinkPaused, PAUSED_SHOPS, type PausedShopEntry } from '@/lib/pausedShops';
+import { normaliseShopKey } from '@/lib/pickAttach';
 import {
   compactSearchText,
+  damerauLevenshtein,
+  fuzzyLimitFor,
   isNearIdenticalName,
   matchPreparedCandidate,
   normalizeSearchText,
@@ -18,13 +23,17 @@ import {
 } from '@/lib/searchMatch';
 
 export type TrackedProductInput = {
+  id?: string;
   name: string;
   urls: readonly string[];
+  retailers?: readonly string[];
 };
 
 export type RulePick = {
   itemId: string;
   reason: string;
+  relatedProductId?: string | null;
+  relatedProductName?: string | null;
 };
 
 export type RulePicksOptions = {
@@ -32,6 +41,8 @@ export type RulePicksOptions = {
   items: readonly CatalogueItem[];
   packs?: readonly CataloguePack[];
   limit?: number;
+  dismissedItemIds?: ReadonlySet<string> | readonly string[];
+  pausedShops?: readonly PausedShopEntry[];
 };
 
 export const MAX_REASON_LENGTH = 40;
@@ -129,6 +140,50 @@ const STOP_TOKENS = new Set([
   'blue',
   'red',
   'green'
+]);
+
+/** Narrower stop list for related-listing matching so product words like "basic", "classic", "medium" still help. */
+const RELATED_STOP_TOKENS = new Set([
+  'the',
+  'a',
+  'an',
+  'and',
+  'for',
+  'with',
+  'of',
+  'in',
+  'to',
+  'on',
+  'by',
+  'at',
+  'or',
+  'from',
+  'assorted',
+  'pack',
+  'set',
+  'pk',
+  'pc',
+  'piece',
+  'coles',
+  'woolworths',
+  'kmart',
+  'target',
+  'bigw',
+  'aldi',
+  'bunnings',
+  'repco',
+  'supercheap',
+  'autobarn',
+  'toyworld',
+  'toymate',
+  'amazon',
+  'ebay',
+  'myer',
+  'catch',
+  'reject',
+  'shop',
+  'au',
+  'australia'
 ]);
 
 type ExtractedBrand = {
@@ -237,8 +292,157 @@ function meaningfulTokens(field: PreparedField): string[] {
   );
 }
 
+function extractNumericQuantities(field: PreparedField): string[] {
+  const quantities: string[] = [];
+  for (const token of field.tokens) {
+    const match = /^(\d+)(ml|l|g|kg|pk|pc|v|ah|w|oz)?$/.exec(token);
+    if (!match) continue;
+    const [, num, unit] = match;
+    if (unit === 'pk' || unit === 'pc') {
+      quantities.push(num);
+    } else if (unit) {
+      quantities.push(`${num}${unit}`);
+    } else {
+      quantities.push(num);
+    }
+  }
+  return [...new Set(quantities)];
+}
+
+function numericLead(token: string): string {
+  const m = /^\d+/.exec(token);
+  return m ? m[0] : token;
+}
+
+function relatedKeywords(field: PreparedField, brand: ExtractedBrand | null): string[] {
+  const brandWords = brand ? new Set(prepareField(brand.label).foldedTokens) : new Set<string>();
+  const brandCompact = brand?.key ?? '';
+  const out: string[] = [];
+  for (const token of field.foldedTokens) {
+    if (token.length < 3) continue;
+    if (RELATED_STOP_TOKENS.has(token)) continue;
+    if (isMeasurementToken(token)) continue;
+    if (brandWords.has(token) || (brandCompact && token === brandCompact)) continue;
+    out.push(token);
+  }
+  return [...new Set(out)];
+}
+
+function tokensFuzzyMatch(a: string, b: string): boolean {
+  if (a === b) return true;
+  const minLen = Math.min(a.length, b.length);
+  const limit = fuzzyLimitFor(minLen);
+  if (limit === 0) return false;
+  return damerauLevenshtein(a, b, limit) <= limit;
+}
+
+function countMatchedTokens(a: readonly string[], b: readonly string[]): number {
+  let matched = 0;
+  for (const tokenA of a) {
+    if (b.some((tokenB) => tokensFuzzyMatch(tokenA, tokenB))) {
+      matched += 1;
+    }
+  }
+  return matched;
+}
+
+/**
+ * Scores how closely a catalogue listing matches a tracked product across stores
+ * when names differ slightly (brand + distinctive keywords + pack/size agreement,
+ * with light fuzzy tolerance from searchMatch). Returns 0 when not related, or
+ * a score in (0, 1] when similar.
+ */
+export function relatedListingScore(trackedName: string, candidateName: string): number {
+  if (isNearIdenticalName(trackedName, candidateName)) {
+    return 1;
+  }
+
+  const brandA = extractBrand(trackedName);
+  const brandB = extractBrand(candidateName);
+  if (brandA && brandB && brandA.key !== brandB.key) {
+    return 0;
+  }
+
+  const fieldA = prepareField(trackedName);
+  const fieldB = prepareField(candidateName);
+  const numsA = extractNumericQuantities(fieldA);
+  const numsB = extractNumericQuantities(fieldB);
+
+  let sharedNumbers = 0;
+  if (numsA.length > 0 && numsB.length > 0) {
+    const exactMatch = numsA.filter((n) => numsB.includes(n));
+    // Also allow "60pk" vs "60" (already normalised to "60"), or "5" vs "5"
+    if (exactMatch.length > 0) {
+      sharedNumbers = exactMatch.length;
+    } else {
+      // Check if they share a leading number only when neither specifies conflicting units (e.g. 2l vs 3l fails).
+      const leadMatch = numsA.filter((a) =>
+        numsB.some((b) => {
+          if (numericLead(a) !== numericLead(b)) return false;
+          const unitA = a.replace(/^\d+/, '');
+          const unitB = b.replace(/^\d+/, '');
+          return !unitA || !unitB || unitA === unitB;
+        })
+      );
+      if (leadMatch.length === 0) {
+        return 0;
+      }
+      sharedNumbers = leadMatch.length;
+    }
+  }
+
+  const sameBrand = Boolean(brandA && brandB && brandA.key === brandB.key);
+  const kwA = relatedKeywords(fieldA, brandA);
+  const kwB = relatedKeywords(fieldB, brandB);
+
+  if (sameBrand) {
+    const matchedKw = countMatchedTokens(kwA, kwB);
+    const minKw = Math.min(kwA.length, kwB.length);
+
+    // Example: "Hot Wheels 5-Pack Cars" vs "Hot Wheels 5-Pack" (brand + shared pack number, one side has no extra keywords)
+    if (minKw === 0 && sharedNumbers > 0) {
+      return 0.85;
+    }
+
+    if (matchedKw === 0 && sharedNumbers === 0) {
+      return 0;
+    }
+
+    // Don't treat a shared voltage alone (e.g. "18V" on Makita Drill vs Makita Battery) as the same product.
+    if (matchedKw === 0) {
+      const nonVoltageShared = numsA.some(
+        (n) => numsB.includes(n) && !/^\d+(?:v|ah|w)$/.test(n)
+      );
+      if (!nonVoltageShared || minKw > 1) {
+        return 0;
+      }
+      return 0.72;
+    }
+
+    const ratio = minKw > 0 ? matchedKw / minKw : 0;
+    if (ratio >= 0.5) {
+      return Math.min(0.95, 0.6 + ratio * 0.25 + (sharedNumbers > 0 ? 0.1 : 0));
+    }
+    return 0;
+  }
+
+  // No shared brand: require stronger keyword overlap so generic items don't false-positive.
+  const matchedKw = countMatchedTokens(kwA, kwB);
+  const minKw = Math.min(kwA.length, kwB.length);
+  if (matchedKw < 2 || minKw < 2) {
+    return 0;
+  }
+  const ratio = matchedKw / minKw;
+  if (ratio >= 0.65) {
+    return Math.min(0.9, 0.55 + ratio * 0.25 + (sharedNumbers > 0 ? 0.08 : 0));
+  }
+  return 0;
+}
+
 type IndexedItem = {
   item: CatalogueItem;
+  activeLinks: CatalogueLink[];
+  activeShopKeys: Set<string>;
   index: number;
   brand: ExtractedBrand | null;
   field: PreparedField;
@@ -246,39 +450,79 @@ type IndexedItem = {
   candidate: PreparedCandidate;
 };
 
+type PreparedTrackedProduct = {
+  product: TrackedProductInput;
+  shopKeys: Set<string>;
+};
+
 function addCount(map: Map<string, number>, key: string, delta: number): void {
   map.set(key, (map.get(key) ?? 0) + delta);
+}
+
+function productShopKeysFor(product: TrackedProductInput): Set<string> {
+  const keys = new Set<string>();
+  for (const url of product.urls) {
+    const key = normaliseShopKey(null, url);
+    if (key) keys.add(key);
+  }
+  for (const retailer of product.retailers ?? []) {
+    const key = normaliseShopKey(retailer, null);
+    if (key) keys.add(key);
+  }
+  return keys;
 }
 
 /**
  * Pure, deterministic rule-based catalogue recommendations.
  *
  * Priority:
- * 1. Shared brand with a tracked product ("You track <Brand>")
- * 2. Packs the user already tracks items from ("More from <Pack>")
- * 3. Popular everyday packs (dairy, paper, pantry, household) ("Popular staple")
+ * 1. Similar listings from OTHER shops for products the user already tracks ("Similar to <Product>")
+ * 2. Shared brand with a tracked product ("You track <Brand>")
+ * 3. Packs the user already tracks items from ("More from <Pack>")
+ * 4. Popular everyday packs and remaining active packs ("Popular staple" / "Popular pick")
+ *
+ * Excludes items already tracked by URL, dismissed items, and paused shops.
  */
 export function rulePicks({
   products,
   items,
   packs = getPacks(),
-  limit = 8
+  limit = 28,
+  dismissedItemIds,
+  pausedShops = PAUSED_SHOPS
 }: RulePicksOptions): RulePick[] {
   if (limit <= 0 || items.length === 0) return [];
 
   const packById = new Map<string, CataloguePack>(packs.map((pack) => [pack.id, pack]));
+  const dismissedSet =
+    dismissedItemIds instanceof Set
+      ? dismissedItemIds
+      : new Set<string>(dismissedItemIds ?? []);
 
   // All tracked URLs across the user's list (normalised with cleanHttpUrl via normaliseTrackedUrls).
   const trackedUrlKeys = normaliseTrackedUrls(products.flatMap((product) => product.urls));
 
-  // Pre-index catalogue items once.
+  const preparedProducts: PreparedTrackedProduct[] = products.map((product) => ({
+    product,
+    shopKeys: productShopKeysFor(product)
+  }));
+
+  // Pre-index catalogue items once, keeping only active (non-paused) shop links for new recommendations.
   const indexed: IndexedItem[] = items.map((item, index) => {
     const field = prepareField(item.name);
     const packNames = item.packIds
       .map((id) => packById.get(id)?.name ?? '')
       .filter(Boolean);
+    const activeLinks = item.links.filter((link) => !isLinkPaused(link, pausedShops));
+    const activeShopKeys = new Set<string>();
+    for (const link of activeLinks) {
+      const key = normaliseShopKey(link.retailer, link.url);
+      if (key) activeShopKeys.add(key);
+    }
     return {
       item,
+      activeLinks,
+      activeShopKeys,
       index,
       brand: extractBrand(item.name),
       field,
@@ -377,31 +621,94 @@ export function rulePicks({
     }
   }
 
-  // Pre-compute round-robin rank for popular everyday packs so new users get a balanced mix.
-  const everydayRank = new Map<string, number>();
-  const everydayBuckets = EVERYDAY_PACK_ORDER.map((packId) =>
-    indexed.filter((entry) => entry.item.packIds.includes(packId))
-  );
-  const maxBucketLen = Math.max(0, ...everydayBuckets.map((b) => b.length));
+  // Pre-compute round-robin rank for popular everyday packs, then remaining packs as fallback.
+  const everydayRank = new Map<string, { rank: number; isEveryday: boolean }>();
+  const everydaySet = new Set<string>(EVERYDAY_PACK_ORDER);
+  const remainingPackIds = packs.map((pack) => pack.id).filter((id) => !everydaySet.has(id));
+  const orderedFallbackPacks: Array<{ packId: string; isEveryday: boolean }> = [
+    ...EVERYDAY_PACK_ORDER.map((packId) => ({ packId, isEveryday: true })),
+    ...remainingPackIds.map((packId) => ({ packId, isEveryday: false }))
+  ];
+
+  const fallbackBuckets = orderedFallbackPacks.map(({ packId, isEveryday }) => ({
+    isEveryday,
+    entries: indexed.filter(
+      (entry) => entry.activeLinks.length > 0 && entry.item.packIds.includes(packId)
+    )
+  }));
+
   let rrOrder = 0;
-  for (let round = 0; round < maxBucketLen; round += 1) {
+  // First round-robin the everyday packs.
+  const everydayBuckets = fallbackBuckets.filter((b) => b.isEveryday);
+  const maxEverydayLen = Math.max(0, ...everydayBuckets.map((b) => b.entries.length));
+  for (let round = 0; round < maxEverydayLen; round += 1) {
     for (const bucket of everydayBuckets) {
-      const entry = bucket[round];
+      const entry = bucket.entries[round];
       if (entry && !everydayRank.has(entry.item.id)) {
-        everydayRank.set(entry.item.id, rrOrder);
+        everydayRank.set(entry.item.id, { rank: rrOrder, isEveryday: true });
+        rrOrder += 1;
+      }
+    }
+  }
+  // Then round-robin remaining active packs so paused grocery shops don't starve the feed.
+  const otherBuckets = fallbackBuckets.filter((b) => !b.isEveryday);
+  const maxOtherLen = Math.max(0, ...otherBuckets.map((b) => b.entries.length));
+  for (let round = 0; round < maxOtherLen; round += 1) {
+    for (const bucket of otherBuckets) {
+      const entry = bucket.entries[round];
+      if (entry && !everydayRank.has(entry.item.id)) {
+        everydayRank.set(entry.item.id, { rank: rrOrder, isEveryday: false });
         rrOrder += 1;
       }
     }
   }
 
-  // Score every untracked catalogue item.
-  const scored: Array<{ itemId: string; reason: string; score: number; order: number }> = [];
+  // Score every untracked, non-dismissed, active-shop catalogue item.
+  const scored: Array<{
+    itemId: string;
+    reason: string;
+    relatedProductId: string | null;
+    relatedProductName: string | null;
+    score: number;
+    order: number;
+  }> = [];
 
   for (const entry of indexed) {
     const { item } = entry;
-    // Skip items already tracked by URL (after cleanHttpUrl) or near-identical product name.
+    // Skip items with no active (non-paused) shop links.
+    if (entry.activeLinks.length === 0) continue;
+    // Skip items the user dismissed.
+    if (dismissedSet.has(item.id)) continue;
+    // Skip items already tracked by URL (after cleanHttpUrl).
     if (isItemTracked(item, trackedUrlKeys)) continue;
-    if (products.some((product) => isNearIdenticalName(product.name, item.name))) continue;
+
+    // Check for related listings from OTHER shops for products the user already tracks.
+    let bestRelated: { product: TrackedProductInput; similarity: number } | null = null;
+    let identicalSameShopsOnly = false;
+
+    for (const tracked of preparedProducts) {
+      const nearIdentical = isNearIdenticalName(tracked.product.name, item.name);
+      const hasOtherShop =
+        tracked.shopKeys.size === 0
+          ? false
+          : [...entry.activeShopKeys].some((key) => !tracked.shopKeys.has(key));
+
+      if (nearIdentical && !hasOtherShop) {
+        identicalSameShopsOnly = true;
+        break;
+      }
+
+      if (!hasOtherShop) continue;
+
+      const similarity = nearIdentical
+        ? 1
+        : relatedListingScore(tracked.product.name, item.name);
+      if (similarity > 0 && (!bestRelated || similarity > bestRelated.similarity)) {
+        bestRelated = { product: tracked.product, similarity };
+      }
+    }
+
+    if (identicalSameShopsOnly) continue;
 
     const brandMatch = entry.brand ? brandHits.get(entry.brand.key) : undefined;
     let bestPackId: string | null = null;
@@ -414,12 +721,19 @@ export function rulePicks({
       }
     }
 
-    const multiShopBonus = item.links.length > 1 ? 2 : 0;
+    const multiShopBonus = entry.activeLinks.length > 1 ? 2 : 0;
     let score = 0;
     let reason = '';
+    let relatedProductId: string | null = null;
+    let relatedProductName: string | null = null;
     let order = entry.index;
 
-    if (brandMatch) {
+    if (bestRelated) {
+      score = 160 + Math.round(bestRelated.similarity * 20) + multiShopBonus;
+      reason = clampReason(`Similar to ${bestRelated.product.name}`);
+      relatedProductId = bestRelated.product.id ?? null;
+      relatedProductName = bestRelated.product.name;
+    } else if (brandMatch) {
       const brandLabel = entry.brand?.label ?? brandMatch.label;
       score =
         100 +
@@ -432,14 +746,21 @@ export function rulePicks({
       score = 50 + Math.min(bestPackCount, 5) * 5 + multiShopBonus;
       reason = clampReason(packName ? `More from ${packName}` : 'Matches your list');
     } else if (everydayRank.has(item.id)) {
-      const rank = everydayRank.get(item.id) ?? entry.index;
-      score = 10 - rank * 0.01;
-      reason = 'Popular staple';
-      order = rank;
+      const meta = everydayRank.get(item.id)!;
+      score = (meta.isEveryday ? 10 : 5) - meta.rank * 0.01;
+      reason = meta.isEveryday ? 'Popular staple' : 'Popular pick';
+      order = meta.rank;
     }
 
     if (score > 0 && reason) {
-      scored.push({ itemId: item.id, reason, score, order });
+      scored.push({
+        itemId: item.id,
+        reason,
+        relatedProductId,
+        relatedProductName,
+        score,
+        order
+      });
     }
   }
 
@@ -449,5 +770,11 @@ export function rulePicks({
     return a.itemId.localeCompare(b.itemId);
   });
 
-  return scored.slice(0, limit).map(({ itemId, reason }) => ({ itemId, reason }));
+  return scored
+    .slice(0, limit)
+    .map(({ itemId, reason, relatedProductId, relatedProductName }) => ({
+      itemId,
+      reason,
+      ...(relatedProductId ? { relatedProductId, relatedProductName } : {})
+    }));
 }

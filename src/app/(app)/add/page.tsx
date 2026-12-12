@@ -96,7 +96,7 @@ export default async function AddPage({ searchParams }: { searchParams: Promise<
         />
       )}
 
-      <PicksForYou readOnly={viewer.isDemo} />
+      <PicksForYou readOnly={viewer.isDemo} categories={categories} products={products} />
 
       <StarterPacks trackedUrls={trackedUrls} readOnly={viewer.isDemo} />
 
