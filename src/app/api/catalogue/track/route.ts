@@ -24,6 +24,7 @@ import { isValidHttpUrl } from '@/lib/retailer';
 import { absoluteUrl } from '@/lib/siteUrl';
 import { createAdminSupabaseClient } from '@/lib/supabase/admin';
 import { isUuid } from '@/lib/validate';
+import { restoreRemovedLinks } from '@/lib/removedLinks';
 
 export const dynamic = 'force-dynamic';
 
@@ -265,7 +266,7 @@ export async function POST(request: NextRequest) {
 
       const { data: rawLinks, error: linksError } = await supabase
         .from('tracked_links')
-        .select('id, product_id, retailer, url, is_active')
+        .select('id, product_id, retailer, url, is_active, removed_at')
         .in(
           'product_id',
           productRows.map((row) => row.id)
@@ -276,14 +277,33 @@ export async function POST(request: NextRequest) {
       }
 
       const linksByProduct = new Map<string, ExistingProductInput['links'][number][]>();
-      for (const link of (rawLinks ?? []) as Array<{
+      const rawLinkRows = (rawLinks ?? []) as Array<{
         id: string;
         product_id: string;
         retailer: string | null;
         url: string | null;
         is_active?: boolean | null;
-      }>) {
-        if (!link.url) continue;
+        removed_at?: string | null;
+      }>;
+      // Removed shop URLs that this attach adds back to the target product are restored with their history.
+      const removedOnTarget = rawLinkRows
+        .filter((link) => link.removed_at && link.product_id === targetProductId && link.url)
+        .map((link) => link.url as string);
+      if (removedOnTarget.length > 0) {
+        const wanted = new Set(item.links.map((link) => cleanHttpUrl(link.url) || link.url.trim()));
+        const toRestore = removedOnTarget.filter((url) => wanted.has(cleanHttpUrl(url) || url.trim()));
+        if (toRestore.length > 0) {
+          const restored = await restoreRemovedLinks(supabase, targetProductId, toRestore);
+          for (const link of rawLinkRows) {
+            if (link.url && restored.has(link.url)) {
+              link.removed_at = null;
+              link.is_active = true;
+            }
+          }
+        }
+      }
+      for (const link of rawLinkRows) {
+        if (!link.url || link.removed_at) continue;
         const entry = {
           id: link.id,
           retailer: link.retailer ?? '',
@@ -440,12 +460,13 @@ export async function POST(request: NextRequest) {
 
     const existingUrls: string[] = [];
     const archivedByUrlKey = new Map<string, string>();
+    const removedByUrlKey = new Map<string, string>();
     const archivedUrlsByProduct = new Map<string, Set<string>>();
     if (allCandidates.length > 0) {
       const [{ data: existingRows, error: dupError }, archivedIds] = await Promise.all([
         supabase
           .from('tracked_links')
-          .select('url, product_id, products!inner(owner_id)')
+          .select('url, product_id, removed_at, products!inner(owner_id)')
           .eq('products.owner_id', userId)
           .in('url', allCandidates),
         loadArchivedProductIds(supabase, userId)
@@ -454,10 +475,15 @@ export async function POST(request: NextRequest) {
       if (dupError) {
         return NextResponse.json({ error: 'Could not check your tracked list.' }, { status: 500 });
       }
-      for (const row of (existingRows || []) as Array<{ url?: unknown; product_id?: unknown }>) {
+      for (const row of (existingRows || []) as Array<{ url?: unknown; product_id?: unknown; removed_at?: unknown }>) {
         const url = typeof row.url === 'string' ? row.url : '';
         const pid = typeof row.product_id === 'string' ? row.product_id : '';
         if (!url) continue;
+        if (row.removed_at && pid && !archivedIds.has(pid)) {
+          const normUrl = cleanHttpUrl(url) || url.trim();
+          if (normUrl && !removedByUrlKey.has(normUrl)) removedByUrlKey.set(normUrl, pid);
+          continue;
+        }
         if (pid && archivedIds.has(pid)) {
           const normUrl = cleanHttpUrl(url) || url.trim();
           if (normUrl && !archivedByUrlKey.has(normUrl)) {
@@ -550,6 +576,11 @@ export async function POST(request: NextRequest) {
             const key = cleanHttpUrl(link.url) || link.url.trim();
             return !alreadyOnArchived.has(key);
           });
+          await restoreRemovedLinks(
+            supabase,
+            archivedMatchId,
+            entry.links.map((link) => link.url)
+          );
           if (missingLinks.length > 0) {
             await supabase.from('tracked_links').insert(
               missingLinks.map((link) => ({
@@ -563,6 +594,20 @@ export async function POST(request: NextRequest) {
           added.push({ itemId: entry.item.id, productId: archivedMatchId });
           continue;
         }
+      }
+
+      // Same shop URL was removed from a product earlier: restore that link and its history.
+      const removedMatchId = entry.links
+        .map((link) => removedByUrlKey.get(cleanHttpUrl(link.url) || link.url.trim()))
+        .find((pid): pid is string => Boolean(pid));
+      if (removedMatchId) {
+        await restoreRemovedLinks(
+          supabase,
+          removedMatchId,
+          entry.links.map((link) => link.url)
+        );
+        added.push({ itemId: entry.item.id, productId: removedMatchId });
+        continue;
       }
 
       const imageUrl = resolveProductImageUrl(entry.item.image);

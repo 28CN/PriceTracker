@@ -87,7 +87,7 @@ export async function GET(request: Request, { params }: RouteContext) {
   {
     const res = await db
       .from('tracked_links')
-      .select('id, retailer, url, stock_status, pack_size, previous_pack_size, pack_size_changed_at')
+      .select('id, retailer, url, stock_status, pack_size, previous_pack_size, pack_size_changed_at, removed_at')
       .eq('product_id', id)
       .order('created_at', { ascending: true });
     if (res.error && /does not exist|42703/.test(res.error.message)) {
@@ -101,6 +101,10 @@ export async function GET(request: Request, { params }: RouteContext) {
     } else {
       links = (res.data ?? null) as LinkRow[] | null;
       linksError = res.error;
+    }
+    if (links) {
+      // Hide softly removed shop links (no removed_at column yet = nothing removed).
+      links = links.filter((l) => !(l as { removed_at?: string | null }).removed_at);
     }
   }
   if (linksError) return NextResponse.json({ error: 'Could not load links.' }, { status: 500 });

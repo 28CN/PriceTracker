@@ -285,3 +285,4 @@ extension_tokens,last_used_at,timestamp with time zone,YES
 extension_tokens,owner_id,uuid,NO
 extension_tokens,revoked_at,timestamp with time zone,YES
 extension_tokens,token_hash,text,NO
+tracked_links,removed_at,timestamp with time zone,YES

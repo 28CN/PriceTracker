@@ -105,16 +105,19 @@ export async function GET() {
   const productIds = productList.map((p) => p.id);
   const { data: rawLinks, error: linksError } = await db
     .from('tracked_links')
-    .select('id, product_id, retailer, is_active, stock_status')
+    .select('id, product_id, retailer, is_active, stock_status, removed_at')
     .in('product_id', productIds);
 
   if (linksError) {
     return NextResponse.json({ error: 'Could not load links.' }, { status: 500 });
   }
+  const linkRows = ((rawLinks || []) as Array<RawLink & { removed_at?: string | null }>).filter(
+    (link) => !link.removed_at
+  );
 
   const linksByProduct = new Map<string, RawLink[]>();
   const linkIds: string[] = [];
-  for (const link of (rawLinks ?? []) as RawLink[]) {
+  for (const link of linkRows) {
     if (link.is_active !== false) {
       linkIds.push(link.id);
     }

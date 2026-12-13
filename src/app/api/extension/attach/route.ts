@@ -15,6 +15,7 @@ import { isShopPaused } from '@/lib/pausedShops';
 import { cleanHttpUrl } from '@/lib/productUrl';
 import { detectRetailer, isValidHttpUrl } from '@/lib/retailer';
 import { isUuid } from '@/lib/validate';
+import { restoreRemovedLinks } from '@/lib/removedLinks';
 
 export const dynamic = 'force-dynamic';
 
@@ -77,6 +78,19 @@ export async function POST(request: NextRequest) {
       return NextResponse.json(
         { error: 'Product not found.' },
         { status: 404, headers: EXTENSION_NO_STORE_HEADERS }
+      );
+    }
+
+    // A shop link removed earlier from this product comes back with its price history.
+    const restoredHere = await restoreRemovedLinks(admin, productId, [cleanedUrl]);
+    if (restoredHere.size > 0) {
+      const restoredLink = await findUserTrackedLink(admin, userId, cleanedUrl);
+      const tracked = restoredLink
+        ? await loadTrackedSummaryForProduct(admin, userId, restoredLink)
+        : null;
+      return NextResponse.json(
+        { ok: true, signedIn: true, readOnly: false, tracked, shopPaused },
+        { headers: EXTENSION_NO_STORE_HEADERS }
       );
     }
 
