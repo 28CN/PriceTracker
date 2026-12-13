@@ -87,3 +87,6 @@ pick_dismissals | demo users cannot insert | INSERT | RESTRICTIVE | authenticate
 pick_dismissals | users add own pick dismissals | INSERT | PERMISSIVE | authenticated | - | (owner_id = ( SELECT auth.uid() AS uid))
 pick_dismissals | users delete own pick dismissals | DELETE | PERMISSIVE | authenticated | (owner_id = ( SELECT auth.uid() AS uid)) | -
 pick_dismissals | users read own pick dismissals | SELECT | PERMISSIVE | authenticated | (owner_id = ( SELECT auth.uid() AS uid)) | -
+extension_tokens | demo users cannot update | UPDATE | RESTRICTIVE | authenticated | (NOT ( SELECT is_demo_user() AS is_demo_user)) | (NOT ( SELECT is_demo_user() AS is_demo_user))
+extension_tokens | users read own extension tokens | SELECT | PERMISSIVE | authenticated | (owner_id = ( SELECT auth.uid() AS uid)) | -
+extension_tokens | users update own extension tokens | UPDATE | PERMISSIVE | authenticated | (owner_id = ( SELECT auth.uid() AS uid)) | (owner_id = ( SELECT auth.uid() AS uid))
