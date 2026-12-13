@@ -12,7 +12,7 @@ select ok(not has_table_privilege('authenticated', 'public.archived_products', '
 select ok(has_table_privilege('service_role', 'public.archived_products', 'select,insert,update,delete'), 'server has full DML access');
 select ok(not has_table_privilege('service_role', 'public.archived_products', 'truncate'), 'service_role cannot truncate archived_products');
 select ok((select count(*) from pg_policies where schemaname='public' and tablename='archived_products' and permissive='RESTRICTIVE') = 2, 'demo users blocked from insert and delete');
-select ok((select count(*) from pg_policies where schemaname='public' and tablename='archived_products' and permissive='PERMISSIVE') = 3, 'owner select, insert and delete policies present');
+select ok((select count(*) from pg_policies where schemaname='public' and tablename='archived_products' and permissive='PERMISSIVE') = 4, 'owner select, insert and delete plus visitor read policies present');
 select ok((select count(*) from pg_policies where schemaname='public' and tablename='archived_products' and policyname='visitors read archived state of visible products') = 1, 'visitors can read archived state of visible products');
 select * from finish();
 rollback;
