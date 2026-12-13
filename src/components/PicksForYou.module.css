@@ -31,18 +31,23 @@
   font-weight: 600;
 }
 
-.toast {
-  margin-bottom: var(--space-3);
-  padding: 4px 12px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-md);
-  background: var(--surface-2);
-  color: var(--text);
-  font-size: var(--fs-sm);
-  display: inline-flex;
+.card.undoCard {
+  align-self: center;
+  flex-direction: row;
   align-items: center;
+  justify-content: space-between;
   gap: var(--space-2);
-  box-shadow: var(--shadow-1);
+  padding-block: var(--space-2);
+  border-style: dashed;
+  background: var(--surface-1);
+  box-shadow: none;
+}
+
+.undoText {
+  min-width: 0;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--muted);
 }
 
 .undoButton {
@@ -52,17 +57,18 @@
   align-items: center;
   gap: 5px;
   border: 0;
+  border-radius: var(--radius-sm);
   background: transparent;
   color: var(--brand);
   font-size: var(--fs-sm);
   font-weight: 700;
   cursor: pointer;
+  flex-shrink: 0;
 }
 
 .undoButton:focus-visible {
   outline: none;
   box-shadow: var(--ring);
-  border-radius: var(--radius-sm);
 }
 
 .undoButton:disabled {
@@ -217,12 +223,22 @@
   text-overflow: ellipsis;
 }
 
-.shops {
+/* Bottom row: shop logos on the left, Not interested on the right. No extra row. */
+.cardFoot {
   margin-top: auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.shops {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
   gap: 4px;
+  min-width: 0;
   padding-top: 2px;
 }
 
@@ -231,7 +247,7 @@
 }
 
 .dismissButton {
-  align-self: flex-start;
+  align-self: center;
   position: relative;
   isolation: isolate;
   display: inline-flex;
@@ -241,7 +257,8 @@
   height: 44px;
   min-width: 44px;
   min-height: 44px;
-  margin: 2px 0 -8px -8px;
+  /* 44px hit area, but only ~24px counts toward the row height. */
+  margin: -10px -8px -10px auto;
   padding: 0;
   border: 0;
   background: transparent;
@@ -315,8 +332,10 @@
   border-color: var(--brand);
 }
 
-/* Phone (390px): move the Track (+) button from top-right to bottom-left,
-   with Not interested placed below it so they cannot be mis-tapped together. */
+/* Phone (390px): move the Track (+) button from top-right to bottom-left.
+   Not interested shares that bottom row on the right, with the shop logos
+   between them, so it adds no extra row. A mis-tap is reversible in place
+   through the inline Undo strip. */
 @media (max-width: 720px) {
   .cardTop {
     display: contents;
@@ -335,9 +354,15 @@
     order: 3;
   }
 
+  .cardFoot {
+    display: contents;
+  }
+
   .shops {
-    order: 4;
-    margin-top: 0;
+    order: 5;
+    /* Shrink between + and Not interested so they always share one row. */
+    flex: 1 1 0;
+    justify-content: center;
   }
 
   .addButton {
@@ -395,7 +420,35 @@
   .dismissButton {
     order: 6;
     align-self: flex-start;
-    margin: 8px 0 -8px -8px;
+    margin: auto -8px -7px auto;
+  }
+
+  /* Flex line breaks: the bottom action row starts after the shop logos. */
+  .reason {
+    order: 3;
+  }
+
+  .name,
+  .reason {
+    flex-basis: 100%;
+  }
+
+  .thumb,
+  .thumbFallback {
+    align-self: flex-start;
+  }
+}
+
+@media (max-width: 720px) {
+  .card {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    column-gap: var(--space-2);
+  }
+
+  .undoCard {
+    flex-wrap: nowrap;
   }
 }
 

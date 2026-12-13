@@ -5,6 +5,7 @@ Who is `owner`, `agy` (Antigravity), or `agent`. Details live in the commit/PR.
 
 ## What's new since Nov 29
 
+- 2026-12-13 · agent · Picked for you: Not interested moves into the card's bottom row so cards are no longer taller; hiding a card leaves an inline Undo strip in its place.
 - 2026-12-12 · agy · Category rename and product category reassignment, Picked for you picker dialog (New product / Add to existing with same-shop keep-or-replace conflict handling), per-user Not interested dismissals (`pick_dismissals` migration + undo), related-shop picks, and Show more / Refresh batching.
 - 2026-12-11 · agent · Sign-in keeps `next` for people already signed in; shop names like JB Hi-Fi; product name from the link when the title is empty or a bot check.
 - **Themes** — Try four distinct looks (Pop, Paper, Console and Bento) alongside Auto, Light and Dark. Your choice saves to your account and follows you across devices.
