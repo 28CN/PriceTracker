@@ -1,6 +1,6 @@
 # Agent guide for PriceTracker
 
-Read this before changing anything. Then read `README.md`, `docs/DESIGN.md`,
+Read this before changing anything. Then read `README.md`, `docs/DESIGN-HANDBOOK.md`,
 `docs/PERFORMANCE.md`, `docs/ARCHITECTURE.md` and `docs/TESTING.md`.
 New to the project? Start with `docs/AGENT-HANDOFF.md`: history, where things
 run, open items and what to ask the owner for.
