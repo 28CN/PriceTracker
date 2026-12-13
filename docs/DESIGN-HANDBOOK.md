@@ -182,7 +182,7 @@ PriceTracker replaced its old dark-green upward stock-chart icon with the **Drop
 ### Current code audit (`DealsBoard.tsx` & `src/app/globals.css`)
 - `/deals` has three tabs: **Shops we check** (offline AU stores: Coles, Woolworths, Kmart, Target, Big W, Toymate, Bunnings, Chemist Warehouse, JB Hi-Fi), **Online shopping** (Amazon AU, eBay, Temu, AliExpress, Kogan), and **Eat** (fast-food deals + Perth map).
 - In **Light, Dark, Pop, Paper, and Console**, `.deal-card` does not colour cards by store (`DealsBoard.tsx` does not attach `data-shop` to `.deal-card`).
-- In **Bento**, however, `html[data-palette='bento'] .deal-card:nth-child(5n + 1..5)` (`globals.css` lines 14967–14985) assigns five rotating pastel backgrounds (`--bento-mint`, `--bento-peach`, `--bento-sky`, `--bento-butter`, `--bento-lilac`) across the Deals grid.
+- In **Bento**, however, `html[data-palette='bento'] .deal-card:nth-child(5n + 1..5)` (`globals.css` lines 14967–14985) assigned five rotating pastel backgrounds (`--bento-mint`, `--bento-peach`, `--bento-sky`, `--bento-butter`, `--bento-lilac`) across the Deals grid. **Fixed (PRO-30):** every Bento deal card now uses the single `var(--surface-1)` card colour; the pastel rotation stays on the summary tiles, and the Tracking list product cards were left as approved. Console keeps its subtle two-shade zebra striping (near-black greens, not per store).
 - Separately, `globals.css` (lines 5248–5348) defines 22 per-store accent variables (`--shop-coles`, `--shop-woolworths`, `--shop-kmart`, `--shop-bunnings`, etc.) applied via `[data-shop='...']` on product-card 6 px shop dots, logo placeholders, and active `/today` pills.
 
 ### Design rule (14 Dec 2026)
@@ -257,25 +257,29 @@ The **Tracking list (`/`)** and **Deals (`/deals`)** are daily scanning surfaces
 1. **Always face the content:** Pip must face toward the heading, copy, or UI element it accompanies or points at (for example, a Pip sitting on the right of a heading should face **left** toward the heading; a Pip on the left should face **right**).
 2. **Never mirror-flip existing art:** Do **not** apply `transform: scaleX(-1)` or horizontally flip a generated PNG/WebP to change direction. Flipping breaks left/right-hand prop logic (e.g. pointer stick, clipboard, checklist, phone, scarf drape, pencil behind ear). Always **regenerate** proper left-facing and right-facing poses from the reference sheet.
 3. **Reference sheet & hub-and-spoke consistency:**
-   - The canonical multi-pose base sheet (6 empty-paw poses: front standing, side profile, walking, pointing/teaching, sitting, curious lean-in) lives in the repo at **`docs/media/pip-pose-sheet.webp`**.
+   - The canonical multi-pose base sheet (6 empty-paw poses: front standing, side profile, walking, pointing/teaching, sitting, curious lean-in) lives in the repo at **`docs/media/pip-pose-sheet.webp`** (right-facing set).
+   - The matching **left-facing** base sheet (front standing, side profile facing left, walking left, pointing left, sitting facing left, curious lean-in looking left) is **`docs/media/pip-pose-sheet-left.webp`**. Pick the sheet whose direction matches where Pip will sit, and pass it with the masters as references.
    - Generate every new scene hub-and-spoke from the Phase 1 master (`01-master-light-3q.png` + `02-turnaround.png`, kept in the local art-pipeline notes outside the repo) **plus** `docs/media/pip-pose-sheet.webp` — never chain one generated scene into the next.
    - Generate on a flat solid background (never request fake "transparent PNG"), remove background cleanly with zero edge fringe, export as transparent WebP (`@2x`, explicit `width`/`height` for `CLS = 0`, `loading="lazy"` below the fold, `alt=""` + `aria-hidden="true"`).
    - Dark & Console themes apply a subtle warm `drop-shadow(0 0 10px rgba(245, 236, 222, 0.16))` to light-theme `.pip-art` scenes so outlines stay crisp against dark canvases.
 
-### Where Pip appears today (`4802f94`)
+### Where Pip appears today (after the PRO-30 facing pass)
 
-| Asset (`public/mascot/`) | Component | Where rendered | Display height (desktop / phone) |
-| --- | --- | --- | --- |
-| `light.webp`, `dark.webp`, `pop.webp`, `paper.webp`, `console.webp`, `bento.webp` | `Mascot.tsx` (CSS `.mascot`, fetches active theme only) | Login & Register (`AuthPanel.tsx`), Guide hero (`/about`), Install hero (`/install`) | 112 px / 64–72 px |
-| `empty-tracked.webp` | `Mascot.tsx` (`variant="empty"`) | Empty Tracking list (`DashboardWorkspace.tsx`) | 124 px |
-| `guide-step-1.webp` (pointer + clipboard) | `PipArt.tsx` | Guide (`/about`) → **Get started** | 84 px / 64 px |
-| `guide-step-2.webp` (bullseye Goal) | `PipArt.tsx` | Guide (`/about`) → **Set a Goal** | 84 px / 64 px |
-| `guide-step-3.webp` (magnifying glass + chart) | `PipArt.tsx` | Guide (`/about`) → **Read the price chart** | 84 px / 64 px |
-| `guide-step-4.webp` (walking with phone) | `PipArt.tsx` | Guide (`/about`) → **Add straight from a shop** | 84 px / 64 px |
-| `scene-404.webp` (lost with trail map) | `PipArt.tsx` | 404 page (`src/app/not-found.tsx`) | 168 px / 136 px |
-| `empty-compare.webp` (balance scale) | `PipArt.tsx` | Empty Compare state (`src/app/(app)/compare/page.tsx`) | 124 px / 104 px |
+| Asset (`public/mascot/`) | Component | Where rendered | Facing | Display height (desktop / phone) |
+| --- | --- | --- | --- | --- |
+| `light.webp`, `dark.webp`, `pop.webp`, `paper.webp`, `console.webp`, `bento.webp` | `Mascot.tsx` (CSS `.mascot`, fetches active theme only) | Login & Register (`AuthPanel.tsx`), Guide hero (`/about`) | Front-facing, on the right of the title: fine | 112 px / 64–72 px |
+| `install-phone.webp` (seated, holding a phone) | `PipArt.tsx` | Install hero (`/install`), right of the title | Faces left toward the title; replaces the theme Pip there | 112 px / 72 px |
+| `empty-tracked.webp` | `Mascot.tsx` (`variant="empty"`) | Empty Tracking list (`DashboardWorkspace.tsx`) | Front-facing, centred above the text: fine | 124 px |
+| `guide-step-1-left.webp` (pointer + clipboard) | `PipArt.tsx` | Guide (`/about`) → **Get started** | Left, pointer aimed at the heading | 84 px / 64 px |
+| `guide-step-2-left.webp` (bullseye Goal) | `PipArt.tsx` | Guide (`/about`) → **Set a Goal** | Left, pointing at the target on its left | 84 px / 64 px |
+| `guide-step-3-left.webp` (magnifying glass + chart) | `PipArt.tsx` | Guide (`/about`) → **Read the price chart** | Left, looking at the chart on its left | 84 px / 64 px |
+| `guide-step-4-left.webp` (walking with phone) | `PipArt.tsx` | Guide (`/about`) → **Add straight from a shop** | Left, phone held up on the left | 84 px / 64 px |
+| `scene-404.webp` (lost with trail map) | `PipArt.tsx` | 404 page (`src/app/not-found.tsx`) | Front-facing, centred above the text: fine | 168 px / 136 px |
+| `empty-compare.webp` (balance scale) | `PipArt.tsx` | Empty Compare state (`src/app/(app)/compare/page.tsx`) | Front-facing, centred above the text: fine | 124 px / 104 px |
+| `pip-peek.webp` (head and shoulders) | plain `<img class="pip-peek">` | Deals page footer above the OzBargain credit line; account menu next to the signed-in name | Front-facing, tiny (28–34 px) | 28 px / 34 px |
 
-*(Note: verify facing direction on existing right-aligned Guide/Auth/Install Pips and regenerate left-facing variants under the new facing rule.)*
+The right-facing `guide-step-1..4.webp` files are kept for any future spot where Pip sits to the **left** of its content.
+
 
 ---
 
