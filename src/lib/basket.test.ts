@@ -2,13 +2,17 @@ import { describe, expect, it } from "vitest";
 
 import {
   SHOP_GROUPS,
+  compareEmptyStateText,
   groupRowFor,
   groupsWithItems,
   newestStaleOffer,
+  otherTrackedShops,
   pickGroup,
   planTrip,
   shopCellFor,
+  splitMissingShops,
   summariseGroup,
+  visibleStandings,
 } from "./basket";
 import type { LinkView, ProductView } from "./types";
 
@@ -543,5 +547,54 @@ describe("pack-aware unit comparison", () => {
       link("Big W", null, { stockStatus: "unavailable" }),
     ]);
     expect(withoutPrice.kind).toBe("no_price");
+  });
+});
+
+describe("compare summary helpers", () => {
+  it("hides standings when no items are comparable so 0/0 cheapest is never shown", () => {
+    const summary = summariseGroup(
+      [
+        product("Car", [link("Kmart", null), link("Target", null)]),
+      ],
+      variety,
+    );
+    expect(summary.comparedCount).toBe(0);
+    expect(visibleStandings(summary)).toEqual([]);
+  });
+
+  it("hides shops with zero comparable prices even when other shops in the group compare", () => {
+    const summary = summariseGroup(
+      [
+        product("Car", [link("Kmart", 2), link("Target", 3)]),
+        product("Set", [link("Big W", null)]),
+      ],
+      variety,
+    );
+    expect(summary.comparedCount).toBe(1);
+    expect(visibleStandings(summary).map((s) => s.key)).toEqual(["kmart", "target"]);
+  });
+
+  it("separates paused missing shops from active missing shops and lists other tracked shops", () => {
+    const products = [
+      product("Milk", [link("Coles", 4)]),
+      product("Nappies", [link("Chemist Warehouse", 25)]),
+    ];
+    const summary = summariseGroup(products, supermarkets);
+    const missing = splitMissingShops(summary);
+    expect(missing.active).toEqual([]);
+    expect(missing.paused.map((s) => s.key)).toEqual(["woolworths"]);
+    expect(otherTrackedShops(products, supermarkets)).toEqual(["Chemist Warehouse"]);
+  });
+
+  it("uses active rival examples and mentions tracked shops in the empty state", () => {
+    const empty = compareEmptyStateText([]);
+    expect(empty).not.toContain("Woolworths");
+    expect(empty).not.toContain("Big W");
+    expect(empty).toContain("Kmart and Target");
+
+    const withBunnings = compareEmptyStateText([
+      product("Drill", [link("Bunnings", 99)]),
+    ]);
+    expect(withBunnings).toContain("You track Bunnings.");
   });
 });

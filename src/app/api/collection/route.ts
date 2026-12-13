@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 
+import { isProductArchived, loadArchivedProductIds } from '@/lib/archivedProducts';
 import { consumeAuthRateLimit, getApiAuth } from '@/lib/auth';
 import {
   COLLECTION_COLUMNS,
@@ -20,8 +21,13 @@ export async function GET() {
   if (!auth) {
     return NextResponse.json({ error: 'Sign in required.' }, { status: 401 });
   }
-  const marks = await loadCollectionMarks(auth.supabase, auth.userId);
-  return NextResponse.json({ marks }, { headers: NO_STORE_HEADERS });
+  const [marks, archivedIds] = await Promise.all([
+    loadCollectionMarks(auth.supabase, auth.userId),
+    loadArchivedProductIds(auth.supabase, auth.userId)
+  ]);
+  const activeMarks =
+    archivedIds.size > 0 ? marks.filter((mark) => !archivedIds.has(mark.productId)) : marks;
+  return NextResponse.json({ marks: activeMarks }, { headers: NO_STORE_HEADERS });
 }
 
 export async function PUT(request: NextRequest) {
@@ -59,7 +65,7 @@ export async function PUT(request: NextRequest) {
       console.error('[collection] product check failed:', productError.message);
       return NextResponse.json({ error: GENERIC_ERROR }, { status: 500 });
     }
-    if (!product) {
+    if (!product || (await isProductArchived(auth.supabase, value.productId, auth.userId))) {
       return NextResponse.json({ error: 'Item not found.' }, { status: 404 });
     }
 

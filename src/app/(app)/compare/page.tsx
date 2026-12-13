@@ -11,10 +11,14 @@ import RetailerLogo from "@/components/RetailerLogo";
 import TripPlan from "@/components/TripPlan";
 import { requireViewer } from "@/lib/auth";
 import {
+  compareEmptyStateText,
   groupsWithItems,
+  otherTrackedShops,
   pickGroup,
   planTrip,
+  splitMissingShops,
   summariseGroup,
+  visibleStandings,
   type CompareBy,
   type GroupRow,
   type GroupShop,
@@ -241,6 +245,9 @@ export default async function ComparePage({ searchParams }: { searchParams: Sear
   const available = groupsWithItems(products);
   const group = pickGroup(available, requested);
   const summary = summariseGroup(products, group, compareBy);
+  const tiles = visibleStandings(summary);
+  const missing = splitMissingShops(summary);
+  const otherShops = otherTrackedShops(products, group);
   const compared = summary.rows.filter((row) => row.compared);
   const leftOut = summary.rows.filter((row) => !row.compared);
   const shopByKey = new Map(group.shops.map((entry) => [entry.key, entry]));
@@ -273,7 +280,7 @@ export default async function ComparePage({ searchParams }: { searchParams: Sear
       {available.length === 0 ? (
         <section className="compare-empty glass-surface">
           <PipArt scene="empty-compare" height={124} className="pip-art-empty" eager />
-          <p>Track an item at two rival shops (like Coles and Woolworths, or Kmart and Big W) to compare them.</p>
+          <p>{compareEmptyStateText(products)}</p>
           <Link className="button primary" href="/add">
             Add a product
           </Link>
@@ -300,9 +307,9 @@ export default async function ComparePage({ searchParams }: { searchParams: Sear
           </nav>
 
           <section className="compare-summary glass-surface" aria-label={`${group.name}: which shop is cheaper`}>
-            {summary.shops.length >= 2 ? (
-              <ul className={`compare-tiles is-${summary.standings.length}`}>
-                {summary.standings.map((standing) => (
+            {tiles.length >= 2 ? (
+              <ul className={`compare-tiles is-${tiles.length}`}>
+                {tiles.map((standing) => (
                   <li key={standing.key} className={standing.key === summary.best ? "is-best" : undefined}>
                     <span className="compare-tile-label">
                       <ShopLogo shop={standing} />
@@ -321,13 +328,27 @@ export default async function ComparePage({ searchParams }: { searchParams: Sear
               </ul>
             ) : null}
             {summary.shops.length >= 2 ? (
-              <Verdict summary={summary} />
+              summary.comparedCount === 0 ? (
+                <p className="compare-verdict">
+                  No prices yet to compare across {summary.shops.map((entry) => entry.name).join(" and ")}.
+                </p>
+              ) : (
+                <Verdict summary={summary} />
+              )
             ) : (
-              <p className="compare-verdict">Only one shop in {group.name} is tracked so far.</p>
+              <p className="compare-verdict">
+                Only {summary.shops[0]?.name ?? "one shop"} is tracked in {group.name} so far.
+                {otherShops.length > 0 ? ` You also track ${otherShops.join(", ")}.` : ""}
+              </p>
             )}
-            {summary.missingShops.length > 0 ? (
+            {missing.active.length > 0 ? (
               <p className="compare-scope">
-                Nothing tracked at {summary.missingShops.map((entry) => entry.name).join(" or ")}.
+                Nothing tracked at {missing.active.map((entry) => entry.name).join(" or ")}.
+              </p>
+            ) : null}
+            {missing.paused.length > 0 ? (
+              <p className="compare-scope">
+                Price checks at {missing.paused.map((entry) => entry.name).join(" and ")} are paused right now.
               </p>
             ) : null}
           </section>

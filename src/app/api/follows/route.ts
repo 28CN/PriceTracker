@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 
+import { loadArchivedProductIds } from '@/lib/archivedProducts';
 import { consumeAuthRateLimit, getApiAuth } from '@/lib/auth';
 import { brandKey } from '@/lib/dealMatch';
 import { getWritableApiAuth } from '@/lib/demoGuard';
@@ -67,7 +68,7 @@ export async function GET() {
     const cutoffIso = new Date(Date.now() - FINDS_WINDOW_DAYS * 86_400_000).toISOString();
     const keys = follows.map((follow) => follow.key);
 
-    const [findsRes, trackedRes] = await Promise.all([
+    const [findsRes, trackedRes, archivedIds] = await Promise.all([
       supabase
         .from('series_finds')
         .select('id, follow_key, retailer, url, name, image_url, price, first_seen_at, last_seen_at')
@@ -77,9 +78,10 @@ export async function GET() {
         .limit(FINDS_MAX_RESULTS),
       supabase
         .from('tracked_links')
-        .select('url, products!inner(owner_id)')
+        .select('url, product_id, products!inner(owner_id)')
         .eq('products.owner_id', userId)
-        .limit(2000)
+        .limit(2000),
+      loadArchivedProductIds(supabase, userId)
     ]);
 
     if (findsRes.error) {
@@ -89,7 +91,8 @@ export async function GET() {
       return NextResponse.json({ error: 'Could not check your tracked list.' }, { status: 500 });
     }
 
-    const trackedUrls = ((trackedRes.data || []) as Array<{ url?: unknown }>)
+    const trackedUrls = ((trackedRes.data || []) as Array<{ url?: unknown; product_id?: unknown }>)
+      .filter((row) => !(typeof row.product_id === 'string' && archivedIds.has(row.product_id)))
       .map((row) => (typeof row.url === 'string' ? row.url : ''))
       .filter(Boolean);
     const trackedSet = normaliseTrackedUrlSet(trackedUrls);

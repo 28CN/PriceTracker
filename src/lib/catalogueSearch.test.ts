@@ -87,10 +87,43 @@ describe('searchCatalogue', () => {
 });
 
 describe('lowestCataloguePrice', () => {
-  it('returns the lowest non-null price and its retailer', () => {
+  it('prefers an active shop price over a paused shop price', () => {
     const item = allItems.find((entry) => entry.id === 'hot-wheels-basic-car');
     expect(item).toBeDefined();
-    expect(lowestCataloguePrice(item!)).toEqual({ price: 4, retailer: 'Woolworths' });
+    // Woolworths ($4) is paused, so Toyworld ($14.99) is preferred when active.
+    expect(lowestCataloguePrice(item!)).toEqual({
+      price: 14.99,
+      retailer: 'Toyworld',
+      paused: false
+    });
+    // When no shops are paused, Woolworths ($4) wins as the cheapest.
+    expect(lowestCataloguePrice(item!, [])).toEqual({
+      price: 4,
+      retailer: 'Woolworths',
+      paused: false
+    });
+  });
+
+  it('marks paused when only paused shops have a price', () => {
+    const pausedOnly: CatalogueItem = {
+      id: 'smiths-test',
+      name: "Smith's Chips 170g",
+      packIds: ['snacks'],
+      image: null,
+      links: [
+        {
+          retailer: 'Woolworths',
+          url: 'https://www.woolworths.com.au/shop/productdetails/123',
+          price: 5,
+          size: '170g'
+        }
+      ]
+    };
+    expect(lowestCataloguePrice(pausedOnly)).toEqual({
+      price: 5,
+      retailer: 'Woolworths',
+      paused: true
+    });
   });
 
   it('returns null when no link has a price', () => {

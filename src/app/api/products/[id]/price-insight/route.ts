@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 
+import { isProductArchived } from '@/lib/archivedProducts';
 import { getApiAuth } from '@/lib/auth';
 import { resolveCardPrice, type CardOffer } from '@/lib/cardState';
 import { isStaleCheckedAt } from '@/lib/priceAge';
@@ -68,7 +69,9 @@ export async function GET(request: Request, { params }: RouteContext) {
     .eq('id', id)
     .maybeSingle();
   if (productError) return NextResponse.json({ error: 'Could not load product.' }, { status: 500 });
-  if (!product) return NextResponse.json({ error: 'Product not found.' }, { status: 404 });
+  if (!product || (await isProductArchived(db, id))) {
+    return NextResponse.json({ error: 'Product not found.' }, { status: 404 });
+  }
 
   type LinkRow = {
     id: string;

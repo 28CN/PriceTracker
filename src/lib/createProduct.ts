@@ -1,5 +1,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 
+import { loadArchivedProductIds, unarchiveProductIds } from '@/lib/archivedProducts';
 import { escapeLike } from '@/lib/escapeLike';
 import { cleanHttpUrl } from '@/lib/productUrl';
 import { detectRetailer, isValidHttpUrl } from '@/lib/retailer';
@@ -132,21 +133,37 @@ export async function createProductWithLinks(
   input: ValidatedProductInput,
   options?: { verifiedCategoryId?: boolean }
 ): Promise<ProductCreateResult> {
+  let archivedMatchProductId: string | null = null;
+  const archivedMatchedUrls = new Set<string>();
   if (input.links.length > 0) {
     const candidates = input.links.flatMap((link) => [link.url, cleanHttpUrl(link.url) || link.url]);
-    const { data: duplicate } = await supabase
-      .from('tracked_links')
-      .select('id, products!inner(owner_id)')
-      .eq('products.owner_id', userId)
-      .in('url', candidates)
-      .limit(1);
-    if (duplicate && duplicate.length > 0) {
+    const [{ data: duplicate }, archivedIds] = await Promise.all([
+      supabase
+        .from('tracked_links')
+        .select('id, product_id, url, products!inner(owner_id)')
+        .eq('products.owner_id', userId)
+        .in('url', candidates)
+        .limit(20),
+      loadArchivedProductIds(supabase, userId)
+    ]);
+    const rows = (duplicate ?? []) as Array<{ id?: string; product_id?: string; url?: string }>;
+    const activeDup = rows.find((row) => !(row.product_id && archivedIds.has(row.product_id)));
+    if (activeDup) {
       return {
         ok: false,
         status: 409,
         error: "You're already tracking this.",
         code: 'duplicate'
       };
+    }
+    const archivedDup = rows.find((row) => row.product_id && archivedIds.has(row.product_id));
+    if (archivedDup?.product_id) {
+      archivedMatchProductId = archivedDup.product_id;
+      for (const row of rows) {
+        if (row.product_id === archivedMatchProductId && row.url) {
+          archivedMatchedUrls.add(cleanHttpUrl(row.url) || row.url.trim());
+        }
+      }
     }
   }
 
@@ -189,6 +206,39 @@ export async function createProductWithLinks(
         return { ok: false, status: 500, error: 'Something went wrong. Try again.' };
       }
       categoryId = created.id;
+    }
+  }
+
+  if (archivedMatchProductId) {
+    const unarchived = await unarchiveProductIds(supabase, userId, [archivedMatchProductId]);
+    if (unarchived) {
+      const patch: Record<string, unknown> = {
+        name: input.name,
+        category_id: categoryId,
+        target_price: input.targetPrice
+      };
+      if (input.imageUrl) patch.image_url = input.imageUrl;
+      await supabase
+        .from('products')
+        .update(patch)
+        .eq('id', archivedMatchProductId)
+        .eq('owner_id', userId);
+
+      const missingLinks = input.links.filter((link) => {
+        const key = cleanHttpUrl(link.url) || link.url.trim();
+        return !archivedMatchedUrls.has(key);
+      });
+      if (missingLinks.length > 0) {
+        await supabase.from('tracked_links').insert(
+          missingLinks.map((link) => ({
+            product_id: archivedMatchProductId,
+            url: link.url,
+            retailer: link.retailer || detectRetailer(link.url) || 'Unknown shop',
+            is_active: true
+          }))
+        );
+      }
+      return { ok: true, productId: archivedMatchProductId };
     }
   }
 

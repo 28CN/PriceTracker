@@ -3,6 +3,11 @@ import { describe, expect, it } from 'vitest';
 import {
   headlineFor,
   headlineText,
+  isNewPendingProduct,
+  isRecentlyCreated,
+  linkNeedsAttention,
+  NEW_PRODUCT_PENDING_LABEL,
+  productNeedsAttention,
   resolveCardPrice,
   shopGapDetail,
   shopGapLabel,
@@ -383,5 +388,113 @@ describe('resolveCardPrice with paused shops', () => {
     expect(result.allUnavailable).toBe(false);
     expect(result.headline).toEqual({ kind: 'none' });
     expect(result.headlineLink).toBeNull();
+  });
+});
+
+describe('new products without a price yet', () => {
+  const nowMs = Date.parse('2026-12-14T12:00:00.000Z');
+  const twoHoursAgo = '2026-12-14T10:00:00.000Z';
+  const twoDaysAgo = '2026-12-12T10:00:00.000Z';
+
+  it('detects timestamps within 24h via isRecentlyCreated', () => {
+    expect(isRecentlyCreated(twoHoursAgo, nowMs)).toBe(true);
+    expect(isRecentlyCreated(twoDaysAgo, nowMs)).toBe(false);
+    expect(isRecentlyCreated(null, nowMs)).toBe(false);
+    expect(isRecentlyCreated('not-a-date', nowMs)).toBe(false);
+  });
+
+  it('shows New · first price check pending for recently created supported products without a price', () => {
+    const result = resolveCardPrice({
+      links: [
+        offer({
+          id: 'coles-1',
+          retailer: 'Coles',
+          url: 'https://www.coles.com.au/product/cola-123',
+          latestPrice: null
+        })
+      ],
+      createdAt: twoHoursAgo,
+      nowMs
+    });
+
+    expect(result.headline).toEqual({ kind: 'new_pending' });
+    expect(headlineText(result.headline, money)).toBe(NEW_PRODUCT_PENDING_LABEL);
+  });
+
+  it('falls back to No price yet once the product is older than 24h or has only unsupported/paused shops', () => {
+    const older = resolveCardPrice({
+      links: [
+        offer({
+          id: 'coles-old',
+          retailer: 'Coles',
+          url: 'https://www.coles.com.au/product/cola-123',
+          latestPrice: null
+        })
+      ],
+      createdAt: twoDaysAgo,
+      nowMs
+    });
+    expect(older.headline).toEqual({ kind: 'none' });
+
+    const pausedOnly = resolveCardPrice({
+      links: [
+        offer({
+          id: 'ww-new',
+          retailer: 'Woolworths',
+          url: 'https://www.woolworths.com.au/shop/productdetails/123',
+          latestPrice: null
+        })
+      ],
+      createdAt: twoHoursAgo,
+      nowMs
+    });
+    expect(pausedOnly.headline).toEqual({ kind: 'none' });
+
+    const unsupportedOnly = resolveCardPrice({
+      links: [
+        offer({
+          id: 'other-new',
+          retailer: 'Random Shop',
+          url: 'https://www.example.com.au/item/1',
+          latestPrice: null
+        })
+      ],
+      createdAt: twoHoursAgo,
+      nowMs
+    });
+    expect(unsupportedOnly.headline).toEqual({ kind: 'none' });
+    expect(isNewPendingProduct({ createdAt: twoHoursAgo, links: [] }, nowMs)).toBe(false);
+  });
+
+  it('excludes newly created supported links from /manage Needs attention until 24h has passed', () => {
+    const freshColes = offer({
+      id: 'coles-new',
+      retailer: 'Coles',
+      url: 'https://www.coles.com.au/product/milk-1',
+      latestPrice: null,
+      createdAt: twoHoursAgo
+    });
+    const oldColes = offer({
+      id: 'coles-old',
+      retailer: 'Coles',
+      url: 'https://www.coles.com.au/product/milk-2',
+      latestPrice: null,
+      createdAt: twoDaysAgo
+    });
+    const unsupported = offer({
+      id: 'other-1',
+      retailer: 'Random Shop',
+      url: 'https://www.example.com.au/item/1',
+      latestPrice: null,
+      createdAt: twoHoursAgo
+    });
+
+    expect(linkNeedsAttention(freshColes, { productCreatedAt: twoHoursAgo, nowMs })).toBe(false);
+    expect(productNeedsAttention({ createdAt: twoHoursAgo, links: [freshColes] }, nowMs)).toBe(false);
+
+    expect(linkNeedsAttention(oldColes, { productCreatedAt: twoDaysAgo, nowMs })).toBe(true);
+    expect(productNeedsAttention({ createdAt: twoDaysAgo, links: [oldColes] }, nowMs)).toBe(true);
+
+    expect(linkNeedsAttention(unsupported, { productCreatedAt: twoHoursAgo, nowMs })).toBe(true);
   });
 });

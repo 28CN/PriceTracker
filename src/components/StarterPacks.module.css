@@ -135,11 +135,22 @@
   flex-shrink: 0;
 }
 
+.tilePaused {
+  opacity: 0.72;
+}
+
 .tileCount {
   font-size: var(--fs-xs);
   font-weight: 600;
   color: var(--muted);
   font-variant-numeric: tabular-nums;
+}
+
+.tileCountPaused {
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: var(--bg-accent);
+  color: var(--muted);
 }
 
 .tileName {
@@ -290,6 +301,23 @@
 .shopChip:focus-visible {
   outline: none;
   box-shadow: var(--ring);
+}
+
+.shopChipPaused {
+  cursor: default;
+  opacity: 0.52;
+}
+
+.pausedBanner {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px var(--space-4);
+  border-bottom: 1px solid var(--line);
+  background: var(--bg-accent);
+  color: var(--muted);
+  font-size: var(--fs-xs);
+  font-weight: 600;
 }
 
 .itemList {

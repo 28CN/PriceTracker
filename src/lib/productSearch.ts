@@ -1,4 +1,4 @@
-import { createAdminSupabaseClient } from '@/lib/supabase/admin';
+import { isShopPaused } from '@/lib/pausedShops';
 import { cleanHttpUrl, isTrackableSearchUrl } from '@/lib/productUrl';
 import { detectRetailer, hasCrawlerSupport, SUPPORTED_RETAILERS } from '@/lib/retailer';
 import {
@@ -7,6 +7,7 @@ import {
   prepareCandidate,
   prepareQuery
 } from '@/lib/searchMatch';
+import { createAdminSupabaseClient } from '@/lib/supabase/admin';
 
 /** One Google Shopping result. `token` fetches its shop list later. */
 export type ShopHit = {
@@ -104,6 +105,12 @@ type RawShopping = {
   product_link?: string;
 };
 
+/** Ranking tier: active supported shops (2) > paused supported shops (1) > other shops (0). */
+export function shopHitSupportTier(hit: Pick<ShopHit, 'supported' | 'shop' | 'url'>): number {
+  if (!hit.supported) return 0;
+  return isShopPaused(hit.url || hit.shop) ? 1 : 2;
+}
+
 export function parseShoppingResults(payload: unknown, max = 12): ShopHit[] {
   const rows = ((payload as { shopping_results?: RawShopping[] })?.shopping_results || []).slice(0, 40);
   const hits: ShopHit[] = [];
@@ -126,10 +133,11 @@ export function parseShoppingResults(payload: unknown, max = 12): ShopHit[] {
     };
     if (url) hit.url = url;
     hits.push(hit);
-    if (hits.length >= max) break;
   }
-  // Shops we can keep an eye on come first.
-  return hits.sort((a, b) => Number(b.supported) - Number(a.supported));
+  // Rank active supported shops first across all fetched rows before truncating to `max`.
+  return hits
+    .sort((a, b) => shopHitSupportTier(b) - shopHitSupportTier(a))
+    .slice(0, max);
 }
 
 type RawStore = { name?: string; link?: string; extracted_price?: number };
@@ -149,7 +157,11 @@ export function parseStores(payload: unknown): ShopOffer[] {
       trackable: isTrackableSearchUrl(url)
     });
   }
-  return offers.sort((a, b) => Number(b.trackable) - Number(a.trackable));
+  const offerRank = (offer: ShopOffer) => {
+    if (!offer.trackable) return 0;
+    return isShopPaused(offer.url || offer.shop) ? 1 : 2;
+  };
+  return offers.sort((a, b) => offerRank(b) - offerRank(a));
 }
 
 function isShopHit(value: unknown): value is ShopHit {
@@ -233,9 +245,10 @@ export function matchCachedShopHits(
 
   return [...bestById.values()]
     .sort((a, b) => {
+      const tierDiff = shopHitSupportTier(b.hit) - shopHitSupportTier(a.hit);
+      if (tierDiff !== 0) return tierDiff;
       if (b.score !== a.score) return b.score - a.score;
       if (a.stale !== b.stale) return Number(a.stale) - Number(b.stale);
-      if (a.hit.supported !== b.hit.supported) return Number(b.hit.supported) - Number(a.hit.supported);
       return b.fetchedMs - a.fetchedMs;
     })
     .slice(0, limit)

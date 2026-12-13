@@ -11,7 +11,11 @@ import PausedPriceNote from '@/components/PausedPriceNote';
 import ProductVisual from '@/components/ProductVisual';
 import RetailerLogo from '@/components/RetailerLogo';
 import { hasNonEmptySelection, shouldToggleCardOnClick } from '@/lib/cardInteraction';
-import { resolveCardPrice } from '@/lib/cardState';
+import {
+  NEW_PRODUCT_PENDING_LABEL,
+  NEW_PRODUCT_PENDING_TIP,
+  resolveCardPrice
+} from '@/lib/cardState';
 import {
   formatCheckedAt,
   formatCheckedShort,
@@ -128,7 +132,8 @@ const ProductCard = memo(function ProductCard({
   const activeLinks = product.links.filter((link) => link.isActive);
   const cardPrice = resolveCardPrice({
     links: product.links,
-    checkState: product.checkState
+    checkState: product.checkState,
+    createdAt: product.createdAt
   });
   const { headline, allUnavailable, cheapestFreshLink } = cardPrice;
   const lowestFreshPrice = cheapestFreshLink?.latestPrice ?? null;
@@ -321,7 +326,19 @@ const ProductCard = memo(function ProductCard({
             {headline.kind === 'unavailable' ? <span className="price-state">Unavailable</span> : null}
             {headline.kind === 'checking' ? <span className="price-state">Checking…</span> : null}
             {headline.kind === 'queued' ? <span className="price-state">Checking soon</span> : null}
-            {headline.kind === 'none' ? <span className="price-state">No price yet</span> : null}
+            {headline.kind === 'new_pending' ? (
+              <span className="price-state is-new-pending">
+                <span>{NEW_PRODUCT_PENDING_LABEL}</span>
+                <span onClick={(event) => event.stopPropagation()}>
+                  <InfoTip label="About first price check">{NEW_PRODUCT_PENDING_TIP}</InfoTip>
+                </span>
+              </span>
+            ) : null}
+            {headline.kind === 'none' ? (
+              <span className="price-state">
+                {product.links.length === 0 ? 'No shop links' : 'No price yet'}
+              </span>
+            ) : null}
           </div>
           {shopLabel || shopUnsupported || shrink || headlineIsPaused || headline.kind === 'stale' || (showChecked && checkedAt) ? (
             <div className="price-rail-secondary">
@@ -378,7 +395,15 @@ const ProductCard = memo(function ProductCard({
       {showInlineDetails ? (
         <div className="rows">
           {product.links.length > 0 ? <PriceChart productId={product.id} /> : null}
-          <ProductOfferRows product={product} readOnly={readOnly} />
+          <ProductOfferRows
+            product={product}
+            readOnly={readOnly}
+            onAddLink={() => {
+              setIsEditing(true);
+              setIsOpen(true);
+            }}
+            onDeleted={() => setIsOpen(false)}
+          />
         </div>
       ) : null}
     </article>

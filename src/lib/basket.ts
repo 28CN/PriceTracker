@@ -1,5 +1,5 @@
-import { isLinkPaused } from "./pausedShops";
-import { retailerKey } from "./retailer";
+import { isLinkPaused, isShopPaused, type PausedShopEntry } from "./pausedShops";
+import { retailerKey, shopDisplayName } from "./retailer";
 import type { LinkView, ProductView } from "./types";
 import { linkUnitPrice, unitKindFor, type UnitPrice } from "./unitPrice";
 
@@ -396,6 +396,97 @@ export function groupsWithItems(
     count: products.filter((product) => groupRowFor(product, group) !== null)
       .length,
   })).filter((entry) => entry.count > 0);
+}
+
+/**
+ * Standings worth displaying as summary tiles.
+ * Never returns "0/0 cheapest": returns empty when there are no compared items,
+ * and omits shops that have zero comparable prices.
+ */
+export function visibleStandings(summary: GroupSummary): ShopStanding[] {
+  if (summary.comparedCount <= 0) return [];
+  return summary.standings.filter((standing) => standing.compared > 0);
+}
+
+/** Separate missing rival shops into active shops vs paused shops. */
+export function splitMissingShops(
+  summary: GroupSummary,
+  entries?: readonly PausedShopEntry[],
+): { active: GroupShop[]; paused: GroupShop[] } {
+  const active: GroupShop[] = [];
+  const paused: GroupShop[] = [];
+  for (const shopEntry of summary.missingShops) {
+    if (isShopPaused(shopEntry.key, entries) || isShopPaused(shopEntry.name, entries)) {
+      paused.push(shopEntry);
+    } else {
+      active.push(shopEntry);
+    }
+  }
+  return { active, paused };
+}
+
+/** Distinct active shop display names the user tracks outside the given compare group. */
+export function otherTrackedShops(
+  products: readonly ProductView[],
+  currentGroup: ShopGroup,
+): string[] {
+  const inGroup = new Set(currentGroup.shops.map((entry) => entry.key));
+  const seen = new Set<string>();
+  const names: string[] = [];
+  for (const product of products) {
+    for (const link of product.links) {
+      if (!link.isActive) continue;
+      const key = keyOf(link);
+      if (key && inGroup.has(key)) continue;
+      const display = shopDisplayName(link.retailer, link.url).trim();
+      if (!display) continue;
+      const norm = display.toLowerCase();
+      if (!seen.has(norm)) {
+        seen.add(norm);
+        names.push(display);
+      }
+    }
+  }
+  return names.sort((a, b) => a.localeCompare(b));
+}
+
+/** Active rival examples for the Compare empty state (skips paused shops). */
+export function compareEmptyStateText(
+  products: readonly ProductView[],
+  entries?: readonly PausedShopEntry[],
+): string {
+  const activePairs: string[] = [];
+  for (const group of SHOP_GROUPS) {
+    const active = group.shops.filter(
+      (entry) => !isShopPaused(entry.key, entries) && !isShopPaused(entry.name, entries),
+    );
+    if (active.length >= 2) {
+      activePairs.push(`${active[0].name} and ${active[1].name}`);
+    }
+    if (activePairs.length >= 2) break;
+  }
+  const examples =
+    activePairs.length > 0 ? ` (like ${activePairs.join(", or ")})` : "";
+
+  const trackedSet = new Set<string>();
+  const trackedNames: string[] = [];
+  for (const product of products) {
+    for (const link of product.links) {
+      if (!link.isActive) continue;
+      const name = shopDisplayName(link.retailer, link.url).trim();
+      if (!name) continue;
+      const norm = name.toLowerCase();
+      if (!trackedSet.has(norm)) {
+        trackedSet.add(norm);
+        trackedNames.push(name);
+      }
+    }
+  }
+  trackedNames.sort((a, b) => a.localeCompare(b));
+
+  const base = `Track an item at two rival shops${examples} to compare them.`;
+  if (trackedNames.length === 0) return base;
+  return `You track ${trackedNames.join(", ")}. ${base}`;
 }
 
 /** The asked-for group when it has items, else the one with the most. */

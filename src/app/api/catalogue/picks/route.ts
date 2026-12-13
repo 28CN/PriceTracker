@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from 'next/server';
 
 import { aiRerank, filterAiPicks, type AiPickCandidate } from '@/lib/aiPicks';
+import { filterOutArchived, loadArchivedProductIds } from '@/lib/archivedProducts';
 import { consumeAuthRateLimit, getApiAuth } from '@/lib/auth';
 import { getCatalogue, type CatalogueItem, type CatalogueLink } from '@/lib/catalogue';
 import { isLinkPaused } from '@/lib/pausedShops';
@@ -53,20 +54,21 @@ export async function GET(request: NextRequest) {
 
     const { supabase, userId } = auth;
 
-    const [{ data: rawProducts, error: productsError }, dismissedItemIds] = await Promise.all([
+    const [{ data: rawProducts, error: productsError }, dismissedItemIds, archivedIds] = await Promise.all([
       supabase
         .from('products')
         .select('id, name')
         .eq('owner_id', userId)
         .order('name', { ascending: true }),
-      loadDismissedPickIds(supabase, userId)
+      loadDismissedPickIds(supabase, userId),
+      loadArchivedProductIds(supabase, userId)
     ]);
 
     if (productsError) {
       return NextResponse.json({ error: 'Could not load your list.' }, { status: 500 });
     }
 
-    const productRows = (rawProducts ?? []) as RawProduct[];
+    const productRows = filterOutArchived((rawProducts ?? []) as RawProduct[], archivedIds);
     const urlsByProduct = new Map<string, string[]>();
     const retailersByProduct = new Map<string, string[]>();
 

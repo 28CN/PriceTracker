@@ -2,6 +2,8 @@ account_private | account_private_auth_email_key | CREATE UNIQUE INDEX account_p
 account_private | account_private_contact_email_key | CREATE UNIQUE INDEX account_private_contact_email_key ON public.account_private USING btree (lower(contact_email)) WHERE (contact_email IS NOT NULL)
 account_private | account_private_pkey | CREATE UNIQUE INDEX account_private_pkey ON public.account_private USING btree (user_id)
 app_settings | app_settings_pkey | CREATE UNIQUE INDEX app_settings_pkey ON public.app_settings USING btree (key)
+archived_products | archived_products_owner_id_idx | CREATE INDEX archived_products_owner_id_idx ON public.archived_products USING btree (owner_id)
+archived_products | archived_products_pkey | CREATE UNIQUE INDEX archived_products_pkey ON public.archived_products USING btree (product_id)
 auth_rate_limits | auth_rate_limits_pkey | CREATE UNIQUE INDEX auth_rate_limits_pkey ON public.auth_rate_limits USING btree (key_hash, action)
 categories | categories_legacy_name_key | CREATE UNIQUE INDEX categories_legacy_name_key ON public.categories USING btree (lower(name)) WHERE (owner_id IS NULL)
 categories | categories_owner_id_idx | CREATE INDEX categories_owner_id_idx ON public.categories USING btree (owner_id)

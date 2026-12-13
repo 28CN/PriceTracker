@@ -49,6 +49,28 @@ describe('parseShoppingResults', () => {
     expect(hits[0].imageUrl).toBeNull();
     expect(hits[1]).toMatchObject({ price: 9, imageUrl: 'https://x/a.jpg', token: 'ta' });
   });
+
+  it('surfaces active supported shops beyond the first max rows and ranks them ahead of paused and other shops', () => {
+    const filler = Array.from({ length: 14 }, (_, idx) => ({
+      product_id: String(100 + idx),
+      title: `Cola ${idx}`,
+      source: 'FoodWorks',
+      extracted_price: 4
+    }));
+    const hits = parseShoppingResults(
+      {
+        shopping_results: [
+          ...filler,
+          { product_id: '201', title: 'Cola WW', source: 'Woolworths', extracted_price: 3.5 },
+          { product_id: '202', title: 'Cola Coles', source: 'Coles Supermarkets', extracted_price: 3.6 }
+        ]
+      },
+      12
+    );
+    expect(hits).toHaveLength(12);
+    expect(hits[0]).toMatchObject({ id: '202', shop: 'Coles Supermarkets', supported: true });
+    expect(hits[1]).toMatchObject({ id: '201', shop: 'Woolworths', supported: true });
+  });
 });
 
 describe('parseStores', () => {

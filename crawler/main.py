@@ -1047,6 +1047,30 @@ def response_data(res) -> list:
     return data if isinstance(data, list) else []
 
 
+def get_archived_product_ids(supabase) -> set[str]:
+    """Return soft-deleted product IDs so the crawler skips them.
+
+    Falls back to an empty set if the archived_products migration has not
+    been applied yet.
+    """
+    try:
+        rows = response_data(
+            supabase.table("archived_products").select("product_id").execute()
+        )
+    except Exception as error:
+        msg = str(error)
+        if any(tok in msg for tok in ("archived_products", "42P01", "PGRST205", "does not exist")):
+            print("[WARN] archived_products table missing; apply supabase/migrations")
+        else:
+            print(f"[WARN] Could not load archived_products: {error}")
+        return set()
+    return {
+        str(row["product_id"])
+        for row in rows
+        if isinstance(row, dict) and row.get("product_id")
+    }
+
+
 def get_active_tracked_links(
     supabase,
     *,
@@ -1066,12 +1090,21 @@ def get_active_tracked_links(
         return response_data(query.execute())
 
     try:
-        return _run("id, product_id, url, retailer, pack_size, products(name, target_price)")
+        rows = _run("id, product_id, url, retailer, pack_size, products(name, target_price)")
     except Exception as error:
         if "pack_size" in str(error):
             print("[WARN] pack_size column missing; apply supabase/migrations")
-            return _run("id, product_id, url, retailer, products(name, target_price)")
-        raise
+            rows = _run("id, product_id, url, retailer, products(name, target_price)")
+        else:
+            raise
+
+    if not rows:
+        return rows
+
+    archived_ids = get_archived_product_ids(supabase)
+    if not archived_ids:
+        return rows
+    return [row for row in rows if str(row.get("product_id") or "") not in archived_ids]
 
 
 def claim_crawl_jobs(supabase) -> list:

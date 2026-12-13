@@ -1,7 +1,13 @@
 import { isLinkPaused } from './pausedShops';
+import { hasCrawlerSupport } from './retailerMeta';
 import type { StockStatus } from './types';
 
 export type CheckState = 'queued' | 'checking';
+
+/** Window during which a newly added product without a price is shown as pending rather than an issue. */
+export const NEW_PRODUCT_WINDOW_MS = 24 * 60 * 60 * 1000;
+export const NEW_PRODUCT_PENDING_LABEL = 'New · first price check pending';
+export const NEW_PRODUCT_PENDING_TIP = 'Prices are checked about once an hour.';
 
 export type CardOffer = {
   id: string;
@@ -12,6 +18,7 @@ export type CardOffer = {
   priceStale: boolean;
   latestAt: string | null;
   url?: string | null;
+  createdAt?: string | null;
 };
 
 export type Headline =
@@ -20,6 +27,7 @@ export type Headline =
   | { kind: 'stale'; price: number; lastSeenAt: string | null }
   | { kind: 'checking' }
   | { kind: 'queued' }
+  | { kind: 'new_pending' }
   | { kind: 'none' };
 
 export type CardPriceDecision<T extends CardOffer = CardOffer> = {
@@ -34,10 +42,88 @@ export type CardPriceDecision<T extends CardOffer = CardOffer> = {
   isStale: boolean;
 };
 
-function toTimestamp(iso: string | null): number {
+function toTimestamp(iso: string | null | undefined): number {
   if (!iso) return -Infinity;
   const ms = new Date(iso).getTime();
   return Number.isNaN(ms) ? -Infinity : ms;
+}
+
+/** True when `createdAt` is a valid timestamp within the last 24 hours. */
+export function isRecentlyCreated(
+  createdAt: string | null | undefined,
+  nowMs = Date.now()
+): boolean {
+  const ts = toTimestamp(createdAt);
+  if (!Number.isFinite(ts)) return false;
+  return nowMs - ts < NEW_PRODUCT_WINDOW_MS;
+}
+
+/**
+ * True when a product was created within the last ~24h, has at least one active
+ * non-paused crawler-supported shop link, and has not received its first price yet.
+ */
+export function isNewPendingProduct(
+  input: {
+    createdAt?: string | null;
+    links: readonly Pick<
+      CardOffer,
+      'isActive' | 'latestPrice' | 'stockStatus' | 'url' | 'retailer' | 'createdAt'
+    >[];
+  },
+  nowMs = Date.now()
+): boolean {
+  const activeLinks = input.links.filter((link) => link.isActive);
+  if (activeLinks.length === 0) return false;
+  if (activeLinks.some((link) => link.latestPrice !== null && Number.isFinite(link.latestPrice))) {
+    return false;
+  }
+  const checkableLinks = activeLinks.filter(
+    (link) => !isLinkPaused(link) && hasCrawlerSupport(link.url || link.retailer)
+  );
+  if (checkableLinks.length === 0) return false;
+  if (activeLinks.every((link) => link.stockStatus === 'unavailable' && !isLinkPaused(link))) {
+    return false;
+  }
+  if (isRecentlyCreated(input.createdAt, nowMs)) return true;
+  if (!input.createdAt) {
+    return checkableLinks.some((link) => isRecentlyCreated(link.createdAt, nowMs));
+  }
+  return false;
+}
+
+/** True when a single shop link has an issue worth surfacing on /manage. */
+export function linkNeedsAttention(
+  link: Pick<CardOffer, 'isActive' | 'stockStatus' | 'latestPrice' | 'url' | 'retailer' | 'createdAt'>,
+  options?: { productCreatedAt?: string | null; nowMs?: number }
+): boolean {
+  if (!link.isActive) return false;
+  if (isLinkPaused(link)) return false;
+  if (link.stockStatus === 'unavailable') return true;
+  if (!hasCrawlerSupport(link.url || link.retailer)) return true;
+  if (link.latestPrice === null) {
+    const nowMs = options?.nowMs ?? Date.now();
+    if (isRecentlyCreated(link.createdAt ?? options?.productCreatedAt, nowMs)) {
+      return false;
+    }
+    return true;
+  }
+  return false;
+}
+
+/** True when a product has at least one link needing attention on /manage. */
+export function productNeedsAttention(
+  product: {
+    createdAt?: string | null;
+    links: readonly Pick<
+      CardOffer,
+      'isActive' | 'stockStatus' | 'latestPrice' | 'url' | 'retailer' | 'createdAt'
+    >[];
+  },
+  nowMs = Date.now()
+): boolean {
+  return product.links.some((link) =>
+    linkNeedsAttention(link, { productCreatedAt: product.createdAt, nowMs })
+  );
 }
 
 /**
@@ -52,6 +138,7 @@ export function headlineFor(input: {
   stalePrice: number | null;
   staleAt?: string | null;
   checkState?: CheckState | null;
+  isNewPending?: boolean;
 }): Headline {
   if (input.allUnavailable) return { kind: 'unavailable' };
   if (input.price !== null) return { kind: 'price', price: input.price };
@@ -60,6 +147,7 @@ export function headlineFor(input: {
   }
   if (input.checkState === 'checking') return { kind: 'checking' };
   if (input.checkState === 'queued') return { kind: 'queued' };
+  if (input.isNewPending) return { kind: 'new_pending' };
   return { kind: 'none' };
 }
 
@@ -71,6 +159,8 @@ export function headlineFor(input: {
 export function resolveCardPrice<T extends CardOffer>(input: {
   links: T[];
   checkState?: CheckState | null;
+  createdAt?: string | null;
+  nowMs?: number;
 }): CardPriceDecision<T> {
   const activeLinks = input.links.filter((link) => link.isActive);
   const isLinkUnavailable = (link: T) => link.stockStatus === 'unavailable' && !isLinkPaused(link);
@@ -128,12 +218,19 @@ export function resolveCardPrice<T extends CardOffer>(input: {
   }
 
   const headlineLink = cheapestFreshLink ?? newestStaleLink;
+  const isNewPending =
+    !headlineLink &&
+    isNewPendingProduct(
+      { createdAt: input.createdAt, links: input.links },
+      input.nowMs
+    );
   const headline = headlineFor({
     allUnavailable: false,
     price: cheapestFreshLink?.latestPrice ?? null,
     stalePrice: cheapestFreshLink ? null : (newestStaleLink?.latestPrice ?? null),
     staleAt: cheapestFreshLink ? null : (newestStaleLink?.latestAt ?? null),
-    checkState: allActivePaused ? null : input.checkState
+    checkState: allActivePaused ? null : input.checkState,
+    isNewPending
   });
 
   return {
@@ -219,6 +316,8 @@ export function headlineText(headline: Headline, money: (value: number) => strin
       return 'Checking…';
     case 'queued':
       return 'Checking soon';
+    case 'new_pending':
+      return NEW_PRODUCT_PENDING_LABEL;
     case 'none':
       return 'No price yet';
   }

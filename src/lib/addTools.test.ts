@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { bookmarkletFor, SPECIALS_LINKS } from './addTools';
+import { activeSpecialsLinks, bookmarkletFor, SPECIALS_LINKS } from './addTools';
 import { looksLikeProductPage } from './productUrl';
 
 describe('bookmarkletFor', () => {
@@ -27,5 +27,17 @@ describe('SPECIALS_LINKS', () => {
       expect(link.href.startsWith('https://')).toBe(true);
       expect(looksLikeProductPage(link.href)).toBe(false);
     }
+  });
+
+  it('excludes paused shops from activeSpecialsLinks', () => {
+    const active = activeSpecialsLinks();
+    const shops = active.map((link) => link.shop);
+    expect(shops).not.toContain('Woolworths');
+    expect(shops).not.toContain('Big W');
+    expect(shops).toContain('Coles');
+    expect(shops).toContain('Kmart');
+    expect(shops).toContain('Target');
+    expect(shops).toContain('Chemist Warehouse');
+    expect(activeSpecialsLinks([]).length).toBe(SPECIALS_LINKS.length);
   });
 });

@@ -26,8 +26,8 @@ import { createPortal } from 'react-dom';
 import InfoTip from '@/components/InfoTip';
 import RetailerLogo from '@/components/RetailerLogo';
 import {
-  getPackItems,
-  getPackRetailers,
+  activeCatalogueLinks,
+  getPackDisplayItems,
   getPacks,
   isItemTracked,
   normaliseTrackedUrls,
@@ -35,6 +35,7 @@ import {
   type CatalogueItem,
   type CataloguePack
 } from '@/lib/catalogue';
+import { isLinkPaused, isShopPaused, pausedShopTip } from '@/lib/pausedShops';
 import { browserCanLoadImage } from '@/lib/productImage';
 
 import styles from './StarterPacks.module.css';
@@ -181,15 +182,17 @@ export default function StarterPacks({
     [activePackId, packs]
   );
 
-  const activeItems = useMemo(
-    () => (activePack ? getPackItems(activePack.id) : []),
+  const activeDisplay = useMemo(
+    () =>
+      activePack
+        ? getPackDisplayItems(activePack.id)
+        : { items: [], retailers: [], allPaused: false, activeCount: 0 },
     [activePack]
   );
 
-  const activeRetailers = useMemo(
-    () => (activePack ? getPackRetailers(activePack.id) : []),
-    [activePack]
-  );
+  const activeItems = activeDisplay.items;
+  const activeRetailers = activeDisplay.retailers;
+  const activePackAllPaused = activeDisplay.allPaused;
 
   const closeSheet = useCallback(() => {
     setActivePackId(null);
@@ -203,11 +206,21 @@ export default function StarterPacks({
 
   function openPack(pack: CataloguePack, trigger: HTMLButtonElement) {
     triggerRef.current = trigger;
-    const items = getPackItems(pack.id);
-    const retailers = getPackRetailers(pack.id);
-    setEnabledShops(new Set(retailers));
+    const { items, retailers, allPaused } = getPackDisplayItems(pack.id);
+    const activeRetailerSet = new Set(retailers.filter((retailer) => !isShopPaused(retailer)));
+    setEnabledShops(activeRetailerSet);
     setCheckedIds(
-      new Set(items.filter((item) => !isItemTracked(item, trackedSet)).map((item) => item.id))
+      allPaused
+        ? new Set()
+        : new Set(
+            items
+              .filter(
+                (item) =>
+                  !isItemTracked(item, trackedSet) &&
+                  activeCatalogueLinks(item).some((link) => activeRetailerSet.has(link.retailer))
+              )
+              .map((item) => item.id)
+          )
     );
     setSheetError(null);
     setActivePackId(pack.id);
@@ -271,6 +284,7 @@ export default function StarterPacks({
   }, []);
 
   function toggleShop(retailer: string) {
+    if (isShopPaused(retailer)) return;
     setEnabledShops((current) => {
       const next = new Set(current);
       if (next.has(retailer)) next.delete(retailer);
@@ -289,14 +303,15 @@ export default function StarterPacks({
   }
 
   const selectableIds = useMemo(() => {
+    if (activePackAllPaused) return [];
     return activeItems
       .filter((item) => {
         if (isItemTracked(item, trackedSet)) return false;
         if (!checkedIds.has(item.id)) return false;
-        return item.links.some((link) => enabledShops.has(link.retailer));
+        return activeCatalogueLinks(item).some((link) => enabledShops.has(link.retailer));
       })
       .map((item) => item.id);
-  }, [activeItems, checkedIds, enabledShops, trackedSet]);
+  }, [activeItems, activePackAllPaused, checkedIds, enabledShops, trackedSet]);
 
   async function handleAdd() {
     if (!activePack || readOnly || submitting || selectableIds.length === 0) return;
@@ -313,7 +328,8 @@ export default function StarterPacks({
           itemIds: selectableIds,
           retailers: [...enabledShops],
           category: 'pack',
-          packId: activePack.id
+          packId: activePack.id,
+          skipPaused: true
         })
       });
       const data = (await response.json().catch(() => ({}))) as {
@@ -471,7 +487,7 @@ export default function StarterPacks({
 
       <div className={styles.grid}>
         {packs.map((pack) => {
-          const items = getPackItems(pack.id);
+          const { items, allPaused, activeCount } = getPackDisplayItems(pack.id);
           const previewImages = items
             .map((item) => item.image)
             .filter(canShowThumb)
@@ -481,14 +497,16 @@ export default function StarterPacks({
             <button
               key={pack.id}
               type="button"
-              className={styles.tile}
+              className={`${styles.tile}${allPaused ? ` ${styles.tilePaused}` : ''}`}
               onClick={(event) => openPack(pack, event.currentTarget)}
             >
               <div className={styles.tileTop}>
                 <span className={styles.tileIcon}>
                   <PackIcon name={pack.icon} size={17} />
                 </span>
-                <span className={styles.tileCount}>{items.length}</span>
+                <span className={`${styles.tileCount}${allPaused ? ` ${styles.tileCountPaused}` : ''}`}>
+                  {allPaused ? 'Paused' : activeCount}
+                </span>
               </div>
               <span className={styles.tileName}>{pack.name}</span>
               {previewImages.length > 0 ? (
@@ -540,29 +558,42 @@ export default function StarterPacks({
                 {activeRetailers.length > 0 ? (
                   <div className={styles.shopBar} role="group" aria-label="Shops">
                     {activeRetailers.map((retailer) => {
-                      const active = enabledShops.has(retailer);
+                      const paused = isShopPaused(retailer);
+                      const active = !paused && enabledShops.has(retailer);
                       return (
                         <button
                           key={retailer}
                           type="button"
-                          className={`${styles.shopChip}${active ? ` ${styles.shopChipActive}` : ''}`}
+                          className={`${styles.shopChip}${active ? ` ${styles.shopChipActive}` : ''}${paused ? ` ${styles.shopChipPaused}` : ''}`}
                           aria-pressed={active}
+                          aria-label={paused ? `${retailer} (price checks paused)` : undefined}
+                          title={paused ? pausedShopTip(retailer) : undefined}
+                          disabled={paused}
                           onClick={() => toggleShop(retailer)}
                         >
                           <RetailerLogo retailer={retailer} />
-                          <span>{retailer}</span>
+                          <span>{paused ? `${retailer} · paused` : retailer}</span>
                         </button>
                       );
                     })}
                   </div>
                 ) : null}
 
+                {activePackAllPaused ? (
+                  <div className={styles.pausedBanner} role="status">
+                    <span>Price checks paused</span>
+                    <InfoTip label="About paused shops">
+                      {pausedShopTip(activeRetailers[0])}
+                    </InfoTip>
+                  </div>
+                ) : null}
+
                 <ul className={styles.itemList}>
                   {activeItems.map((item) => {
                     const already = isItemTracked(item, trackedSet);
-                    const hasEnabledShop = item.links.some((link) =>
-                      enabledShops.has(link.retailer)
-                    );
+                    const hasEnabledShop =
+                      !activePackAllPaused &&
+                      activeCatalogueLinks(item).some((link) => enabledShops.has(link.retailer));
                     const disabled = already || !hasEnabledShop;
                     const checked = !disabled && checkedIds.has(item.id);
 
@@ -583,18 +614,26 @@ export default function StarterPacks({
                             <span className={styles.itemName}>{item.name}</span>
                             <span className={styles.itemMeta}>
                               <span className={styles.itemShops}>
-                                {item.links.map((link) => (
-                                  <span
-                                    key={link.url}
-                                    title={link.retailer}
-                                    style={{
-                                      opacity: enabledShops.has(link.retailer) ? 1 : 0.35,
-                                      display: 'inline-flex'
-                                    }}
-                                  >
-                                    <RetailerLogo retailer={link.retailer} url={link.url} />
-                                  </span>
-                                ))}
+                                {item.links.map((link) => {
+                                  const linkPaused = isLinkPaused(link);
+                                  return (
+                                    <span
+                                      key={link.url}
+                                      title={
+                                        linkPaused
+                                          ? `${link.retailer} (price checks paused)`
+                                          : link.retailer
+                                      }
+                                      style={{
+                                        opacity:
+                                          !linkPaused && enabledShops.has(link.retailer) ? 1 : 0.35,
+                                        display: 'inline-flex'
+                                      }}
+                                    >
+                                      <RetailerLogo retailer={link.retailer} url={link.url} />
+                                    </span>
+                                  );
+                                })}
                               </span>
                               {already ? (
                                 <span className={styles.trackedTag}>On your list</span>

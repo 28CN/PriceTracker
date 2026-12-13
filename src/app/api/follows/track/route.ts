@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 
+import { loadArchivedProductIds, unarchiveProductIds } from '@/lib/archivedProducts';
 import { consumeAuthRateLimit } from '@/lib/auth';
 
 import { getWritableApiAuth } from '@/lib/demoGuard';
@@ -87,21 +88,36 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: 'Invalid shop link.' }, { status: 400 });
     }
 
-    // Duplicate check against the user's tracked links.
-    const { data: existingRows, error: dupError } = await supabase
-      .from('tracked_links')
-      .select('url, products!inner(owner_id)')
-      .eq('products.owner_id', userId);
+    // Duplicate check against the user's tracked links (ignoring archived products; re-tracking un-archives).
+    const [{ data: existingRows, error: dupError }, archivedIds] = await Promise.all([
+      supabase
+        .from('tracked_links')
+        .select('url, product_id, products!inner(owner_id)')
+        .eq('products.owner_id', userId),
+      loadArchivedProductIds(supabase, userId)
+    ]);
 
     if (dupError) {
       return NextResponse.json({ error: 'Could not check your tracked list.' }, { status: 500 });
     }
 
-    const trackedSet = normaliseTrackedUrlSet(
-      ((existingRows || []) as Array<{ url?: unknown }>)
-        .map((row) => (typeof row.url === 'string' ? row.url : ''))
-        .filter(Boolean)
-    );
+    const allExisting = (existingRows || []) as Array<{ url?: unknown; product_id?: unknown }>;
+    const activeUrls: string[] = [];
+    let archivedProductId: string | null = null;
+    for (const row of allExisting) {
+      const url = typeof row.url === 'string' ? row.url : '';
+      const pid = typeof row.product_id === 'string' ? row.product_id : '';
+      if (!url) continue;
+      if (pid && archivedIds.has(pid)) {
+        if (!archivedProductId && isFindTracked(cleanedUrl, normaliseTrackedUrlSet([url]))) {
+          archivedProductId = pid;
+        }
+      } else {
+        activeUrls.push(url);
+      }
+    }
+
+    const trackedSet = normaliseTrackedUrlSet(activeUrls);
 
     if (isFindTracked(cleanedUrl, trackedSet)) {
       return NextResponse.json({
@@ -109,6 +125,15 @@ export async function POST(request: Request) {
         tracked: true,
         alreadyTracked: true,
         productId: null
+      });
+    }
+
+    if (archivedProductId && (await unarchiveProductIds(supabase, userId, [archivedProductId]))) {
+      return NextResponse.json({
+        ok: true,
+        tracked: true,
+        alreadyTracked: false,
+        productId: archivedProductId
       });
     }
 
