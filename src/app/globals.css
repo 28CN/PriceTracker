@@ -7679,8 +7679,7 @@ button.product-search-onlist-mark:hover {
 }
 
 .deals-chips button.is-paused:not([aria-pressed='true']) {
-  opacity: 0.62;
-  color: var(--muted);
+  border-style: dashed;
 }
 
 .deals-chips .retailer-logo {
