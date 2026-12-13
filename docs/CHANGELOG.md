@@ -5,6 +5,7 @@ Who is `owner`, `agy` (Antigravity), or `agent`. Details live in the commit/PR.
 
 ## What's new since Nov 29
 
+- 2026-12-13 · agent · Product thumbnails no longer disappear from the main list after a reload (cached pictures that finished loading before hydration stayed "loading" and the slot collapsed); a loading photo keeps its fixed-size box with the shop logo until it is ready; a saved Woolworths/Big W photo no longer hides a usable photo from another shop link; product cards in the same grid row now share one height.
 - 2026-12-13 · agent · New Drop Tag site icon (price tag with a downward arrow) for favicon, PWA, Apple touch and Chrome extension icons; top-bar brand mark now uses the same Drop Tag instead of the upward chart; Pip the quokka mascot in six theme outfits, shown on the empty tracked list, 404, login/register, About and Install (`docs/VISUAL-DESIGN-SPEC.md`).
 - 2026-12-13 · agent · Picked for you: Not interested moves into the card's bottom row so cards are no longer taller; hiding a card leaves an inline Undo strip in its place.
 - 2026-12-12 · agy · Category rename and product category reassignment, Picked for you picker dialog (New product / Add to existing with same-shop keep-or-replace conflict handling), per-user Not interested dismissals (`pick_dismissals` migration + undo), related-shop picks, and Show more / Refresh batching.
