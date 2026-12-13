@@ -248,6 +248,8 @@ export default async function GuidePage() {
 
       <p className="guide-built-link">
         <Link href="/about/built">How PriceTracker is built</Link>
+        {' · '}
+        <Link href="/privacy">Privacy</Link>
       </p>
     </main>
   );

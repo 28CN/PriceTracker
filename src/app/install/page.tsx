@@ -1,9 +1,11 @@
 import type { Metadata } from 'next';
+import Link from 'next/link';
 import {
   AppWindow,
   Bookmark,
   BookOpen,
   ChevronDown,
+  Code2,
   Copy,
   Download,
   EllipsisVertical,
@@ -266,7 +268,7 @@ export default function InstallPage() {
       <section className="about-section glass-surface" aria-labelledby="track-any-shop">
         <div className={trackStyles.sectionHead}>
           <h2 id="track-any-shop" style={{ margin: 0 }}>
-            Track from any shop
+            Track from a shop
           </h2>
           <InfoTip label="About Chrome Track price">
             Chrome’s own &ldquo;Track price&rdquo; button in the address bar only saves to Chrome’s
@@ -278,18 +280,18 @@ export default function InstallPage() {
           <article className={trackStyles.card}>
             <h3 className={trackStyles.cardTitle}>
               <Puzzle size={18} aria-hidden="true" />
-              Computer: Chrome extension
+              Computer: Chrome or Edge extension (v1.1.0)
             </h3>
             <ol className="install-steps">
               <li>
-                <span className="install-step-text">Download the extension zip file.</span>
+                <span className="install-step-text">Download the extension zip file (v1.1.0).</span>
                 <a
-                  href="/pricetracker-extension.zip"
+                  href="/pricetracker-extension-1.1.0.zip"
                   download
                   className={trackStyles.downloadLink}
                 >
                   <Download size={15} aria-hidden="true" />
-                  <span>Download extension (.zip)</span>
+                  <span>Download extension v1.1.0 (.zip)</span>
                 </a>
               </li>
               <li>
@@ -299,37 +301,33 @@ export default function InstallPage() {
               </li>
               <li>
                 <span className="install-step-text">
-                  Open a new tab and go to <CopyCodePill value="chrome://extensions" />.
+                  Open a new tab and go to <CopyCodePill value="chrome://extensions" /> (or{' '}
+                  <CopyCodePill value="edge://extensions" /> in Edge).
                 </span>
               </li>
               <li>
                 <span className="install-step-text">
-                  Turn on <strong>Developer mode</strong> (top right).
+                  Turn on <strong>Developer mode</strong>, click <strong>Load unpacked</strong>, and pick the unzipped folder.
                 </span>
               </li>
               <li>
                 <span className="install-step-text">
-                  Click <strong>Load unpacked</strong> and pick the unzipped folder.
-                </span>
-              </li>
-              <li>
-                <span className="install-step-text">
-                  Click the puzzle-piece icon in the toolbar and pin <strong>PriceTracker</strong>.
-                </span>
-              </li>
-              <li>
-                <span className="install-step-text">
-                  On any product page, click the PriceTracker button, or right-click and pick{' '}
-                  <strong>Track in PriceTracker</strong>.
+                  Visit PriceTracker while signed in — the extension connects automatically. On supported Australian
+                  shop product pages, tap the floating PriceTracker tab on the right edge to add items or see price
+                  history. You can also click the toolbar icon or right-click any page.
                 </span>
               </li>
             </ol>
+            <p className={trackStyles.note}>
+              Chrome on Android and Safari/Chrome on iPhone or iPad cannot install Chrome extensions. Use Android Share
+              or the userscript below instead.
+            </p>
           </article>
 
           <article className={trackStyles.card}>
             <h3 className={trackStyles.cardTitle}>
               <Share2 size={18} aria-hidden="true" />
-              Android: Share from a shop
+              Phone: Android Share
             </h3>
             <ol className="install-steps">
               <li>
@@ -379,11 +377,42 @@ export default function InstallPage() {
               <figcaption>Illustration</figcaption>
             </figure>
           </article>
+
+          <article className={trackStyles.card}>
+            <h3 className={trackStyles.cardTitle}>
+              <Code2 size={18} aria-hidden="true" />
+              Userscript (Firefox for Android, Kiwi, Violentmonkey / Tampermonkey)
+            </h3>
+            <ol className="install-steps">
+              <li>
+                <span className="install-step-text">
+                  Install <strong>Violentmonkey</strong> or <strong>Tampermonkey</strong> in Firefox for Android,
+                  Kiwi-style browsers, or any desktop browser.
+                </span>
+              </li>
+              <li>
+                <span className="install-step-text">Open the userscript to install the same floating shop panel.</span>
+                <a
+                  href="/pricetracker.user.js"
+                  className={trackStyles.downloadLink}
+                >
+                  <Download size={15} aria-hidden="true" />
+                  <span>Install userscript (v1.1.0)</span>
+                </a>
+              </li>
+              <li>
+                <span className="install-step-text">
+                  Visit PriceTracker while signed in once so it connects automatically.
+                </span>
+              </li>
+            </ol>
+          </article>
         </div>
 
         <p className={trackStyles.note}>
-          The &ldquo;Track price&rdquo; button in Chrome’s address bar is Chrome’s own feature and
-          only saves to Chrome’s shopping list, not PriceTracker.
+          Read our <Link href="/privacy">Privacy policy</Link> to see what the extension and userscript read, send, and
+          store. The &ldquo;Track price&rdquo; button in Chrome’s address bar is Chrome’s own feature and only saves to
+          Chrome’s shopping list, not PriceTracker.
         </p>
       </section>
 
