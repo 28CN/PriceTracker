@@ -1,7 +1,7 @@
 'use client';
 
 import { Package } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 import RetailerLogo from '@/components/RetailerLogo';
 import { browserCanLoadImage, type ThumbSource } from '@/lib/productImage';
@@ -27,35 +27,58 @@ export default function ProductThumb({
   const [status, setStatus] = useState<'pending' | 'ready' | 'gone'>(
     known === 'gone' ? 'gone' : known ? 'ready' : 'pending'
   );
+  const imgRef = useRef<HTMLImageElement | null>(null);
+
+  // A picture already in the browser cache (for example after a reload) can
+  // finish before React attaches onLoad, so the load event never fires and the
+  // thumbnail would stay "loading" forever. Check the element after each src.
+  useEffect(() => {
+    const img = imgRef.current;
+    if (!img || !img.complete || status !== 'pending') return;
+    if (img.naturalWidth > 0) {
+      resolved.set(source.proxied, { src });
+      setStatus('ready');
+    } else if (src !== source.raw) {
+      setSrc(source.raw);
+    } else {
+      resolved.set(source.proxied, 'gone');
+      setStatus('gone');
+    }
+  }, [src, status, source.proxied, source.raw]);
 
   if (!browserCanLoadImage(source.raw) || status === 'gone') {
     return <ProductPlaceholder shop={shop} shopUrl={shopUrl} />;
   }
 
   return (
-    // eslint-disable-next-line @next/next/no-img-element -- arbitrary retailer image hosts; next/image would need a remote allowlist
-    <img
-      className={`product-thumb${status === 'ready' ? ' is-ready' : ' is-loading'}`}
-      src={src}
-      alt=""
-      width={76}
-      height={76}
-      decoding="async"
-      referrerPolicy="no-referrer"
-      onLoad={() => {
-        resolved.set(source.proxied, { src });
-        setStatus('ready');
-      }}
-      onError={() => {
-        if (src !== source.raw) {
-          setSrc(source.raw);
-          setStatus('pending');
-          return;
-        }
-        resolved.set(source.proxied, 'gone');
-        setStatus('gone');
-      }}
-    />
+    <>
+      {/* Keep the fixed-size box while the photo loads, so text never jumps left. */}
+      {status !== 'ready' ? <ProductPlaceholder shop={shop} shopUrl={shopUrl} /> : null}
+      {/* eslint-disable-next-line @next/next/no-img-element -- arbitrary retailer image hosts; next/image would need a remote allowlist */}
+      <img
+        ref={imgRef}
+        className={`product-thumb${status === 'ready' ? ' is-ready' : ' is-loading'}`}
+        src={src}
+        alt=""
+        width={76}
+        height={76}
+        decoding="async"
+        referrerPolicy="no-referrer"
+        onLoad={() => {
+          resolved.set(source.proxied, { src });
+          setStatus('ready');
+        }}
+        onError={() => {
+          if (src !== source.raw) {
+            setSrc(source.raw);
+            setStatus('pending');
+            return;
+          }
+          resolved.set(source.proxied, 'gone');
+          setStatus('gone');
+        }}
+      />
+    </>
   );
 }
 
