@@ -46,7 +46,7 @@ const CHART_LABELS = [
 ];
 
 // Low-frequency Guide page: a small Pip illustration sits at the right of a
-// section heading. Decorative only; the Dashboard and Deals stay plain.
+// section heading, drawn facing left so Pip looks toward the heading. Decorative only; the Dashboard and Deals stay plain.
 function GuideHeading({ id, scene, children }: { id: string; scene: PipScene; children: ReactNode }) {
   return (
     <div className="guide-head">
@@ -99,7 +99,7 @@ export default async function GuidePage() {
 
       <div className="guide-grid">
         <section id="start" className="about-section glass-surface guide-section" aria-labelledby="guide-start">
-          <GuideHeading id="guide-start" scene="guide-step-1">Get started</GuideHeading>
+          <GuideHeading id="guide-start" scene="guide-step-1-left">Get started</GuideHeading>
           <ol className="guide-steps">
             <li>Make a free account, or try the example list first.</li>
             <li>
@@ -112,7 +112,7 @@ export default async function GuidePage() {
         </section>
 
         <section id="goal" className="about-section glass-surface guide-section" aria-labelledby="guide-goal">
-          <GuideHeading id="guide-goal" scene="guide-step-2">Set a Goal</GuideHeading>
+          <GuideHeading id="guide-goal" scene="guide-step-2-left">Set a Goal</GuideHeading>
           <div className="guide-copy">
             <p>Your Goal is the price you would be happy to pay.</p>
             <p>
@@ -131,7 +131,7 @@ export default async function GuidePage() {
           className="about-section glass-surface guide-section guide-span-2"
           aria-labelledby="guide-chart"
         >
-          <GuideHeading id="guide-chart" scene="guide-step-3">Read the price chart</GuideHeading>
+          <GuideHeading id="guide-chart" scene="guide-step-3-left">Read the price chart</GuideHeading>
           <div className="guide-chart-layout">
             <div className="guide-copy">
               <p>Open a card to see its chart.</p>
@@ -185,7 +185,7 @@ export default async function GuidePage() {
           className="about-section glass-surface guide-section guide-span-2"
           aria-labelledby="guide-add-from-shops"
         >
-          <GuideHeading id="guide-add-from-shops" scene="guide-step-4">
+          <GuideHeading id="guide-add-from-shops" scene="guide-step-4-left">
               Add straight from a shop
             </GuideHeading>
           <div className="guide-devices">

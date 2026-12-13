@@ -80,8 +80,13 @@ export default function AccountMenu({
       {open ? (
         <div className="panel account-menu-panel">
           <div className="account-menu-identity">
-            <strong>{displayName || username}</strong>
-            <span>@{username}</span>
+            <div>
+              <strong>{displayName || username}</strong>
+              <span>@{username}</span>
+            </div>
+            {/* Decorative Pip; the menu only renders once opened. */}
+            {/* eslint-disable-next-line @next/next/no-img-element -- tiny pre-sized local WebP */}
+            <img className="pip-peek account-menu-pip" src="/mascot/pip-peek.webp" width={75} height={96} alt="" aria-hidden="true" decoding="async" />
           </div>
           <Link href="/watch" onClick={() => setOpen(false)}>
             <TrendingDown size={15} aria-hidden="true" />
