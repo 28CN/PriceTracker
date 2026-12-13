@@ -17571,3 +17571,96 @@ button.compare-view.is-active {
     min-height: 44px;
   }
 }
+
+/* Pip mascot (decorative). One CSS background per theme, so only the active
+   theme's WebP is fetched. Never used inside product cards or Picked for you. */
+.mascot {
+  display: inline-block;
+  flex: none;
+  height: var(--mascot-h, 120px);
+  aspect-ratio: 450 / 640;
+  background: url('/mascot/light.webp') center / contain no-repeat;
+  pointer-events: none;
+  user-select: none;
+}
+
+@media (prefers-color-scheme: dark) {
+  html[data-theme='system']:not([data-palette]) .mascot {
+    aspect-ratio: 394 / 560;
+    background-image: url('/mascot/dark.webp');
+  }
+}
+
+html[data-theme='dark']:not([data-palette]) .mascot {
+  aspect-ratio: 394 / 560;
+  background-image: url('/mascot/dark.webp');
+}
+
+html[data-palette='pop'] .mascot {
+  aspect-ratio: 374 / 560;
+  background-image: url('/mascot/pop.webp');
+}
+
+html[data-palette='paper'] .mascot {
+  aspect-ratio: 363 / 520;
+  background-image: url('/mascot/paper.webp');
+}
+
+html[data-palette='console'] .mascot {
+  aspect-ratio: 384 / 560;
+  background-image: url('/mascot/console.webp');
+}
+
+html[data-palette='bento'] .mascot {
+  aspect-ratio: 430 / 640;
+  background-image: url('/mascot/bento.webp');
+}
+
+.mascot.mascot-empty,
+html[data-theme] .mascot.mascot-empty,
+html[data-palette] .mascot.mascot-empty {
+  aspect-ratio: 592 / 560;
+  background-image: url('/mascot/empty-tracked.webp');
+}
+
+.mascot-empty-state {
+  display: block;
+  margin: 0 auto 10px;
+}
+
+.mascot-404 {
+  display: block;
+  margin: 4px auto 6px;
+}
+
+.auth-intro-mascot {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.auth-intro-mascot .mascot {
+  margin-bottom: -4px;
+}
+
+.about-hero-mascot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.about-hero-copy {
+  min-width: 0;
+}
+
+@media (max-width: 480px) {
+  .auth-intro-mascot .mascot {
+    --mascot-h: 64px !important;
+  }
+
+  .about-hero-mascot .mascot {
+    --mascot-h: 72px !important;
+  }
+}

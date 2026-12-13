@@ -19,6 +19,7 @@ import {
   Tag
 } from 'lucide-react';
 
+import Mascot from '@/components/Mascot';
 import CopyCodePill from '@/components/CopyCodePill';
 import InfoTip from '@/components/InfoTip';
 import InstallButton from '@/components/InstallButton';
@@ -77,12 +78,15 @@ const QUESTIONS = [
 export default function InstallPage() {
   return (
     <main className="about-page install-page">
-      <header className="about-hero glass-surface">
+      <header className="about-hero glass-surface about-hero-mascot">
+        <div className="about-hero-copy">
         <h1>Install PriceTracker</h1>
         <p className="about-lede">
           It is a web app you install from this site: no app store, no browser extension.
         </p>
         <InstallButton />
+              </div>
+        <Mascot height={112} />
       </header>
 
       <section className="about-section glass-surface" aria-label="Benefits">

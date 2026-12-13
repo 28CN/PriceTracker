@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import Mascot from '@/components/Mascot';
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 
@@ -318,6 +319,7 @@ export default function DashboardWorkspace({
         <div className="dashboard-main">
           {!loadError && products.length === 0 ? (
             <div className="card empty">
+              <Mascot variant="empty" height={124} className="mascot-empty-state" />
               <h2>Nothing tracked yet</h2>
               <Link className="button" href="/manage">Add a product</Link>
             </div>
