@@ -8,6 +8,7 @@ import ProductOfferRows from '@/components/ProductOfferRows';
 import ProductVisual from '@/components/ProductVisual';
 import { resolveCardPrice } from '@/lib/cardState';
 import { formatMoney } from '@/lib/format';
+import { prefersReducedMotion } from '@/lib/motion';
 import { productThumb } from '@/lib/productImage';
 import { retailerKey } from '@/lib/retailerMeta';
 import type { CategoryView, ProductView } from '@/lib/types';
@@ -41,11 +42,27 @@ export default function ProductDetailPanel({
   readOnly: boolean;
   onClose: () => void;
 }) {
+  const panelRef = useRef<HTMLElement>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
   const [isEditing, setIsEditing] = useState(false);
 
   useEffect(() => {
     setIsEditing(false);
+    const panel = panelRef.current;
+    const sticky = panel?.closest<HTMLElement>('.dashboard-aside-sticky');
+    if (sticky && sticky.scrollTop > 0) {
+      sticky.scrollTop = 0;
+    }
+    if (panel) {
+      const rect = panel.getBoundingClientRect();
+      const outOfView = rect.bottom < 80 || rect.top > window.innerHeight - 60;
+      if (outOfView) {
+        panel.scrollIntoView({
+          block: 'nearest',
+          behavior: prefersReducedMotion() ? 'auto' : 'smooth'
+        });
+      }
+    }
     headingRef.current?.focus({ preventScroll: true });
   }, [product.id]);
 
@@ -65,7 +82,11 @@ export default function ProductDetailPanel({
   }, [isEditing, onClose]);
 
   const activeLinks = product.links.filter((link) => link.isActive);
-  const cardPrice = resolveCardPrice({ links: product.links, checkState: product.checkState });
+  const cardPrice = resolveCardPrice({
+    links: product.links,
+    checkState: product.checkState,
+    createdAt: product.createdAt
+  });
   const lowestFreshPrice = cardPrice.cheapestFreshLink?.latestPrice ?? null;
   const hitsTarget =
     product.targetPrice !== null &&
@@ -77,6 +98,7 @@ export default function ProductDetailPanel({
 
   return (
     <aside
+      ref={panelRef}
       className="detail-panel"
       aria-labelledby="detail-panel-heading"
       data-shop={shopSlug ?? undefined}
@@ -149,7 +171,12 @@ export default function ProductDetailPanel({
         ) : null}
         {product.links.length > 0 ? <PriceChart productId={product.id} /> : null}
         <div className="rows">
-          <ProductOfferRows product={product} readOnly={readOnly} />
+          <ProductOfferRows
+            product={product}
+            readOnly={readOnly}
+            onAddLink={() => setIsEditing(true)}
+            onDeleted={onClose}
+          />
         </div>
       </div>
     </aside>

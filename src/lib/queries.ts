@@ -1,5 +1,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 
+import { filterOutArchived, loadArchivedProductIds } from './archivedProducts';
 import { toNumber } from './format';
 import { isStaleCheckedAt } from './priceAge';
 import { getReadClient } from './supabase';
@@ -11,6 +12,7 @@ type RawProduct = {
   target_price: number | string | null;
   category_id: string | null;
   image_url?: string | null;
+  created_at?: string | null;
   categories: { id: string; name: string } | { id: string; name: string }[] | null;
 };
 
@@ -57,6 +59,8 @@ const LINK_SELECTS = [
 ] as const;
 
 const PRODUCT_SELECTS = [
+  'id, name, target_price, category_id, image_url, created_at, categories(id, name)',
+  'id, name, target_price, category_id, created_at, categories(id, name)',
   'id, name, target_price, category_id, image_url, categories(id, name)',
   'id, name, target_price, category_id, categories(id, name)'
 ] as const;
@@ -268,6 +272,8 @@ export async function fetchProducts(
   const includeOwnerMetadata = options?.includeOwnerMetadata !== false;
   const includeCheckStates = options?.includeCheckStates ?? includeOwnerMetadata;
 
+  const archivedPromise = loadArchivedProductIds(supabase, ownerId);
+
   let products: RawProduct[] = [];
   for (const columns of PRODUCT_SELECTS) {
     let query = supabase
@@ -287,6 +293,10 @@ export async function fetchProducts(
       throw new Error(error.message);
     }
   }
+
+  const archivedIds = await archivedPromise;
+  products = filterOutArchived(products, archivedIds);
+
   if (products.length === 0) {
     return [];
   }
@@ -376,6 +386,7 @@ export async function fetchProducts(
       links,
       lowestPrice: cheapest?.latestPrice ?? null,
       lowestRetailer: cheapest?.retailer ?? null,
+      createdAt: product.created_at ?? null,
       checkState: checkStates.get(product.id)
     } satisfies ProductView;
   });

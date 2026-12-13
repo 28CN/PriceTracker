@@ -1,12 +1,20 @@
 'use client';
 
-import { Check, ChevronDown, Pencil, TriangleAlert, X } from 'lucide-react';
+import { Check, ChevronDown, Pencil, Plus, TriangleAlert, X } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useEffect, useMemo, useRef, useState, type FormEvent, type KeyboardEvent } from 'react';
 
+import DeleteProductButton from '@/components/DeleteProductButton';
 import EditProductForm from '@/components/EditProductForm';
+import InfoTip from '@/components/InfoTip';
 import PausedPriceNote from '@/components/PausedPriceNote';
 import RetailerLogo from '@/components/RetailerLogo';
+import {
+  isRecentlyCreated,
+  NEW_PRODUCT_PENDING_LABEL,
+  NEW_PRODUCT_PENDING_TIP,
+  productNeedsAttention
+} from '@/lib/cardState';
 import {
   CATEGORY_NAME_MAX_LENGTH,
   UNCATEGORISED_LABEL,
@@ -15,19 +23,7 @@ import {
 import { formatLastSeen, formatMoney } from '@/lib/format';
 import { isLinkPaused } from '@/lib/pausedShops';
 import { hasCrawlerSupport, shopDisplayName } from '@/lib/retailer';
-import type { CategoryView, LinkView, ProductView } from '@/lib/types';
-
-function linkNeedsAttention(link: LinkView): boolean {
-  if (!link.isActive) return false;
-  if (isLinkPaused(link)) return false;
-  if (link.stockStatus === 'unavailable') return true;
-  if (!hasCrawlerSupport(link.url || link.retailer)) return true;
-  return link.latestPrice === null;
-}
-
-function productNeedsAttention(product: ProductView): boolean {
-  return product.links.some(linkNeedsAttention);
-}
+import type { CategoryView, ProductView } from '@/lib/types';
 
 function groupByCategory(products: ProductView[]) {
   const groups = new Map<string, { categoryId: string | null; items: ProductView[] }>();
@@ -66,12 +62,12 @@ export default function ManageProducts({
   const renameInputRef = useRef<HTMLInputElement>(null);
   const [filter, setFilter] = useState<'all' | 'issues'>('all');
   const issueCount = useMemo(
-    () => products.filter(productNeedsAttention).length,
+    () => products.filter((product) => productNeedsAttention(product)).length,
     [products]
   );
 
   const visible = useMemo(
-    () => (filter === 'issues' ? products.filter(productNeedsAttention) : products),
+    () => (filter === 'issues' ? products.filter((product) => productNeedsAttention(product)) : products),
     [filter, products]
   );
   const groups = useMemo(() => groupByCategory(visible), [visible]);
@@ -269,22 +265,32 @@ export default function ManageProducts({
                             </span>
                           </div>
                         </div>
-                        <button
-                          type="button"
-                          className="card-edit-btn"
-                          onClick={() =>
-                            setEditingId((current) =>
-                              current === product.id ? null : product.id
-                            )
-                          }
-                        >
-                          {editingId === product.id ? (
-                            <X size={13} aria-hidden="true" />
-                          ) : (
-                            <Pencil size={13} aria-hidden="true" />
-                          )}
-                          {editingId === product.id ? 'Close' : 'Edit'}
-                        </button>
+                        <div className="manage-row-actions">
+                          <button
+                            type="button"
+                            className="card-edit-btn"
+                            onClick={() =>
+                              setEditingId((current) =>
+                                current === product.id ? null : product.id
+                              )
+                            }
+                          >
+                            {editingId === product.id ? (
+                              <X size={13} aria-hidden="true" />
+                            ) : (
+                              <Pencil size={13} aria-hidden="true" />
+                            )}
+                            {editingId === product.id ? 'Close' : 'Edit'}
+                          </button>
+                          <DeleteProductButton
+                            productId={product.id}
+                            productName={product.name}
+                            compact
+                            onDeleted={() =>
+                              setEditingId((current) => (current === product.id ? null : current))
+                            }
+                          />
+                        </div>
                       </div>
 
                       {editingId === product.id ? (
@@ -296,10 +302,29 @@ export default function ManageProducts({
                             router.refresh();
                           }}
                         />
+                      ) : product.links.length === 0 ? (
+                        <div className="rows manage-empty-links">
+                          <span className="hint">No shop links yet.</span>
+                          <button
+                            type="button"
+                            className="card-edit-btn"
+                            onClick={() => setEditingId(product.id)}
+                          >
+                            <Plus size={13} aria-hidden="true" />
+                            Add shop link
+                          </button>
+                        </div>
                       ) : (
                         <div className="rows">
                           {product.links.map((link) => {
                             const pausedShop = isLinkPaused(link);
+                            const isPendingNew =
+                              link.latestPrice === null &&
+                              link.isActive &&
+                              !pausedShop &&
+                              link.stockStatus !== 'unavailable' &&
+                              hasCrawlerSupport(link.url || link.retailer) &&
+                              isRecentlyCreated(link.createdAt ?? product.createdAt);
                             return (
                               <div
                                 className={`row ${link.isActive ? '' : 'inactive'}`}
@@ -313,6 +338,13 @@ export default function ManageProducts({
                                   <div className="row-meta">
                                     {!pausedShop && link.stockStatus === 'unavailable' ? (
                                       'Unavailable'
+                                    ) : isPendingNew ? (
+                                      <span className="price-pending-inline">
+                                        <span>{NEW_PRODUCT_PENDING_LABEL}</span>
+                                        <InfoTip label="About first price check">
+                                          {NEW_PRODUCT_PENDING_TIP}
+                                        </InfoTip>
+                                      </span>
                                     ) : link.latestPrice === null ? (
                                       'No price yet'
                                     ) : pausedShop ? (

@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 
+import { isProductArchived } from '@/lib/archivedProducts';
 import { consumeAuthRateLimit } from '@/lib/auth';
 import { demoReadOnlyResponse } from '@/lib/demo';
 import {
@@ -72,7 +73,7 @@ export async function POST(request: NextRequest) {
       .eq('owner_id', userId)
       .maybeSingle();
 
-    if (!product) {
+    if (!product || (await isProductArchived(admin, productId, userId))) {
       return NextResponse.json(
         { error: 'Product not found.' },
         { status: 404, headers: EXTENSION_NO_STORE_HEADERS }

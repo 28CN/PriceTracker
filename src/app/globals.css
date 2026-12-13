@@ -2039,8 +2039,40 @@ html[data-theme='dark'] .button.primary:hover {
 }
 
 .category-toggle {
+  min-width: 0;
+  flex: 1;
   min-height: 56px;
   padding: var(--space-4);
+}
+
+@media (max-width: 760px) {
+  .category-toggle-main {
+    flex-wrap: nowrap;
+    gap: 8px;
+    width: 100%;
+  }
+
+  .category-name {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .category-icon-badge,
+  .category-count,
+  .category-deals {
+    flex-shrink: 0;
+  }
+
+  .category-count,
+  .category-deals {
+    white-space: nowrap;
+  }
+
+  .category-count-unit {
+    display: none;
+  }
 }
 
 .category-chevron,
@@ -5710,6 +5742,7 @@ html[data-theme='dark'] {
   .dashboard-aside {
     display: block;
     min-width: 0;
+    align-self: stretch;
   }
 
   .dashboard-aside-sticky {
@@ -6402,6 +6435,11 @@ button.product-search-onlist-mark:hover {
 }
 
 .product-search-footer {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.product-search-footer-actions {
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-2);
@@ -6409,6 +6447,84 @@ button.product-search-onlist-mark:hover {
 
 .product-search-footer .search-fallback {
   margin-top: 0;
+}
+
+.product-search-direct {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.product-search-direct-label {
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.product-search-direct-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.product-search-direct-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 4px 10px 4px 8px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface-2);
+  color: var(--text);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.product-search-direct-chip:hover {
+  border-color: color-mix(in srgb, var(--brand) 55%, var(--line));
+  background: var(--brand-soft);
+}
+
+.product-search-direct-chip:focus-visible {
+  outline: none;
+  box-shadow: var(--ring);
+}
+
+.product-search-pasted {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-3);
+  border: 1px solid color-mix(in srgb, var(--brand) 45%, var(--line));
+  border-radius: var(--radius-md);
+  background: var(--surface-2);
+}
+
+.product-search-pasted-info {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+  flex: 1;
+}
+
+.product-search-pasted-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.product-search-pasted-copy strong {
+  font-size: var(--fs-sm);
+  color: var(--text);
+}
+
+.product-search-pasted-copy .hint {
+  margin: 0;
 }
 
 @media (max-width: 520px) {
@@ -7370,6 +7486,10 @@ button.product-search-onlist-mark:hover {
   font-weight: 400;
 }
 
+.compare-cell.is-missing {
+  white-space: nowrap;
+}
+
 .compare-cell.is-stale .compare-price {
   font-weight: 600;
 }
@@ -7384,6 +7504,13 @@ button.product-search-onlist-mark:hover {
 }
 
 @media (max-width: 760px) {
+  .compare-table thead th + th,
+  .compare-table .compare-cell,
+  .compare-table.has-3 thead th + th,
+  .compare-table.has-3 .compare-cell {
+    width: auto;
+  }
+
   .compare-tiles {
     gap: var(--space-1);
   }
@@ -7549,6 +7676,10 @@ button.product-search-onlist-mark:hover {
 .deals-chips button:disabled {
   opacity: 0.45;
   cursor: default;
+}
+
+.deals-chips button.is-paused:not([aria-pressed='true']) {
+  border-style: dashed;
 }
 
 .deals-chips .retailer-logo {
@@ -15270,9 +15401,57 @@ html[data-palette='bento'] .tw-row {
 .offer-actions {
   display: flex;
   flex-wrap: wrap;
-  align-items: flex-start;
+  align-items: center;
   gap: var(--space-2) var(--space-3);
   margin-top: var(--space-3);
+}
+
+.delete-product-wrap {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.delete-product-btn {
+  min-height: 36px;
+}
+
+.card-delete-btn {
+  color: var(--danger);
+  border-color: color-mix(in srgb, var(--danger) 32%, var(--line));
+}
+
+.card-delete-btn:hover {
+  background: var(--danger-soft);
+  border-color: color-mix(in srgb, var(--danger) 55%, var(--line));
+}
+
+.manage-row-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex-shrink: 0;
+}
+
+.manage-empty-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.empty-links-state .hint {
+  margin: 0;
+}
+
+.price-state.is-new-pending,
+.price-pending-inline {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--info);
 }
 
 .offer-actions .bought,

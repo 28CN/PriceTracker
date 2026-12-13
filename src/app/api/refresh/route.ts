@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 
+import { isProductArchived } from '@/lib/archivedProducts';
 import { consumeAuthRateLimit } from '@/lib/auth';
 import { getWritableApiAuth } from '@/lib/demoGuard';
 import { dispatchCrawl } from '@/lib/github/dispatch';
@@ -65,7 +66,7 @@ export async function POST(request: NextRequest) {
         .eq('id', productId)
         .eq('owner_id', auth.userId)
         .maybeSingle();
-      if (!ownedProduct) {
+      if (!ownedProduct || (await isProductArchived(auth.supabase, productId, auth.userId))) {
         return NextResponse.json({ error: 'Product not found.' }, { status: 404 });
       }
     } else if (!auth.isAdmin) {

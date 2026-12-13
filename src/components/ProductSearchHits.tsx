@@ -7,6 +7,7 @@ import { useEffect, useState } from 'react';
 
 import RetailerLogo from '@/components/RetailerLogo';
 import { formatLastSeen, formatMoney } from '@/lib/format';
+import { isShopPaused } from '@/lib/pausedShops';
 import type { ShopHit, ShopOffer } from '@/lib/productSearch';
 import { cleanHttpUrl } from '@/lib/productUrl';
 
@@ -117,6 +118,7 @@ function SearchHitCard({
   onDone: (productId: string) => void;
 }) {
   const staleDate = hit.stale && hit.fetchedAt ? formatLastSeen(hit.fetchedAt) : '';
+  const shopPaused = isShopPaused(hit.url || hit.shop);
 
   return (
     <article
@@ -141,6 +143,7 @@ function SearchHitCard({
             <span className="product-search-shop-label">
               <RetailerLogo retailer={hit.shop} />
               {hit.shop}
+              {shopPaused ? ' · paused' : ''}
             </span>
             {isAlreadyTracked && !doneId ? (
               trackedMatchId ? (
@@ -181,12 +184,12 @@ function SearchHitCard({
           </span>
         ) : (
           <button
-            className={`button ${hit.supported ? 'primary' : ''}`}
+            className={`button ${hit.supported && !shopPaused ? 'primary' : ''}`}
             type="button"
             aria-expanded={open}
             onClick={onToggle}
           >
-            {open ? 'Close' : hit.supported ? 'Track' : 'View shops'}
+            {open ? 'Close' : hit.supported && !shopPaused ? 'Track' : 'View shops'}
             {open ? <X size={15} aria-hidden="true" /> : null}
           </button>
         )}
@@ -237,7 +240,12 @@ function TrackPanel({
       setPicked(
         new Set(
           list
-            .filter((offer) => offer.trackable && !tracked.has(urlKey(offer.url)))
+            .filter(
+              (offer) =>
+                offer.trackable &&
+                !isShopPaused(offer.url || offer.shop) &&
+                !tracked.has(urlKey(offer.url))
+            )
             .map((offer) => offer.url)
         )
       );
@@ -303,9 +311,10 @@ function TrackPanel({
         <ul className="track-offers">
           {offers.map((offer) => {
             const already = tracked.has(urlKey(offer.url));
+            const offerPaused = isShopPaused(offer.url || offer.shop);
             return (
               <li key={offer.url}>
-                {offer.trackable && !already ? (
+                {offer.trackable && !offerPaused && !already ? (
                   <label>
                     <input
                       type="checkbox"
@@ -331,7 +340,7 @@ function TrackPanel({
                       </>
                     ) : null}
                     <RetailerLogo retailer={offer.shop} url={offer.url} />
-                    <span>{offer.shop}</span>
+                    <span>{offerPaused ? `${offer.shop} · paused` : offer.shop}</span>
                   </span>
                 )}
                 <b>{money(offer.price)}</b>

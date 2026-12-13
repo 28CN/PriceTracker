@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 
+import { isProductArchived } from '@/lib/archivedProducts';
 import { consumeAuthRateLimit } from '@/lib/auth';
 import { getWritableApiAuth } from '@/lib/demoGuard';
 import { detectRetailer, isValidHttpUrl } from '@/lib/retailer';
@@ -69,7 +70,7 @@ export async function POST(request: NextRequest) {
       .eq('id', productId)
       .eq('owner_id', userId)
       .maybeSingle();
-    if (!product) {
+    if (!product || (await isProductArchived(supabase, productId, userId))) {
       return NextResponse.json({ error: 'Product not found.' }, { status: 404 });
     }
 

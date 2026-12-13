@@ -3,6 +3,7 @@ import Link from 'next/link';
 
 import TrackPicker from '@/components/TrackPicker';
 import TrackPopupStyle, { TRACK_POPUP_CLASS } from '@/components/TrackPopupStyle';
+import { filterOutArchived, loadArchivedProductIds } from '@/lib/archivedProducts';
 import { requireViewer } from '@/lib/auth';
 import { fetchCategories } from '@/lib/queries';
 import { createServerSupabaseClient } from '@/lib/supabase/server';
@@ -93,20 +94,24 @@ export default async function TrackPage({
   let loadError: string | null = null;
 
   try {
-    const [productsRes, fetchedCategories] = await Promise.all([
+    const [productsRes, fetchedCategories, archivedIds] = await Promise.all([
       supabase
         .from('products')
         .select('id, name, image_url, created_at, tracked_links(id, url, retailer, image_url)')
         .eq('owner_id', viewer.id)
         .order('created_at', { ascending: false })
         .limit(300),
-      fetchCategories(supabase, viewer.id)
+      fetchCategories(supabase, viewer.id),
+      loadArchivedProductIds(supabase, viewer.id)
     ]);
 
     if (productsRes.error) {
       loadError = productsRes.error.message;
     } else {
-      const rows = (productsRes.data ?? []) as unknown as RawCandidateRow[];
+      const rows = filterOutArchived(
+        (productsRes.data ?? []) as unknown as RawCandidateRow[],
+        archivedIds
+      );
       candidates = rows.map((row) => ({
         id: row.id,
         name: row.name,

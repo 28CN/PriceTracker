@@ -29,6 +29,8 @@ export type ProductView = {
   links: LinkView[];
   lowestPrice: number | null;
   lowestRetailer: string | null;
+  /** When this product was created (ISO string), used for newly-added pending state. */
+  createdAt?: string | null;
   /** Set only when a crawl job for this product is waiting or running. */
   checkState?: 'queued' | 'checking';
 };

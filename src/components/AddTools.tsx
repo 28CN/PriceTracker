@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from 'react';
 
 import InfoTip from '@/components/InfoTip';
 import RetailerLogo from '@/components/RetailerLogo';
-import { bookmarkletFor, SPECIALS_LINKS } from '@/lib/addTools';
+import { activeSpecialsLinks, bookmarkletFor } from '@/lib/addTools';
 
 /** This week's sale pages, plus a bookmark that adds the page you are on. */
 export default function AddTools() {
@@ -17,6 +17,8 @@ export default function AddTools() {
     bookmarkRef.current?.setAttribute('href', bookmarkletFor(window.location.origin));
   }, []);
 
+  const specials = activeSpecialsLinks();
+
   return (
     <section className="add-tools" aria-label="Find products to add">
       <div className="add-tools-row">
@@ -25,7 +27,7 @@ export default function AddTools() {
           This week&rsquo;s specials
         </h2>
         <ul className="specials-links">
-          {SPECIALS_LINKS.map((link) => (
+          {specials.map((link) => (
             <li key={link.href}>
               <a className="specials-link" href={link.href} target="_blank" rel="noopener noreferrer">
                 <RetailerLogo retailer={link.shop} url={link.href} />

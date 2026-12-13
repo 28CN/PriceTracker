@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 
+import { loadArchivedProductIds } from '@/lib/archivedProducts';
 import { consumeAuthRateLimit } from '@/lib/auth';
 import { createProductWithLinks, validateProductInput } from '@/lib/createProduct';
 import { getWritableApiAuth } from '@/lib/demoGuard';
@@ -85,9 +86,10 @@ export async function POST(request: NextRequest) {
     }
 
     const { supabase, userId } = auth;
-    const [existingProductsRes, existingCategoriesRes] = await Promise.all([
-      supabase.from('products').select('name').eq('owner_id', userId),
-      supabase.from('categories').select('id, name').eq('owner_id', userId)
+    const [existingProductsRes, existingCategoriesRes, archivedIds] = await Promise.all([
+      supabase.from('products').select('id, name').eq('owner_id', userId),
+      supabase.from('categories').select('id, name').eq('owner_id', userId),
+      loadArchivedProductIds(supabase, userId)
     ]);
 
     if (existingProductsRes.error) {
@@ -100,7 +102,8 @@ export async function POST(request: NextRequest) {
     }
 
     const existingNames = new Set(
-      ((existingProductsRes.data ?? []) as Array<{ name?: unknown }>)
+      ((existingProductsRes.data ?? []) as Array<{ id?: unknown; name?: unknown }>)
+        .filter((row) => !(typeof row.id === 'string' && archivedIds.has(row.id)))
         .map((row) => (typeof row.name === 'string' ? row.name.trim() : ''))
         .filter(Boolean)
     );

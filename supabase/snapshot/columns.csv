@@ -12,6 +12,9 @@ account_private,user_id,uuid,NO
 app_settings,key,text,NO
 app_settings,updated_at,timestamp with time zone,NO
 app_settings,value,jsonb,NO
+archived_products,archived_at,timestamp with time zone,NO
+archived_products,owner_id,uuid,NO
+archived_products,product_id,uuid,NO
 auth_rate_limits,action,text,NO
 auth_rate_limits,attempts,integer,NO
 auth_rate_limits,key_hash,text,NO

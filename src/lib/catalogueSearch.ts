@@ -1,4 +1,5 @@
-import { getPack, type CatalogueItem } from '@/lib/catalogue';
+import { getPack, isCatalogueItemPausedOnly, type CatalogueItem } from '@/lib/catalogue';
+import { isLinkPaused, type PausedShopEntry } from '@/lib/pausedShops';
 import {
   compactSearchText,
   matchPreparedCandidate,
@@ -60,6 +61,9 @@ export function searchCatalogue(
     const bDirect = b.match.kind === 'fuzzy' ? 0 : 1;
     if (bDirect !== aDirect) return bDirect - aDirect;
     if (b.match.score !== a.match.score) return b.match.score - a.match.score;
+    const aActive = isCatalogueItemPausedOnly(a.item) ? 0 : 1;
+    const bActive = isCatalogueItemPausedOnly(b.item) ? 0 : 1;
+    if (bActive !== aActive) return bActive - aActive;
     return KIND_RANK[b.match.kind] - KIND_RANK[a.match.kind];
   });
 
@@ -69,17 +73,32 @@ export function searchCatalogue(
 export type LowestCataloguePrice = {
   price: number;
   retailer: string;
+  paused: boolean;
 };
 
-export function lowestCataloguePrice(item: CatalogueItem): LowestCataloguePrice | null {
-  let best: LowestCataloguePrice | null = null;
+/**
+ * Pick the lowest catalogue price for display.
+ * Active (non-paused) shops always beat paused shops so a paused shop is never
+ * presented as the live price source when another shop has a price.
+ */
+export function lowestCataloguePrice(
+  item: CatalogueItem,
+  entries?: readonly PausedShopEntry[]
+): LowestCataloguePrice | null {
+  let bestActive: LowestCataloguePrice | null = null;
+  let bestPaused: LowestCataloguePrice | null = null;
   for (const link of item.links) {
     if (typeof link.price !== 'number' || !Number.isFinite(link.price) || link.price < 0) {
       continue;
     }
-    if (!best || link.price < best.price) {
-      best = { price: link.price, retailer: link.retailer };
+    const paused = isLinkPaused(link, entries);
+    if (!paused) {
+      if (!bestActive || link.price < bestActive.price) {
+        bestActive = { price: link.price, retailer: link.retailer, paused: false };
+      }
+    } else if (!bestPaused || link.price < bestPaused.price) {
+      bestPaused = { price: link.price, retailer: link.retailer, paused: true };
     }
   }
-  return best;
+  return bestActive ?? bestPaused;
 }

@@ -1,3 +1,5 @@
+import { isShopPaused, type PausedShopEntry } from './pausedShops';
+
 /** This week's sale pages. Each was checked to open (HTTP 200) on 24 Nov 2026. */
 export const SPECIALS_LINKS = [
   { shop: 'Coles', label: 'On special', href: 'https://www.coles.com.au/on-special' },
@@ -7,6 +9,15 @@ export const SPECIALS_LINKS = [
   { shop: 'Target', label: 'Deals', href: 'https://www.target.com.au/deals' },
   { shop: 'Chemist Warehouse', label: 'Catalogue', href: 'https://www.chemistwarehouse.com.au/catalogue' }
 ] as const;
+
+export type SpecialsLink = (typeof SPECIALS_LINKS)[number];
+
+/** Only this week's sale links for shops whose sites are currently active (not paused). */
+export function activeSpecialsLinks(entries?: readonly PausedShopEntry[]): SpecialsLink[] {
+  return SPECIALS_LINKS.filter(
+    (link) => !isShopPaused(link.href, entries) && !isShopPaused(link.shop, entries)
+  );
+}
 
 /**
  * A bookmark that only opens {origin}/track with the page's link and title.
