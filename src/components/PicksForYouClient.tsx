@@ -65,8 +65,7 @@ export default function PicksForYou({
   const [picks, setPicks] = useState<CataloguePickView[]>([]);
   const [addedIds, setAddedIds] = useState<Set<string>>(() => new Set());
   const [dismissedIds, setDismissedIds] = useState<Set<string>>(() => new Set());
-  const [lastDismissed, setLastDismissed] = useState<{ itemId: string; name: string } | null>(null);
-  const [undoBusy, setUndoBusy] = useState(false);
+  const [undoBusyIds, setUndoBusyIds] = useState<Set<string>>(() => new Set());
   const [activePick, setActivePick] = useState<CataloguePickView | null>(null);
   const [batchOffset, setBatchOffset] = useState(0);
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
@@ -90,10 +89,8 @@ export default function PicksForYou({
     return () => controller.abort();
   }, []);
 
-  const availablePicks = useMemo(
-    () => picks.filter((pick) => !dismissedIds.has(pick.itemId)),
-    [picks, dismissedIds]
-  );
+  // Dismissed picks stay in their slot as an inline Undo strip until the next load.
+  const availablePicks = picks;
 
   const visiblePicks = useMemo(() => {
     const total = availablePicks.length;
@@ -141,7 +138,6 @@ export default function PicksForYou({
       next.add(pick.itemId);
       return next;
     });
-    setLastDismissed({ itemId: pick.itemId, name: pick.name });
 
     try {
       const response = await fetch('/api/catalogue/picks/dismiss', {
@@ -159,19 +155,17 @@ export default function PicksForYou({
         next.delete(pick.itemId);
         return next;
       });
-      setLastDismissed((current) => (current?.itemId === pick.itemId ? null : current));
       setErrorMessage(error instanceof Error ? error.message : 'Could not hide item.');
     }
   }
 
-  async function handleUndoDismiss() {
-    if (!lastDismissed || undoBusy) return;
-    const target = lastDismissed;
-    setUndoBusy(true);
+  async function handleUndoDismiss(itemId: string) {
+    if (undoBusyIds.has(itemId)) return;
+    setUndoBusyIds((prev) => new Set(prev).add(itemId));
     setErrorMessage(null);
     try {
       const response = await fetch(
-        `/api/catalogue/picks/dismiss?itemId=${encodeURIComponent(target.itemId)}`,
+        `/api/catalogue/picks/dismiss?itemId=${encodeURIComponent(itemId)}`,
         { method: 'DELETE' }
       );
       if (!response.ok) {
@@ -180,14 +174,17 @@ export default function PicksForYou({
       }
       setDismissedIds((prev) => {
         const next = new Set(prev);
-        next.delete(target.itemId);
+        next.delete(itemId);
         return next;
       });
-      setLastDismissed(null);
     } catch (error) {
       setErrorMessage(error instanceof Error ? error.message : 'Could not restore item.');
     } finally {
-      setUndoBusy(false);
+      setUndoBusyIds((prev) => {
+        const next = new Set(prev);
+        next.delete(itemId);
+        return next;
+      });
     }
   }
 
@@ -202,10 +199,6 @@ export default function PicksForYou({
   }
 
   if (picks.length === 0) {
-    return null;
-  }
-
-  if (availablePicks.length === 0 && !lastDismissed) {
     return null;
   }
 
@@ -229,25 +222,35 @@ export default function PicksForYou({
         </div>
       ) : null}
 
-      {lastDismissed ? (
-        <div className={styles.toast} role="status" aria-live="polite">
-          <span>Hidden.</span>
-          <button
-            type="button"
-            className={styles.undoButton}
-            disabled={undoBusy}
-            onClick={handleUndoDismiss}
-          >
-            <Undo2 size={14} aria-hidden="true" />
-            <span>Undo</span>
-          </button>
-        </div>
-      ) : null}
-
       {visiblePicks.length > 0 ? (
         <div className={styles.grid} role="region" tabIndex={0} aria-label="Picked for you">
           {visiblePicks.map((pick) => {
             const isAdded = addedIds.has(pick.itemId);
+
+            if (dismissedIds.has(pick.itemId)) {
+              return (
+                <article
+                  key={pick.itemId}
+                  className={`${styles.card} ${styles.undoCard}`}
+                  role="status"
+                  aria-live="polite"
+                >
+                  <span className={styles.undoText} title={pick.name}>
+                    Hidden
+                  </span>
+                  <button
+                    type="button"
+                    className={styles.undoButton}
+                    aria-label={`Unhide ${pick.name}`}
+                    disabled={undoBusyIds.has(pick.itemId)}
+                    onClick={() => handleUndoDismiss(pick.itemId)}
+                  >
+                    <Undo2 size={14} aria-hidden="true" />
+                    <span>Undo</span>
+                  </button>
+                </article>
+              );
+            }
 
             return (
               <article key={pick.itemId} className={styles.card}>
@@ -282,27 +285,29 @@ export default function PicksForYou({
                   {pick.reason}
                 </p>
 
-                {pick.shops.length > 0 ? (
-                  <div className={styles.shops} aria-label={`At ${pick.shops.join(', ')}`}>
-                    {pick.shops.map((shop) => (
-                      <span key={shop} className={styles.shopLogo} title={shop}>
-                        <RetailerLogo retailer={shop} />
-                      </span>
-                    ))}
-                  </div>
-                ) : null}
+                <div className={styles.cardFoot}>
+                  {pick.shops.length > 0 ? (
+                    <div className={styles.shops} aria-label={`At ${pick.shops.join(', ')}`}>
+                      {pick.shops.map((shop) => (
+                        <span key={shop} className={styles.shopLogo} title={shop}>
+                          <RetailerLogo retailer={shop} />
+                        </span>
+                      ))}
+                    </div>
+                  ) : null}
 
-                {!readOnly && !isAdded ? (
-                  <button
-                    type="button"
-                    className={styles.dismissButton}
-                    aria-label={`Not interested in ${pick.name}`}
-                    title="Not interested"
-                    onClick={() => handleDismiss(pick)}
-                  >
-                    <EyeOff size={15} aria-hidden="true" />
-                  </button>
-                ) : null}
+                  {!readOnly && !isAdded ? (
+                    <button
+                      type="button"
+                      className={styles.dismissButton}
+                      aria-label={`Not interested in ${pick.name}`}
+                      title="Not interested"
+                      onClick={() => handleDismiss(pick)}
+                    >
+                      <EyeOff size={15} aria-hidden="true" />
+                    </button>
+                  ) : null}
+                </div>
               </article>
             );
           })}
