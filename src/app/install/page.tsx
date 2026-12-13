@@ -19,7 +19,7 @@ import {
   Tag
 } from 'lucide-react';
 
-import Mascot from '@/components/Mascot';
+import PipArt from '@/components/PipArt';
 import CopyCodePill from '@/components/CopyCodePill';
 import InfoTip from '@/components/InfoTip';
 import InstallButton from '@/components/InstallButton';
@@ -86,7 +86,7 @@ export default function InstallPage() {
         </p>
         <InstallButton />
               </div>
-        <Mascot height={112} />
+        <PipArt scene="install-phone" height={112} className="install-pip" eager />
       </header>
 
       <section className="about-section glass-surface" aria-label="Benefits">
