@@ -5610,7 +5610,14 @@ html[data-theme='dark'] {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: var(--space-3);
-  align-items: start;
+  /* Cards in the same row share one height, with or without a Goal pill. */
+  align-items: stretch;
+}
+
+.product-grid > .product-card {
+  min-width: 0;
+  max-width: 100%;
+  justify-self: stretch;
 }
 
 @supports (container-type: inline-size) {

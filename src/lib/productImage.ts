@@ -36,7 +36,13 @@ export function productThumb(
   options?: { direct?: boolean }
 ): ThumbSource | null {
   const direct = options?.direct === true;
-  if (product.imageUrl) {
+  // A saved product photo from a shop whose pictures never load (Woolworths,
+  // Big W) should not hide a usable photo from another shop link.
+  const productImageUsable =
+    Boolean(product.imageUrl) &&
+    (browserCanLoadImage(product.imageUrl as string) ||
+      !product.links.some((link) => link.imageUrl && browserCanLoadImage(link.imageUrl)));
+  if (product.imageUrl && productImageUsable) {
     return {
       proxied: direct
         ? product.imageUrl
@@ -44,8 +50,24 @@ export function productThumb(
       raw: product.imageUrl
     };
   }
-  const link = pickProductImage(product.links, pricedLinkId);
+  let link = pickProductImage(product.links, pricedLinkId);
+  if (link?.imageUrl && !browserCanLoadImage(link.imageUrl)) {
+    const loadable = product.links.filter(
+      (candidate) => candidate.imageUrl && browserCanLoadImage(candidate.imageUrl)
+    );
+    if (loadable.length > 0) {
+      link = pickProductImage(loadable, pricedLinkId);
+    }
+  }
   if (!link?.imageUrl) {
+    if (product.imageUrl) {
+      return {
+        proxied: direct
+          ? product.imageUrl
+          : `/api/thumb?product=${encodeURIComponent(product.id)}&v=${urlVersion(product.imageUrl)}`,
+        raw: product.imageUrl
+      };
+    }
     return null;
   }
   return {

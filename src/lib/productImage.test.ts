@@ -67,6 +67,32 @@ describe('productThumb', () => {
     );
     expect(thumb).toBeNull();
   });
+  it('skips a saved Woolworths photo when another shop link has a photo that loads', () => {
+    const base = makeProduct();
+    const thumb = productThumb(
+      makeProduct({
+        imageUrl: 'https://cdn0.woolworths.media/content/wowproductimages/large/1.jpg',
+        links: [
+          { ...base.links[0], id: 'ww', retailer: 'Woolworths', url: 'https://www.woolworths.com.au/shop/productdetails/1', imageUrl: 'https://cdn0.woolworths.media/content/wowproductimages/large/1.jpg' },
+          { ...base.links[0], id: 'coles', retailer: 'Coles', imageUrl: 'https://cdn.productimages.coles.com.au/productimages/1.jpg' }
+        ]
+      })
+    );
+    expect(thumb?.proxied).toMatch(/^\/api\/thumb\?link=coles&v=/);
+    expect(thumb?.raw).toBe('https://cdn.productimages.coles.com.au/productimages/1.jpg');
+  });
+
+  it('keeps a saved Woolworths photo when no other shop photo can load', () => {
+    const base = makeProduct();
+    const thumb = productThumb(
+      makeProduct({
+        imageUrl: 'https://cdn0.woolworths.media/content/wowproductimages/large/1.jpg',
+        links: [{ ...base.links[0], id: 'bigw', retailer: 'Big W', url: 'https://www.bigw.com.au/product/1', imageUrl: 'https://www.bigw.com.au/medias/1.jpg' }]
+      })
+    );
+    expect(thumb?.raw).toBe('https://cdn0.woolworths.media/content/wowproductimages/large/1.jpg');
+  });
+
 });
 
 describe('browserCanLoadImage', () => {
