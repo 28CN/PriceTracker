@@ -17747,3 +17747,74 @@ html[data-palette='console'] .pip-art {
     --pip-art-h: 104px !important;
   }
 }
+
+/* PRO-30: left-facing Pip and small unobtrusive Pip touches */
+
+/* Install header: Pip sits on the right, drawn facing left toward the title. */
+.about-hero-mascot .install-pip {
+  flex: none;
+}
+
+@media (max-width: 480px) {
+  .about-hero-mascot .install-pip {
+    --pip-art-h: 72px !important;
+  }
+}
+
+/* Tiny decorative Pip head. */
+.pip-peek {
+  display: block;
+  width: auto;
+  height: 30px;
+  pointer-events: none;
+  user-select: none;
+}
+
+/* Deals footer: Pip peeks above the credit line at the very bottom of the page. */
+.site-footer.deals-footer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+
+.site-footer.deals-footer .pip-peek {
+  height: 28px;
+  opacity: 0.9;
+}
+
+/* Account menu: small Pip at the right of the name block, facing the name. */
+.account-menu-identity {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.account-menu-identity > div {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.account-menu-pip {
+  flex: none;
+  height: 34px;
+}
+
+/* Bento Deals: one calm card colour for every deal instead of five rotating
+   pastels, so cards are not read as colour-coding the shops. Shop identity
+   stays with the logo + name. */
+html[data-palette='bento'] .deal-card,
+html[data-palette='bento'] .deal-card:nth-child(n) {
+  background: var(--surface-1);
+}
+
+/* Deals: long OzBargain titles stop at three lines (full title on hover). */
+.deal-title {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  overflow: hidden;
+}

@@ -469,7 +469,7 @@ export default function DealsBoard({
                       <span className="deal-badge is-new">New</span>
                     ) : null}
                   </div>
-                  <a className="deal-title" href={deal.url} target="_blank" rel="noopener noreferrer">
+                  <a className="deal-title" href={deal.url} target="_blank" rel="noopener noreferrer" title={deal.title}>
                     {deal.title}
                     <ExternalLink size={13} aria-hidden="true" />
                     <span className="sr-only"> (opens OzBargain)</span>
@@ -548,6 +548,9 @@ export default function DealsBoard({
       ) : null}
 
       <footer className="site-footer deals-footer">
+        {/* Decorative only, at the very bottom of the page: never pushes deals down. */}
+        {/* eslint-disable-next-line @next/next/no-img-element -- tiny pre-sized local WebP */}
+        <img className="pip-peek" src="/mascot/pip-peek.webp" width={75} height={96} alt="" aria-hidden="true" decoding="async" loading="lazy" />
         <p>
           Deal titles and votes from{' '}
           <a href="https://www.ozbargain.com.au" target="_blank" rel="noopener noreferrer">
