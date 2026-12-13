@@ -1,5 +1,10 @@
 import { NextResponse, type NextRequest } from 'next/server';
 
+import {
+  filterOutArchived,
+  loadArchivedProductIds,
+  unarchiveProductIds
+} from '@/lib/archivedProducts';
 import { consumeAuthRateLimit } from '@/lib/auth';
 
 import { getItems, getPack, planPackAdd } from '@/lib/catalogue';
@@ -237,16 +242,22 @@ export async function POST(request: NextRequest) {
         return NextResponse.json({ error: parsedActions.error }, { status: 400 });
       }
 
-      const { data: userProducts, error: productsError } = await supabase
-        .from('products')
-        .select('id, name')
-        .eq('owner_id', userId);
+      const [{ data: userProducts, error: productsError }, archivedIds] = await Promise.all([
+        supabase
+          .from('products')
+          .select('id, name')
+          .eq('owner_id', userId),
+        loadArchivedProductIds(supabase, userId)
+      ]);
 
       if (productsError) {
         return NextResponse.json({ error: 'Could not check your tracked list.' }, { status: 500 });
       }
 
-      const productRows = (userProducts ?? []) as Array<{ id: string; name: string }>;
+      const productRows = filterOutArchived(
+        (userProducts ?? []) as Array<{ id: string; name: string }>,
+        archivedIds
+      );
       const targetRow = productRows.find((row) => row.id === targetProductId);
       if (!targetRow) {
         return NextResponse.json({ error: 'Product not found.' }, { status: 404 });
@@ -427,20 +438,38 @@ export async function POST(request: NextRequest) {
       items.flatMap((item) => item.links.map((link) => link.url))
     );
 
-    let existingUrls: string[] = [];
+    const existingUrls: string[] = [];
+    const archivedByUrlKey = new Map<string, string>();
+    const archivedUrlsByProduct = new Map<string, Set<string>>();
     if (allCandidates.length > 0) {
-      const { data: existingRows, error: dupError } = await supabase
-        .from('tracked_links')
-        .select('url, products!inner(owner_id)')
-        .eq('products.owner_id', userId)
-        .in('url', allCandidates);
+      const [{ data: existingRows, error: dupError }, archivedIds] = await Promise.all([
+        supabase
+          .from('tracked_links')
+          .select('url, product_id, products!inner(owner_id)')
+          .eq('products.owner_id', userId)
+          .in('url', allCandidates),
+        loadArchivedProductIds(supabase, userId)
+      ]);
 
       if (dupError) {
         return NextResponse.json({ error: 'Could not check your tracked list.' }, { status: 500 });
       }
-      existingUrls = ((existingRows || []) as Array<{ url?: unknown }>)
-        .map((row) => (typeof row.url === 'string' ? row.url : ''))
-        .filter(Boolean);
+      for (const row of (existingRows || []) as Array<{ url?: unknown; product_id?: unknown }>) {
+        const url = typeof row.url === 'string' ? row.url : '';
+        const pid = typeof row.product_id === 'string' ? row.product_id : '';
+        if (!url) continue;
+        if (pid && archivedIds.has(pid)) {
+          const normUrl = cleanHttpUrl(url) || url.trim();
+          if (normUrl && !archivedByUrlKey.has(normUrl)) {
+            archivedByUrlKey.set(normUrl, pid);
+          }
+          const existingSet = archivedUrlsByProduct.get(pid) ?? new Set<string>();
+          existingSet.add(normUrl);
+          archivedUrlsByProduct.set(pid, existingSet);
+        } else {
+          existingUrls.push(url);
+        }
+      }
     }
 
     const plan = planPackAdd({ items, retailers, perItemRetailers, existingUrls });
@@ -478,6 +507,7 @@ export async function POST(request: NextRequest) {
     }
 
     const added: Array<{ itemId: string; productId: string }> = [];
+    const unarchivedSet = new Set<string>();
 
     for (const entry of plan.toInsert) {
       let categoryId: string | null = null;
@@ -491,6 +521,48 @@ export async function POST(request: NextRequest) {
         const categoryName =
           requestedPack?.category || getPack(entry.item.packIds[0] || '')?.category || null;
         categoryId = await resolveCategoryId(categoryName);
+      }
+
+      // If this user previously archived the same product, un-archive it instead of creating a duplicate.
+      let archivedMatchId: string | null = null;
+      for (const link of entry.item.links) {
+        const key = cleanHttpUrl(link.url) || link.url.trim();
+        const found = archivedByUrlKey.get(key);
+        if (found && !unarchivedSet.has(found)) {
+          archivedMatchId = found;
+          break;
+        }
+      }
+
+      if (archivedMatchId) {
+        const unarchived = await unarchiveProductIds(supabase, userId, [archivedMatchId]);
+        if (unarchived) {
+          unarchivedSet.add(archivedMatchId);
+          if (explicitCategoryMode !== 'none' || usePackCategory) {
+            await supabase
+              .from('products')
+              .update({ category_id: categoryId })
+              .eq('id', archivedMatchId)
+              .eq('owner_id', userId);
+          }
+          const alreadyOnArchived = archivedUrlsByProduct.get(archivedMatchId) ?? new Set<string>();
+          const missingLinks = entry.links.filter((link) => {
+            const key = cleanHttpUrl(link.url) || link.url.trim();
+            return !alreadyOnArchived.has(key);
+          });
+          if (missingLinks.length > 0) {
+            await supabase.from('tracked_links').insert(
+              missingLinks.map((link) => ({
+                product_id: archivedMatchId,
+                url: link.url,
+                retailer: link.retailer,
+                is_active: true
+              }))
+            );
+          }
+          added.push({ itemId: entry.item.id, productId: archivedMatchId });
+          continue;
+        }
       }
 
       const imageUrl = resolveProductImageUrl(entry.item.image);

@@ -1,5 +1,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 
+import { filterOutArchived, loadArchivedProductIds } from '@/lib/archivedProducts';
 import {
   isNewFor,
   matchDeals,
@@ -72,17 +73,20 @@ async function loadProductsForDealMatching(
   supabase: SupabaseClient,
   userId: string
 ): Promise<MatchableProduct[]> {
-  const { data, error } = await supabase
-    .from('products')
-    .select('id, name, categories(name), tracked_links(url)')
-    .eq('owner_id', userId)
-    .order('name', { ascending: true })
-    .limit(MATCH_PRODUCTS_LIMIT);
+  const [{ data, error }, archivedIds] = await Promise.all([
+    supabase
+      .from('products')
+      .select('id, name, categories(name), tracked_links(url)')
+      .eq('owner_id', userId)
+      .order('name', { ascending: true })
+      .limit(MATCH_PRODUCTS_LIMIT),
+    loadArchivedProductIds(supabase, userId)
+  ]);
   if (error) {
     console.error('[deals] tracked products not loaded:', error.message);
     return [];
   }
-  return ((data ?? []) as unknown as RawMatchProduct[]).map((row) => {
+  return filterOutArchived((data ?? []) as unknown as RawMatchProduct[], archivedIds).map((row) => {
     const cat = Array.isArray(row.categories) ? row.categories[0] : row.categories;
     const links = (row.tracked_links ?? [])
       .filter((link): link is { url: string } => typeof link.url === 'string' && link.url.length > 0);

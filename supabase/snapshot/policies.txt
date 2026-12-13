@@ -3,6 +3,12 @@ account_private | demo users cannot insert | INSERT | RESTRICTIVE | authenticate
 account_private | demo users cannot update | UPDATE | RESTRICTIVE | authenticated | (NOT ( SELECT is_demo_user() AS is_demo_user)) | -
 account_private | users read own private account | SELECT | PERMISSIVE | authenticated | (user_id = ( SELECT auth.uid() AS uid)) | -
 account_private | users update own private account | UPDATE | PERMISSIVE | authenticated | (user_id = ( SELECT auth.uid() AS uid)) | (user_id = ( SELECT auth.uid() AS uid))
+archived_products | demo users cannot delete | DELETE | RESTRICTIVE | authenticated | (NOT ( SELECT is_demo_user() AS is_demo_user)) | -
+archived_products | demo users cannot insert | INSERT | RESTRICTIVE | authenticated | - | (NOT ( SELECT is_demo_user() AS is_demo_user))
+archived_products | users archive own products | INSERT | PERMISSIVE | authenticated | - | ((owner_id = ( SELECT auth.uid() AS uid)) AND owns_product(product_id))
+archived_products | users read own archived products | SELECT | PERMISSIVE | authenticated | ((owner_id = ( SELECT auth.uid() AS uid)) AND owns_product(product_id)) | -
+archived_products | users unarchive own products | DELETE | PERMISSIVE | authenticated | ((owner_id = ( SELECT auth.uid() AS uid)) AND owns_product(product_id)) | -
+archived_products | visitors read archived state of visible products | SELECT | PERMISSIVE | anon,authenticated | can_view_product(product_id) | -
 categories | demo users cannot delete | DELETE | RESTRICTIVE | authenticated | (NOT ( SELECT is_demo_user() AS is_demo_user)) | -
 categories | demo users cannot insert | INSERT | RESTRICTIVE | authenticated | - | (NOT ( SELECT is_demo_user() AS is_demo_user))
 categories | demo users cannot update | UPDATE | RESTRICTIVE | authenticated | (NOT ( SELECT is_demo_user() AS is_demo_user)) | -

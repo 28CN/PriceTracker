@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 
+import { filterOutArchived, loadArchivedProductIds } from '@/lib/archivedProducts';
 import { getApiAuth } from '@/lib/auth';
 import { toNumber } from '@/lib/format';
 import {
@@ -81,17 +82,20 @@ export async function GET() {
   }
   const db = auth.supabase;
 
-  const { data: rawProducts, error: productsError } = await db
-    .from('products')
-    .select('id, name, target_price')
-    .eq('owner_id', auth.userId)
-    .order('name', { ascending: true });
+  const [{ data: rawProducts, error: productsError }, archivedIds] = await Promise.all([
+    db
+      .from('products')
+      .select('id, name, target_price')
+      .eq('owner_id', auth.userId)
+      .order('name', { ascending: true }),
+    loadArchivedProductIds(db, auth.userId)
+  ]);
 
   if (productsError) {
     return NextResponse.json({ error: 'Could not load overview.' }, { status: 500 });
   }
 
-  const productList = (rawProducts ?? []) as RawProduct[];
+  const productList = filterOutArchived((rawProducts ?? []) as RawProduct[], archivedIds);
   if (productList.length === 0) {
     return NextResponse.json(computeOverview([], []), {
       headers: { 'Cache-Control': 'private, max-age=60' }

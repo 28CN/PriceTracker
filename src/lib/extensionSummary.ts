@@ -1,5 +1,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 
+import { filterOutArchived, loadArchivedProductIds } from '@/lib/archivedProducts';
 import {
   buildExtensionTrackedSummary,
   matchTrackedLink,
@@ -36,20 +37,23 @@ export async function findUserTrackedLink(
   userId: string,
   targetUrl: string
 ): Promise<MatchedUserProduct | null> {
-  const { data, error } = await admin
-    .from('products')
-    .select(
-      'id, name, target_price, category_id, tracked_links(id, product_id, url, retailer, is_active, stock_status)'
-    )
-    .eq('owner_id', userId)
-    .order('created_at', { ascending: false })
-    .limit(500);
+  const [{ data, error }, archivedIds] = await Promise.all([
+    admin
+      .from('products')
+      .select(
+        'id, name, target_price, category_id, tracked_links(id, product_id, url, retailer, is_active, stock_status)'
+      )
+      .eq('owner_id', userId)
+      .order('created_at', { ascending: false })
+      .limit(500),
+    loadArchivedProductIds(admin, userId)
+  ]);
 
   if (error) {
     throw new Error(`Could not load tracked links: ${error.message}`);
   }
 
-  const products = (data ?? []) as unknown as OwnedProductRow[];
+  const products = filterOutArchived((data ?? []) as unknown as OwnedProductRow[], archivedIds);
   const productById = new Map<string, OwnedProductRow>();
   const allLinks: LookupLinkCandidate[] = [];
 

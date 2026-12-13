@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from 'next/server';
 
+import { loadArchivedProductIds } from '@/lib/archivedProducts';
 import { consumeAuthRateLimit } from '@/lib/auth';
 
 import { getWritableApiAuth } from '@/lib/demoGuard';
@@ -52,10 +53,13 @@ export async function POST(request: NextRequest) {
 
     const productIds = Array.from(new Set(rawIds));
 
-    const { data: products, error: productsError } = await supabase
-      .from('products')
-      .select('id, owner_id, created_at')
-      .in('id', productIds);
+    const [{ data: products, error: productsError }, archivedIds] = await Promise.all([
+      supabase
+        .from('products')
+        .select('id, owner_id, created_at')
+        .in('id', productIds),
+      loadArchivedProductIds(supabase, userId)
+    ]);
 
     if (productsError) {
       return NextResponse.json({ error: 'Could not fetch products.' }, { status: 500 });
@@ -70,7 +74,9 @@ export async function POST(request: NextRequest) {
       owner_id: string | null;
       created_at: string | null;
     }>) {
-      productMap.set(p.id, p);
+      if (!archivedIds.has(p.id)) {
+        productMap.set(p.id, p);
+      }
     }
 
     const now = Date.now();
