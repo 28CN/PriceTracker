@@ -75,7 +75,7 @@ export async function GET(request: NextRequest) {
     if (productRows.length > 0) {
       const { data: rawLinks, error: linksError } = await supabase
         .from('tracked_links')
-        .select('product_id, url, retailer')
+        .select('product_id, url, retailer, removed_at')
         .in(
           'product_id',
           productRows.map((product) => product.id)
@@ -85,7 +85,8 @@ export async function GET(request: NextRequest) {
         return NextResponse.json({ error: 'Could not load your list.' }, { status: 500 });
       }
 
-      for (const link of (rawLinks ?? []) as RawLink[]) {
+      for (const link of (rawLinks ?? []) as Array<RawLink & { removed_at?: string | null }>) {
+        if (link.removed_at) continue;
         if (link.url) {
           const bucket = urlsByProduct.get(link.product_id);
           if (bucket) bucket.push(link.url);

@@ -1101,6 +1101,27 @@ def get_active_tracked_links(
     if not rows:
         return rows
 
+    # Skip shop links the user removed (soft delete keeps their price_history).
+    try:
+        removed = response_data(
+            supabase.table("tracked_links")
+            .select("id")
+            .not_.is_("removed_at", "null")
+            .execute()
+        )
+        removed_ids = {str(r["id"]) for r in removed if isinstance(r, dict) and r.get("id")}
+    except Exception as error:
+        if "removed_at" in str(error):
+            print("[WARN] tracked_links.removed_at missing; apply supabase/migrations")
+        else:
+            print(f"[WARN] Could not load removed shop links: {error}")
+        removed_ids = set()
+    if removed_ids:
+        rows = [row for row in rows if str(row.get("id") or "") not in removed_ids]
+
+    if not rows:
+        return rows
+
     archived_ids = get_archived_product_ids(supabase)
     if not archived_ids:
         return rows

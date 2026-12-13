@@ -30,6 +30,7 @@ type RawLink = {
   pack_size?: string | null;
   previous_pack_size?: string | null;
   pack_size_changed_at?: string | null;
+  removed_at?: string | null;
 };
 
 type RawPrice = {
@@ -57,6 +58,9 @@ const LINK_SELECTS = [
   'id, product_id, retailer, url, is_active, image_url',
   'id, product_id, retailer, url, is_active'
 ] as const;
+// Same lists with removed_at, so softly removed shop links can be hidden. Tried first;
+// falls back to the lists above when the column is not migrated yet.
+const LINK_SELECTS_WITH_REMOVED: readonly string[] = LINK_SELECTS.map((columns) => columns + ', removed_at');
 
 const PRODUCT_SELECTS = [
   'id, name, target_price, category_id, image_url, created_at, categories(id, name)',
@@ -94,14 +98,17 @@ async function fetchLinks(
   const byProduct = new Map<string, RawLink[]>();
   let lastError: string | null = null;
 
-  for (const columns of LINK_SELECTS) {
+  for (const columns of [...LINK_SELECTS_WITH_REMOVED, ...LINK_SELECTS]) {
     const { data, error } = await supabase
       .from('tracked_links')
       .select(columns)
       .in('product_id', productIds);
 
     if (!error) {
-      collectLinksByProduct(byProduct, (data || []) as unknown as RawLink[]);
+      collectLinksByProduct(
+        byProduct,
+        ((data || []) as unknown as RawLink[]).filter((link) => !link.removed_at)
+      );
       return byProduct;
     }
 

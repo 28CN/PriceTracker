@@ -5,6 +5,7 @@ import { escapeLike } from '@/lib/escapeLike';
 import { cleanHttpUrl } from '@/lib/productUrl';
 import { detectRetailer, isValidHttpUrl } from '@/lib/retailer';
 import { clampText, isUuid } from '@/lib/validate';
+import { restoreRemovedLinks } from '@/lib/removedLinks';
 
 export type IncomingProductLink = { url?: string; retailer?: string };
 
@@ -134,20 +135,23 @@ export async function createProductWithLinks(
   options?: { verifiedCategoryId?: boolean }
 ): Promise<ProductCreateResult> {
   let archivedMatchProductId: string | null = null;
+  let removedMatchProductId: string | null = null;
   const archivedMatchedUrls = new Set<string>();
   if (input.links.length > 0) {
     const candidates = input.links.flatMap((link) => [link.url, cleanHttpUrl(link.url) || link.url]);
     const [{ data: duplicate }, archivedIds] = await Promise.all([
       supabase
         .from('tracked_links')
-        .select('id, product_id, url, products!inner(owner_id)')
+        .select('id, product_id, url, removed_at, products!inner(owner_id)')
         .eq('products.owner_id', userId)
         .in('url', candidates)
         .limit(20),
       loadArchivedProductIds(supabase, userId)
     ]);
-    const rows = (duplicate ?? []) as Array<{ id?: string; product_id?: string; url?: string }>;
-    const activeDup = rows.find((row) => !(row.product_id && archivedIds.has(row.product_id)));
+    const rows = (duplicate ?? []) as Array<{ id?: string; product_id?: string; url?: string; removed_at?: string | null }>;
+    const activeDup = rows.find(
+      (row) => !row.removed_at && !(row.product_id && archivedIds.has(row.product_id))
+    );
     if (activeDup) {
       return {
         ok: false,
@@ -156,6 +160,10 @@ export async function createProductWithLinks(
         code: 'duplicate'
       };
     }
+    const removedDup = rows.find(
+      (row) => row.removed_at && row.product_id && !archivedIds.has(row.product_id)
+    );
+    if (removedDup?.product_id) removedMatchProductId = removedDup.product_id;
     const archivedDup = rows.find((row) => row.product_id && archivedIds.has(row.product_id));
     if (archivedDup?.product_id) {
       archivedMatchProductId = archivedDup.product_id;
@@ -209,6 +217,16 @@ export async function createProductWithLinks(
     }
   }
 
+  if (removedMatchProductId && !archivedMatchProductId) {
+    // The same shop URL was removed from a product earlier: bring that link (and its history) back.
+    await restoreRemovedLinks(
+      supabase,
+      removedMatchProductId,
+      input.links.map((link) => link.url)
+    );
+    return { ok: true, productId: removedMatchProductId };
+  }
+
   if (archivedMatchProductId) {
     const unarchived = await unarchiveProductIds(supabase, userId, [archivedMatchProductId]);
     if (unarchived) {
@@ -238,6 +256,11 @@ export async function createProductWithLinks(
           }))
         );
       }
+      await restoreRemovedLinks(
+        supabase,
+        archivedMatchProductId,
+        input.links.map((link) => link.url)
+      );
       return { ok: true, productId: archivedMatchProductId };
     }
   }

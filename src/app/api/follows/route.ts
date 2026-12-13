@@ -78,7 +78,7 @@ export async function GET() {
         .limit(FINDS_MAX_RESULTS),
       supabase
         .from('tracked_links')
-        .select('url, product_id, products!inner(owner_id)')
+        .select('url, product_id, removed_at, products!inner(owner_id)')
         .eq('products.owner_id', userId)
         .limit(2000),
       loadArchivedProductIds(supabase, userId)
@@ -92,6 +92,7 @@ export async function GET() {
     }
 
     const trackedUrls = ((trackedRes.data || []) as Array<{ url?: unknown; product_id?: unknown }>)
+      .filter((row) => !(row as { removed_at?: unknown }).removed_at)
       .filter((row) => !(typeof row.product_id === 'string' && archivedIds.has(row.product_id)))
       .map((row) => (typeof row.url === 'string' ? row.url : ''))
       .filter(Boolean);
