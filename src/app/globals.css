@@ -14994,6 +14994,17 @@ html[data-palette='bento'] .deal-thumb {
   border: 1px solid rgba(27, 27, 47, 0.08);
 }
 
+/* The banner is much wider than it is tall. The thumb is a grid with
+   place-items: center, so its auto row grows to the image's own height and a
+   percentage height on the image resolves against that row (i.e. acts like
+   auto). A square OzBargain thumbnail then became as tall as the banner is
+   wide and overflow: hidden cut off its top and bottom. A definite row lets
+   height: 100% resolve to the padded frame, so object-fit: contain shows the
+   whole picture with white space on both sides. */
+html[data-palette='bento'] .deal-thumb {
+  grid-template-rows: minmax(0, 1fr);
+}
+
 html[data-palette='bento'] .deals-count {
   background: rgba(27, 27, 47, 0.08);
   color: var(--text);
