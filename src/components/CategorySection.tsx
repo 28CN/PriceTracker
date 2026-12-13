@@ -331,8 +331,14 @@ export default function CategorySection({
                   <CategoryIcon size={15} strokeWidth={1.9} />
                 </span>
                 <span className="category-name">{category}</span>
-                <span className="category-count">
-                  {products.length} product{products.length === 1 ? '' : 's'}
+                <span
+                  className="category-count"
+                  aria-label={`${products.length} product${products.length === 1 ? '' : 's'}`}
+                >
+                  {products.length}
+                  <span className="category-count-unit" aria-hidden="true">
+                    {' '}product{products.length === 1 ? '' : 's'}
+                  </span>
                 </span>
                 {dealCount > 0 && !isReordering ? (
                   <span className="category-deals">
