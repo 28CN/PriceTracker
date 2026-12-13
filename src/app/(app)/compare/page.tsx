@@ -5,6 +5,7 @@ import DisplayMoney from "@/components/DisplayMoney";
 import DisplayUnitPrice from "@/components/DisplayUnitPrice";
 import InfoTip from "@/components/InfoTip";
 import PausedPriceNote from "@/components/PausedPriceNote";
+import PipArt from "@/components/PipArt";
 import ProductVisual from "@/components/ProductVisual";
 import RetailerLogo from "@/components/RetailerLogo";
 import TripPlan from "@/components/TripPlan";
@@ -271,6 +272,7 @@ export default async function ComparePage({ searchParams }: { searchParams: Sear
 
       {available.length === 0 ? (
         <section className="compare-empty glass-surface">
+          <PipArt scene="empty-compare" height={124} className="pip-art-empty" eager />
           <p>Track an item at two rival shops (like Coles and Woolworths, or Kmart and Big W) to compare them.</p>
           <Link className="button primary" href="/add">
             Add a product

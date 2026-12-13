@@ -1,8 +1,10 @@
 import type { Metadata } from 'next';
+import type { ReactNode } from 'react';
 import Link from 'next/link';
 import { Download } from 'lucide-react';
 
 import Mascot from '@/components/Mascot';
+import PipArt, { type PipScene } from '@/components/PipArt';
 import { getViewer } from '@/lib/auth';
 
 export const metadata: Metadata = {
@@ -42,6 +44,17 @@ const CHART_LABELS = [
     detail: 'Needs more weekly checks before calling a discount.'
   }
 ];
+
+// Low-frequency Guide page: a small Pip illustration sits at the right of a
+// section heading. Decorative only; the Dashboard and Deals stay plain.
+function GuideHeading({ id, scene, children }: { id: string; scene: PipScene; children: ReactNode }) {
+  return (
+    <div className="guide-head">
+      <h2 id={id}>{children}</h2>
+      <PipArt scene={scene} height={84} className="guide-pip" />
+    </div>
+  );
+}
 
 export default async function GuidePage() {
   const viewer = await getViewer();
@@ -86,7 +99,7 @@ export default async function GuidePage() {
 
       <div className="guide-grid">
         <section id="start" className="about-section glass-surface guide-section" aria-labelledby="guide-start">
-          <h2 id="guide-start">Get started</h2>
+          <GuideHeading id="guide-start" scene="guide-step-1">Get started</GuideHeading>
           <ol className="guide-steps">
             <li>Make a free account, or try the example list first.</li>
             <li>
@@ -99,7 +112,7 @@ export default async function GuidePage() {
         </section>
 
         <section id="goal" className="about-section glass-surface guide-section" aria-labelledby="guide-goal">
-          <h2 id="guide-goal">Set a Goal</h2>
+          <GuideHeading id="guide-goal" scene="guide-step-2">Set a Goal</GuideHeading>
           <div className="guide-copy">
             <p>Your Goal is the price you would be happy to pay.</p>
             <p>
@@ -118,7 +131,7 @@ export default async function GuidePage() {
           className="about-section glass-surface guide-section guide-span-2"
           aria-labelledby="guide-chart"
         >
-          <h2 id="guide-chart">Read the price chart</h2>
+          <GuideHeading id="guide-chart" scene="guide-step-3">Read the price chart</GuideHeading>
           <div className="guide-chart-layout">
             <div className="guide-copy">
               <p>Open a card to see its chart.</p>
@@ -172,7 +185,9 @@ export default async function GuidePage() {
           className="about-section glass-surface guide-section guide-span-2"
           aria-labelledby="guide-add-from-shops"
         >
-          <h2 id="guide-add-from-shops">Add straight from a shop</h2>
+          <GuideHeading id="guide-add-from-shops" scene="guide-step-4">
+              Add straight from a shop
+            </GuideHeading>
           <div className="guide-devices">
             <div className="guide-device-card">
               <h3>Computer</h3>
