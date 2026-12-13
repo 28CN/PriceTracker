@@ -43,6 +43,10 @@
   background: color-mix(in srgb, var(--brand-soft) 36%, var(--surface-2));
 }
 
+.rowPaused {
+  opacity: 0.72;
+}
+
 .thumb {
   grid-area: thumb;
   width: 44px;
@@ -144,6 +148,20 @@
   white-space: nowrap;
 }
 
+.pausedTag {
+  display: inline-flex;
+  align-items: center;
+  min-height: 28px;
+  padding: 0 9px;
+  border-radius: 999px;
+  background: var(--bg-accent);
+  color: var(--muted);
+  font-size: var(--fs-xs);
+  line-height: var(--lh-xs);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
 .chips {
   grid-area: chips;
   display: flex;
@@ -178,6 +196,10 @@
 
 .shopChip:disabled {
   cursor: default;
+}
+
+.shopChipPaused {
+  opacity: 0.5;
 }
 
 .shopChip:focus-visible {

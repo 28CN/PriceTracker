@@ -1,4 +1,5 @@
 import rawCatalogue from '@/data/catalogue.json';
+import { isLinkPaused, type PausedShopEntry } from '@/lib/pausedShops';
 import { cleanHttpUrl } from '@/lib/productUrl';
 
 export type CatalogueLink = {
@@ -93,6 +94,61 @@ export function getPackRetailers(packId: string): string[] {
     }
   }
   return ordered;
+}
+
+/** Return only the non-paused shop links on a catalogue item. */
+export function activeCatalogueLinks(
+  item: CatalogueItem,
+  entries?: readonly PausedShopEntry[]
+): CatalogueLink[] {
+  return item.links.filter((link) => !isLinkPaused(link, entries));
+}
+
+/** True when every shop link on a catalogue item belongs to a paused shop. */
+export function isCatalogueItemPausedOnly(
+  item: CatalogueItem,
+  entries?: readonly PausedShopEntry[]
+): boolean {
+  return item.links.length > 0 && activeCatalogueLinks(item, entries).length === 0;
+}
+
+/**
+ * Resolve which items a starter pack should display while some shops are paused.
+ * Hides paused-only items when active items exist; if hiding would empty the pack,
+ * returns the pack's items marked `allPaused: true` so the UI shows a paused note
+ * and leaves them unticked/disabled.
+ */
+export function getPackDisplayItems(
+  packId: string,
+  entries?: readonly PausedShopEntry[]
+): {
+  items: CatalogueItem[];
+  retailers: string[];
+  allPaused: boolean;
+  activeCount: number;
+} {
+  const all = getPackItems(packId);
+  const trackable = all.filter((item) => !isCatalogueItemPausedOnly(item, entries));
+  const allPaused = all.length > 0 && trackable.length === 0;
+  const items = allPaused ? all : trackable;
+
+  const seen = new Set<string>();
+  const retailers: string[] = [];
+  for (const item of items) {
+    for (const link of item.links) {
+      if (!seen.has(link.retailer)) {
+        seen.add(link.retailer);
+        retailers.push(link.retailer);
+      }
+    }
+  }
+
+  return {
+    items,
+    retailers,
+    allPaused,
+    activeCount: trackable.length
+  };
 }
 
 export function urlKey(rawUrl: string): string {

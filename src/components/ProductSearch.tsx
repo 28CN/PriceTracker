@@ -4,6 +4,7 @@ import {
   Check,
   Clock,
   ExternalLink,
+  Link2,
   LoaderCircle,
   Package,
   RotateCcw,
@@ -11,6 +12,7 @@ import {
   X
 } from 'lucide-react';
 import dynamic from 'next/dynamic';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import {
   FormEvent,
@@ -29,6 +31,7 @@ import ProductVisual from '@/components/ProductVisual';
 import RetailerLogo from '@/components/RetailerLogo';
 import type { CatalogueItem } from '@/lib/catalogue';
 import { formatLastSeen, formatMoney } from '@/lib/format';
+import { isLinkPaused, isShopPaused, pausedShopTip } from '@/lib/pausedShops';
 import { browserCanLoadImage } from '@/lib/productImage';
 import type { ShopHit } from '@/lib/productSearch';
 import { cleanHttpUrl } from '@/lib/productUrl';
@@ -38,6 +41,11 @@ import {
   prepareCandidate,
   rankPreparedItems
 } from '@/lib/searchMatch';
+import {
+  areShopHitsMostlyUntrackable,
+  buildDirectShopSearchLinks,
+  parsePastedTrackUrl
+} from '@/lib/shopSearchLinks';
 import { trackedSearchCandidate, type TrackedSearchItem } from '@/lib/trackedSearch';
 
 import catalogueStyles from './ProductSearchCatalogue.module.css';
@@ -338,6 +346,7 @@ export default function ProductSearch({
   );
 
   const trimmed = query.trim();
+  const pastedUrl = useMemo(() => parsePastedTrackUrl(trimmed), [trimmed]);
   // The input updates on every key; the list ranking can lag a frame behind.
   const deferredTrimmed = useDeferredValue(trimmed);
 
@@ -389,7 +398,8 @@ export default function ProductSearch({
         ? catalogueMatches.filter(
             (item) =>
               checkedCatalogueIds.has(item.id) &&
-              !catalogueMod.isItemTracked(item, effectiveTrackedUrlSet)
+              !catalogueMod.isItemTracked(item, effectiveTrackedUrlSet) &&
+              !catalogueMod.isCatalogueItemPausedOnly(item)
           )
         : [],
     [catalogueMod, catalogueMatches, checkedCatalogueIds, effectiveTrackedUrlSet]
@@ -411,17 +421,18 @@ export default function ProductSearch({
 
   const toggleCatalogueShop = useCallback(
     (item: CatalogueItem, retailer: string) => {
-      if (isDemo || catalogueSaving) return;
+      if (isDemo || catalogueSaving || isShopPaused(retailer)) return;
       setCatalogueError(null);
       setShopsByItemId((prev) => {
-        const current = prev[item.id] ?? item.links.map((link) => link.retailer);
+        const activeLinks = item.links.filter((link) => !isLinkPaused(link));
+        const current = prev[item.id] ?? activeLinks.map((link) => link.retailer);
         const has = current.includes(retailer);
         if (has) {
           if (current.length <= 1) return prev;
           return { ...prev, [item.id]: current.filter((r) => r !== retailer) };
         }
         const nextSet = new Set([...current, retailer]);
-        const ordered = item.links
+        const ordered = activeLinks
           .map((link) => link.retailer)
           .filter((r) => nextSet.has(r));
         return { ...prev, [item.id]: ordered };
@@ -451,9 +462,13 @@ export default function ProductSearch({
     const retailerUnion = new Set<string>();
 
     for (const item of selectedCatalogueItems) {
-      const chosen = shopsByItemId[item.id] ?? item.links.map((link) => link.retailer);
+      const activeLinks = item.links.filter((link) => !isLinkPaused(link));
+      const chosen = (shopsByItemId[item.id] ?? activeLinks.map((link) => link.retailer)).filter(
+        (retailer) => !isShopPaused(retailer)
+      );
       const safeChosen =
-        chosen.length > 0 ? chosen : item.links.slice(0, 1).map((link) => link.retailer);
+        chosen.length > 0 ? chosen : activeLinks.slice(0, 1).map((link) => link.retailer);
+      if (safeChosen.length === 0) continue;
       perItemRetailers[item.id] = safeChosen;
       for (const shop of safeChosen) {
         retailerUnion.add(shop);
@@ -468,7 +483,8 @@ export default function ProductSearch({
           itemIds,
           retailers: [...retailerUnion],
           perItemRetailers,
-          category: null
+          category: null,
+          skipPaused: true
         })
       });
       const data = (await response.json().catch(() => ({}))) as {
@@ -570,12 +586,12 @@ export default function ProductSearch({
     });
   }, []);
 
-  // 2. Debounced (~350ms) free cache search once user types >= 3 chars.
+  // 2. Debounced (~350ms) free cache search once user types >= 3 chars (skipped for pasted URLs).
   useEffect(() => {
     cacheAbortRef.current?.abort();
     cacheReqIdRef.current += 1;
 
-    if (trimmed.length < MIN_CACHE_CHARS) {
+    if (trimmed.length < MIN_CACHE_CHARS || pastedUrl) {
       setCacheState(EMPTY_CACHE);
       return;
     }
@@ -592,7 +608,7 @@ export default function ProductSearch({
     return () => {
       window.clearTimeout(timer);
     };
-  }, [trimmed, fetchCacheFor, liveState.query, liveState.error, liveState.loading]);
+  }, [trimmed, pastedUrl, fetchCacheFor, liveState.query, liveState.error, liveState.loading]);
 
   // 3. Explicit paid live search (Enter or "Search shops" button).
   const runLiveSearch = useCallback(
@@ -660,10 +676,15 @@ export default function ProductSearch({
 
   const hasLiveForQuery = trimmed.length > 0 && liveState.query === trimmed;
   const hasCacheForQuery = trimmed.length >= MIN_CACHE_CHARS && cacheState.query === trimmed;
-  const shops = useMemo(
-    () => (hasLiveForQuery ? liveState.hits : hasCacheForQuery ? cacheState.hits : []),
-    [hasLiveForQuery, liveState.hits, hasCacheForQuery, cacheState.hits]
-  );
+  const shops = useMemo(() => {
+    const raw = hasLiveForQuery ? liveState.hits : hasCacheForQuery ? cacheState.hits : [];
+    if (raw.length <= 1) return raw;
+    const tier = (hit: ShopHit) => {
+      if (!hit.supported) return 0;
+      return isShopPaused(hit.url || hit.shop) ? 1 : 2;
+    };
+    return [...raw].sort((a, b) => tier(b) - tier(a));
+  }, [hasLiveForQuery, liveState.hits, hasCacheForQuery, cacheState.hits]);
   const isLiveLoading = hasLiveForQuery && liveState.loading;
   const isCacheLoading = !hasLiveForQuery && hasCacheForQuery && cacheState.loading;
   const limited = hasLiveForQuery ? liveState.limited : null;
@@ -812,6 +833,10 @@ export default function ProductSearch({
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (pastedUrl) {
+      router.push(pastedUrl.trackHref);
+      return;
+    }
     if (trimmed) {
       void runLiveSearch(trimmed);
     }
@@ -908,6 +933,7 @@ export default function ProductSearch({
 
   const showEmptyOwnState =
     showResultsPanel &&
+    !pastedUrl &&
     ownMatches.length === 0 &&
     catalogueMatches.length === 0 &&
     shops.length === 0 &&
@@ -917,11 +943,24 @@ export default function ProductSearch({
 
   const showGoogleFallback =
     showResultsPanel &&
+    !pastedUrl &&
     trimmed.length > 0 &&
     (Boolean(limited) ||
       Boolean(errorSource) ||
       (hasLiveForQuery && !isLiveLoading && shops.length === 0) ||
       showEmptyOwnState);
+
+  const showDirectShopSearch =
+    showResultsPanel &&
+    !pastedUrl &&
+    trimmed.length >= 2 &&
+    !isLiveLoading &&
+    (areShopHitsMostlyUntrackable(shops) || showGoogleFallback);
+
+  const directShopLinks = useMemo(
+    () => (showDirectShopSearch ? buildDirectShopSearchLinks(trimmed) : []),
+    [showDirectShopSearch, trimmed]
+  );
 
   const ownStartIndex = 0;
   const shopStartIndex = ownMatches.length;
@@ -1043,6 +1082,43 @@ export default function ProductSearch({
             </div>
           ) : null}
 
+          {showResultsPanel && pastedUrl ? (
+            <div className="product-search-group">
+              <div className="product-search-pasted">
+                <div className="product-search-pasted-info">
+                  {pastedUrl.retailer ? (
+                    <RetailerLogo retailer={pastedUrl.retailer} url={pastedUrl.url} />
+                  ) : (
+                    <Link2 size={16} aria-hidden="true" />
+                  )}
+                  <div className="product-search-pasted-copy">
+                    <strong>
+                      {pastedUrl.retailer
+                        ? `${pastedUrl.retailer} product link`
+                        : 'Shop link detected'}
+                    </strong>
+                    {pastedUrl.paused ? (
+                      <span className="hint">Price checks are paused for this shop.</span>
+                    ) : !pastedUrl.supported ? (
+                      <span className="hint">Not checked automatically yet, but you can still save it.</span>
+                    ) : (
+                      <span className="hint">Track this link directly on your list.</span>
+                    )}
+                  </div>
+                </div>
+                {isDemo ? (
+                  <Link className="button primary" href="/register">
+                    Make my own list
+                  </Link>
+                ) : (
+                  <Link className="button primary" href={pastedUrl.trackHref}>
+                    Track this link
+                  </Link>
+                )}
+              </div>
+            </div>
+          ) : null}
+
           {showResultsPanel && ownMatches.length > 0 ? (
             <div role="group" aria-labelledby={ownHeadingId} className="product-search-group">
               <div className="product-search-group-head">
@@ -1126,23 +1202,29 @@ export default function ProductSearch({
                   const alreadyTracked = catalogueMod
                     ? catalogueMod.isItemTracked(item, effectiveTrackedUrlSet)
                     : false;
-                  const checked = !alreadyTracked && checkedCatalogueIds.has(item.id);
+                  const pausedOnly = catalogueMod
+                    ? catalogueMod.isCatalogueItemPausedOnly(item)
+                    : false;
+                  const activeLinks = item.links.filter((link) => !isLinkPaused(link));
+                  const checked = !alreadyTracked && !pausedOnly && checkedCatalogueIds.has(item.id);
                   const chosenShops =
-                    shopsByItemId[item.id] ?? item.links.map((link) => link.retailer);
+                    shopsByItemId[item.id] ?? activeLinks.map((link) => link.retailer);
                   const chosenSet = new Set(chosenShops);
                   const lowest = catalogueMod ? catalogueMod.lowestCataloguePrice(item) : null;
 
                   return (
                     <div
                       key={item.id}
-                      className={`${catalogueStyles.row}${checked ? ` ${catalogueStyles.rowChecked}` : ''}`}
+                      className={`${catalogueStyles.row}${checked ? ` ${catalogueStyles.rowChecked}` : ''}${pausedOnly ? ` ${catalogueStyles.rowPaused}` : ''}`}
                     >
                       <CatalogueItemThumb item={item} />
                       <div className={catalogueStyles.info}>
                         <span className={catalogueStyles.name}>{item.name}</span>
                         {lowest ? (
                           <span className={catalogueStyles.price}>
-                            from {formatMoney(lowest.price)} at {lowest.retailer}
+                            {lowest.paused
+                              ? `last seen ${formatMoney(lowest.price)} at ${lowest.retailer} · paused`
+                              : `from ${formatMoney(lowest.price)} at ${lowest.retailer}`}
                           </span>
                         ) : null}
                       </div>
@@ -1151,6 +1233,10 @@ export default function ProductSearch({
                           <span className={catalogueStyles.onList}>
                             <Check size={12} aria-hidden="true" />
                             On your list
+                          </span>
+                        ) : pausedOnly ? (
+                          <span className={catalogueStyles.pausedTag} title={pausedShopTip(item.links[0]?.retailer)}>
+                            Paused
                           </span>
                         ) : (
                           <label
@@ -1169,18 +1255,21 @@ export default function ProductSearch({
                       </div>
                       <div className={catalogueStyles.chips} role="group" aria-label={`Shops for ${item.name}`}>
                         {item.links.map((link) => {
-                          const active = chosenSet.has(link.retailer);
+                          const linkPaused = isLinkPaused(link);
+                          const active = !linkPaused && chosenSet.has(link.retailer);
                           return (
                             <button
                               key={link.url}
                               type="button"
-                              className={`${catalogueStyles.shopChip}${active ? ` ${catalogueStyles.shopChipActive}` : ''}`}
+                              className={`${catalogueStyles.shopChip}${active ? ` ${catalogueStyles.shopChipActive}` : ''}${linkPaused ? ` ${catalogueStyles.shopChipPaused}` : ''}`}
                               aria-pressed={active}
-                              disabled={alreadyTracked || isDemo || catalogueSaving}
+                              aria-label={linkPaused ? `${link.retailer} (price checks paused)` : undefined}
+                              title={linkPaused ? pausedShopTip(link.retailer) : undefined}
+                              disabled={linkPaused || alreadyTracked || isDemo || catalogueSaving}
                               onClick={() => toggleCatalogueShop(item, link.retailer)}
                             >
                               <RetailerLogo retailer={link.retailer} url={link.url} />
-                              <span>{link.retailer}</span>
+                              <span>{linkPaused ? `${link.retailer} · paused` : link.retailer}</span>
                             </button>
                           );
                         })}
@@ -1278,16 +1367,48 @@ export default function ProductSearch({
             </div>
           ) : null}
 
-          {showGoogleFallback ? (
+          {showDirectShopSearch || showGoogleFallback ? (
             <div className="product-search-footer">
-              <a
-                className="button secondary search-fallback"
-                href={`https://www.google.com.au/search?tbm=shop&q=${encodeURIComponent(trimmed)}`}
-                target="_blank"
-                rel="noreferrer"
-              >
-                Search Google Shopping <ExternalLink size={14} aria-hidden="true" />
-              </a>
+              {directShopLinks.length > 0 ? (
+                <div className="product-search-direct">
+                  <span className="product-search-direct-label">
+                    Search shops we check, then paste the product link:
+                  </span>
+                  <div className="product-search-direct-chips">
+                    {directShopLinks.map((shopLink) => (
+                      <a
+                        key={shopLink.key}
+                        className="product-search-direct-chip"
+                        href={shopLink.href}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        <RetailerLogo retailer={shopLink.shop} url={shopLink.href} />
+                        <span>{shopLink.shop}</span>
+                        <ExternalLink size={12} aria-hidden="true" />
+                      </a>
+                    ))}
+                  </div>
+                </div>
+              ) : null}
+              <div className="product-search-footer-actions">
+                {!isDemo ? (
+                  <Link className="button secondary search-fallback" href="/add">
+                    <Link2 size={14} aria-hidden="true" />
+                    Paste a shop link
+                  </Link>
+                ) : null}
+                {showGoogleFallback ? (
+                  <a
+                    className="button secondary search-fallback"
+                    href={`https://www.google.com.au/search?tbm=shop&q=${encodeURIComponent(trimmed)}`}
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    Search Google Shopping <ExternalLink size={14} aria-hidden="true" />
+                  </a>
+                ) : null}
+              </div>
             </div>
           ) : null}
 

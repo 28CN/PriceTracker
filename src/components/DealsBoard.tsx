@@ -9,6 +9,7 @@ import { brandKey } from '@/lib/dealMatch';
 import { sparkPoints, type Spark } from '@/lib/sparkline';
 import RetailerLogo from '@/components/RetailerLogo';
 import { DEAL_SHOPS, dealShop, type DealSaving, type DealTab } from '@/lib/deals';
+import { isShopPaused } from '@/lib/pausedShops';
 
 export type DealView = {
   id: number;
@@ -357,11 +358,19 @@ export default function DealsBoard({
             </button>
             {shops.map((item) => {
               const count = shopCounts.get(item.key) ?? 0;
+              const paused = isShopPaused(item.key) || isShopPaused(item.name);
               return (
                 <button
                   key={item.key}
                   type="button"
+                  className={paused ? 'is-paused' : undefined}
                   aria-pressed={shop === item.key}
+                  aria-label={
+                    paused
+                      ? `${item.name}, ${count} ${count === 1 ? 'deal' : 'deals'} (price checks paused)`
+                      : undefined
+                  }
+                  title={paused ? `${item.name} — price checks paused` : undefined}
                   disabled={count === 0 && shop !== item.key}
                   onClick={() => chooseShop(shop === item.key ? null : item.key)}
                 >
@@ -418,6 +427,12 @@ export default function DealsBoard({
         {prefError ? (
           <p className="deals-note" role="status">
             {prefError}
+          </p>
+        ) : null}
+
+        {selectedShop && (isShopPaused(selectedShop.key) || isShopPaused(selectedShop.name)) ? (
+          <p className="deals-note">
+            Price checks for {selectedShop.name} are paused while its site is offline.
           </p>
         ) : null}
 

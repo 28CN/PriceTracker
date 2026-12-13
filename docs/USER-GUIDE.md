@@ -26,10 +26,11 @@ You can add items to your list in four ways:
 
 ### B. Search from your dashboard (`/`)
 1. Click the **"Search your list or shops"** box at the top of your list (or press `/` on a keyboard).
-2. As you type, results group into three sections:
+2. You can also **paste a shop product link** straight into the search box to jump straight to **Track this link**.
+3. As you type, results group into three sections:
    - **On your list** — instant filter of products you already track (handles typos, spacing like `hotwheels`, and nicknames like `woolies`, `bigw`, `jb`, `chemist`). Selecting one jumps straight to that card.
-   - **From our shop list** — instant, free matches from PriceTracker's built-in Australian shop catalogue; tick items and choose which shops to track in one go.
-   - **Other shops** — shows recent shared search results immediately (dated with `Prices from <date>` if older). Press Enter or click **Search shops** to run a live search (within daily quotas).
+   - **From our shop list** — instant, free matches from PriceTracker's built-in Australian shop catalogue; tick items and choose which active shops to track in one go (paused shops are clearly marked and cannot be ticked).
+   - **Other shops** — shows recent shared search results immediately (dated with `Prices from <date>` if older), ranking shops we can track automatically first. Press Enter or click **Search shops** to run a live search (within daily quotas). When results are mostly from shops we do not check yet, direct search links for active supported shops (such as Coles, Kmart, Target, Chemist Warehouse, Bunnings, and JB Hi-Fi) and a **Paste a shop link** shortcut appear underneath.
 
 ### C. Add straight from a shop page (`/track`)
 - **Desktop Chrome/Edge extension (v1.1.0):** Install the extension from `/install` (see Section 11), then visit PriceTracker while signed in — the extension connects itself and stays signed in. On supported shop product pages a small **Track** tab sits on the right edge: click it to add the product in one tap (optional category and Goal). If you already track it, the panel shows **✓ Tracked**, current / lowest / usual price, your Goal, a mini price history chart and **Open in PriceTracker**. The toolbar icon and right-click **Track in PriceTracker** still open the `/track` picker.
@@ -41,13 +42,14 @@ You can add items to your list in four ways:
 All of these open the compact **Track in PriceTracker** picker where you can either save a **New product** (with optional category and Goal) or choose **Add to existing** to attach that shop link to an item you already track.
 
 ### D. Starter packs (`/add`, `/manage`, or empty home page)
-Want a quick starting list? Open **Starter packs** and pick any of the 12 ready-made Australian packs (*Household*, *Paper goods*, *Milk & dairy*, *Snacks*, *Pantry*, *Garden*, *Makita tools*, *DeWalt tools*, *Car care*, *Hot Wheels & Matchbox*, *Toys*, *Pharmacy basics*). Untick anything you do not want and tap to add the rest — an **Undo** option stays available briefly if you change your mind.
+Want a quick starting list? Open **Starter packs** and pick any of the 12 ready-made Australian packs (*Household*, *Paper goods*, *Milk & dairy*, *Snacks*, *Pantry*, *Garden*, *Makita tools*, *DeWalt tools*, *Car care*, *Hot Wheels & Matchbox*, *Toys*, *Pharmacy basics*). Untick anything you do not want and tap to add the rest — an **Undo** option stays available briefly if you change your mind. While a shop is paused (such as Woolworths or Big W), items that only exist at paused shops are hidden from mixed packs, and packs made up only of paused shops show a **Price checks paused** notice with items left unticked.
 
 ---
 
 ## 3. Reading your list, prices & Goals
 
-- **Cheapest shop on top:** Each card shows the cheapest **fresh** price (checked within the last week), the shop name, and when it was checked. Tap a card on mobile (or click it on desktop) to view all shops and the price chart.
+- **Cheapest shop on top:** Each card shows the cheapest **fresh** price (checked within the last week), the shop name, and when it was checked. Tap a card on mobile (or click it on desktop) to view all shops and the price chart. On desktop, the right-hand detail panel stays pinned as you scroll down your list.
+- **Newly added products:** Products added in the last 24 hours that have not received their first price yet show **New · first price check pending** (prices are checked about once an hour) and are not flagged under **Needs attention** on `/manage`.
 - **Older & paused prices stay visible:** If a shop has not been checked for more than a week, its last known price is still shown muted with **`Last seen <date>`** — never hidden behind a click. If a shop is temporarily paused during an outage (such as Woolworths and Big W after the 8 Dec 2026 outage), its last saved price stays visible with **`Last price before the outage`**.
 - **Goal price:** Your **Goal** is the price you would be happy to pay. Set or edit it by opening a product's **Edit** form (the pencil button at the bottom-left of a card on phones, or Edit on desktop). When a fresh price reaches or drops below your Goal, the card highlights in green (**Below goal**) and sorts to the top in `Default` sort.
 - **Sorting your list:** Switch between **Default** (below goal first, then A–Z), **Biggest drop**, and **Lowest price vs usual** at the top of your dashboard.
@@ -61,7 +63,7 @@ Want a quick starting list? Open **Starter packs** and pick any of the 12 ready-
 - **Pin a category:** Tap the pin button on a category header to keep it pinned at the top and expanded.
 - **Rename a category:** Tap the pencil icon on the left side of a category header (on the dashboard or `/manage`), type the new name, and press **Enter** (or **Escape** to cancel). *Uncategorised* cannot be renamed.
 - **Move a product to another category:** Open **Edit** on a product card (or from the desktop detail panel or `/manage`), change its **Category** dropdown to an existing category, *Uncategorised*, or **New category…**, and tap **Save**.
-- **Delete a link or product:** Open **Edit** (or `/manage`) to remove an individual shop link or delete a product. You will always see a confirmation prompt before anything is deleted.
+- **Delete a link or product:** Open a product's details (desktop right panel or mobile expanded view) or `/manage` and tap **Delete product** to remove a product from your list, or open **Edit** to remove an individual shop link. You will always see a confirmation prompt before anything is deleted; deleting a product hides it from your list while keeping its price history intact (and tracking it again later restores it). Products with no shop links left show **Add shop link** and **Delete product** actions right away.
 
 ---
 
@@ -75,7 +77,7 @@ Want a quick starting list? Open **Starter packs** and pick any of the 12 ready-
 - **Pharmacy** (Chemist Warehouse, Priceline, Terry White)
 
 What you can do on `/compare`:
-- **See which shop wins:** Top summary tiles show how many items each shop is cheapest on and how much extra the other shops cost.
+- **See which shop wins:** Top summary tiles show how many items each shop is cheapest on and how much extra the other shops cost (tiles only appear once at least two shops have comparable prices, so you will never see `0/0 cheapest`).
 - **Price vs Per unit:** Switch between **Price** (sticker price) and **Per unit** (per 100 g, litre, or item where pack size is known).
 - **Plan my trip:** Switch the view from **Prices** to **Plan my trip** to pick just the items you need for a weekend run (or pre-fill with *Buy now & due* items), see which stops to make with subtotals, and save the run so it also appears on your **Partner link**.
 

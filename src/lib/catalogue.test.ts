@@ -1,9 +1,12 @@
 import { describe, expect, it } from 'vitest';
 
 import {
+  activeCatalogueLinks,
   getItems,
   getPack,
+  getPackDisplayItems,
   getPacks,
+  isCatalogueItemPausedOnly,
   planPackAdd,
   type CatalogueItem
 } from './catalogue';
@@ -116,5 +119,28 @@ describe('catalogue helpers', () => {
     const items = getItems([firstId, 'does-not-exist', firstId]);
     expect(items).toHaveLength(1);
     expect(items[0].id).toBe(firstId);
+  });
+
+  it('hides paused-only items in mixed packs and flags all-paused packs', () => {
+    expect(isCatalogueItemPausedOnly(sampleItems[2])).toBe(true);
+    expect(isCatalogueItemPausedOnly(sampleItems[0])).toBe(false);
+    expect(activeCatalogueLinks(sampleItems[0]).map((l) => l.retailer)).toEqual(['Coles']);
+
+    // Household has 1 active item and 8 paused-only items -> hides the paused-only ones.
+    const household = getPackDisplayItems('household');
+    expect(household.allPaused).toBe(false);
+    expect(household.activeCount).toBe(1);
+    expect(household.items).toHaveLength(1);
+
+    // Snacks is Woolworths-only -> flagged allPaused so UI can show the paused note.
+    const snacks = getPackDisplayItems('snacks');
+    expect(snacks.allPaused).toBe(true);
+    expect(snacks.activeCount).toBe(0);
+    expect(snacks.items.length).toBeGreaterThan(0);
+
+    // When no shops are paused, every item is active.
+    const snacksUnpaused = getPackDisplayItems('snacks', []);
+    expect(snacksUnpaused.allPaused).toBe(false);
+    expect(snacksUnpaused.activeCount).toBe(snacksUnpaused.items.length);
   });
 });
