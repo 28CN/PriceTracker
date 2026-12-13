@@ -1,4 +1,6 @@
-// Builds public/pricetracker-extension.zip from extension/.
+// Builds public/pricetracker-extension-<version>.zip and public/pricetracker-extension.zip
+// from extension/, and syncs the shared panel UI into userscript/pricetracker.user.js and
+// public/pricetracker.user.js.
 // PT_EXT_SITE=http://localhost:3101 builds a copy for local testing in a temp folder
 // (never the shipped zip). PT_EXT_OUT=<file> writes the zip somewhere else (the unit test uses it).
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
@@ -9,9 +11,15 @@ import { crc32, deflateRawSync } from 'node:zlib';
 
 import sharp from 'sharp';
 
+const DEFAULT_SITE = 'https://pricetracker-au.vercel.app';
+const BEGIN_MARKER = '  // === BEGIN SHARED PANEL UI ===';
+const END_MARKER = '  // === END SHARED PANEL UI ===';
+
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const src = path.join(root, 'extension');
 const site = process.env.PT_EXT_SITE;
+const manifest = JSON.parse(readFileSync(path.join(src, 'manifest.json'), 'utf8'));
+const version = manifest.version || '1.1.0';
 
 // Toolbar icons come from the site's own icon.
 mkdirSync(path.join(src, 'icons'), { recursive: true });
@@ -22,17 +30,6 @@ for (const size of [16, 32, 48, 128]) {
   }
 }
 
-const work = mkdtempSync(path.join(tmpdir(), 'pt-ext-'));
-const staged = path.join(work, 'PriceTracker-extension');
-cpSync(src, staged, { recursive: true });
-if (site) {
-  const file = path.join(staged, 'background.js');
-  writeFileSync(file, readFileSync(file, 'utf8').replace(/const SITE = '[^']+';/, `const SITE = '${site}';`));
-  console.log(`local build for ${site}: ${staged}`);
-  process.exit(0);
-}
-
-// A small zip writer (deflate), so the build needs no zip tool. Fixed timestamps keep it reproducible.
 function listFiles(dir, base = '') {
   return readdirSync(dir, { withFileTypes: true })
     .sort((a, b) => a.name.localeCompare(b.name))
@@ -43,6 +40,62 @@ function listFiles(dir, base = '') {
     );
 }
 
+function rewriteSiteEverywhere(dir, targetSite) {
+  const normalizedTarget = targetSite.replace(/\/+$/, '');
+  for (const rel of listFiles(dir)) {
+    if (!rel.endsWith('.js') && !rel.endsWith('.json')) continue;
+    const full = path.join(dir, rel);
+    const original = readFileSync(full, 'utf8');
+    let updated = original.replaceAll(`const SITE = '${DEFAULT_SITE}';`, `const SITE = '${normalizedTarget}';`);
+    if (rel === 'manifest.json') {
+      updated = updated.replaceAll(`${DEFAULT_SITE}/*`, `${normalizedTarget}/*`);
+    }
+    if (updated !== original) {
+      writeFileSync(full, updated);
+    }
+  }
+}
+
+function syncUserscript() {
+  const userscriptSrc = path.join(root, 'userscript', 'pricetracker.user.js');
+  const panelUiPath = path.join(src, 'panel-ui.js');
+  if (!existsSync(userscriptSrc) || !existsSync(panelUiPath)) return;
+
+  const template = readFileSync(userscriptSrc, 'utf8');
+  const startIdx = template.indexOf(BEGIN_MARKER);
+  const endIdx = template.indexOf(END_MARKER);
+  if (startIdx === -1 || endIdx === -1 || endIdx <= startIdx) {
+    throw new Error('userscript/pricetracker.user.js is missing shared panel UI markers');
+  }
+  const panelBody = readFileSync(panelUiPath, 'utf8')
+    .trimEnd()
+    .split('\n')
+    .map((line) => (line ? `  ${line}` : ''))
+    .join('\n');
+
+  const synced =
+    `${template.slice(0, startIdx + BEGIN_MARKER.length)}\n` +
+    `${panelBody}\n` +
+    `${template.slice(endIdx)}`;
+
+  if (synced !== template) {
+    writeFileSync(userscriptSrc, synced);
+  }
+  const publicDest = path.join(root, 'public', 'pricetracker.user.js');
+  writeFileSync(publicDest, synced);
+  console.log(`wrote ${path.relative(root, publicDest)}`);
+}
+
+const work = mkdtempSync(path.join(tmpdir(), 'pt-ext-'));
+const staged = path.join(work, 'PriceTracker-extension');
+cpSync(src, staged, { recursive: true });
+if (site) {
+  rewriteSiteEverywhere(staged, site);
+  console.log(`local build for ${site}: ${staged}`);
+  process.exit(0);
+}
+
+// A small zip writer (deflate), so the build needs no zip tool. Fixed timestamps keep it reproducible.
 function zipFiles(dir, prefix) {
   const locals = [];
   const centrals = [];
@@ -92,7 +145,17 @@ function zipFiles(dir, prefix) {
   return Buffer.concat([...locals, centralBuf, end]);
 }
 
-const out = process.env.PT_EXT_OUT || path.join(root, 'public', 'pricetracker-extension.zip');
-writeFileSync(out, zipFiles(staged, 'PriceTracker-extension'));
+const zipData = zipFiles(staged, 'PriceTracker-extension');
 rmSync(work, { recursive: true, force: true });
-console.log(`wrote ${path.relative(root, out)}`);
+
+if (process.env.PT_EXT_OUT) {
+  writeFileSync(process.env.PT_EXT_OUT, zipData);
+  console.log(`wrote ${path.relative(root, process.env.PT_EXT_OUT)}`);
+} else {
+  const unversioned = path.join(root, 'public', 'pricetracker-extension.zip');
+  const versioned = path.join(root, 'public', `pricetracker-extension-${version}.zip`);
+  writeFileSync(unversioned, zipData);
+  writeFileSync(versioned, zipData);
+  console.log(`wrote ${path.relative(root, unversioned)} and ${path.relative(root, versioned)}`);
+  syncUserscript();
+}

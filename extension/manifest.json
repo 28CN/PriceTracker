@@ -1,11 +1,101 @@
 {
   "manifest_version": 3,
   "name": "Track in PriceTracker",
-  "description": "One click to add the shop page you are on to your PriceTracker list.",
-  "version": "1.0.0",
+  "description": "One-tap price tracking and history panel on supported Australian shops.",
+  "version": "1.1.0",
   "minimum_chrome_version": "110",
-  "permissions": ["activeTab", "contextMenus", "scripting"],
-  "background": { "service_worker": "background.js" },
+  "permissions": [
+    "activeTab",
+    "contextMenus",
+    "scripting",
+    "storage"
+  ],
+  "host_permissions": [
+    "https://pricetracker-au.vercel.app/*",
+    "https://*.kmart.com.au/*",
+    "https://*.target.com.au/*",
+    "https://*.bigw.com.au/*",
+    "https://*.coles.com.au/*",
+    "https://*.woolworths.com.au/*",
+    "https://*.therejectshop.com.au/*",
+    "https://*.amazon.com.au/*",
+    "https://*.ebay.com.au/*",
+    "https://*.myer.com.au/*",
+    "https://*.davidjones.com/*",
+    "https://*.catch.com.au/*",
+    "https://*.toysrus.com.au/*",
+    "https://*.toymate.com.au/*",
+    "https://*.toyworld.com.au/*",
+    "https://*.bunnings.com.au/*",
+    "https://*.bestandless.com.au/*",
+    "https://*.chemistwarehouse.com.au/*",
+    "https://*.priceline.com.au/*",
+    "https://*.terrywhitechemmart.com.au/*",
+    "https://*.repco.com.au/*",
+    "https://*.supercheapauto.com.au/*",
+    "https://*.autobarn.com.au/*",
+    "https://*.jbhifi.com.au/*",
+    "https://*.officeworks.com.au/*",
+    "https://*.harveynorman.com.au/*",
+    "https://*.thegoodguys.com.au/*",
+    "https://*.danmurphys.com.au/*",
+    "https://*.petbarn.com.au/*",
+    "https://*.amazon.com/*",
+    "https://*.toyworld.co.nz/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://pricetracker-au.vercel.app/*"
+      ],
+      "js": [
+        "site-bridge.js"
+      ],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": [
+        "https://*.kmart.com.au/*",
+        "https://*.target.com.au/*",
+        "https://*.bigw.com.au/*",
+        "https://*.coles.com.au/*",
+        "https://*.woolworths.com.au/*",
+        "https://*.therejectshop.com.au/*",
+        "https://*.amazon.com.au/*",
+        "https://*.ebay.com.au/*",
+        "https://*.myer.com.au/*",
+        "https://*.davidjones.com/*",
+        "https://*.catch.com.au/*",
+        "https://*.toysrus.com.au/*",
+        "https://*.toymate.com.au/*",
+        "https://*.toyworld.com.au/*",
+        "https://*.bunnings.com.au/*",
+        "https://*.bestandless.com.au/*",
+        "https://*.chemistwarehouse.com.au/*",
+        "https://*.priceline.com.au/*",
+        "https://*.terrywhitechemmart.com.au/*",
+        "https://*.repco.com.au/*",
+        "https://*.supercheapauto.com.au/*",
+        "https://*.autobarn.com.au/*",
+        "https://*.jbhifi.com.au/*",
+        "https://*.officeworks.com.au/*",
+        "https://*.harveynorman.com.au/*",
+        "https://*.thegoodguys.com.au/*",
+        "https://*.danmurphys.com.au/*",
+        "https://*.petbarn.com.au/*",
+        "https://*.amazon.com/*",
+        "https://*.toyworld.co.nz/*"
+      ],
+      "js": [
+        "panel-ui.js",
+        "shop-panel.js"
+      ],
+      "run_at": "document_idle"
+    }
+  ],
   "action": {
     "default_title": "Track in PriceTracker",
     "default_icon": {

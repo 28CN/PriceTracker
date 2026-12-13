@@ -1,9 +1,133 @@
-// Track in PriceTracker. Opens the site's /track page in a small window with the
-// shop page's link and title. The site does the rest, using the sign-in you
-// already have there. Nothing is read from the page except what the picker shows
-// (its picture and price), and only when you click.
+/* global chrome */
+// Track in PriceTracker service worker.
+// Handles toolbar/context-menu fallback to /track, scoped token storage,
+// cached lookups, one-tap tracking, and revocation for the shop panel.
 const SITE = 'https://pricetracker-au.vercel.app';
 const MENU_ID = 'track-in-pricetracker';
+const CACHE_TTL_MS = 5 * 60 * 1000;
+const TOKEN_KEY = 'pt_token';
+const USERNAME_KEY = 'pt_username';
+const HIDDEN_SHOPS_KEY = 'pt_hidden_shops';
+const SESSION_CACHE_PREFIX = 'pt_lookup:';
+
+const TRACKING_KEYS = new Set([
+  'gclid',
+  'gclsrc',
+  'dclid',
+  'fbclid',
+  'msclkid',
+  'srsltid',
+  'mc_cid',
+  'mc_eid',
+  '_ga',
+  'yclid',
+  'twclid'
+]);
+
+const memoryCache = new Map();
+
+function siteOrigin() {
+  try {
+    return new URL(SITE).origin;
+  } catch {
+    return SITE;
+  }
+}
+
+function isSiteSender(sender) {
+  const url = sender && typeof sender.url === 'string' ? sender.url : '';
+  if (!url) return false;
+  try {
+    return new URL(url).origin === siteOrigin();
+  } catch {
+    return false;
+  }
+}
+
+function cleanLookupUrl(raw) {
+  try {
+    const parsed = new URL(String(raw || '').trim());
+    if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') return null;
+    parsed.hash = '';
+    parsed.hostname = parsed.hostname.toLowerCase();
+    for (const key of [...parsed.searchParams.keys()]) {
+      const lower = key.toLowerCase();
+      if (TRACKING_KEYS.has(lower) || lower.startsWith('utm_')) {
+        parsed.searchParams.delete(key);
+      }
+    }
+    if (parsed.pathname.length > 1 && parsed.pathname.endsWith('/')) {
+      parsed.pathname = parsed.pathname.slice(0, -1);
+    }
+    return parsed.toString();
+  } catch {
+    return null;
+  }
+}
+
+async function readCachedLookup(key) {
+  const now = Date.now();
+  const inMem = memoryCache.get(key);
+  if (inMem) {
+    if (now - inMem.at < CACHE_TTL_MS) return inMem.data;
+    memoryCache.delete(key);
+  }
+  try {
+    if (chrome.storage && chrome.storage.session) {
+      const storageKey = `${SESSION_CACHE_PREFIX}${key}`;
+      const stored = await chrome.storage.session.get(storageKey);
+      const entry = stored && stored[storageKey];
+      if (entry && typeof entry.at === 'number' && now - entry.at < CACHE_TTL_MS) {
+        memoryCache.set(key, entry);
+        return entry.data;
+      }
+    }
+  } catch {
+    /* session storage unavailable */
+  }
+  return null;
+}
+
+async function writeCachedLookup(key, data) {
+  const entry = { at: Date.now(), data };
+  memoryCache.set(key, entry);
+  if (memoryCache.size > 120) {
+    const oldest = memoryCache.keys().next().value;
+    if (oldest) memoryCache.delete(oldest);
+  }
+  try {
+    if (chrome.storage && chrome.storage.session) {
+      await chrome.storage.session.set({ [`${SESSION_CACHE_PREFIX}${key}`]: entry });
+    }
+  } catch {
+    /* ignore quota errors */
+  }
+}
+
+async function clearLookupCache() {
+  memoryCache.clear();
+  try {
+    if (chrome.storage && chrome.storage.session) {
+      const all = await chrome.storage.session.get(null);
+      const keys = Object.keys(all || {}).filter((k) => k.startsWith(SESSION_CACHE_PREFIX));
+      if (keys.length > 0) await chrome.storage.session.remove(keys);
+    }
+  } catch {
+    /* ignore */
+  }
+}
+
+async function getStoredAuth() {
+  const stored = await chrome.storage.local.get([TOKEN_KEY, USERNAME_KEY]);
+  const token = typeof stored[TOKEN_KEY] === 'string' ? stored[TOKEN_KEY] : null;
+  const username = typeof stored[USERNAME_KEY] === 'string' ? stored[USERNAME_KEY] : null;
+  return { token, username };
+}
+
+async function clearStoredAuth() {
+  await chrome.storage.local.remove([TOKEN_KEY, USERNAME_KEY]);
+  await clearLookupCache();
+}
 
 function pageDetails() {
   // Runs inside the shop page. Returns a picture and a price when the page names them.
@@ -66,6 +190,179 @@ async function openPicker(details) {
     focused: true
   });
 }
+
+async function handleLookup(msg) {
+  const cleaned = cleanLookupUrl(msg.url);
+  if (!cleaned) return { ok: false, error: 'Invalid shop URL.' };
+
+  const { token, username } = await getStoredAuth();
+  if (!token) {
+    return { ok: true, signedIn: false, tracked: null, categories: [], shopPaused: false };
+  }
+
+  if (!msg.force) {
+    const cached = await readCachedLookup(cleaned);
+    if (cached) return { ...cached, username };
+  }
+
+  const res = await fetch(`${SITE}/api/extension/lookup?url=${encodeURIComponent(cleaned)}`, {
+    method: 'GET',
+    headers: { Authorization: `Bearer ${token}` }
+  });
+
+  if (res.status === 401) {
+    await clearStoredAuth();
+    return { ok: true, signedIn: false, expired: true, tracked: null, categories: [], shopPaused: false };
+  }
+
+  const data = await res.json().catch(() => null);
+  if (!res.ok || !data) {
+    return { ok: false, signedIn: true, error: (data && data.error) || 'Could not check this product.' };
+  }
+
+  await writeCachedLookup(cleaned, data);
+  return { ...data, username };
+}
+
+async function handleTrack(msg) {
+  const cleaned = cleanLookupUrl(msg.url);
+  if (!cleaned) return { ok: false, error: 'Invalid shop URL.' };
+
+  const { token, username } = await getStoredAuth();
+  if (!token) {
+    return { ok: false, signedIn: false, error: 'Sign in required.' };
+  }
+
+  const payload = {
+    url: cleaned,
+    title: typeof msg.title === 'string' ? msg.title : undefined,
+    image: typeof msg.image === 'string' ? msg.image : undefined,
+    price: typeof msg.price === 'string' || typeof msg.price === 'number' ? msg.price : undefined,
+    targetPrice: msg.targetPrice === '' || msg.targetPrice == null ? null : Number(msg.targetPrice),
+    categoryId: typeof msg.categoryId === 'string' && msg.categoryId ? msg.categoryId : null,
+    newCategoryName: typeof msg.newCategoryName === 'string' ? msg.newCategoryName : undefined
+  };
+
+  const res = await fetch(`${SITE}/api/extension/track`, {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${token}`,
+      'Content-Type': 'application/json'
+    },
+    body: JSON.stringify(payload)
+  });
+
+  if (res.status === 401) {
+    await clearStoredAuth();
+    return { ok: false, signedIn: false, expired: true, error: 'Session expired. Sign in again.' };
+  }
+
+  const data = await res.json().catch(() => null);
+  if (!res.ok || !data) {
+    return { ok: false, signedIn: true, error: (data && data.error) || 'Could not add product.' };
+  }
+
+  const cachedShape = {
+    ok: true,
+    signedIn: true,
+    readOnly: false,
+    categories: [],
+    tracked: data.tracked || null,
+    shopPaused: Boolean(data.shopPaused)
+  };
+  await writeCachedLookup(cleaned, cachedShape);
+  return { ...cachedShape, username };
+}
+
+async function handleRevoke() {
+  const { token } = await getStoredAuth();
+  if (token) {
+    try {
+      await fetch(`${SITE}/api/extension/revoke`, {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${token}` }
+      });
+    } catch {
+      /* still clear locally */
+    }
+  }
+  await clearStoredAuth();
+  return { ok: true };
+}
+
+async function handleHiddenShops(action, host) {
+  const stored = await chrome.storage.local.get(HIDDEN_SHOPS_KEY);
+  const current = Array.isArray(stored[HIDDEN_SHOPS_KEY]) ? stored[HIDDEN_SHOPS_KEY] : [];
+  const norm = String(host || '').toLowerCase().replace(/^www\./, '');
+  if (action === 'get') return { ok: true, hosts: current };
+  if (!norm) return { ok: false };
+  const next =
+    action === 'hide'
+      ? [...new Set([...current, norm])]
+      : current.filter((item) => item !== norm);
+  await chrome.storage.local.set({ [HIDDEN_SHOPS_KEY]: next });
+  return { ok: true, hosts: next };
+}
+
+chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
+  if (!msg || typeof msg.type !== 'string') return false;
+
+  (async () => {
+    try {
+      switch (msg.type) {
+        case 'status': {
+          const { token, username } = await getStoredAuth();
+          return { ok: true, connected: Boolean(token), username };
+        }
+        case 'connect-token': {
+          if (!isSiteSender(sender)) {
+            return { ok: false, error: 'Forbidden origin.' };
+          }
+          if (typeof msg.token !== 'string' || !msg.token.startsWith('ptx_')) {
+            return { ok: false, error: 'Invalid token.' };
+          }
+          await chrome.storage.local.set({
+            [TOKEN_KEY]: msg.token,
+            [USERNAME_KEY]: typeof msg.username === 'string' ? msg.username : ''
+          });
+          await clearLookupCache();
+          return { ok: true };
+        }
+        case 'open-connect': {
+          await chrome.tabs.create({ url: `${SITE}/extension/connect` });
+          return { ok: true };
+        }
+        case 'open-track': {
+          await openPicker({
+            url: msg.url,
+            title: msg.title,
+            image: msg.image,
+            price: msg.price
+          });
+          return { ok: true };
+        }
+        case 'lookup':
+          return await handleLookup(msg);
+        case 'track':
+          return await handleTrack(msg);
+        case 'revoke':
+          return await handleRevoke();
+        case 'get-hidden-shops':
+          return await handleHiddenShops('get');
+        case 'hide-shop':
+          return await handleHiddenShops('hide', msg.host);
+        case 'unhide-shop':
+          return await handleHiddenShops('unhide', msg.host);
+        default:
+          return { ok: false, error: 'Unknown message.' };
+      }
+    } catch (err) {
+      return { ok: false, error: err instanceof Error ? err.message : 'Request failed.' };
+    }
+  })().then(sendResponse);
+
+  return true;
+});
 
 chrome.action.onClicked.addListener(async (tab) => {
   if (!tab || !tab.url) return;
