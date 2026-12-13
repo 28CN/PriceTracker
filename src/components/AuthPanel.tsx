@@ -2,6 +2,7 @@
 
 import { Eye, EyeOff, LockKeyhole, UserRound } from 'lucide-react';
 import Link from 'next/link';
+import Mascot from '@/components/Mascot';
 import { FormEvent, KeyboardEvent, useEffect, useId, useRef, useState } from 'react';
 import {
   getPasswordValidityMessage,
@@ -109,11 +110,14 @@ export default function AuthPanel({ mode, nextPath }: AuthPanelProps) {
 
   return (
     <section className="auth-shell" aria-labelledby="auth-title">
-      <div className="auth-intro">
-        <span className="auth-mark" aria-hidden="true">
-          <LockKeyhole size={22} />
-        </span>
-        <h1 id="auth-title">{registering ? 'Create your account' : 'Welcome back'}</h1>
+      <div className="auth-intro auth-intro-mascot">
+        <div>
+          <span className="auth-mark" aria-hidden="true">
+            <LockKeyhole size={22} />
+          </span>
+          <h1 id="auth-title">{registering ? 'Create your account' : 'Welcome back'}</h1>
+        </div>
+        <Mascot height={84} />
       </div>
 
       <form className="auth-form" method="post" action="#" onSubmit={submit}>

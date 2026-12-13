@@ -1,6 +1,6 @@
 'use client';
 
-import { ChartNoAxesCombined } from 'lucide-react';
+import BrandMark from '@/components/BrandMark';
 import Link from 'next/link';
 import { type MouseEvent, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
@@ -51,7 +51,7 @@ export default function BrandLogo() {
     <>
       <Link href="/" className="brand-link" aria-label="PriceTracker home" onClick={handleClick}>
         <span className="brand-mark" aria-hidden="true">
-          <ChartNoAxesCombined size={21} />
+          <BrandMark />
         </span>
         <p className="brand">
           Price<span>Tracker</span>

@@ -1,4 +1,5 @@
-import { ChartNoAxesCombined, Settings2 } from 'lucide-react';
+import { Settings2 } from 'lucide-react';
+import BrandMark from '@/components/BrandMark';
 import Link from 'next/link';
 
 import { getViewer } from '@/lib/auth';
@@ -28,7 +29,7 @@ export default async function TopBar({
         {viewer?.isDemo ? (
           <ExitDemoButton className="brand-link brand-exit" label="Leave the sample and go to PriceTracker home">
           <span className="brand-mark" aria-hidden="true">
-            <ChartNoAxesCombined size={21} />
+            <BrandMark />
           </span>
           <span className="brand">
             Price<span>Tracker</span>

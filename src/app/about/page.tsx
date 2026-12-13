@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Download } from 'lucide-react';
 
+import Mascot from '@/components/Mascot';
 import { getViewer } from '@/lib/auth';
 
 export const metadata: Metadata = {
@@ -47,7 +48,8 @@ export default async function GuidePage() {
 
   return (
     <main className="about-page guide-page">
-      <header className="about-hero glass-surface">
+      <header className="about-hero glass-surface about-hero-mascot">
+        <div className="about-hero-copy">
         <h1>How to use PriceTracker</h1>
         <p className="about-lede">
           Add the products you buy, set a Goal price and see when a shop has a real saving.
@@ -70,6 +72,8 @@ export default async function GuidePage() {
             </>
           )}
         </div>
+              </div>
+        <Mascot height={112} />
       </header>
 
       <nav className="guide-jump" aria-label="Guide sections">
