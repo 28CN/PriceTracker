@@ -1,0 +1,44 @@
+import type { CSSProperties } from 'react';
+
+// Phase 2 Pip scenes: one light-theme illustration per low-frequency spot
+// (Guide sections, 404, empty Compare). Plain <img> with fixed intrinsic size so
+// layout does not shift. Decorative: hidden from readers.
+// Never used on the Tracking list / Dashboard or Deals.
+const SCENES = {
+  'scene-404': [276, 360],
+  'empty-compare': [511, 360],
+  'guide-step-1': [312, 360],
+  'guide-step-2': [483, 360],
+  'guide-step-3': [385, 360],
+  'guide-step-4': [315, 360]
+} as const;
+
+export type PipScene = keyof typeof SCENES;
+
+type PipArtProps = {
+  scene: PipScene;
+  /** Rendered height in px (desktop). Width follows the image's aspect ratio. */
+  height: number;
+  className?: string;
+  /** Load right away (above the fold) instead of lazily. */
+  eager?: boolean;
+};
+
+export default function PipArt({ scene, height, className, eager = false }: PipArtProps) {
+  const [w, h] = SCENES[scene];
+  const style = { '--pip-art-h': `${height}px`, aspectRatio: `${w} / ${h}` } as CSSProperties;
+  return (
+    // eslint-disable-next-line @next/next/no-img-element -- small pre-sized local WebP
+    <img
+      className={['pip-art', className].filter(Boolean).join(' ')}
+      src={`/mascot/${scene}.webp`}
+      width={w}
+      height={h}
+      alt=""
+      aria-hidden="true"
+      decoding="async"
+      loading={eager ? 'eager' : 'lazy'}
+      style={style}
+    />
+  );
+}

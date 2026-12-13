@@ -17682,3 +17682,68 @@ html[data-palette] .mascot.mascot-empty {
     --mascot-h: 72px !important;
   }
 }
+
+/* Pip Phase 2 scenes (decorative, low-frequency pages only: Guide sections,
+   404, empty Compare). Never on the Tracking list / Dashboard or Deals. */
+.pip-art {
+  display: block;
+  flex: none;
+  height: var(--pip-art-h, 120px);
+  width: auto;
+  max-width: 100%;
+  object-fit: contain;
+  pointer-events: none;
+  user-select: none;
+}
+
+.pip-art-404 {
+  margin: 4px auto 8px;
+}
+
+.pip-art-empty {
+  margin: 0 auto 12px;
+}
+
+.guide-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-bottom: var(--space-3);
+}
+
+.guide-head h2 {
+  margin: 0;
+  min-width: 0;
+  align-self: center;
+}
+
+.guide-pip {
+  margin-top: calc(-1 * var(--space-1));
+}
+
+/* Dark and Console: a faint warm glow keeps the light-theme Pip readable. */
+@media (prefers-color-scheme: dark) {
+  html[data-theme='system']:not([data-palette]) .pip-art {
+    filter: drop-shadow(0 0 10px rgba(245, 236, 222, 0.16));
+  }
+}
+
+html[data-theme='dark']:not([data-palette]) .pip-art,
+html[data-palette='console'] .pip-art {
+  filter: drop-shadow(0 0 10px rgba(245, 236, 222, 0.16));
+}
+
+@media (max-width: 480px) {
+  .guide-pip {
+    --pip-art-h: 64px !important;
+  }
+
+  .pip-art-404 {
+    --pip-art-h: 136px !important;
+  }
+
+  .pip-art-empty {
+    --pip-art-h: 104px !important;
+  }
+}

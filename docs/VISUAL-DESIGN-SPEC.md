@@ -56,6 +56,38 @@ Review notes on the batch:
 - **Mascot:** "Pip", a Western Australian quokka. It is round and compact, suits square badges, and ties to WA. The landing kangaroo is CC BY 4.0 third-party art. Gemini suggests replacing it with Pip later and keeping the 3-tap kangaroo easter egg. The landing look may be something Ruoilin likes, so treat replacing it as optional and ask before removing it.
 - Console's theme description is "trading terminal", but Ruoilin pictured Console as a bespectacled nerd. The generated headset-and-mic quokka covers both.
 
+
+## Phase 2 — Pip pose sheet and low-frequency scenes (2026-12-13)
+
+### Frequency rule (owner decision, 2026-12-13)
+
+- **High-frequency pages — Tracking list / Dashboard and Deals: zero decorative mascot art.** Scanning efficiency comes first. No Pip on product cards, Picked for you cards or Deals cards.
+- **Low-frequency / onboarding pages — Home landing, Login/Register, Guide (`/about`) sections, Install, About, 404 and empty states (for example empty Compare): richer, playful Pip illustrations are welcome.** People see these once or twice, so charm and polish are worth the space there.
+- The guest landing kangaroo and the 3-tap logo kangaroo easter egg stay as they are.
+
+### Consistency foundation
+
+- Canonical Pip: `01-master-light-3q.png` and `02-turnaround.png` (Phase 1 masters, kept outside the repo in the PRO-27 notes).
+- **Base multi-pose reference sheet** (`p2-01-pose-sheet.png`, 16:9): the same Pip in six poses with empty paws — front standing, side profile, walking, pointing/teaching, sitting, curious lean-in. It was generated from the two canonical masters with the Antigravity image-generator and is the pose anchor for every later illustration. A copy is kept in the repo at `docs/media/pip-pose-sheet.webp`; future Pip illustrations should be generated with it plus the canonical master as references.
+- Every Phase 2 scene was generated with three references: canonical master + turnaround + base pose sheet (hub-and-spoke, never chaining one scene into the next). Light-theme colours only (slate-blue scarf, eucalyptus-green accents), plain white background for matting, no text in the artwork.
+
+### Phase 2 asset inventory (`public/mascot/`, transparent WebP, 360 px tall)
+
+| File | Scene | Where it is used | Size |
+| --- | --- | --- | --- |
+| `guide-step-1.webp` | Pip as a teacher with a pointer stick and a checklist clipboard | Guide → Get started | 20 KB |
+| `guide-step-2.webp` | Pip pointing at a bullseye target with an arrow in the centre | Guide → Set a Goal | 27 KB |
+| `guide-step-3.webp` | Pip with a magnifying glass looking at a small chart that dips to a green dot | Guide → Read the price chart | 24 KB |
+| `guide-step-4.webp` | Pip walking while holding up a phone with a shopping bag and plus badge | Guide → Add straight from a shop | 20 KB |
+| `scene-404.webp` | Pip holding an open trail map with a dotted path and an X mark | 404 page (replaces the generic theme Pip there) | 18 KB |
+| `empty-compare.webp` | Pip beside a balance scale weighing two price tags | Empty Compare state | 31 KB |
+
+Not generated: the Install phone scene (image quota ran out). Install keeps the Phase 1 theme Pip.
+
+Placement: Guide illustrations sit at the right end of the section heading row (84 px tall on desktop, 64 px on phones), so cards grow only a little. The 404 scene is 168 px tall (136 px on phones); empty Compare is 124 px (104 px on phones). One transparent WebP per scene is used in every theme; Dark and Console add a faint warm glow so the outline stays readable. Rendered by `src/components/PipArt.tsx`.
+
+The Guide sections Compare rival shops, Deals and Install the app are left plain on purpose, which keeps the Guide calm and keeps Deals undecorated.
+
 ---
 
 # Appendix — Antigravity Gemini (gemini-4-neon-high) design spec, verbatim
