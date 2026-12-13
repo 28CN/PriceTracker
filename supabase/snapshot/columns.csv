@@ -274,3 +274,11 @@ fuel_refresh_state,last_tomorrow_day,date,YES
 pick_dismissals,created_at,timestamp with time zone,NO
 pick_dismissals,item_id,text,NO
 pick_dismissals,owner_id,uuid,NO
+extension_tokens,created_at,timestamp with time zone,NO
+extension_tokens,expires_at,timestamp with time zone,NO
+extension_tokens,id,uuid,NO
+extension_tokens,label,text,NO
+extension_tokens,last_used_at,timestamp with time zone,YES
+extension_tokens,owner_id,uuid,NO
+extension_tokens,revoked_at,timestamp with time zone,YES
+extension_tokens,token_hash,text,NO

@@ -2,6 +2,7 @@ import { Bell, CheckCircle2, Clock, Eye, Mail, Settings } from 'lucide-react';
 import AccountSettings, { type AccountSettingsData } from '@/components/AccountSettings';
 import AdminMfaPanel from '@/components/AdminMfaPanel';
 import CategoryPrivacyControls from '@/components/CategoryPrivacyControls';
+import ExtensionTokensSection, { type ExtensionTokenItem } from '@/components/ExtensionTokensSection';
 import type { ShareLinkStatus } from '@/components/PartnerLinkSection';
 import { requireViewer } from '@/lib/auth';
 import { fetchCategories } from '@/lib/queries';
@@ -43,7 +44,8 @@ export default async function AccountPage() {
     { data: privateAccount },
     { data: preferences },
     categories,
-    shareLinkResult
+    shareLinkResult,
+    extensionTokensResult
   ] = await Promise.all([
     supabase
       .from('profiles')
@@ -70,8 +72,32 @@ export default async function AccountPage() {
       .select('created_at, last_viewed_at')
       .eq('owner_id', viewer.id)
       .is('revoked_at', null)
-      .maybeSingle()
+      .maybeSingle(),
+    supabase
+      .from('extension_tokens')
+      .select('id, label, created_at, last_used_at')
+      .eq('owner_id', viewer.id)
+      .is('revoked_at', null)
+      .gt('expires_at', new Date().toISOString())
+      .order('created_at', { ascending: false })
   ]);
+
+  const initialExtensionTokens: ExtensionTokenItem[] =
+    !extensionTokensResult.error && Array.isArray(extensionTokensResult.data)
+      ? (
+          extensionTokensResult.data as Array<{
+            id: string;
+            label: string | null;
+            created_at: string;
+            last_used_at: string | null;
+          }>
+        ).map((row) => ({
+          id: row.id,
+          label: row.label || 'extension',
+          createdAt: row.created_at,
+          lastUsedAt: row.last_used_at ?? null
+        }))
+      : [];
 
   const initialShareLink: ShareLinkStatus =
     !shareLinkResult.error && shareLinkResult.data
@@ -181,6 +207,7 @@ export default async function AccountPage() {
         initialShareLink={initialShareLink}
         isDemo={viewer.isDemo}
       />
+      <ExtensionTokensSection initialTokens={initialExtensionTokens} />
       {categories.length > 0 ? (
         <div className="account-settings">
           <section className="settings-section">

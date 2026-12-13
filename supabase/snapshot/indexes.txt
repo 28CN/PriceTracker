@@ -80,3 +80,6 @@ trip_runs | trip_runs_pkey | CREATE UNIQUE INDEX trip_runs_pkey ON public.trip_r
 trip_run_items | trip_run_items_pkey | CREATE UNIQUE INDEX trip_run_items_pkey ON public.trip_run_items USING btree (trip_id, product_id)
 trip_run_items | trip_run_items_product_id_idx | CREATE INDEX trip_run_items_product_id_idx ON public.trip_run_items USING btree (product_id)
 pick_dismissals | pick_dismissals_pkey | CREATE UNIQUE INDEX pick_dismissals_pkey ON public.pick_dismissals USING btree (owner_id, item_id)
+extension_tokens | extension_tokens_owner_id_idx | CREATE INDEX extension_tokens_owner_id_idx ON public.extension_tokens USING btree (owner_id)
+extension_tokens | extension_tokens_pkey | CREATE UNIQUE INDEX extension_tokens_pkey ON public.extension_tokens USING btree (id)
+extension_tokens | extension_tokens_token_hash_key | CREATE UNIQUE INDEX extension_tokens_token_hash_key ON public.extension_tokens USING btree (token_hash)
