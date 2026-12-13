@@ -25,7 +25,7 @@ What changed:
 - The newest price per link is one indexed query (`latest_link_prices`). The top bar and the page share that sign-in read while it is in flight, then forget it. Nothing is cached across people.
 - Search filters your own tracked list instantly in memory while you type (`src/lib/searchMatch.ts`, handling spacing variants, plurals, and light typos) and queries the shared shop cache (`GET /api/search`) after a 350 ms debounce, labelling stale cache entries with `Prices from <date>`. Live shop search (`POST /api/search`) stays an explicit submit inside existing quotas; adding a product says **Adding…**, then **Tracked**, and **View on my list** moves to that card.
 
-The measured wait, and what was not measured, is in [docs/PERFORMANCE.md](docs/PERFORMANCE.md). Design choices are in [docs/DESIGN.md](docs/DESIGN.md). How the pieces fit is in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). What was tested is in [docs/TESTING.md](docs/TESTING.md).
+The measured wait, and what was not measured, is in [docs/PERFORMANCE.md](docs/PERFORMANCE.md). Design choices are in [docs/DESIGN-HANDBOOK.md](docs/DESIGN-HANDBOOK.md). How the pieces fit is in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). What was tested is in [docs/TESTING.md](docs/TESTING.md).
 
 Published general-purpose agent skills were used as checklists rather than visual templates: `GoogleChrome/modern-web-guidance` (native `dialog`, top-layer animation, scroll chaining, plus `legacy-scan` items: `autocomplete="new-password"`, `color-scheme` meta, View Transitions, container queries, and `Array.prototype.toSorted()`), `vercel-labs/agent-skills` (`react-best-practices` and `web-design-guidelines`: parallel reads, deferring the chart, non-blocking `/api/overview` fetch, `AbortController` cancellation, and WAI-ARIA combobox accessibility), `supabase/agent-skills` Postgres best practices (indexing the latest-price lookup, keeping `auth.uid()` out of per-row calls, RLS-respecting reads through the existing `security_invoker` views, and skipping `pg_trgm` at this data size), and `anthropics/skills` `frontend-design` (restraint, no decorative filler). React 18 in this repo does not export `cache()`, so the shared sign-in read is an in-flight promise keyed by a hash of the caller's own cookies, dropped as soon as it finishes. That is a deliberate substitute, written up in the performance note.
 
@@ -212,7 +212,7 @@ Redeploy after adding them so the new values are picked up.
   links, pause one, or delete it.
 - **Add from a shop page**: the bookmark button on a computer, Share on Android,
   or a Shortcut on iPhone. All of them open `/add` with the link filled in. See
-  [`docs/ADD-FROM-SHOPS.md`](docs/ADD-FROM-SHOPS.md).
+  See the [user guide](docs/USER-GUIDE.md).
 - Shops the crawler does not check show the words **Not checked here**, with a link
   to the shop. Unknown shops still go through JSON-LD, Shopify product JSON, and
   generic price CSS. Failures are written to `crawler/pending-retailers.json` so the
@@ -321,6 +321,28 @@ the reliable way.
 Hit rates drop when one address requests many pages in a row. Big W will serve a
 price and then refuse for several minutes after repeated crawls, so keep the
 schedule infrequent rather than retrying hard.
+
+## Documentation
+
+**For users and design**
+
+- [User guide](docs/USER-GUIDE.md): plain-English how-to for tracking products, Goals, categories, Compare, Deals, Picked for you, Follow a series, Starter packs, themes, and installing the app or extension.
+- [User flows and site map](docs/USER-FLOWS.md): navigation, what each page is for, and the journeys of a visitor, a new signed-in user and a returning user.
+- [Design handbook](docs/DESIGN-HANDBOOK.md): copy rules, colours and type for all themes (Light, Dark, Pop, Paper, Console, Bento), the Drop Tag icon, card and grid rules, Deals styling, density, and the Pip mascot rules.
+- [Roadmap](docs/ROADMAP.md): the plan by status (Done, Now, Next, Later), including discovery, the Chrome extension, thumbnail caching, persona testing and UI polish.
+
+**Engineering, operations and history**
+
+- [Architecture](docs/ARCHITECTURE.md) and [Database schema](docs/DATABASE.md)
+- [Price insight API](docs/PRICE_INSIGHT.md), [Picked for you](docs/PICKS.md), [Starter packs](docs/STARTER-PACKS.md), [Follow a series](docs/FOLLOW-SERIES.md)
+- [Testing](docs/TESTING.md) and [Browser tests](docs/E2E.md)
+- [Performance](docs/PERFORMANCE.md)
+- [Paused shops](docs/PAUSED-SHOPS.md)
+- [Release workflow](docs/RELEASE.md)
+- [Changelog](docs/CHANGELOG.md)
+- [Agent handoff](docs/AGENT-HANDOFF.md) and [Changing the site with Antigravity](docs/WORKING-WITH-ANTIGRAVITY.md)
+
+Older design documents (`docs/DESIGN.md`, `docs/VISUAL-DESIGN-SYSTEM.md`, `docs/VISUAL-DESIGN-SPEC.md`) and `docs/ADD-FROM-SHOPS.md` were merged into the handbook and user guide on 14 Dec 2026 and now point there.
 
 ## Notes
 
