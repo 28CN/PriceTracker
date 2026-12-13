@@ -2,7 +2,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 set local search_path = public, extensions;
-select plan(8);
+select plan(9);
 select has_column('public', 'tracked_links', 'removed_at', 'tracked_links has removed_at');
 select col_type_is('public', 'tracked_links', 'removed_at', 'timestamp with time zone', 'removed_at is timestamptz');
 select is((select confdeltype::text from pg_constraint where conname = 'price_history_link_id_fkey' and conrelid = 'public.price_history'::regclass), 'r', 'price_history.link_id is ON DELETE RESTRICT');
