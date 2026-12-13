@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 
 import { getWritableApiAuth } from '@/lib/demoGuard';
 import { detectRetailer, isValidHttpUrl } from '@/lib/retailer';
+import { isMissingRemovedAt } from '@/lib/removedLinks';
 import { clampText, isUuid } from '@/lib/validate';
 
 export const dynamic = 'force-dynamic';
@@ -99,7 +100,16 @@ export async function DELETE(_request: Request, { params }: RouteContext) {
     if (!isUuid(id)) {
       return NextResponse.json({ error: 'Not found.' }, { status: 404 });
     }
-    const { error } = await auth.supabase.from('tracked_links').delete().eq('id', id);
+    // Soft delete: keep the row and its price_history; hide it via removed_at.
+    const { error } = await auth.supabase
+      .from('tracked_links')
+      .update({ removed_at: new Date().toISOString() })
+      .eq('id', id);
+
+    if (error && isMissingRemovedAt(error)) {
+      // Migration not applied yet: refuse rather than hard-delete (which would cascade into price_history).
+      return NextResponse.json({ error: 'Removing shop links is not available yet. Try again shortly.' }, { status: 503 });
+    }
 
     if (error) {
       console.error('[links/[id]]', error.message);

@@ -186,7 +186,7 @@ export default function EditProductForm({ product, categories = [], onClose }: P
   }
 
   async function removeLink(linkId: string) {
-    if (!window.confirm('Remove this shop link and its price history?')) {
+    if (!window.confirm('Remove this shop link? Its price history is kept, and adding the same link again brings it back.')) {
       return;
     }
 

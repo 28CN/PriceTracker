@@ -4,6 +4,7 @@ import { isProductArchived } from '@/lib/archivedProducts';
 import { consumeAuthRateLimit } from '@/lib/auth';
 import { getWritableApiAuth } from '@/lib/demoGuard';
 import { detectRetailer, isValidHttpUrl } from '@/lib/retailer';
+import { restoreRemovedLinks } from '@/lib/removedLinks';
 import { clampText, isUuid } from '@/lib/validate';
 
 export const dynamic = 'force-dynamic';
@@ -74,12 +75,25 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'Product not found.' }, { status: 404 });
     }
 
-    const rows = cleanedLinks.map((link) => ({
-      product_id: productId,
-      url: link.url,
-      retailer: link.retailer || detectRetailer(link.url) || 'Unknown shop',
-      is_active: true
-    }));
+    // Re-adding a previously removed shop URL restores the old link with its price history.
+    const restored = await restoreRemovedLinks(
+      supabase,
+      productId,
+      cleanedLinks.map((link) => link.url)
+    );
+
+    const rows = cleanedLinks
+      .filter((link) => !restored.has(link.url))
+      .map((link) => ({
+        product_id: productId,
+        url: link.url,
+        retailer: link.retailer || detectRetailer(link.url) || 'Unknown shop',
+        is_active: true
+      }));
+
+    if (rows.length === 0) {
+      return NextResponse.json({ ok: true, added: restored.size, restored: restored.size });
+    }
 
     const { error } = await supabase.from('tracked_links').insert(rows);
     if (error) {

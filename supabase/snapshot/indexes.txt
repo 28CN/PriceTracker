@@ -85,3 +85,4 @@ pick_dismissals | pick_dismissals_pkey | CREATE UNIQUE INDEX pick_dismissals_pke
 extension_tokens | extension_tokens_owner_id_idx | CREATE INDEX extension_tokens_owner_id_idx ON public.extension_tokens USING btree (owner_id)
 extension_tokens | extension_tokens_pkey | CREATE UNIQUE INDEX extension_tokens_pkey ON public.extension_tokens USING btree (id)
 extension_tokens | extension_tokens_token_hash_key | CREATE UNIQUE INDEX extension_tokens_token_hash_key ON public.extension_tokens USING btree (token_hash)
+tracked_links | tracked_links_removed_at_idx | CREATE INDEX tracked_links_removed_at_idx ON public.tracked_links USING btree (product_id) WHERE (removed_at IS NOT NULL)

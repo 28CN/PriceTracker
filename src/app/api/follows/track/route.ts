@@ -9,6 +9,7 @@ import { dispatchCrawl } from '@/lib/github/dispatch';
 import { cleanHttpUrl } from '@/lib/productUrl';
 import { isValidHttpUrl } from '@/lib/retailer';
 import { createAdminSupabaseClient } from '@/lib/supabase/admin';
+import { restoreRemovedLinks } from '@/lib/removedLinks';
 
 export const dynamic = 'force-dynamic';
 
@@ -92,7 +93,7 @@ export async function POST(request: Request) {
     const [{ data: existingRows, error: dupError }, archivedIds] = await Promise.all([
       supabase
         .from('tracked_links')
-        .select('url, product_id, products!inner(owner_id)')
+        .select('url, product_id, removed_at, products!inner(owner_id)')
         .eq('products.owner_id', userId),
       loadArchivedProductIds(supabase, userId)
     ]);
@@ -101,14 +102,19 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: 'Could not check your tracked list.' }, { status: 500 });
     }
 
-    const allExisting = (existingRows || []) as Array<{ url?: unknown; product_id?: unknown }>;
+    const allExisting = (existingRows || []) as Array<{ url?: unknown; product_id?: unknown; removed_at?: unknown }>;
     const activeUrls: string[] = [];
     let archivedProductId: string | null = null;
+    let removedProductId: string | null = null;
     for (const row of allExisting) {
       const url = typeof row.url === 'string' ? row.url : '';
       const pid = typeof row.product_id === 'string' ? row.product_id : '';
       if (!url) continue;
-      if (pid && archivedIds.has(pid)) {
+      if (row.removed_at && pid && !archivedIds.has(pid)) {
+        if (!removedProductId && isFindTracked(cleanedUrl, normaliseTrackedUrlSet([url]))) {
+          removedProductId = pid;
+        }
+      } else if (pid && archivedIds.has(pid)) {
         if (!archivedProductId && isFindTracked(cleanedUrl, normaliseTrackedUrlSet([url]))) {
           archivedProductId = pid;
         }
@@ -128,7 +134,20 @@ export async function POST(request: Request) {
       });
     }
 
+    if (removedProductId) {
+      const restored = await restoreRemovedLinks(supabase, removedProductId, [cleanedUrl]);
+      if (restored.size > 0) {
+        return NextResponse.json({
+          ok: true,
+          tracked: true,
+          alreadyTracked: false,
+          productId: removedProductId
+        });
+      }
+    }
+
     if (archivedProductId && (await unarchiveProductIds(supabase, userId, [archivedProductId]))) {
+      await restoreRemovedLinks(supabase, archivedProductId, [cleanedUrl]);
       return NextResponse.json({
         ok: true,
         tracked: true,

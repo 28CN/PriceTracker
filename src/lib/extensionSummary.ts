@@ -41,7 +41,7 @@ export async function findUserTrackedLink(
     admin
       .from('products')
       .select(
-        'id, name, target_price, category_id, tracked_links(id, product_id, url, retailer, is_active, stock_status)'
+        'id, name, target_price, category_id, tracked_links(id, product_id, url, retailer, is_active, stock_status, removed_at)'
       )
       .eq('owner_id', userId)
       .order('created_at', { ascending: false })
@@ -60,7 +60,7 @@ export async function findUserTrackedLink(
   for (const product of products) {
     productById.set(product.id, product);
     for (const link of product.tracked_links ?? []) {
-      if (link && typeof link.url === 'string' && link.url) {
+      if (link && typeof link.url === 'string' && link.url && !(link as { removed_at?: string | null }).removed_at) {
         allLinks.push({ ...link, product_id: link.product_id || product.id });
       }
     }

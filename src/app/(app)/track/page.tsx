@@ -97,7 +97,7 @@ export default async function TrackPage({
     const [productsRes, fetchedCategories, archivedIds] = await Promise.all([
       supabase
         .from('products')
-        .select('id, name, image_url, created_at, tracked_links(id, url, retailer, image_url)')
+        .select('id, name, image_url, created_at, tracked_links(id, url, retailer, image_url, removed_at)')
         .eq('owner_id', viewer.id)
         .order('created_at', { ascending: false })
         .limit(300),
@@ -118,6 +118,7 @@ export default async function TrackPage({
         imageUrl: row.image_url ?? null,
         createdAt: row.created_at ?? null,
         links: (row.tracked_links ?? [])
+          .filter((link) => !(link as { removed_at?: string | null }).removed_at)
           .filter((link): link is { id: string; url: string; retailer: string | null; image_url: string | null } =>
             Boolean(link.url)
           )
