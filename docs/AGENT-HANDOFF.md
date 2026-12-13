@@ -50,7 +50,7 @@ PR #1 (beta shop search page) is still open and not part of `main`.
 - `docs/ARCHITECTURE.md`: request path, prices, checks, search, what is private.
 - `docs/DATABASE.md` and `supabase/migrations/`: schema, RLS, views
   (`price_link_daily`, `price_link_stats`, latest prices).
-- `docs/DESIGN.md`: UI rules, cards, usual price, search, landing.
+- `docs/DESIGN-HANDBOOK.md`: UI and copy rules, cards, themes, icon and Pip mascot (replaces the former `DESIGN.md`, `VISUAL-DESIGN-SYSTEM.md` and `VISUAL-DESIGN-SPEC.md`). Usual-price and search details: `PRICE_INSIGHT.md`, `ARCHITECTURE.md`.
 - `docs/PRICE_INSIGHT.md`: the deal verdict. `docs/PERFORMANCE.md`: measurements.
 - `docs/TESTING.md`: test layers and the screenshot routine.
 - Pure logic lives in `src/lib/*.ts` with tests beside it (`cardState`,
