@@ -116,3 +116,34 @@ def test_load_actor_input_reads_local_storage_fallback(tmp_path):
         {"APIFY_LOCAL_STORAGE_DIR": str(tmp_path)}
     )
     assert loaded == {"onlyOwners": "ruoilin", "minAgeHours": 12}
+
+
+def test_goto_with_retry_warms_each_origin_once(monkeypatch):
+    main._WARMED_ORIGINS.clear()
+    warmups: list[str] = []
+
+    class _Resp:
+        status = 200
+
+    class _FakePage:
+        url = "https://www.coles.com.au/product/1"
+
+        def goto(self, url, wait_until=None, timeout=None):
+            self.url = url
+            return _Resp()
+
+        def wait_for_timeout(self, ms):
+            pass
+
+    monkeypatch.setattr(main, "is_public_url", lambda url: True)
+    monkeypatch.setattr(main, "detect_block", lambda page: None)
+    monkeypatch.setattr(
+        main, "_human_like_warmup", lambda page, origin: warmups.append(origin)
+    )
+
+    page = _FakePage()
+    main.goto_with_retry(page, "https://www.coles.com.au/product/1")
+    main.goto_with_retry(page, "https://www.coles.com.au/product/2")
+    main.goto_with_retry(page, "https://www.target.com.au/p/3")
+
+    assert warmups == ["https://www.coles.com.au", "https://www.target.com.au"]
