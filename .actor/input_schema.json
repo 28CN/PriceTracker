@@ -1,0 +1,74 @@
+{
+  "title": "PriceTracker AU Crawler Input",
+  "type": "object",
+  "schemaVersion": 1,
+  "properties": {
+    "retailers": {
+      "title": "Retailers to crawl",
+      "type": "string",
+      "description": "Comma-separated shop list for Apify to handle (defaults to shops blocked on GitHub Actions datacenter IPs; paused shops in paused-shops.json are still skipped automatically).",
+      "default": "coles,target,toymate,bunnings,chemistwarehouse,repco,autobarn,bigw",
+      "editor": "textfield"
+    },
+    "priorityOwners": {
+      "title": "Priority usernames or UUIDs",
+      "type": "string",
+      "description": "Optional comma-separated usernames (or user UUIDs) whose tracked items are always crawled first.",
+      "default": "",
+      "editor": "textfield"
+    },
+    "onlyOwners": {
+      "title": "Only crawl these owners (optional)",
+      "type": "string",
+      "description": "Leave blank to crawl all active real accounts, or enter your username to crawl only your own list.",
+      "default": "",
+      "editor": "textfield"
+    },
+    "skipOwners": {
+      "title": "Skip owners",
+      "type": "string",
+      "description": "Comma-separated usernames or glob patterns to skip on Apify so residential proxy credits are saved for real shoppers.",
+      "default": "demo-shop,*-test",
+      "editor": "textfield"
+    },
+    "minAgeHours": {
+      "title": "Skip links checked within (hours)",
+      "type": "integer",
+      "description": "Skip links already refreshed within this many hours (0 = crawl all matching links).",
+      "default": 20,
+      "minimum": 0
+    },
+    "shopBlockLimit": {
+      "title": "Per-shop consecutive block limit",
+      "type": "integer",
+      "description": "Stop crawling a shop for the rest of the run after this many consecutive bot blocks (0 = disable).",
+      "default": 3,
+      "minimum": 0
+    },
+    "useResidentialProxy": {
+      "title": "Use Apify Residential Proxy",
+      "type": "boolean",
+      "description": "Route Playwright through Apify's built-in residential proxy (included in Apify's $5/mo Free plan inside Actors).",
+      "default": true
+    },
+    "proxyCountry": {
+      "title": "Proxy country code",
+      "type": "string",
+      "description": "Two-letter ISO country code for Apify Residential Proxy (AU for Australia).",
+      "default": "AU",
+      "editor": "textfield"
+    },
+    "blockHeavyAssets": {
+      "title": "Block images, fonts, video and trackers",
+      "type": "boolean",
+      "description": "Recommended: cuts residential proxy bandwidth by ~80-85% while preserving HTML, JSON-LD, OpenGraph image URLs, CSS and JS.",
+      "default": true
+    },
+    "headless": {
+      "title": "Run headless",
+      "type": "boolean",
+      "description": "Leave unchecked to run headful Chrome inside xvfb (better pass rate against Akamai/Imperva).",
+      "default": false
+    }
+  }
+}

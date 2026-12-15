@@ -4,8 +4,19 @@ PriceTracker 本地定时任务说明
 
 任务名称：PriceTracker - Weekly
 执行时间：每周一、每周三 早上 06:00
-作用：本机全量爬价（含 GitHub CI 爬不到的店）
+作用：本机补漏爬价（默认自动跳过云端 20 小时内已抓过的链接，只补 GitHub CI 爬不到的店）
 日志位置：d:\Programming\Practice for job\PriceTracker\logs\crawl-YYYYMMDD.log
+
+优化项（2026-12-15 起）：
+  - 跨账号 URL 自动去重：同一商品链接只访问一次，结果写入所有关注该链接的账号
+  - 账号优先级：可在 .env.local 设置以下可选项（用户名或 UUID，逗号分隔）：
+      CRAWL_PRIORITY_OWNERS=你的用户名   （永远优先抓你的商品）
+      CRAWL_ONLY_OWNERS=你的用户名       （若只想本机只为自己账号服务，取消注释并填上）
+      CRAWL_SKIP_OWNERS=demo-shop,*-test （跳过演示号和测试号）
+  - 近期已抓跳过：默认 CRAWL_MIN_AGE_HOURS=20，云端刚抓过的店本机不再重复跑
+  - 单店拦截熔断：同一店铺连续被拦 3 次自动跳过该店剩余链接（CRAWL_SHOP_BLOCK_LIMIT=3）
+  - 停服店铺保护：会自动读取根目录 paused-shops.json 跳过 Woolworths / Big W，
+    请确保本机仓库定期 git pull 同步最新 paused-shops.json
 
 漏跑补跑（开机/唤醒后）：
   - 仍会补跑，但不会在开机瞬间抢 CPU/内存
@@ -21,8 +32,9 @@ PriceTracker 本地定时任务说明
   - 每次爬取日志会记录当时所有 node.exe 的命令行，便于核对
   - 另：NVIDIA GeForce 的 NvNode 开机也会起 Node，与本项目无关
 
-紧急调试（跳过开机等待）：
+紧急调试（跳过开机等待 / 强制全量重抓）：
   $env:CRAWL_BOOT_GRACE_MINUTES = "0"
+  $env:CRAWL_LOCAL_FULL = "1"
   powershell -ExecutionPolicy Bypass -File scripts\crawl-background.ps1
 
 

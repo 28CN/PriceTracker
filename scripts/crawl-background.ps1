@@ -98,11 +98,24 @@ try {
 
 $env:CRAWL_BROWSER_MODE = 'cdp'
 $env:PYTHONUNBUFFERED   = '1'
-Remove-Item Env:CRAWL_RETAILERS -ErrorAction SilentlyContinue
-Remove-Item Env:CRAWL_SKIP_RETAILERS -ErrorAction SilentlyContinue
+if ($env:CRAWL_LOCAL_FULL -ne '1' -and -not $env:CRAWL_MIN_AGE_HOURS) {
+    # Skip links GitHub Actions already refreshed recently so this PC only fills gaps.
+    # Set CRAWL_LOCAL_FULL=1 (or CRAWL_MIN_AGE_HOURS=0 in .env.local) for a full sweep.
+    $env:CRAWL_MIN_AGE_HOURS = '20'
+}
+if (-not $env:CRAWL_SHOP_BLOCK_LIMIT) {
+    $env:CRAWL_SHOP_BLOCK_LIMIT = '3'
+}
+
+$pausedPath = Join-Path $root 'paused-shops.json'
+if (Test-Path $pausedPath) {
+    Write-CrawlLog "paused-shops.json found (paused shops will be skipped automatically)."
+} else {
+    Write-CrawlLog "WARN: paused-shops.json not found - run 'git pull' to sync outage pauses."
+}
 
 Write-NodeInventory 'before crawl'
-Write-CrawlLog "Crawl started"
+Write-CrawlLog "Crawl started (minAgeHours=$($env:CRAWL_MIN_AGE_HOURS), blockLimit=$($env:CRAWL_SHOP_BLOCK_LIMIT))"
 
 $python = $null
 foreach ($candidate in @(
