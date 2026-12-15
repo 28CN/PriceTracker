@@ -2129,12 +2129,15 @@ WARMUP_HOSTS = (
 )
 
 
+_WARMED_ORIGINS: set[str] = set()
+
+
 def goto_with_retry(page, url: str, *, attempts: int = 3):
     """Navigate to url, working around bot walls.
 
     Sites behind Akamai reject a cold request but let the same browser through
-    once it holds cookies from the site's own home page, so each retry warms up
-    on the origin first.
+    once it holds cookies from the site's own home page, so each origin warms
+    up once per crawl session (and again only on retry).
 
     Returns (status, error, block_reason). block_reason is set when the shop
     served a refusal page, which it may do under any status code.
@@ -2150,11 +2153,15 @@ def goto_with_retry(page, url: str, *, attempts: int = 3):
     block: Optional[str] = None
 
     hostname = (parsed.hostname or "").lower()
-    needs_warmup = any(k in hostname for k in WARMUP_HOSTS)
+    needs_warmup = (
+        any(k in hostname for k in WARMUP_HOSTS)
+        and origin not in _WARMED_ORIGINS
+    )
 
     for attempt in range(attempts):
         if attempt or needs_warmup:
             _human_like_warmup(page, origin)
+            _WARMED_ORIGINS.add(origin)
             needs_warmup = False  # only once
 
         try:
@@ -2459,6 +2466,7 @@ def run_test_mode(test_url: str) -> None:
 
 
 def run() -> None:
+    _WARMED_ORIGINS.clear()
     project_root = Path(__file__).resolve().parent.parent
     load_dotenv(project_root / ".env.local")
     load_dotenv(project_root / ".env")
