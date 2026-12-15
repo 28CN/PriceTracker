@@ -1,0 +1,14 @@
+{
+  "actorSpecification": 1,
+  "name": "pricetracker-au-crawler",
+  "title": "PriceTracker AU Price Crawler",
+  "description": "Runs PriceTracker's Python Playwright price crawler for Australian shops blocked on datacenter IPs using Apify's built-in AU residential proxy.",
+  "version": "1.0",
+  "meta": {
+    "templateId": "python-playwright"
+  },
+  "dockerfile": "./Dockerfile",
+  "dockerContextDir": "..",
+  "input": "./input_schema.json",
+  "defaultMemoryMbytes": 2048
+}

@@ -1136,7 +1136,12 @@ def get_active_tracked_links(
 def claim_crawl_jobs(supabase) -> list:
     """Take every pending refresh. Safe to overlap with another runner."""
 
-    runner = "github-actions" if os.getenv("CI") else "local"
+    if os.getenv("APIFY_IS_AT_HOME"):
+        runner = "apify"
+    elif os.getenv("CI"):
+        runner = "github-actions"
+    else:
+        runner = "local"
     try:
         response = supabase.rpc(
             "claim_crawl_jobs", {"candidate_runner": runner}
@@ -1812,13 +1817,17 @@ def find_browser_executable() -> Optional[str]:
 def browser_mode() -> str:
     """`cdp` drives a hand-started browser, `launch` lets Playwright start one.
 
-    cdp is the default because it is the only one Kmart and Target answer, and
-    it clears Big W more reliably too. It needs a real Chrome or Edge and a
-    display; without either, the caller falls back to launch.
+    cdp is the default on desktops because it clears Akamai/Target reliably.
+    When an egress proxy (CRAWL_PROXY) is configured, default to `launch` so
+    Playwright applies the proxy credentials instead of CDP bypassing them.
     """
 
-    mode = os.getenv("CRAWL_BROWSER_MODE", "cdp").strip().lower()
-    return mode if mode in {"cdp", "launch"} else "cdp"
+    explicit = os.getenv("CRAWL_BROWSER_MODE", "").strip().lower()
+    if explicit in {"cdp", "launch"}:
+        return explicit
+    if os.getenv("CRAWL_PROXY", "").strip():
+        return "launch"
+    return "cdp"
 
 
 LAUNCH_ARGS = [
@@ -2257,9 +2266,72 @@ def start_browser_process(port: int) -> Optional[subprocess.Popen]:
     return process
 
 
+HEAVY_ASSET_RESOURCE_TYPES = {"image", "media", "font"}
+
+TRACKER_HOST_SUFFIXES = (
+    "googletagmanager.com",
+    "google-analytics.com",
+    "doubleclick.net",
+    "googlesyndication.com",
+    "facebook.net",
+    "connect.facebook.net",
+    "hotjar.com",
+    "clarity.ms",
+    "tiktok.com",
+    "bat.bing.com",
+    "newrelic.com",
+    "nr-data.net",
+    "segment.io",
+    "segment.com",
+)
+
+
+def want_block_heavy_assets() -> bool:
+    """Block images, media, fonts, and ad/analytics scripts to save proxy traffic.
+
+    Defaults to on when CRAWL_PROXY is configured (keeps residential proxy usage
+    tiny while preserving HTML, JSON-LD, OpenGraph image URLs, CSS, and JS).
+    Override explicitly with CRAWL_BLOCK_HEAVY_ASSETS=1 or 0.
+    """
+    raw = os.getenv("CRAWL_BLOCK_HEAVY_ASSETS", "").strip().lower()
+    if raw in {"1", "true", "yes"}:
+        return True
+    if raw in {"0", "false", "no"}:
+        return False
+    return bool(os.getenv("CRAWL_PROXY", "").strip())
+
+
+def should_abort_asset_request(resource_type: str, url: str) -> bool:
+    if (resource_type or "").lower() in HEAVY_ASSET_RESOURCE_TYPES:
+        return True
+    try:
+        host = (urlparse(url).hostname or "").lower().rstrip(".")
+    except Exception:
+        return False
+    if not host:
+        return False
+    return any(
+        host == suffix or host.endswith(f".{suffix}")
+        for suffix in TRACKER_HOST_SUFFIXES
+    )
+
+
 def _prepare_page(page) -> None:
     page.set_default_timeout(60000)
     page.set_default_navigation_timeout(60000)
+    if want_block_heavy_assets() and hasattr(page, "route"):
+        def _handle_route(route) -> None:
+            req = route.request
+            if should_abort_asset_request(
+                getattr(req, "resource_type", ""),
+                getattr(req, "url", ""),
+            ):
+                route.abort()
+            else:
+                route.continue_()
+
+        page.route("**/*", _handle_route)
+        print("[BROWSER] heavy-asset blocker enabled (blocking image/media/font/trackers)")
 
 
 def run_with_cdp_page(handler) -> bool:
@@ -2453,7 +2525,11 @@ def run() -> None:
             return
 
         url_groups = group_links_by_url(links)
-        origin = "GitHub Actions" if os.getenv("CI") else "this PC"
+        origin = (
+            "Apify"
+            if os.getenv("APIFY_IS_AT_HOME")
+            else ("GitHub Actions" if os.getenv("CI") else "this PC")
+        )
         dedup_note = (
             f" across {len(url_groups)} unique URL(s)"
             if len(url_groups) < len(links)
