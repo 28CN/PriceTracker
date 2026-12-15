@@ -4,11 +4,11 @@
 
 | Field | Value |
 | --- | --- |
-| **Last driver** | `direct-agy` (15 Dec 2026) |
-| **Production (`main`)** | `12e0b3a` (released 15 Dec 2026) |
-| **Active branch** | `feat/crawler-opt-and-handoff-workflow` (branched from `develop`, ready to review/squash into `develop`) |
-| **Just completed** | 1) Pruned all 136 stale remote branches & enabled GitHub `delete_branch_on_merge=true`; 2) Optimized `crawler/main.py` + `scripts/crawl-background.ps1` (URL dedup, owner priority/filters, 20h freshness skip, 3-block shop circuit breaker, API-only browser skip, proxy-aware `browser_mode()`, heavy-asset bandwidth saver); 3) Built ready-to-import **Apify Free Tier Actor** (`.actor/actor.json`, `.actor/input_schema.json`, `.actor/Dockerfile`, `crawler/apify_runner.py`, `docs/APIFY-CRAWLER.md`) to fully detach blocked AU shops from the local PC using Apify's built-in AU residential proxy; 4) Added `ai-handoff/SYNC-WORKFLOW.md`, WA mascot lore (`DESIGN-HANDBOOK.md`), multi-cycle `ai-handoff/ASSET-ROADMAP.md`, and 13 staging WebP assets in `docs/media/asset-pack/`. |
-| **Next up** | 1) Merge PR #154 into `develop` (then release to `main`) so Apify can import `main` cleanly; 2) Owner links `28CN/PriceTracker` in Apify Console (`docs/APIFY-CRAWLER.md`), tests one run, schedules Mon/Thu, and unregisters the Windows scheduled task; 3) After image-gen quota resets (~19:40 AWST), generate remaining 8 Cycle 2 assets in `ASSET-ROADMAP.md`; 4) Tackle Todo #1 (grocery catalogue expansion). |
+| **Last driver** | `direct-agy` (15 Dec 2026, Visual Asset Batch 2) |
+| **Production (`main`)** | `17d00e9` (released 15 Dec 2026) |
+| **Active branch** | `develop` |
+| **Just completed** | 1) Generated 10 new compact WebP assets in `docs/media/asset-pack/` following Design Handbook §9: Kip canonical master (`friend-kip-parrot.webp`), Bob canonical master (`friend-bob-bobtail.webp`), Perth friends trio (`trio-perth-friends.webp`), Guide Steps 2/3/4 clear left-facing redraws (`pip-guide-step2-left-clear.webp`, `pip-guide-step3-left-clear.webp`, `pip-guide-step4-left-clear.webp`), Paper & Pop theme tileable backgrounds (`ui-deco-bg-paper.webp`, `ui-deco-bg-pop.webp`), Kip deals scout (`kip-deals-scout.webp`), and Bob wait-for-sale (`bob-wait-for-sale.webp`); 2) Completed 100% of Cycle 2 (9/9) and initiated Cycle 3 (2/10) in `ai-handoff/ASSET-ROADMAP.md`; 3) Updated `docs/media/asset-pack/README.md` (total 23 staged assets). |
+| **Next up** | 1) Next scheduled visual asset batch after Gemini quota reset: complete remaining 8 Cycle 3 assets (`kip-series-finder.webp`, `bob-paused-patience.webp`, `trio-weekend-trip.webp`, `ui-button-stamps.webp`, `ui-corner-botanicals.webp`, `ui-divider-ornaments.webp`, `ui-console-grid-bg.webp`, `store-promo-marquee.webp`); 2) Owner review of asset pack candidates before transparent cutout and wiring into `public/mascot/` or `public/themes/`; 3) Tackle Todo #1 (grocery catalogue expansion). |
 
 Live site: https://pricetracker-au.vercel.app · See [SYNC-WORKFLOW.md](SYNC-WORKFLOW.md) before switching between Grok Bot and Direct Antigravity.
 

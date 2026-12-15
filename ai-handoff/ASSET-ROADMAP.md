@@ -39,27 +39,27 @@ Full character bible lives in `ai-handoff/DESIGN-HANDBOOK.md` §9.
 | Done | `ui-deco-bg-dark.webp` | Background | Seamless Dark forest eucalyptus + price-tag pattern |
 | Done | `ui-deco-bg-bento.webp` | Background | Seamless Bento soft pastel stationery pattern |
 
-### Cycle 2 — Rottnest Lore, Sidekick Masters, Guide Left-Gaze Set & Paper/Pop Backgrounds (1/9 DONE — resumes next reset)
+### Cycle 2 — Rottnest Lore, Sidekick Masters, Guide Left-Gaze Set & Paper/Pop Backgrounds (DONE — 15 Dec 2026, 9 assets)
 
 | Status | File (`docs/media/asset-pack/`) | Category | Purpose |
 | --- | --- | --- | --- |
 | Done | `pip-rottnest-daisy.webp` | Lore / Pip | Pip with pale-blue Rottnest Island Daisy sprig & tidy canvas lunch pouch (`/about` story) |
-| Pending | `friend-kip-parrot.webp` | Character master | Kip the Perth Twenty-Eight Parrot canonical master (hub for future Kip scenes) |
-| Pending | `friend-bob-bobtail.webp` | Character master | Bob the WA Bobtail Skink canonical master (hub for future Bob scenes) |
-| Pending | `trio-perth-friends.webp` | Trio scene | Pip, Kip & Bob together with Rottnest daisies & Drop Tag (About / Welcome / Install) |
-| Pending | `pip-guide-step2-left-clear.webp` | Pip scene | Clear left-gaze Guide Step 2 (Goal bullseye) |
-| Pending | `pip-guide-step3-left-clear.webp` | Pip scene | Clear left-gaze Guide Step 3 (Magnifying glass + price chart) |
-| Pending | `pip-guide-step4-left-clear.webp` | Pip scene | Clear left-gaze Guide Step 4 (Walking left holding phone) |
-| Pending | `ui-deco-bg-paper.webp` | Background | Subtle vintage WA botanical & ledger watermark background for Paper theme |
-| Pending | `ui-deco-bg-pop.webp` | Background | Crisp restrained cream/yellow halftone dot & comic frame background for Pop theme |
+| Done | `friend-kip-parrot.webp` | Character master | Kip the Perth Twenty-Eight Parrot canonical master (hub for future Kip scenes) |
+| Done | `friend-bob-bobtail.webp` | Character master | Bob the WA Bobtail Skink canonical master (hub for future Bob scenes) |
+| Done | `trio-perth-friends.webp` | Trio scene | Pip, Kip & Bob together with Rottnest daisies & Drop Tag (About / Welcome / Install) |
+| Done | `pip-guide-step2-left-clear.webp` | Pip scene | Clear left-gaze Guide Step 2 (Goal bullseye) |
+| Done | `pip-guide-step3-left-clear.webp` | Pip scene | Clear left-gaze Guide Step 3 (Magnifying glass + price chart) |
+| Done | `pip-guide-step4-left-clear.webp` | Pip scene | Clear left-gaze Guide Step 4 (Walking left holding phone) |
+| Done | `ui-deco-bg-paper.webp` | Background | Subtle vintage WA botanical & ledger watermark background for Paper theme |
+| Done | `ui-deco-bg-pop.webp` | Background | Crisp restrained cream/yellow halftone dot & comic frame background for Pop theme |
 
-### Cycle 3 — Sidekick Feature Scenes & More UI Components (Next Quota Reset, ~10 assets)
+### Cycle 3 — Sidekick Feature Scenes & More UI Components (2/10 DONE — resumes next reset)
 
 | Status | Target File | Category | Purpose |
 | --- | --- | --- | --- |
-| Planned | `kip-deals-scout.webp` | Kip scene | Kip perched with tiny binoculars spotting a green Drop Tag (Deals empty/footer or New in shops) |
+| Done | `kip-deals-scout.webp` | Kip scene | Kip perched with tiny binoculars spotting a green Drop Tag (Deals empty/footer or New in shops) |
 | Planned | `kip-series-finder.webp` | Kip scene | Kip carrying a little wrapped box/tag (Follow a series empty state on `/add`) |
-| Planned | `bob-wait-for-sale.webp` | Bob scene | Bob calmly sitting by an hourglass & calendar ("Wait for a sale" / Price Watch empty state) |
+| Done | `bob-wait-for-sale.webp` | Bob scene | Bob calmly sitting by an hourglass & calendar ("Wait for a sale" / Price Watch empty state) |
 | Planned | `bob-paused-patience.webp` | Bob scene | Bob sipping tea beside a sleeping shop shutter (gentle paused-shop companion scene) |
 | Planned | `trio-weekend-trip.webp` | Trio scene | Pip, Kip & Bob with a tidy shopping basket & route map (Compare → Plan my trip empty state) |
 | Planned | `ui-button-stamps.webp` | UI icons | 6 storybook circular/pill button stamps (Add, Compare, Watch, Fuel, Collection, Share) |
