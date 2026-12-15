@@ -25,7 +25,7 @@ What changed:
 - The newest price per link is one indexed query (`latest_link_prices`). The top bar and the page share that sign-in read while it is in flight, then forget it. Nothing is cached across people.
 - Search filters your own tracked list instantly in memory while you type (`src/lib/searchMatch.ts`, handling spacing variants, plurals, and light typos) and queries the shared shop cache (`GET /api/search`) after a 350 ms debounce, labelling stale cache entries with `Prices from <date>`. Live shop search (`POST /api/search`) stays an explicit submit inside existing quotas; adding a product says **Adding…**, then **Tracked**, and **View on my list** moves to that card.
 
-The measured wait, and what was not measured, is in [docs/PERFORMANCE.md](docs/PERFORMANCE.md). Design choices are in [docs/DESIGN-HANDBOOK.md](docs/DESIGN-HANDBOOK.md). How the pieces fit is in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). What was tested is in [docs/TESTING.md](docs/TESTING.md).
+The measured wait, and what was not measured, is in [docs/PERFORMANCE.md](docs/PERFORMANCE.md). Design choices are in [ai-handoff/DESIGN-HANDBOOK.md](ai-handoff/DESIGN-HANDBOOK.md). How the pieces fit is in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). What was tested is in [docs/TESTING.md](docs/TESTING.md).
 
 Published general-purpose agent skills were used as checklists rather than visual templates: `GoogleChrome/modern-web-guidance` (native `dialog`, top-layer animation, scroll chaining, plus `legacy-scan` items: `autocomplete="new-password"`, `color-scheme` meta, View Transitions, container queries, and `Array.prototype.toSorted()`), `vercel-labs/agent-skills` (`react-best-practices` and `web-design-guidelines`: parallel reads, deferring the chart, non-blocking `/api/overview` fetch, `AbortController` cancellation, and WAI-ARIA combobox accessibility), `supabase/agent-skills` Postgres best practices (indexing the latest-price lookup, keeping `auth.uid()` out of per-row calls, RLS-respecting reads through the existing `security_invoker` views, and skipping `pg_trgm` at this data size), and `anthropics/skills` `frontend-design` (restraint, no decorative filler). React 18 in this repo does not export `cache()`, so the shared sign-in read is an in-flight promise keyed by a hash of the caller's own cookies, dropped as soon as it finishes. That is a deliberate substitute, written up in the performance note.
 
@@ -324,12 +324,16 @@ schedule infrequent rather than retrying hard.
 
 ## Documentation
 
+**AI / developer handoff (one folder):**
+
+- [ai-handoff/README.md](ai-handoff/README.md): start here for coding agents. Index of the handoff folder: current state and todo, pitfalls, project facts, owner rules, accounts, and the moved design handbook, user flows and roadmap.
+
 **For users and design**
 
 - [User guide](docs/USER-GUIDE.md): plain-English how-to for tracking products, Goals, categories, Compare, Deals, Picked for you, Follow a series, Starter packs, themes, and installing the app or extension.
-- [User flows and site map](docs/USER-FLOWS.md): navigation, what each page is for, and the journeys of a visitor, a new signed-in user and a returning user.
-- [Design handbook](docs/DESIGN-HANDBOOK.md): copy rules, colours and type for all themes (Light, Dark, Pop, Paper, Console, Bento), the Drop Tag icon, card and grid rules, Deals styling, density, and the Pip mascot rules.
-- [Roadmap](docs/ROADMAP.md): the plan by status (Done, Now, Next, Later), including discovery, the Chrome extension, thumbnail caching, persona testing and UI polish.
+- [User flows and site map](ai-handoff/USER-FLOWS.md): navigation, what each page is for, and the journeys of a visitor, a new signed-in user and a returning user.
+- [Design handbook](ai-handoff/DESIGN-HANDBOOK.md): copy rules, colours and type for all themes (Light, Dark, Pop, Paper, Console, Bento), the Drop Tag icon, card and grid rules, Deals styling, density, and the Pip mascot rules.
+- [Roadmap](ai-handoff/ROADMAP.md): the plan by status (Done, Now, Next, Later), including discovery, the Chrome extension, thumbnail caching, persona testing and UI polish.
 
 **Engineering, operations and history**
 
@@ -340,9 +344,9 @@ schedule infrequent rather than retrying hard.
 - [Paused shops](docs/PAUSED-SHOPS.md)
 - [Release workflow](docs/RELEASE.md)
 - [Changelog](docs/CHANGELOG.md)
-- [Agent handoff](docs/AGENT-HANDOFF.md) and [Changing the site with Antigravity](docs/WORKING-WITH-ANTIGRAVITY.md)
+- [Older agent handoff](ai-handoff/AGENT-HANDOFF.md) and [Changing the site with Antigravity](ai-handoff/WORKING-WITH-ANTIGRAVITY.md)
 
-Older design documents (`docs/DESIGN.md`, `docs/VISUAL-DESIGN-SYSTEM.md`, `docs/VISUAL-DESIGN-SPEC.md`) and `docs/ADD-FROM-SHOPS.md` were merged into the handbook and user guide on 14 Dec 2026 and now point there.
+Older design documents (`docs/DESIGN.md`, `docs/VISUAL-DESIGN-SYSTEM.md`, `docs/VISUAL-DESIGN-SPEC.md`) and `docs/ADD-FROM-SHOPS.md` were merged into the handbook and user guide on 14 Dec 2026 and now point there. On 15 Dec 2026 the agent-facing docs moved into `ai-handoff/`; their old paths in `docs/` point to the new location.
 
 ## Notes
 
