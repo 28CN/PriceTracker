@@ -225,11 +225,16 @@ The **Tracking list (`/`)** and **Deals (`/deals`)** are daily scanning surfaces
 
 ## 9. Pip the quokka mascot
 
-### Character bible
-- **Name & species:** **Pip**, a Western Australian quokka (*Setonix brachyurus*) — compact pear-shaped silhouette grounded in WA rather than generic tourist imagery.
-- **Locked proportions & face:** `1.6` heads tall (head ~48%, torso ~42%, feet ~10%), two short rounded semi-circular ears at 10-and-2 o'clock, short plump paws, sturdy feet, short stubby side tail, wide-set dark-espresso dot eyes (`#2b2420`), tiny rounded triangular nose, calm closed-mouth `"w"` quokka smile, faint peach cheek ovals.
-- **Signature prop:** Chamfered **Drop Tag** (matching the site icon) with eyelet and downward arrow, styled to the theme.
-- **Strict cleanliness:** Zero embedded text, letters, numbers, dollar signs, or floor cast shadows in any Pip asset.
+### Character bible & Western Australian cast
+
+- **Pip — Western Australian quokka (*Setonix brachyurus*), main mascot:**
+  - **Backstory:** A young quokka who took the ferry from **Rottnest Island (Wadjemup)** to **Perth** to work hard and build a practical life on the mainland. Cares about genuine value for money, saves patiently for good groceries and treats, and keeps a small jar of **Rottnest Island Daisies** (*Trachymene coerulea* — a quiet, understated pale misty-blue WA coastal wildflower that naturally harmonises with `#566797` slate-blue and `#437560` eucalyptus-green; never flashy tourist blooms).
+  - **Locked proportions & face:** `1.6` heads tall (head ~48%, torso ~42%, feet ~10%), two short rounded semi-circular ears at 10-and-2 o'clock, short plump paws, sturdy feet, short stubby side tail, wide-set dark-espresso dot eyes (`#2b2420`), tiny rounded triangular nose, calm closed-mouth `"w"` quokka smile, faint peach cheek ovals.
+  - **Signature props:** Slate-blue knit scarf (`#566797`), chamfered **Drop Tag** (matching the site icon) with eyelet and downward arrow, and an occasional tiny sprig of pale-blue Rottnest Island Daisy.
+- **Sidekick friends (low-density / empty / story / onboarding scenes only — never inside product or deal cards):**
+  - **Kip — Perth Twenty-Eight Parrot (*Barnardius zonarius*):** Sharp-eyed neighbourhood bargain scout in muted eucalyptus-green (`#437560`), warm amber-yellow collar (`#e3a45d`), and slate-blue cheek/wing accents (`#566797`). Spots genuine specials and new finds (Deals footer, Follow a series, discovery empty states).
+  - **Bob — WA Bobtail / Shingleback Skink (*Tiliqua rugosa*):** Slow, calm, wise Perth backyard lizard with rounded pine-cone scales and a gentle half-smile. Never buys at full price — represents patience, "Wait for a sale", Sale Calendar, and paused-shop calm.
+- **Strict cleanliness:** Zero embedded text, letters, numbers, dollar signs, or floor cast shadows in any character or UI spot asset. See [`ASSET-ROADMAP.md`](ASSET-ROADMAP.md) for the multi-cycle generation schedule.
 
 ### Theme outfits (Phase 1 — `public/mascot/{theme}.webp`)
 
