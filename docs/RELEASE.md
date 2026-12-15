@@ -24,7 +24,7 @@ from testing the live site and from deploying after every small merge. So:
    - On the box, check out `develop`, run `scripts/local-test.sh check` and
      `scripts/local-test.sh e2e --signed`, and look at the screenshots.
    - Apply any new database migrations to production first (they are never applied by the agents'
-     feature PRs; see `docs/AGENT-HANDOFF.md`).
+     feature PRs; see `ai-handoff/AGENT-HANDOFF.md`).
    - Open a pull request `develop` into `main`. When CI is green, **merge it with a merge commit**
      (not squash), using the head SHA, so `develop` and `main` keep a shared history and the next release
      only lists new work.
