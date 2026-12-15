@@ -25,6 +25,7 @@
 | README.md | This index. |
 | HANDOFF.md | Status, active Session Handoff block, todo list, pending owner decisions. |
 | SYNC-WORKFLOW.md | Dual-track Grok Bot ↔ Direct Antigravity switch protocol & batch-PR rules. |
+| ASSET-ROADMAP.md | Multi-cycle Gemini image-generation plan, WA mascot lore & sidekick cast. |
 | PITFALLS.md | Lessons learned. |
 | PROJECT-FACTS.md | Long-lived technical facts. |
 | RULES.md | Owner rules. |

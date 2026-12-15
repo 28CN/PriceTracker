@@ -4,10 +4,11 @@ Generated hub-and-spoke from `public/mascot/light.webp` and `docs/media/pip-pose
 
 These files live in `docs/media/asset-pack/` as staging candidates until approved by the owner. Before wiring a Pip or spot-icon asset into `public/mascot/` or `public/themes/`, remove the solid white background cleanly (zero fringe) and export transparent `@2x` WebP with explicit `width`/`height` for `CLS = 0`.
 
-## Pip mascot scenes (6)
+## Pip mascot scenes (7)
 
 | File | Size | Intended spot |
 | --- | --- | --- |
+| `pip-rottnest-daisy.webp` | 720×720 | Pip lore scene: Rottnest Island quokka in Perth with modest canvas lunch pouch & pale-blue Rottnest Island Daisy sprig (`/about` story) |
 | `pip-guide-left-clear.webp` | 720×720 | Guide (`/about`) **Get started** redraw with clearer left gaze toward heading (`HANDOFF.md` todo #4) |
 | `pip-goal-celebrate.webp` | 720×720 | Goal-reached / savings milestone empty/celebration spot (low-frequency) |
 | `pip-shop-resting.webp` | 720×720 | Paused-shop / outage notice banner (e.g. Woolworths / Big W cyber-attack notice) |
