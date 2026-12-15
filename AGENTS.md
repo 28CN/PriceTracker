@@ -1,9 +1,8 @@
 # Agent guide for PriceTracker
 
-Read this before changing anything. Then read `README.md`, `docs/DESIGN-HANDBOOK.md`,
-`docs/PERFORMANCE.md`, `docs/ARCHITECTURE.md` and `docs/TESTING.md`.
-New to the project? Start with `docs/AGENT-HANDOFF.md`: history, where things
-run, open items and what to ask the owner for.
+**Start with [`ai-handoff/README.md`](ai-handoff/README.md).** It is the index of the AI handoff folder: owner rules, current state and todo, pitfalls, project facts, accounts, design handbook, user flows and roadmap.
+
+Then read this guide, `README.md`, `docs/PERFORMANCE.md`, `docs/ARCHITECTURE.md` and `docs/TESTING.md`.
 
 ## Project
 
@@ -63,7 +62,7 @@ cannot see those conversations, so the repository is the shared memory:
   range). Open only the files that changed. Do not re-read the whole codebase.
 - When you finish, add your own CHANGELOG line and report the SHA you ended at,
   so the next session knows where to start.
-- Non-expert step-by-step guide (Windows + Antigravity): `docs/WORKING-WITH-ANTIGRAVITY.md`.
+- Non-expert step-by-step guide (Windows + Antigravity): `ai-handoff/WORKING-WITH-ANTIGRAVITY.md`.
 
 ## Docs
 
