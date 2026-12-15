@@ -4,11 +4,11 @@
 
 | Field | Value |
 | --- | --- |
-| **Last driver** | `direct-agy` (15 Dec 2026, Visual Asset Batch 2) |
+| **Last driver** | `direct-agy` (15 Dec 2026, Visual Asset Schedule Check) |
 | **Production (`main`)** | `17d00e9` (released 15 Dec 2026) |
 | **Active branch** | `develop` |
-| **Just completed** | 1) Generated 10 new compact WebP assets in `docs/media/asset-pack/` following Design Handbook §9: Kip canonical master (`friend-kip-parrot.webp`), Bob canonical master (`friend-bob-bobtail.webp`), Perth friends trio (`trio-perth-friends.webp`), Guide Steps 2/3/4 clear left-facing redraws (`pip-guide-step2-left-clear.webp`, `pip-guide-step3-left-clear.webp`, `pip-guide-step4-left-clear.webp`), Paper & Pop theme tileable backgrounds (`ui-deco-bg-paper.webp`, `ui-deco-bg-pop.webp`), Kip deals scout (`kip-deals-scout.webp`), and Bob wait-for-sale (`bob-wait-for-sale.webp`); 2) Completed 100% of Cycle 2 (9/9) and initiated Cycle 3 (2/10) in `ai-handoff/ASSET-ROADMAP.md`; 3) Updated `docs/media/asset-pack/README.md` (total 23 staged assets). |
-| **Next up** | 1) Next scheduled visual asset batch after Gemini quota reset: complete remaining 8 Cycle 3 assets (`kip-series-finder.webp`, `bob-paused-patience.webp`, `trio-weekend-trip.webp`, `ui-button-stamps.webp`, `ui-corner-botanicals.webp`, `ui-divider-ornaments.webp`, `ui-console-grid-bg.webp`, `store-promo-marquee.webp`); 2) Owner review of asset pack candidates before transparent cutout and wiring into `public/mascot/` or `public/themes/`; 3) Tackle Todo #1 (grocery catalogue expansion). |
+| **Just completed** | 1) Audited and verified all 23 staged assets in `docs/media/asset-pack/` (Cycles 1 & 2 100% complete, Cycle 3 2/10 complete; all verified 720×720 / 1280px WebP, 0 text, clean #FFFFFF backgrounds); 2) Live-measured Gemini image-generation quota on `gemini-nano-banana-3` (`Quota exceeded: retry after 98h52m55s`, identifying multi-day rolling cooldown through ~20 Dec 2026 10:40 AWST after 23 total images generated today); 3) Updated `ai-handoff/ASSET-ROADMAP.md` with measured quota window; 4) Built visual preview gallery artifact documenting all 23 staged assets and queued Cycle 3 targets. |
+| **Next up** | 1) When image quota unlocks on 20 Dec (~10:40 AWST), the active cron trigger (`e5a7d7fd-e2a7-51f0-8a8d-9cb6898c68b0`) will resume to generate the remaining 8 Cycle 3 assets (`kip-series-finder.webp`, `bob-paused-patience.webp`, `trio-weekend-trip.webp`, `ui-button-stamps.webp`, `ui-corner-botanicals.webp`, `ui-divider-ornaments.webp`, `ui-console-grid-bg.webp`, `store-promo-marquee.webp`); 2) Owner review of asset pack candidates before transparent cutout and wiring into `public/mascot/` or `public/themes/`; 3) Tackle Todo #1 (grocery catalogue expansion). |
 
 Live site: https://pricetracker-au.vercel.app · See [SYNC-WORKFLOW.md](SYNC-WORKFLOW.md) before switching between Grok Bot and Direct Antigravity.
 
