@@ -15,6 +15,7 @@ crawls them, and marks them done. A later runner can claim the same table
 without losing a request that the previous runner could not start.
 """
 
+import fnmatch
 import ipaddress
 import json
 import os
@@ -1090,10 +1091,14 @@ def get_active_tracked_links(
         return response_data(query.execute())
 
     try:
-        rows = _run("id, product_id, url, retailer, pack_size, products(name, target_price)")
+        rows = _run(
+            "id, product_id, url, retailer, pack_size, stock_checked_at, "
+            "products(name, target_price, owner_id)"
+        )
     except Exception as error:
-        if "pack_size" in str(error):
-            print("[WARN] pack_size column missing; apply supabase/migrations")
+        err_text = str(error)
+        if any(col in err_text for col in ("pack_size", "stock_checked_at", "owner_id")):
+            print(f"[WARN] optional tracked_links/products column missing ({error}); falling back")
             rows = _run("id, product_id, url, retailer, products(name, target_price)")
         else:
             raise
@@ -1447,6 +1452,207 @@ def filter_links_by_retailer(links: list) -> list:
         ]
 
     return links
+
+
+def load_owner_profiles(supabase) -> dict[str, dict]:
+    """Load owner id -> {username, is_demo} for priority sorting and owner filters.
+
+    Returns an empty dict quietly when running against a mocked client in tests
+    or if profiles cannot be queried.
+    """
+    if not hasattr(supabase, "table"):
+        return {}
+    try:
+        rows = response_data(
+            supabase.table("profiles").select("id, username, is_demo").execute()
+        )
+    except Exception as error:
+        print(f"[WARN] Could not load profiles for crawl ordering: {error}")
+        return {}
+    result: dict[str, dict] = {}
+    for row in rows:
+        if not isinstance(row, dict) or not row.get("id"):
+            continue
+        result[str(row["id"])] = {
+            "username": str(row.get("username") or "").strip().lower(),
+            "is_demo": bool(row.get("is_demo")),
+        }
+    return result
+
+
+def _owner_matches_rules(owner_id: str, username: str, rules: set[str]) -> bool:
+    if not rules:
+        return False
+    oid = owner_id.strip().lower()
+    uname = username.strip().lower()
+    for rule in rules:
+        if oid and oid == rule:
+            return True
+        if uname and (uname == rule or fnmatch.fnmatch(uname, rule)):
+            return True
+    return False
+
+
+def order_and_filter_links_by_owner(
+    links: list,
+    profiles: Optional[dict[str, dict]] = None,
+) -> list:
+    """Filter links by owner env vars and sort owner/real-user items before demo/test.
+
+    Env vars (comma-separated usernames, UUIDs, or glob patterns like '*-test'):
+      CRAWL_PRIORITY_OWNERS  crawled first (tier 0)
+      CRAWL_ONLY_OWNERS      only crawl these owners
+      CRAWL_SKIP_OWNERS      skip these owners
+    """
+    profile_map = profiles or {}
+    only_rules = _retailer_needles("CRAWL_ONLY_OWNERS")
+    skip_rules = _retailer_needles("CRAWL_SKIP_OWNERS")
+    priority_rules = _retailer_needles("CRAWL_PRIORITY_OWNERS")
+
+    def _owner_info(row: dict) -> Tuple[str, str, bool]:
+        product = row.get("products") or {}
+        owner_id = str(product.get("owner_id") or "").strip()
+        prof = profile_map.get(owner_id) or {}
+        username = str(prof.get("username") or "").strip().lower()
+        is_demo = bool(prof.get("is_demo")) or username == "demo-shop"
+        return owner_id, username, is_demo
+
+    filtered = links
+    if only_rules:
+        filtered = [
+            row
+            for row in filtered
+            if _owner_matches_rules(*_owner_info(row)[:2], only_rules)
+        ]
+    if skip_rules:
+        filtered = [
+            row
+            for row in filtered
+            if not _owner_matches_rules(*_owner_info(row)[:2], skip_rules)
+        ]
+
+    def _tier(row: dict) -> int:
+        owner_id, username, is_demo = _owner_info(row)
+        if _owner_matches_rules(owner_id, username, priority_rules):
+            return 0
+        if is_demo or username.endswith("-test"):
+            return 2
+        return 1
+
+    # Python's list sort is stable, preserving original order within each tier.
+    return sorted(filtered, key=_tier)
+
+
+def _parse_iso_timestamp(value: Any) -> Optional[datetime]:
+    if not isinstance(value, str):
+        return None
+    cleaned = value.strip()
+    if not cleaned:
+        return None
+    if cleaned.endswith("Z"):
+        cleaned = cleaned[:-1] + "+00:00"
+    try:
+        dt = datetime.fromisoformat(cleaned)
+    except ValueError:
+        return None
+    if dt.tzinfo is None:
+        return dt.replace(tzinfo=timezone.utc)
+    return dt.astimezone(timezone.utc)
+
+
+def filter_recently_checked_links(
+    links: list,
+    *,
+    force_product_ids: Optional[set[str]] = None,
+    force_link_ids: Optional[set[str]] = None,
+    now: Optional[datetime] = None,
+) -> list:
+    """Skip links already checked within CRAWL_MIN_AGE_HOURS unless explicitly requested."""
+    raw = os.getenv("CRAWL_MIN_AGE_HOURS", "").strip()
+    if not raw:
+        return links
+    try:
+        min_hours = float(raw)
+    except ValueError:
+        return links
+    if min_hours <= 0:
+        return links
+
+    cutoff = (now or datetime.now(timezone.utc)) - timedelta(hours=min_hours)
+    forced_products = force_product_ids or set()
+    forced_links = force_link_ids or set()
+
+    kept = []
+    skipped = 0
+    for row in links:
+        link_id = str(row.get("id") or "")
+        product_id = str(row.get("product_id") or "")
+        if link_id in forced_links or product_id in forced_products:
+            kept.append(row)
+            continue
+        checked_at = _parse_iso_timestamp(row.get("stock_checked_at"))
+        if checked_at is not None and checked_at >= cutoff:
+            skipped += 1
+            continue
+        kept.append(row)
+
+    if skipped:
+        print(
+            f"[INFO] Skipping {skipped} recently checked link(s) "
+            f"(checked within last {min_hours:g}h)"
+        )
+    return kept
+
+
+def canonical_crawl_url(url: str) -> str:
+    """Normalise a product URL for same-run deduplication across accounts."""
+    cleaned = (url or "").strip()
+    if not cleaned:
+        return ""
+    try:
+        parsed = urlparse(cleaned)
+    except Exception:
+        return cleaned
+    scheme = (parsed.scheme or "https").lower()
+    netloc = (parsed.netloc or "").lower()
+    path = parsed.path or "/"
+    if len(path) > 1:
+        path = path.rstrip("/")
+    return urlunparse((scheme, netloc, path, "", parsed.query, ""))
+
+
+def group_links_by_url(links: list) -> list[list[dict]]:
+    """Group active links that share the same URL so each page is fetched once."""
+    groups: list[list[dict]] = []
+    by_key: dict[str, list[dict]] = {}
+    for row in links:
+        key = canonical_crawl_url(str(row.get("url") or ""))
+        if not key:
+            groups.append([row])
+            continue
+        bucket = by_key.get(key)
+        if bucket is None:
+            bucket = [row]
+            by_key[key] = bucket
+            groups.append(bucket)
+        else:
+            bucket.append(row)
+    return groups
+
+
+def shop_block_limit() -> int:
+    """Consecutive bot-blocks before skipping the rest of a shop in this run.
+
+    Defaults to 3; set CRAWL_SHOP_BLOCK_LIMIT=0 to disable.
+    """
+    raw = os.getenv("CRAWL_SHOP_BLOCK_LIMIT", "").strip()
+    if not raw:
+        return 3
+    try:
+        val = int(raw)
+    except ValueError:
+        return 3
+    return max(0, val)
 
 
 def insert_price_history(supabase, *, link_id: str, price: Decimal) -> None:
@@ -2214,83 +2420,159 @@ def run() -> None:
             if paused
             else raw_links
         )
+
+        force_product_ids = {
+            pid
+            for pid in (
+                [os.getenv("CRAWL_PRODUCT_ID", "").strip()]
+                + [str(job.get("product_id") or "").strip() for job in jobs]
+            )
+            if pid
+        }
+        force_link_ids = {
+            lid
+            for lid in (
+                [os.getenv("CRAWL_LINK_ID", "").strip()]
+                + [str(job.get("link_id") or "").strip() for job in jobs]
+            )
+            if lid
+        }
+
         links = filter_links_by_retailer(raw_links)
+        profiles = load_owner_profiles(supabase)
+        links = order_and_filter_links_by_owner(links, profiles)
+        links = filter_recently_checked_links(
+            links,
+            force_product_ids=force_product_ids,
+            force_link_ids=force_link_ids,
+        )
         done_ids, requeue_ids = split_finished_jobs(jobs, unpaused_raw_links, links)
 
         if not links:
             print("[INFO] No active tracked links matched the current filter.")
             return
 
+        url_groups = group_links_by_url(links)
         origin = "GitHub Actions" if os.getenv("CI") else "this PC"
+        dedup_note = (
+            f" across {len(url_groups)} unique URL(s)"
+            if len(url_groups) < len(links)
+            else ""
+        )
         log_event(
             supabase,
             level="info",
-            message=f"Crawl started ({origin}): {len(links)} link(s).",
+            message=f"Crawl started ({origin}): {len(links)} link(s){dedup_note}.",
         )
 
-        stats = {"ok": 0, "failed": 0}
+        stats = {"ok": 0, "failed": 0, "skipped_blocked": 0}
+        shop_stats: dict[str, dict[str, int]] = {}
         pending_entries: list = []
+        block_limit = shop_block_limit()
+        consecutive_blocks: dict[str, int] = {}
+        tripped_shops: set[str] = set()
 
-        def handler(page) -> None:
-            for row in links:
-                link_id = str(row.get("id"))
-                url = str(row.get("url") or "")
-                hostname = urlparse(url).hostname or ""
-                retailer = str(row.get("retailer") or "") or infer_retailer_from_hostname(
-                    hostname
-                )
-                product = row.get("products") or {}
-                product_name = str(product.get("name") or "this product")
-                target_price = parse_price_decimal(product.get("target_price"))
+        def _shop_bucket(key: str) -> dict[str, int]:
+            bucket = shop_stats.get(key)
+            if bucket is None:
+                bucket = {"ok": 0, "failed": 0, "skipped_blocked": 0}
+                shop_stats[key] = bucket
+            return bucket
 
-                if not url:
+        def _row_meta(row: dict) -> Tuple[str, str, str, str, Optional[Decimal]]:
+            link_id = str(row.get("id"))
+            url = str(row.get("url") or "")
+            hostname = urlparse(url).hostname or ""
+            retailer = str(row.get("retailer") or "") or infer_retailer_from_hostname(
+                hostname
+            )
+            product = row.get("products") or {}
+            product_name = str(product.get("name") or "this product")
+            target_price = parse_price_decimal(product.get("target_price"))
+            return link_id, url, retailer, product_name, target_price
+
+        # Fast-path Kmart SKU links through Constructor.io before starting a browser,
+        # so API-only runs do not even need to launch Chrome.
+        browser_groups: list[list[dict]] = []
+        for group in url_groups:
+            primary = group[0]
+            link_id, url, retailer, product_name, _ = _row_meta(primary)
+            if not url:
+                for row in group:
+                    r_id, _, _, r_name, _ = _row_meta(row)
                     log_event(
                         supabase,
                         level="warning",
-                        message=f"{product_name}: a tracked link has no URL saved.",
-                        link_id=link_id,
+                        message=f"{r_name}: a tracked link has no URL saved.",
+                        link_id=r_id,
                     )
-                    continue
+                continue
 
-                kmart_sku = kmart_sku_from_url(url)
-                if kmart_sku:
-                    price = fetch_kmart_price(kmart_sku)
-                    if price is not None:
-                        try:
-                            insert_price_history(supabase, link_id=link_id, price=price)
-                            set_link_stock_status(supabase, link_id=link_id, status="in_stock")
-                            stats["ok"] += 1
-                            print(f"[OK] {product_name} at {retailer}: ${price} (via KMART_API)")
-                        except Exception as error:
-                            stats["failed"] += 1
-                            log_event(
-                                supabase,
-                                level="error",
-                                message=f"{product_name} at {retailer}: could not save price ({error}).",
-                                link_id=link_id,
-                            )
+            kmart_sku = kmart_sku_from_url(url)
+            if not kmart_sku:
+                browser_groups.append(group)
+                continue
 
-                        if target_price is not None and price <= target_price:
-                            print(
-                                f"[TARGET_HIT] {product_name} at {retailer}: ${price} <= ${target_price}"
-                            )
-
-                        time.sleep(random.uniform(1, 2))
-                        continue
-
-                    if os.getenv("CI"):
+            shop_key = normalise_shop_key(retailer) or "kmart"
+            bucket = _shop_bucket(shop_key)
+            price = fetch_kmart_price(kmart_sku)
+            if price is not None:
+                for row in group:
+                    r_id, _, r_retailer, r_name, r_target = _row_meta(row)
+                    try:
+                        insert_price_history(supabase, link_id=r_id, price=price)
+                        set_link_stock_status(supabase, link_id=r_id, status="in_stock")
+                        stats["ok"] += 1
+                        bucket["ok"] += 1
+                        print(f"[OK] {r_name} at {r_retailer}: ${price} (via KMART_API)")
+                    except Exception as error:
                         stats["failed"] += 1
+                        bucket["failed"] += 1
                         log_event(
                             supabase,
-                            level="warning",
-                            message=(
-                                f"{product_name} at {retailer}: could not find a price. "
-                                "The item may be out of stock or no longer listed."
-                            ),
-                            link_id=link_id,
+                            level="error",
+                            message=f"{r_name} at {r_retailer}: could not save price ({error}).",
+                            link_id=r_id,
                         )
-                        time.sleep(random.uniform(1, 2))
-                        continue
+                    if r_target is not None and price <= r_target:
+                        print(
+                            f"[TARGET_HIT] {r_name} at {r_retailer}: ${price} <= ${r_target}"
+                        )
+                time.sleep(random.uniform(1, 2))
+                continue
+
+            if os.getenv("CI"):
+                for row in group:
+                    r_id, _, r_retailer, r_name, _ = _row_meta(row)
+                    stats["failed"] += 1
+                    bucket["failed"] += 1
+                    log_event(
+                        supabase,
+                        level="warning",
+                        message=(
+                            f"{r_name} at {r_retailer}: could not find a price. "
+                            "The item may be out of stock or no longer listed."
+                        ),
+                        link_id=r_id,
+                    )
+                time.sleep(random.uniform(1, 2))
+                continue
+
+            # Local PC fallback: try Playwright if the Kmart API missed this SKU.
+            browser_groups.append(group)
+
+        def handler(page) -> None:
+            for group in browser_groups:
+                primary = group[0]
+                link_id, url, retailer, product_name, _ = _row_meta(primary)
+                hostname = urlparse(url).hostname or ""
+                shop_key = normalise_shop_key(retailer) or normalise_shop_key(hostname) or hostname.lower()
+                bucket = _shop_bucket(shop_key)
+
+                if block_limit > 0 and shop_key in tripped_shops:
+                    stats["skipped_blocked"] += len(group)
+                    bucket["skipped_blocked"] += len(group)
+                    continue
 
                 try:
                     status, nav_error, block = goto_with_retry(page, url)
@@ -2298,29 +2580,35 @@ def run() -> None:
                     status, nav_error, block = None, blocked_error, None
 
                 if nav_error is not None:
-                    stats["failed"] += 1
-                    log_event(
-                        supabase,
-                        level="error",
-                        message=f"{product_name} at {retailer}: page would not load ({nav_error}).",
-                        link_id=link_id,
-                    )
+                    for row in group:
+                        r_id, _, r_retailer, r_name, _ = _row_meta(row)
+                        stats["failed"] += 1
+                        bucket["failed"] += 1
+                        log_event(
+                            supabase,
+                            level="error",
+                            message=f"{r_name} at {r_retailer}: page would not load ({nav_error}).",
+                            link_id=r_id,
+                        )
                     time.sleep(random.uniform(2, 4))
                     continue
 
                 blocked = bool(block) or (bool(status) and status in BLOCKED_STATUSES)
 
                 if status and status >= 400 and not blocked:
-                    stats["failed"] += 1
-                    log_event(
-                        supabase,
-                        level="error",
-                        message=(
-                            f"{product_name} at {retailer}: link looks dead (HTTP {status}). "
-                            "It may need replacing."
-                        ),
-                        link_id=link_id,
-                    )
+                    for row in group:
+                        r_id, _, r_retailer, r_name, _ = _row_meta(row)
+                        stats["failed"] += 1
+                        bucket["failed"] += 1
+                        log_event(
+                            supabase,
+                            level="error",
+                            message=(
+                                f"{r_name} at {r_retailer}: link looks dead (HTTP {status}). "
+                                "It may need replacing."
+                            ),
+                            link_id=r_id,
+                        )
                     time.sleep(random.uniform(2, 4))
                     continue
 
@@ -2334,9 +2622,14 @@ def run() -> None:
                     image_url, image_candidates = None, []
                     print(f"[WARN] image extract failed for {url}: {error}")
                 if image_url:
-                    set_link_image(
-                        supabase, link_id=link_id, image_url=image_url, candidates=image_candidates
-                    )
+                    for row in group:
+                        r_id = str(row.get("id"))
+                        set_link_image(
+                            supabase,
+                            link_id=r_id,
+                            image_url=image_url,
+                            candidates=image_candidates,
+                        )
 
                 try:
                     price, source, stock = scrape_price(page, url=url, retailer=retailer)
@@ -2350,20 +2643,23 @@ def run() -> None:
                         stock = "unknown"
 
                 if stock == "unavailable":
-                    set_link_stock_status(supabase, link_id=link_id, status="unavailable")
-                    stats["ok"] += 1
-                    log_event(
-                        supabase,
-                        level="info",
-                        message=f"{product_name} at {retailer}: currently unavailable.",
-                        link_id=link_id,
-                    )
-                    print(f"[UNAVAILABLE] {product_name} at {retailer}")
+                    consecutive_blocks[shop_key] = 0
+                    for row in group:
+                        r_id, _, r_retailer, r_name, _ = _row_meta(row)
+                        set_link_stock_status(supabase, link_id=r_id, status="unavailable")
+                        stats["ok"] += 1
+                        bucket["ok"] += 1
+                        log_event(
+                            supabase,
+                            level="info",
+                            message=f"{r_name} at {r_retailer}: currently unavailable.",
+                            link_id=r_id,
+                        )
+                        print(f"[UNAVAILABLE] {r_name} at {r_retailer}")
                     time.sleep(random.uniform(2, 4))
                     continue
 
                 if price is None:
-                    stats["failed"] += 1
                     known = host_is_known(hostname)
                     if not known:
                         pending_entries.append(
@@ -2384,50 +2680,70 @@ def run() -> None:
                         ))
                         else ""
                     )
-                    if blocked:
-                        message = (
-                            f"{product_name} at {retailer}: the shop blocked our price check "
-                            f"({block or f'HTTP {status}'}). The link is probably fine; "
-                            f"we will try again next run.{ci_hint}"
-                        )
-                    elif not known:
-                        message = (
-                            f"{product_name} at {retailer}: pending crawler support for "
-                            f"{normalised_host(hostname)}. Generic parsers found no price."
-                        )
-                    else:
-                        message = (
-                            f"{product_name} at {retailer}: could not find a price on the page. "
-                            "The shop may have changed its layout or the item is out of stock."
-                        )
-                    log_event(supabase, level="warning", message=message, link_id=link_id)
+                    for row in group:
+                        r_id, _, r_retailer, r_name, _ = _row_meta(row)
+                        stats["failed"] += 1
+                        bucket["failed"] += 1
+                        if blocked:
+                            message = (
+                                f"{r_name} at {r_retailer}: the shop blocked our price check "
+                                f"({block or f'HTTP {status}'}). The link is probably fine; "
+                                f"we will try again next run.{ci_hint}"
+                            )
+                        elif not known:
+                            message = (
+                                f"{r_name} at {r_retailer}: pending crawler support for "
+                                f"{normalised_host(hostname)}. Generic parsers found no price."
+                            )
+                        else:
+                            message = (
+                                f"{r_name} at {r_retailer}: could not find a price on the page. "
+                                "The shop may have changed its layout or the item is out of stock."
+                            )
+                        log_event(supabase, level="warning", message=message, link_id=r_id)
                     if is_public_url(page.url):
                         save_page_snapshot(page, label=f"{retailer}-{link_id}")
+
+                    if blocked and block_limit > 0:
+                        consecutive_blocks[shop_key] = consecutive_blocks.get(shop_key, 0) + 1
+                        if consecutive_blocks[shop_key] >= block_limit:
+                            tripped_shops.add(shop_key)
+                            print(
+                                f"[INFO] {retailer} blocked {consecutive_blocks[shop_key]} "
+                                f"URL(s) in a row; skipping remaining {retailer} links this run."
+                            )
                     time.sleep(random.uniform(2, 4))
                     continue
 
-                try:
-                    insert_price_history(supabase, link_id=link_id, price=price)
-                    set_link_stock_status(supabase, link_id=link_id, status="in_stock")
-                    pack_size = parse_pack_size(extract_page_heading(page))
-                    update_pack_size(supabase, link_id, pack_size, row.get("pack_size"))
-                    stats["ok"] += 1
-                    print(f"[OK] {product_name} at {retailer}: ${price} (via {source})")
-                except Exception as error:
-                    stats["failed"] += 1
-                    log_event(
-                        supabase,
-                        level="error",
-                        message=f"{product_name} at {retailer}: could not save price ({error}).",
-                        link_id=link_id,
-                    )
-
-                if target_price is not None and price <= target_price:
-                    print(f"[TARGET_HIT] {product_name} at {retailer}: ${price} <= ${target_price}")
+                consecutive_blocks[shop_key] = 0
+                pack_size = parse_pack_size(extract_page_heading(page))
+                for row in group:
+                    r_id, _, r_retailer, r_name, r_target = _row_meta(row)
+                    try:
+                        insert_price_history(supabase, link_id=r_id, price=price)
+                        set_link_stock_status(supabase, link_id=r_id, status="in_stock")
+                        update_pack_size(supabase, r_id, pack_size, row.get("pack_size"))
+                        stats["ok"] += 1
+                        bucket["ok"] += 1
+                        print(f"[OK] {r_name} at {r_retailer}: ${price} (via {source})")
+                    except Exception as error:
+                        stats["failed"] += 1
+                        bucket["failed"] += 1
+                        log_event(
+                            supabase,
+                            level="error",
+                            message=f"{r_name} at {r_retailer}: could not save price ({error}).",
+                            link_id=r_id,
+                        )
+                    if r_target is not None and price <= r_target:
+                        print(
+                            f"[TARGET_HIT] {r_name} at {r_retailer}: ${price} <= ${r_target}"
+                        )
 
                 time.sleep(random.uniform(2, 4))
 
-        run_with_page(handler)
+        if browser_groups:
+            run_with_page(handler)
 
         pending_hosts = record_pending_retailers(pending_entries)
         if pending_entries:
@@ -2442,6 +2758,27 @@ def run() -> None:
                 ),
             )
         print(f"[PENDING] {len(pending_hosts)} unknown host(s) in {PENDING_RETAILERS_PATH.name}")
+
+        if shop_stats:
+            summary_parts = []
+            for shop_key in sorted(shop_stats):
+                s = shop_stats[shop_key]
+                part = f"{shop_key}: ok={s['ok']} failed={s['failed']}"
+                if s["skipped_blocked"]:
+                    part += f" skipped_blocked={s['skipped_blocked']}"
+                summary_parts.append(part)
+            print("[SHOP_SUMMARY] " + " | ".join(summary_parts))
+
+        if stats["skipped_blocked"]:
+            log_event(
+                supabase,
+                level="info",
+                message=(
+                    f"Skipped {stats['skipped_blocked']} link(s) after repeated blocks at: "
+                    + ", ".join(sorted(tripped_shops))
+                    + "."
+                ),
+            )
 
         if stats["failed"]:
             log_event(
@@ -2459,7 +2796,14 @@ def run() -> None:
                 message=f"Crawl finished: {stats['ok']} price(s) updated, no failures.",
             )
 
-        print(f"[DONE] updated={stats['ok']} failed={stats['failed']}")
+        print(
+            f"[DONE] updated={stats['ok']} failed={stats['failed']}"
+            + (
+                f" skipped_blocked={stats['skipped_blocked']}"
+                if stats["skipped_blocked"]
+                else ""
+            )
+        )
     except Exception as error:
         outcome = "failed"
         error_text = str(error)

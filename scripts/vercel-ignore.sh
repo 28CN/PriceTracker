@@ -32,7 +32,7 @@ changed="$(git diff --name-only HEAD^ HEAD 2>/dev/null)" || { echo "ignore-build
 
 while IFS= read -r f; do
   case "$f" in
-    docs/*|*.md|e2e/*|.github/*|crawler/*|supabase/*|scripts/*|*.test.ts|*.test.tsx|*.spec.ts|playwright.config.ts|vitest.config.*|LICENSE|.gitignore) ;;
+    docs/*|ai-handoff/*|*.md|.env.local.example|e2e/*|.github/*|crawler/*|supabase/*|scripts/*|*.test.ts|*.test.tsx|*.spec.ts|playwright.config.ts|vitest.config.*|LICENSE|.gitignore) ;;
     *) echo "ignore-build: '$f' changed, building"; exit 1 ;;
   esac
 done <<< "$changed"
