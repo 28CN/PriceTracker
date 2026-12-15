@@ -18,6 +18,7 @@
 ## Git and releases
 
 - Test locally first (scripts/local-test.sh). Merge feature work into develop; release develop → main in batches to protect the Vercel Hobby CPU limit.
+- **No micro-PR spam:** group related work into one cohesive feature/batch PR per work block instead of opening dozens of tiny PRs a day. Always delete the remote feature branch immediately after merging/squashing (keep the repo to `main`, `develop`, and active WIP branches only). See `ai-handoff/SYNC-WORKFLOW.md`.
 - Commits are authored as Ruoilin Li <noreply@users.noreply.github.com> with short human-style messages. No rebase, no force-push, no history rewriting.
 - Do not use GitHub's squash merge (UI/API): it credits the wrong account. Squash locally instead (see PROJECT-FACTS.md).
 

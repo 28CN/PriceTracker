@@ -15,14 +15,16 @@
 7. [DESIGN-HANDBOOK.md](DESIGN-HANDBOOK.md) — current design: copy rules, themes and tokens, Drop Tag icon, cards, Deals styling, density, Pip mascot rules.
 8. [USER-FLOWS.md](USER-FLOWS.md) — navigation, route map, visitor / new-user / returning-user journeys, ordinary CRUD actions.
 9. [ROADMAP.md](ROADMAP.md) — plan by status (Done, Now, Next, Later) and discovery research.
-10. [../docs/CHANGELOG.md](../docs/CHANGELOG.md) — one line per change, newest first. Then check what changed since the SHA above: git log --oneline <that SHA>..HEAD.
+10. [SYNC-WORKFLOW.md](SYNC-WORKFLOW.md) — dual-track handoff protocol between Grok Bot and Direct Antigravity (anti-chaos, anti-micro-PR, token-saving).
+11. [../docs/CHANGELOG.md](../docs/CHANGELOG.md) — one line per change, newest first. Then check what changed since the SHA above: git log --oneline <that SHA>..HEAD.
 
 ## Files in this folder
 
 | File | What it is |
 | --- | --- |
 | README.md | This index. |
-| HANDOFF.md | Status as of 15 Dec 2026, todo list, pending owner decisions. |
+| HANDOFF.md | Status, active Session Handoff block, todo list, pending owner decisions. |
+| SYNC-WORKFLOW.md | Dual-track Grok Bot ↔ Direct Antigravity switch protocol & batch-PR rules. |
 | PITFALLS.md | Lessons learned. |
 | PROJECT-FACTS.md | Long-lived technical facts. |
 | RULES.md | Owner rules. |

@@ -1,6 +1,16 @@
 # Handoff: current state (15 Dec 2026)
 
-Live site: https://pricetracker-au.vercel.app · Code: develop and main at 18b17e2 (released 14 Dec 2026).
+## Session Handoff (read this first!)
+
+| Field | Value |
+| --- | --- |
+| **Last driver** | `direct-agy` (15 Dec 2026) |
+| **Production (`main`)** | `12e0b3a` (released 15 Dec 2026) |
+| **Active branch** | `feat/crawler-opt-and-handoff-workflow` (branched from `develop`, ready to review/squash into `develop`) |
+| **Just completed** | 1) Pruned 134 already-merged remote branches & enabled GitHub `delete_branch_on_merge=true` (down from 139 to 5 branches); 2) Optimized `crawler/main.py` + `scripts/crawl-background.ps1` (cross-account URL dedup, owner-first sorting & `CRAWL_PRIORITY_OWNERS`/`CRAWL_ONLY_OWNERS`/`CRAWL_SKIP_OWNERS`, 20h freshness skip `CRAWL_MIN_AGE_HOURS`, per-shop consecutive-block circuit breaker `CRAWL_SHOP_BLOCK_LIMIT=3`, skip Chrome on API-only runs, `[SHOP_SUMMARY]`, 142 pytest passed); 3) Added dual-track Grok Bot ↔ Direct Antigravity workflow (`ai-handoff/SYNC-WORKFLOW.md`) + anti-micro-PR rule; 4) Generated 12 staging visual assets in `docs/media/asset-pack/` (6 new Pip scenes + 6 UI icon/border/background/spot packs). |
+| **Next up** | Confirm the 2 remaining Sep 2026 unmerged branches (`cursor/beta-shopping-search-18bf` PR #1, `feat/beta-lists-search`), review & squash `feat/crawler-opt-and-handoff-workflow` into `develop`, pick which staging assets from `docs/media/asset-pack/` to cut out & wire into the UI, then tackle Todo #1 (grocery catalogue expansion). |
+
+Live site: https://pricetracker-au.vercel.app · See [SYNC-WORKFLOW.md](SYNC-WORKFLOW.md) before switching between Grok Bot and Direct Antigravity.
 
 ## What is live, by area
 
