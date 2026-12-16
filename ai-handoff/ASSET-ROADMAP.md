@@ -27,6 +27,7 @@ Full character bible lives in `ai-handoff/DESIGN-HANDBOOK.md` §9.
   `Quota exceeded for model gemini-nano-banana-3: retry after 98h52m55s`.
 - **Batch 4 scheduled check (16 Dec 05:47 UTC / 13:47 AWST):** Live measurement confirmed active countdown timer: returned `Quota exceeded: retry after 92h52m39s`.
 - **Batch 5 scheduled check (16 Dec 11:46 UTC / 19:46 AWST):** Live measurement confirmed active countdown timer: returned `Quota exceeded: retry after 86h54m21s` (precisely 5h58m cooldown elapsed since Batch 4). Confirms exact unlock projection at **~02:40 UTC / 10:40 AWST on Sunday, 20 Dec 2026**.
+- **Batch 6 scheduled check (16 Dec 17:47 UTC / 17 Dec 01:47 AWST):** Live measurement confirmed active countdown timer: returned `Quota exceeded: retry after 80h53m9s` (precisely 6h01m cooldown elapsed since Batch 5). Further corroborates exact unlock projection at **~02:40 UTC / 10:40 AWST on Sunday, 20 Dec 2026**.
 - **Finding:** Gemini image generation enforces a multi-day rolling / weekly quota pool (~20–25 images per multi-day period with a ~98-hour cooldown).
 - **Next execution:** When quota unlocks on 20 Dec, the active cron trigger (`e5a7d7fd-e2a7-51f0-8a8d-9cb6898c68b0`) will resume to generate the remaining 8 Cycle 3 assets using `friend-kip-parrot.webp` and `friend-bob-bobtail.webp` as canonical hubs.
 
