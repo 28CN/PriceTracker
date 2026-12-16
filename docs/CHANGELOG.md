@@ -5,6 +5,7 @@ Who is `owner`, `agy` (Antigravity), or `agent`. Details live in the commit/PR.
 
 ## What's new since Nov 29
 
+- 2026-12-16 · agy · Visual asset schedule check: verified 23 staged assets in docs/media/asset-pack/ and live-measured image-gen cooldown countdown (86h54m remaining to 20 Dec 10:40 AWST); confirmed Cycle 3 hub references and trigger cadence.
 - 2026-12-16 · agy · Visual asset schedule check: verified 23 staged assets in docs/media/asset-pack/ across Cycles 1–3 and live-measured image-gen cooldown countdown (92h52m remaining to 20 Dec 10:40 AWST); refined remaining 8 Cycle 3 target prompts.
 - 2026-12-15 · agy · Visual asset schedule check: measured Gemini image-gen weekly quota reset cadence (98h52m cooldown to 20 Dec 10:40 AWST on gemini-nano-banana-3 after 23 assets generated in Cycles 1–3); documented findings in ASSET-ROADMAP.md and HANDOFF.md.
 - 2026-12-15 · agy · Visual asset batch 2: generated 10 compact WebP assets completing Cycle 2 (Kip canonical master, Bob canonical master, Perth friends trio, Guide Steps 2/3/4 left-facing clear gaze redraws, Paper & Pop theme backgrounds) and initiating Cycle 3 (Kip deals scout, Bob wait-for-sale); total 23 staging candidates in `docs/media/asset-pack/`.
