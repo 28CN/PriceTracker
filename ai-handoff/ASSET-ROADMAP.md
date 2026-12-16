@@ -20,13 +20,14 @@ Full character bible lives in `ai-handoff/DESIGN-HANDBOOK.md` §9.
 
 ## Generation Schedule by Gemini Quota Reset Cycle
 
-**Measured quota cadence (15 Dec 2026):**
-- **Batch 1 (07:35 UTC):** Yielded 13 images (Cycle 1 core scenes & UI primitives).
-- **Batch 2 (11:56 UTC):** Yielded 10 images (Cycle 2 sidekick masters & left-gaze Guide redraws + Cycle 3 Kip scout & Bob patience; total 23 assets).
-- **Batch 3 scheduled check (23:46 UTC / 07:46 AWST):** Live measurement on `gemini-nano-banana-3` returned:
+**Measured quota cadence (15–16 Dec 2026):**
+- **Batch 1 (15 Dec 07:35 UTC):** Yielded 13 images (Cycle 1 core scenes & UI primitives).
+- **Batch 2 (15 Dec 11:56 UTC):** Yielded 10 images (Cycle 2 sidekick masters & left-gaze Guide redraws + Cycle 3 Kip scout & Bob patience; total 23 assets).
+- **Batch 3 scheduled check (15 Dec 23:46 UTC / 16 Dec 07:46 AWST):** Live measurement on `gemini-nano-banana-3` returned:
   `Quota exceeded for model gemini-nano-banana-3: retry after 98h52m55s`.
-- **Finding:** Gemini image generation enforces a multi-day rolling / weekly quota pool (~20–25 images per multi-day period with a ~98-hour cooldown; reset unlocks at **~02:40 UTC / 10:40 AWST on Sunday, 20 Dec 2026**).
-- **Next execution:** When quota unlocks on 20 Dec, the active cron trigger (`e5a7d7fd-e2a7-51f0-8a8d-9cb6898c68b0`) will resume to generate the remaining 8 Cycle 3 assets.
+- **Batch 4 scheduled check (16 Dec 05:47 UTC / 13:47 AWST):** Live measurement confirmed active countdown timer: returned `Quota exceeded: retry after 92h52m39s`. Exactly tracks the projected window unlocking at **~02:40 UTC / 10:40 AWST on Sunday, 20 Dec 2026**.
+- **Finding:** Gemini image generation enforces a multi-day rolling / weekly quota pool (~20–25 images per multi-day period with a ~98-hour cooldown).
+- **Next execution:** When quota unlocks on 20 Dec, the active cron trigger (`e5a7d7fd-e2a7-51f0-8a8d-9cb6898c68b0`) will resume to generate the remaining 8 Cycle 3 assets using `friend-kip-parrot.webp` and `friend-bob-bobtail.webp` as canonical hubs.
 
 ### Cycle 1 — Core Utility Scenes & UI Primitives (DONE — 15 Dec 2026, 12 assets)
 
