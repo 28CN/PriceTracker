@@ -1,5 +1,5 @@
 {
-  "builtAt": "2026-11-29T10:42:36.858Z",
+  "builtAt": "2026-12-17T12:02:37.138Z",
   "builtAtByShop": {
     "woolworths": "2026-11-29T10:34:17.094Z",
     "coles": "2026-11-29T10:42:36.858Z",
@@ -7,10 +7,10 @@
     "repco": "2026-11-29T10:34:17.094Z",
     "supercheapauto": "2026-11-29T10:34:17.094Z",
     "autobarn": "2026-11-29T10:34:17.094Z",
-    "kmart": "2026-11-29T10:34:17.094Z",
+    "kmart": "2026-12-17T12:00:16.676Z",
     "bigw": "2026-11-29T10:34:17.094Z",
-    "target": "2026-11-29T10:34:17.094Z",
-    "rejectshop": "2026-11-29T10:34:17.094Z",
+    "target": "2026-12-17T12:02:01.751Z",
+    "rejectshop": "2026-12-17T12:02:37.138Z",
     "toyworld": "2026-11-29T10:34:17.094Z",
     "toymate": "2026-11-29T10:34:17.094Z"
   },
@@ -29,7 +29,19 @@
         "dettol-hand-wash",
         "ajax-spray-n-wipe",
         "energizer-aa-batteries",
-        "earth-choice-dish-liquid"
+        "earth-choice-dish-liquid",
+        "morning-fresh-dishwashing-liquid-400ml",
+        "glen-20-disinfectant-spray",
+        "pine-o-cleen-disinfectant-1-25l",
+        "vanish-stain-remover-1kg",
+        "vanish-oxi-action-spray-500ml",
+        "fairy-dishwasher-capsules",
+        "omo-laundry-capsules-28pk",
+        "duracell-aa-batteries-12pk",
+        "multix-bin-liners-10pk",
+        "glade-air-freshener-spray",
+        "sard-laundry-sanitiser-2l",
+        "comfort-fabric-conditioner-900ml"
       ]
     },
     {
@@ -45,7 +57,12 @@
         "kleenex-facial-tissues-box",
         "handee-paper-towel",
         "quilton-3-ply-toilet-tissue-12pk",
-        "sorbent-facial-tissues"
+        "sorbent-facial-tissues",
+        "quilton-toilet-tissue-30pk",
+        "quilton-toilet-paper-36pk",
+        "kleenex-flushable-wipes",
+        "sorbent-flushable-wipes-40pk",
+        "quilton-facial-tissues-110pk"
       ]
     },
     {
@@ -62,7 +79,33 @@
         "bega-tasty-cheese-500g",
         "chobani-greek-yoghurt-907g",
         "devondale-long-life-milk-1l",
-        "woolworths-full-cream-milk-3l"
+        "woolworths-full-cream-milk-3l",
+        "devondale-semi-skim-uht-10pk",
+        "devondale-milk-powder-1kg",
+        "milklab-oat-milk-1l"
+      ]
+    },
+    {
+      "id": "drinks",
+      "name": "Drinks & coffee",
+      "icon": "Coffee",
+      "category": "Drinks",
+      "itemIds": [
+        "nescafe-blend-43-1kg",
+        "nescafe-original-180g",
+        "moccona-classic-tin-1kg",
+        "moccona-smooth-500g",
+        "lipton-black-tea-100pk",
+        "twinings-english-breakfast-tea",
+        "lipton-ice-tea-peach-500ml",
+        "pepsi-max-2l",
+        "solo-soft-drink-2l",
+        "schweppes-lemonade-2l",
+        "red-bull-250ml",
+        "monster-energy-500ml",
+        "powerade-mountain-blast-600ml",
+        "gatorade-lemon-lime-600ml",
+        "mount-franklin-water-600ml"
       ]
     },
     {
@@ -78,7 +121,16 @@
         "doritos-cheese-supreme",
         "kettle-sea-salt-chips",
         "allens-snakes-alive",
-        "arnotts-scotch-finger"
+        "arnotts-scotch-finger",
+        "smiths-thinly-cut-175g",
+        "cadbury-dairy-milk-sharepack",
+        "maltesers-bucket-465g",
+        "mms-milk-chocolate-180g",
+        "cheezels-party-pack-190g",
+        "twisties-cheese-270g",
+        "oreo-original-cookies",
+        "snickers-funsize-12pk",
+        "mars-funsize-value-bag-320g"
       ]
     },
     {
@@ -94,7 +146,78 @@
         "san-remo-spaghetti",
         "sunrice-jasmine-rice-5kg",
         "moccona-classic-coffee",
-        "bundaberg-sugar-2kg"
+        "bundaberg-sugar-2kg",
+        "milo-tin-460g",
+        "milo-softpack-730g",
+        "indomie-mi-goreng-5pk",
+        "nutella-b-ready-6pk",
+        "reeses-peanut-butter-cups",
+        "heinz-american-mustard",
+        "milo-biscuits-12pk"
+      ]
+    },
+    {
+      "id": "health",
+      "name": "Pharmacy basics",
+      "icon": "HeartPulse",
+      "category": "Health",
+      "itemIds": [
+        "panadol-tablets-16pk",
+        "nurofen-tablets-24pk",
+        "cenovis-vitamin-c",
+        "cancer-council-spf50-sunscreen",
+        "sudocrem-healing-cream",
+        "colgate-total-toothpaste",
+        "oral-b-brush-heads",
+        "band-aid-strips",
+        "nurofen-tablets-12pk",
+        "listerine-freshburst-mouthwash",
+        "dove-body-wash-1l",
+        "dove-beauty-bar-4pk",
+        "palmolive-hand-wash-3pk",
+        "rexona-antiperspirant",
+        "head-and-shoulders-shampoo",
+        "pantene-shampoo-375ml",
+        "tresemme-shampoo-940ml",
+        "vaseline-aloe-jelly-250ml",
+        "nivea-creme-150ml"
+      ]
+    },
+    {
+      "id": "baby",
+      "name": "Baby care",
+      "icon": "Baby",
+      "category": "Baby",
+      "itemIds": [
+        "huggies-nappies-newborn-28pk",
+        "huggies-nappies-crawler-52pk",
+        "huggies-baby-wipes-320pk",
+        "huggies-baby-wipes-80pk",
+        "tommee-tippee-starter-set",
+        "tommee-tippee-bottles-3pk",
+        "bonds-zip-wondersuit",
+        "johnsons-baby-powder-50g",
+        "anko-baby-wipes-480pk"
+      ]
+    },
+    {
+      "id": "pet",
+      "name": "Pet care",
+      "icon": "PawPrint",
+      "category": "Pets",
+      "itemIds": [
+        "whiskas-mixed-favourites-jelly",
+        "whiskas-adult-dry-cat-food-800g",
+        "dine-classic-cat-pouch-85g",
+        "fancy-feast-creamy-tuna-85g",
+        "schmackos-beef-strapz",
+        "schmackos-chicken-strapz",
+        "pedigree-casserole-beef-1-2kg",
+        "pedigree-adult-dry-dog-3kg",
+        "my-dog-shredded-kangaroo-12pk",
+        "cat-litter-crystal-3-2kg",
+        "pet-haven-clumping-litter-7kg",
+        "optimum-adult-cat-800g"
       ]
     },
     {
@@ -193,22 +316,6 @@
         "bluey-plush",
         "barbie-doll"
       ]
-    },
-    {
-      "id": "health",
-      "name": "Pharmacy basics",
-      "icon": "HeartPulse",
-      "category": "Health",
-      "itemIds": [
-        "panadol-tablets-16pk",
-        "nurofen-tablets-24pk",
-        "cenovis-vitamin-c",
-        "cancer-council-spf50-sunscreen",
-        "sudocrem-healing-cream",
-        "colgate-total-toothpaste",
-        "oral-b-brush-heads",
-        "band-aid-strips"
-      ]
     }
   ],
   "items": [
@@ -231,6 +338,12 @@
           "url": "https://www.coles.com.au/product/morning-fresh-summer-berries-dishwashing-liquid-900ml-6318192",
           "price": 10,
           "size": "900mL"
+        },
+        {
+          "retailer": "The Reject Shop",
+          "url": "https://www.rejectshop.com.au/p/morning-fresh-dishwashing-liquid-summer-berries-900ml",
+          "price": 5.5,
+          "size": null
         }
       ]
     },
@@ -247,6 +360,24 @@
           "url": "https://www.woolworths.com.au/shop/productdetails/1121246961/108pc-finish-powerball-quantum-dishwasher-capsules-tablets-sparkling-clean",
           "price": 41.69,
           "size": "108EA"
+        },
+        {
+          "retailer": "Kmart",
+          "url": "https://www.kmart.com.au/product/61-pack-finish-powerball-power-all-in-1-dishwasher-tablets-lemon-sparkle-43794539/",
+          "price": 16,
+          "size": null
+        },
+        {
+          "retailer": "The Reject Shop",
+          "url": "https://www.rejectshop.com.au/p/finish-ultimate-plus-dishwashing-tablets-31pk",
+          "price": 20,
+          "size": null
+        },
+        {
+          "retailer": "Target",
+          "url": "https://www.target.com.au/p/finish-quantum-lemon-1-pack-powerballs/72954928",
+          "price": 18,
+          "size": null
         }
       ]
     },
@@ -279,6 +410,12 @@
           "url": "https://www.woolworths.com.au/shop/productdetails/30756/glad-cling-wrap-60m",
           "price": 5.4,
           "size": "each"
+        },
+        {
+          "retailer": "Kmart",
+          "url": "https://www.kmart.com.au/product/glad-wrap-33cm-x-150m-110034339/",
+          "price": 20,
+          "size": null
         }
       ]
     },
@@ -311,6 +448,12 @@
           "url": "https://www.woolworths.com.au/shop/productdetails/693449/dettol-antibacterial-liquid-hand-wash-hand-soap-refill-aloe-vera",
           "price": 11,
           "size": "950mL"
+        },
+        {
+          "retailer": "The Reject Shop",
+          "url": "https://www.rejectshop.com.au/p/dettol-raspberry-hand-wash-250ml",
+          "price": 3,
+          "size": null
         }
       ]
     },
@@ -327,6 +470,12 @@
           "url": "https://www.woolworths.com.au/shop/productdetails/339361/ajax-spray-wipe-multipurpose-cleaner-lemon-citrus",
           "price": 3.5,
           "size": "500mL"
+        },
+        {
+          "retailer": "The Reject Shop",
+          "url": "https://www.rejectshop.com.au/p/ajax-spray-n-wipe-concentrate-lemon-500ml",
+          "price": 2,
+          "size": null
         }
       ]
     },
@@ -343,6 +492,12 @@
           "url": "https://www.woolworths.com.au/shop/productdetails/11464/energizer-max-aa-alkaline-batteries",
           "price": 8,
           "size": "4 pack"
+        },
+        {
+          "retailer": "Kmart",
+          "url": "https://www.kmart.com.au/product/38-pack-aa-energizer-max-battery-43853618/",
+          "price": 19,
+          "size": null
         }
       ]
     },
@@ -359,6 +514,228 @@
           "url": "https://www.woolworths.com.au/shop/productdetails/10432/earth-choice-dishwashing-liquid",
           "price": 2.65,
           "size": "1L"
+        }
+      ]
+    },
+    {
+      "id": "morning-fresh-dishwashing-liquid-400ml",
+      "name": "Morning Fresh Dishwashing Liquid 400mL",
+      "packIds": [
+        "household"
+      ],
+      "image": "/catalogue/morning-fresh-dishwashing-liquid-400ml.webp",
+      "links": [
+        {
+          "retailer": "Kmart",
+          "url": "https://www.kmart.com.au/product/morning-fresh-dishwashing-liquid-lemon-400ml-110043679/",
+          "price": 6,
+          "size": null
+        },
+        {
+          "retailer": "The Reject Shop",
+          "url": "https://www.rejectshop.com.au/p/morning-fresh-dishwashing-liquid-strawberry-guava-400ml",
+          "price": 2.9,
+          "size": null
+        }
+      ]
+    },
+    {
+      "id": "glen-20-disinfectant-spray",
+      "name": "Glen 20 Disinfectant Spray 300g",
+      "packIds": [
+        "household"
+      ],
+      "image": "/catalogue/glen-20-disinfectant-spray.webp",
+      "links": [
+        {
+          "retailer": "Kmart",
+          "url": "https://www.kmart.com.au/product/glen-20-disinfectant-spray-300g-110037505/",
+          "price": 10,
+          "size": null
+        },
+        {
+          "retailer": "The Reject Shop",
+          "url": "https://www.rejectshop.com.au/p/glen-20-disinfectant-spray-linen-300g",
+          "price": 5.5,
+          "size": null
+        }
+      ]
+    },
+    {
+      "id": "pine-o-cleen-disinfectant-1-25l",
+      "name": "Pine-O-Cleen Disinfectant 1.25L",
+      "packIds": [
+        "household"
+      ],
+      "image": "/catalogue/pine-o-cleen-disinfectant-1-25l.webp",
+      "links": [
+        {
+          "retailer": "Kmart",
+          "url": "https://www.kmart.com.au/product/pine-o-cleen-disinfectant-1.25l-lavender-110041772/",
+          "price": 5,
+          "size": null
+        },
+        {
+          "retailer": "The Reject Shop",
+          "url": "https://www.rejectshop.com.au/p/pine-o-cleen-disinfectant-lavender-1-25l",
+          "price": 4.75,
+          "size": null
+        }
+      ]
+    },
+    {
+      "id": "vanish-stain-remover-1kg",
+      "name": "Vanish Stain Remover 1kg",
+      "packIds": [
+        "household"
+      ],
+      "image": "/catalogue/vanish-stain-remover-1kg.webp",
+      "links": [
+        {
+          "retailer": "The Reject Shop",
+          "url": "https://www.rejectshop.com.au/p/vanish-stain-remover-1kg",
+          "price": 6.5,
+          "size": null
+        }
+      ]
+    },
+    {
+      "id": "vanish-oxi-action-spray-500ml",
+      "name": "Vanish Oxi Action Spray 500mL",
+      "packIds": [
+        "household"
+      ],
+      "image": "/catalogue/vanish-oxi-action-spray-500ml.webp",
+      "links": [
+        {
+          "retailer": "The Reject Shop",
+          "url": "https://www.rejectshop.com.au/p/vanish-oxi-action-grease-oil-spray-500ml",
+          "price": 7.75,
+          "size": null
+        }
+      ]
+    },
+    {
+      "id": "fairy-dishwasher-capsules",
+      "name": "Fairy Platinum Plus Dishwasher Capsules 70 Pack",
+      "packIds": [
+        "household"
+      ],
+      "image": "/catalogue/fairy-dishwasher-capsules.webp",
+      "links": [
+        {
+          "retailer": "The Reject Shop",
+          "url": "https://www.rejectshop.com.au/p/fairy-caps-platinum-plus-30m-miracle70pk",
+          "price": 19,
+          "size": null
+        }
+      ]
+    },
+    {
+      "id": "omo-laundry-capsules-28pk",
+      "name": "OMO 3-in-1 Laundry Capsules 28 Pack",
+      "packIds": [
+        "household"
+      ],
+      "image": "/catalogue/omo-laundry-capsules-28pk.webp",
+      "links": [
+        {
+          "retailer": "The Reject Shop",
+          "url": "https://www.rejectshop.com.au/p/omo-3-in-1-laundry-capsules-eucalyptus-28pk",
+          "price": 12.75,
+          "size": null
+        }
+      ]
+    },
+    {
+      "id": "duracell-aa-batteries-12pk",
+      "name": "Duracell Coppertop AA Batteries 12 Pack",
+      "packIds": [
+        "household"
+      ],
+      "image": "/catalogue/duracell-aa-batteries-12pk.webp",
+      "links": [
+        {
+          "retailer": "Kmart",
+          "url": "https://www.kmart.com.au/product/duracell-coppertop-aa-12-pack-batteries-43306701/",
+          "price": 7,
+          "size": null
+        }
+      ]
+    },
+    {
+      "id": "multix-bin-liners-10pk",
+      "name": "Multix Drawstring Bin Liners 10 Pack",
+      "packIds": [
+        "household"
+      ],
+      "image": "/catalogue/multix-bin-liners-10pk.webp",
+      "links": [
+        {
+          "retailer": "Kmart",
+          "url": "https://www.kmart.com.au/product/multix-drawstring-bin-liners-76l-10-pack-110037697/",
+          "price": 10,
+          "size": null
+        },
+        {
+          "retailer": "The Reject Shop",
+          "url": "https://www.rejectshop.com.au/p/multix-council-liner-240l-large-10pk",
+          "price": 4.5,
+          "size": null
+        }
+      ]
+    },
+    {
+      "id": "glade-air-freshener-spray",
+      "name": "Glade Air Freshener Spray",
+      "packIds": [
+        "household"
+      ],
+      "image": "/catalogue/glade-air-freshener-spray.webp",
+      "links": [
+        {
+          "retailer": "Kmart",
+          "url": "https://www.kmart.com.au/product/glade-air-freshener-spray-clean-linen-400g-110036520/",
+          "price": 9,
+          "size": null
+        },
+        {
+          "retailer": "The Reject Shop",
+          "url": "https://www.rejectshop.com.au/p/glade-air-freshener-spray-clean-linen-200g",
+          "price": 3.5,
+          "size": null
+        }
+      ]
+    },
+    {
+      "id": "sard-laundry-sanitiser-2l",
+      "name": "Sard Laundry Sanitiser 2L",
+      "packIds": [
+        "household"
+      ],
+      "image": "/catalogue/sard-laundry-sanitiser-2l.webp",
+      "links": [
+        {
+          "retailer": "The Reject Shop",
+          "url": "https://www.rejectshop.com.au/p/sard-laundry-sanitiser-2l",
+          "price": 14.5,
+          "size": null
+        }
+      ]
+    },
+    {
+      "id": "comfort-fabric-conditioner-900ml",
+      "name": "Comfort Fabric Conditioner 900mL",
+      "packIds": [
+        "household"
+      ],
+      "image": "/catalogue/comfort-fabric-conditioner-900ml.webp",
+      "links": [
+        {
+          "retailer": "The Reject Shop",
+          "url": "https://www.rejectshop.com.au/p/comfort-fabric-conditioner-rainforest-fresh-900ml",
+          "price": 5.5,
+          "size": null
         }
       ]
     },
@@ -407,6 +784,12 @@
           "url": "https://www.woolworths.com.au/shop/productdetails/1123639329/sorbent-white-soft-strong-toilet-tissue-16-rolls",
           "price": 25.29,
           "size": null
+        },
+        {
+          "retailer": "The Reject Shop",
+          "url": "https://www.rejectshop.com.au/p/sorbent-toilet-paper-compact-sw-24pk",
+          "price": 12.95,
+          "size": null
         }
       ]
     },
@@ -423,6 +806,18 @@
           "url": "https://www.woolworths.com.au/shop/productdetails/176852/viva-white-paper-towel-120-sheets",
           "price": 4.5,
           "size": "2 x 60 pack"
+        },
+        {
+          "retailer": "Kmart",
+          "url": "https://www.kmart.com.au/product/kleenex-viva-kitchen-towels-60-sheet-6-pack-110087844/",
+          "price": 9,
+          "size": null
+        },
+        {
+          "retailer": "The Reject Shop",
+          "url": "https://www.rejectshop.com.au/p/viva-rinse-reuse-towel-20-sheets",
+          "price": 2,
+          "size": null
         }
       ]
     },
@@ -438,6 +833,18 @@
           "retailer": "Woolworths",
           "url": "https://www.woolworths.com.au/shop/productdetails/1126119595/kleenex-everyday-facial-tissues-200-sheets-8-pack",
           "price": 50.99,
+          "size": null
+        },
+        {
+          "retailer": "Kmart",
+          "url": "https://www.kmart.com.au/product/6-pack-on-the-go-kleenex-everyday-full-size-tissues-new-mini-pack-43621644/",
+          "price": 3,
+          "size": null
+        },
+        {
+          "retailer": "The Reject Shop",
+          "url": "https://www.rejectshop.com.au/p/kleenex-everyday-tissues-grab-go-2ply-20-5cm-x-19-5cm-100pk",
+          "price": 1.5,
           "size": null
         }
       ]
@@ -455,6 +862,12 @@
           "url": "https://www.woolworths.com.au/shop/productdetails/873596/handee-ultra-paper-towel",
           "price": null,
           "size": "60 x 6 pack"
+        },
+        {
+          "retailer": "The Reject Shop",
+          "url": "https://www.rejectshop.com.au/p/handee-double-length-paper-towel-4pk",
+          "price": 10,
+          "size": null
         }
       ]
     },
@@ -471,6 +884,12 @@
           "url": "https://www.woolworths.com.au/shop/productdetails/1125423073/12x-10pc-quilton-180-sheet-softness-tissue-roll-3-ply-white-toilet-paper",
           "price": 112.2,
           "size": null
+        },
+        {
+          "retailer": "The Reject Shop",
+          "url": "https://www.rejectshop.com.au/p/quilton-toilet-paper-3ply-12pk",
+          "price": 7.5,
+          "size": null
         }
       ]
     },
@@ -486,6 +905,86 @@
           "retailer": "Woolworths",
           "url": "https://www.woolworths.com.au/shop/productdetails/1120273861/sorbent-facial-tissues-thick-large-menthol-fragranced-90-pack",
           "price": 29,
+          "size": null
+        }
+      ]
+    },
+    {
+      "id": "quilton-toilet-tissue-30pk",
+      "name": "Quilton 3 Ply Toilet Tissue 30 Pack",
+      "packIds": [
+        "paper"
+      ],
+      "image": "/catalogue/quilton-toilet-tissue-30pk.webp",
+      "links": [
+        {
+          "retailer": "Kmart",
+          "url": "https://www.kmart.com.au/product/quilton-toilet-tissue-3-ply-30-pack-110044836/",
+          "price": 19,
+          "size": null
+        }
+      ]
+    },
+    {
+      "id": "quilton-toilet-paper-36pk",
+      "name": "Quilton 3 Ply Toilet Paper 36 Pack",
+      "packIds": [
+        "paper"
+      ],
+      "image": "/catalogue/quilton-toilet-paper-36pk.webp",
+      "links": [
+        {
+          "retailer": "The Reject Shop",
+          "url": "https://www.rejectshop.com.au/p/quilton-toilet-paper-3ply-36pk",
+          "price": 19,
+          "size": null
+        }
+      ]
+    },
+    {
+      "id": "kleenex-flushable-wipes",
+      "name": "Kleenex Flushable Wipes 36 Pack",
+      "packIds": [
+        "paper"
+      ],
+      "image": "/catalogue/kleenex-flushable-wipes.webp",
+      "links": [
+        {
+          "retailer": "Kmart",
+          "url": "https://www.kmart.com.au/product/kleenex-flushable-wipes-36-pack-110084397/",
+          "price": 3.5,
+          "size": null
+        }
+      ]
+    },
+    {
+      "id": "sorbent-flushable-wipes-40pk",
+      "name": "Sorbent Flushable Wipes 40 Pack",
+      "packIds": [
+        "paper"
+      ],
+      "image": "/catalogue/sorbent-flushable-wipes-40pk.webp",
+      "links": [
+        {
+          "retailer": "The Reject Shop",
+          "url": "https://www.rejectshop.com.au/p/sorbent-hypo-allergenic-flushable-wipes-40pk",
+          "price": 3.5,
+          "size": null
+        }
+      ]
+    },
+    {
+      "id": "quilton-facial-tissues-110pk",
+      "name": "Quilton 3 Ply Facial Tissues 110 Sheets",
+      "packIds": [
+        "paper"
+      ],
+      "image": "/catalogue/quilton-facial-tissues-110pk.webp",
+      "links": [
+        {
+          "retailer": "The Reject Shop",
+          "url": "https://www.rejectshop.com.au/p/quilton-tissue-3ply-110-sheets",
+          "price": 2.5,
           "size": null
         }
       ]
@@ -635,6 +1134,54 @@
       ]
     },
     {
+      "id": "devondale-semi-skim-uht-10pk",
+      "name": "Devondale Semi Skim UHT Milk 1L 10 Pack",
+      "packIds": [
+        "dairy"
+      ],
+      "image": "/catalogue/devondale-semi-skim-uht-10pk.webp",
+      "links": [
+        {
+          "retailer": "Kmart",
+          "url": "https://www.kmart.com.au/product/devondale-semi-skim-uht-milk-1l-10-pack-110031413/",
+          "price": 24,
+          "size": null
+        }
+      ]
+    },
+    {
+      "id": "devondale-milk-powder-1kg",
+      "name": "Devondale Instant Full Cream Milk Powder 1kg",
+      "packIds": [
+        "dairy"
+      ],
+      "image": "/catalogue/devondale-milk-powder-1kg.webp",
+      "links": [
+        {
+          "retailer": "Kmart",
+          "url": "https://www.kmart.com.au/product/devondale-instant-full-cream-milk-powder-1kg-110026714/",
+          "price": 18,
+          "size": null
+        }
+      ]
+    },
+    {
+      "id": "milklab-oat-milk-1l",
+      "name": "MILKLAB Oat Milk 1L",
+      "packIds": [
+        "dairy"
+      ],
+      "image": "/catalogue/milklab-oat-milk-1l.webp",
+      "links": [
+        {
+          "retailer": "Kmart",
+          "url": "https://www.kmart.com.au/product/milklab-oat-milk-1l-110027224/",
+          "price": 7,
+          "size": null
+        }
+      ]
+    },
+    {
       "id": "arnotts-tim-tam-original",
       "name": "Arnott's Tim Tam Original",
       "packIds": [
@@ -647,6 +1194,18 @@
           "url": "https://www.woolworths.com.au/shop/productdetails/36066/arnott-s-tim-tam-original-chocolate-biscuits",
           "price": 3.6,
           "size": "200g"
+        },
+        {
+          "retailer": "Kmart",
+          "url": "https://www.kmart.com.au/product/arnotts-tim-tam-family-pack-365g-110027779/",
+          "price": 9.5,
+          "size": null
+        },
+        {
+          "retailer": "The Reject Shop",
+          "url": "https://www.rejectshop.com.au/p/tim-tam-original-family-pack-365g",
+          "price": 6.5,
+          "size": null
         }
       ]
     },
@@ -711,6 +1270,12 @@
           "url": "https://www.woolworths.com.au/shop/productdetails/1121205845/doritos-cheese-supreme-flamming-hot-80g-x-12",
           "price": 51.95,
           "size": null
+        },
+        {
+          "retailer": "Kmart",
+          "url": "https://www.kmart.com.au/product/doritos-cheese-supreme-flavoured-corn-chips-221g-43866168/",
+          "price": 4,
+          "size": null
         }
       ]
     },
@@ -743,6 +1308,12 @@
           "url": "https://www.woolworths.com.au/shop/productdetails/1123745679/allens-snakes-alive-200g-3-pack",
           "price": 16.95,
           "size": null
+        },
+        {
+          "retailer": "The Reject Shop",
+          "url": "https://www.rejectshop.com.au/p/allens-fam-size-snakes-alive-405g",
+          "price": 5.5,
+          "size": null
         }
       ]
     },
@@ -759,6 +1330,168 @@
           "url": "https://www.woolworths.com.au/shop/productdetails/36013/arnott-s-scotch-finger-plain-biscuits",
           "price": 3.3,
           "size": "250g"
+        }
+      ]
+    },
+    {
+      "id": "smiths-thinly-cut-175g",
+      "name": "Smiths Thinly Cut Potato Chips 175g",
+      "packIds": [
+        "snacks"
+      ],
+      "image": "/catalogue/smiths-thinly-cut-175g.webp",
+      "links": [
+        {
+          "retailer": "Kmart",
+          "url": "https://www.kmart.com.au/product/smith's-thinly-cut-sour-cream-and-onion-potato-chips-175g-42526254/",
+          "price": 3,
+          "size": null
+        },
+        {
+          "retailer": "The Reject Shop",
+          "url": "https://www.rejectshop.com.au/p/smiths-thinly-cut-original-175g",
+          "price": 2.5,
+          "size": null
+        }
+      ]
+    },
+    {
+      "id": "cadbury-dairy-milk-sharepack",
+      "name": "Cadbury Dairy Milk Share Pack 144g",
+      "packIds": [
+        "snacks"
+      ],
+      "image": "/catalogue/cadbury-dairy-milk-sharepack.webp",
+      "links": [
+        {
+          "retailer": "Kmart",
+          "url": "https://www.kmart.com.au/product/cadbury-dairy-milk-12-pack-chocolate-santa-share-pack-144g-42675204/",
+          "price": 6,
+          "size": null
+        },
+        {
+          "retailer": "The Reject Shop",
+          "url": "https://www.rejectshop.com.au/p/cadbury-marvel-creations-sharepack-160g",
+          "price": 5,
+          "size": null
+        }
+      ]
+    },
+    {
+      "id": "maltesers-bucket-465g",
+      "name": "Maltesers Party Bucket 465g",
+      "packIds": [
+        "snacks"
+      ],
+      "image": "/catalogue/maltesers-bucket-465g.webp",
+      "links": [
+        {
+          "retailer": "Kmart",
+          "url": "https://www.kmart.com.au/product/maltesers-party-bucket-465g-42525974/",
+          "price": 13,
+          "size": null
+        },
+        {
+          "retailer": "The Reject Shop",
+          "url": "https://www.rejectshop.com.au/p/maltesers-bucket-465g",
+          "price": 14,
+          "size": null
+        }
+      ]
+    },
+    {
+      "id": "mms-milk-chocolate-180g",
+      "name": "M&Ms Milk Chocolate Bag 180g",
+      "packIds": [
+        "snacks"
+      ],
+      "image": "/catalogue/mms-milk-chocolate-180g.webp",
+      "links": [
+        {
+          "retailer": "Kmart",
+          "url": "https://www.kmart.com.au/product/mandm's-milk-chocolate-snack-and-share-bag-180g-42953074/",
+          "price": 5,
+          "size": null
+        }
+      ]
+    },
+    {
+      "id": "cheezels-party-pack-190g",
+      "name": "Cheezels Cheese Party Pack 190g",
+      "packIds": [
+        "snacks"
+      ],
+      "image": "/catalogue/cheezels-party-pack-190g.webp",
+      "links": [
+        {
+          "retailer": "The Reject Shop",
+          "url": "https://www.rejectshop.com.au/p/cheezels-party-pack-190g",
+          "price": 4,
+          "size": null
+        }
+      ]
+    },
+    {
+      "id": "twisties-cheese-270g",
+      "name": "Twisties Cheese Party Bag 270g",
+      "packIds": [
+        "snacks"
+      ],
+      "image": "/catalogue/twisties-cheese-270g.webp",
+      "links": [
+        {
+          "retailer": "The Reject Shop",
+          "url": "https://www.rejectshop.com.au/p/twisties-party-bag-cheese-270g",
+          "price": 4,
+          "size": null
+        }
+      ]
+    },
+    {
+      "id": "oreo-original-cookies",
+      "name": "Oreo Original Cookies 133g",
+      "packIds": [
+        "snacks"
+      ],
+      "image": "/catalogue/oreo-original-cookies.webp",
+      "links": [
+        {
+          "retailer": "The Reject Shop",
+          "url": "https://www.rejectshop.com.au/p/oreo-original-cookies-133g",
+          "price": 1.5,
+          "size": null
+        }
+      ]
+    },
+    {
+      "id": "snickers-funsize-12pk",
+      "name": "Snickers Funsize Sharepack 12 Pack",
+      "packIds": [
+        "snacks"
+      ],
+      "image": "/catalogue/snickers-funsize-12pk.webp",
+      "links": [
+        {
+          "retailer": "The Reject Shop",
+          "url": "https://www.rejectshop.com.au/p/snickers-funsize-sharepack-12pk-180g",
+          "price": 5,
+          "size": null
+        }
+      ]
+    },
+    {
+      "id": "mars-funsize-value-bag-320g",
+      "name": "Mars Funsize Value Bag 320g",
+      "packIds": [
+        "snacks"
+      ],
+      "image": "/catalogue/mars-funsize-value-bag-320g.webp",
+      "links": [
+        {
+          "retailer": "The Reject Shop",
+          "url": "https://www.rejectshop.com.au/p/mars-funsize-value-bag-320g",
+          "price": 7.5,
+          "size": null
         }
       ]
     },
@@ -887,6 +1620,490 @@
           "url": "https://www.woolworths.com.au/shop/productdetails/1112770891/3-pack-bundaberg-white-sugar-2kg-bag-bulk-tea-coffee",
           "price": 32.95,
           "size": "3EA"
+        }
+      ]
+    },
+    {
+      "id": "milo-tin-460g",
+      "name": "Nestle MILO 460g",
+      "packIds": [
+        "pantry"
+      ],
+      "image": "/catalogue/milo-tin-460g.webp",
+      "links": [
+        {
+          "retailer": "Kmart",
+          "url": "https://www.kmart.com.au/product/nestle-milo-460g-110026612/",
+          "price": 13,
+          "size": null
+        }
+      ]
+    },
+    {
+      "id": "milo-softpack-730g",
+      "name": "Nestle MILO Softpack 730g",
+      "packIds": [
+        "pantry"
+      ],
+      "image": "/catalogue/milo-softpack-730g.webp",
+      "links": [
+        {
+          "retailer": "The Reject Shop",
+          "url": "https://www.rejectshop.com.au/p/milo-softpack-730g",
+          "price": 11.5,
+          "size": null
+        }
+      ]
+    },
+    {
+      "id": "indomie-mi-goreng-5pk",
+      "name": "Indomie Mi Goreng Instant Noodles 5 Pack",
+      "packIds": [
+        "pantry"
+      ],
+      "image": "/catalogue/indomie-mi-goreng-5pk.webp",
+      "links": [
+        {
+          "retailer": "The Reject Shop",
+          "url": "https://www.rejectshop.com.au/p/indomie-mi-goreng-instant-noodles-5pk",
+          "price": 3.85,
+          "size": null
+        }
+      ]
+    },
+    {
+      "id": "nutella-b-ready-6pk",
+      "name": "Nutella B-Ready Wafer Biscuit 6 Pack",
+      "packIds": [
+        "pantry"
+      ],
+      "image": "/catalogue/nutella-b-ready-6pk.webp",
+      "links": [
+        {
+          "retailer": "Kmart",
+          "url": "https://www.kmart.com.au/product/6-piece-nutella-b-ready-wafer-chocolate-biscuit-132g-43206940/",
+          "price": 6.5,
+          "size": null
+        }
+      ]
+    },
+    {
+      "id": "reeses-peanut-butter-cups",
+      "name": "Reeses Miniature Peanut Butter Cups 150g",
+      "packIds": [
+        "pantry"
+      ],
+      "image": "/catalogue/reeses-peanut-butter-cups.webp",
+      "links": [
+        {
+          "retailer": "The Reject Shop",
+          "url": "https://www.rejectshop.com.au/p/reeses-miniature-peanut-butter-cup-150g",
+          "price": 5.75,
+          "size": null
+        }
+      ]
+    },
+    {
+      "id": "heinz-american-mustard",
+      "name": "Heinz American Mustard 220mL",
+      "packIds": [
+        "pantry"
+      ],
+      "image": "/catalogue/heinz-american-mustard.webp",
+      "links": [
+        {
+          "retailer": "The Reject Shop",
+          "url": "https://www.rejectshop.com.au/p/heinz-american-mustard-220ml",
+          "price": 2,
+          "size": null
+        }
+      ]
+    },
+    {
+      "id": "milo-biscuits-12pk",
+      "name": "Nestle MILO Biscuits 12 Pack",
+      "packIds": [
+        "pantry"
+      ],
+      "image": "/catalogue/milo-biscuits-12pk.webp",
+      "links": [
+        {
+          "retailer": "The Reject Shop",
+          "url": "https://www.rejectshop.com.au/p/nestle-milo-biscuits-408g-12pk",
+          "price": 6.5,
+          "size": null
+        }
+      ]
+    },
+    {
+      "id": "huggies-nappies-newborn-28pk",
+      "name": "Huggies Essentials Nappies Newborn 28 Pack",
+      "packIds": [
+        "baby"
+      ],
+      "image": "/catalogue/huggies-nappies-newborn-28pk.webp",
+      "links": [
+        {
+          "retailer": "Kmart",
+          "url": "https://www.kmart.com.au/product/huggies-essentials-nappies-newborn-size-1-28-pack-110038638/",
+          "price": 8,
+          "size": null
+        }
+      ]
+    },
+    {
+      "id": "huggies-nappies-crawler-52pk",
+      "name": "Huggies Essentials Nappies Crawler 52 Pack",
+      "packIds": [
+        "baby"
+      ],
+      "image": "/catalogue/huggies-nappies-crawler-52pk.webp",
+      "links": [
+        {
+          "retailer": "Kmart",
+          "url": "https://www.kmart.com.au/product/huggies-essentials-nappies-crawler-size-3-52-pack-110036706/",
+          "price": 18,
+          "size": null
+        }
+      ]
+    },
+    {
+      "id": "huggies-baby-wipes-320pk",
+      "name": "Huggies Baby Wipes Unscented 320 Pack",
+      "packIds": [
+        "baby"
+      ],
+      "image": "/catalogue/huggies-baby-wipes-320pk.webp",
+      "links": [
+        {
+          "retailer": "Kmart",
+          "url": "https://www.kmart.com.au/product/huggies-baby-wipes-unscented-320-pack-110035614/",
+          "price": 18,
+          "size": null
+        }
+      ]
+    },
+    {
+      "id": "huggies-baby-wipes-80pk",
+      "name": "Huggies Baby Wipes 80 Pack",
+      "packIds": [
+        "baby"
+      ],
+      "image": "/catalogue/huggies-baby-wipes-80pk.webp",
+      "links": [
+        {
+          "retailer": "Kmart",
+          "url": "https://www.kmart.com.au/product/huggies-baby-wipes-unscented-80-pack-110038698/",
+          "price": 5,
+          "size": null
+        },
+        {
+          "retailer": "The Reject Shop",
+          "url": "https://www.rejectshop.com.au/p/huggies-baby-wipes-pure-nat-soft-56s",
+          "price": 3,
+          "size": null
+        }
+      ]
+    },
+    {
+      "id": "tommee-tippee-starter-set",
+      "name": "Tommee Tippee Newborn Starter Set",
+      "packIds": [
+        "baby"
+      ],
+      "image": "/catalogue/tommee-tippee-starter-set.webp",
+      "links": [
+        {
+          "retailer": "Kmart",
+          "url": "https://www.kmart.com.au/product/8-piece-tommee-tippee-natural-start-newborn-starter-set-43456802/",
+          "price": 42,
+          "size": null
+        },
+        {
+          "retailer": "Target",
+          "url": "https://www.target.com.au/p/8-piece-tommee-tippee-natural-start-newborn-starter-set/70057713",
+          "price": 42,
+          "size": null
+        }
+      ]
+    },
+    {
+      "id": "tommee-tippee-bottles-3pk",
+      "name": "Tommee Tippee Baby Bottles 3 Pack",
+      "packIds": [
+        "baby"
+      ],
+      "image": "/catalogue/tommee-tippee-bottles-3pk.webp",
+      "links": [
+        {
+          "retailer": "Target",
+          "url": "https://www.target.com.au/p/3-pack-tommee-tippee-natural-start-baby-bottles/70057454",
+          "price": 29,
+          "size": null
+        }
+      ]
+    },
+    {
+      "id": "bonds-zip-wondersuit",
+      "name": "Bonds Baby Zip Wondersuit Coverall",
+      "packIds": [
+        "baby"
+      ],
+      "image": "/catalogue/bonds-zip-wondersuit.webp",
+      "links": [
+        {
+          "retailer": "Kmart",
+          "url": "https://www.kmart.com.au/product/bonds-baby-print-zip-wondersuit-coverall-s311682/",
+          "price": 29,
+          "size": null
+        },
+        {
+          "retailer": "Target",
+          "url": "https://www.target.com.au/p/bonds-baby-stripe-zip-wondersuit-coverall/W3550321981",
+          "price": 29,
+          "size": null
+        }
+      ]
+    },
+    {
+      "id": "johnsons-baby-powder-50g",
+      "name": "Johnsons Baby Powder 50g",
+      "packIds": [
+        "baby"
+      ],
+      "image": "/catalogue/johnsons-baby-powder-50g.webp",
+      "links": [
+        {
+          "retailer": "The Reject Shop",
+          "url": "https://www.rejectshop.com.au/p/johnsons-baby-powder-50g",
+          "price": 2,
+          "size": null
+        }
+      ]
+    },
+    {
+      "id": "anko-baby-wipes-480pk",
+      "name": "Anko Fragrance Free Baby Wipes 480 Pack",
+      "packIds": [
+        "baby"
+      ],
+      "image": "/catalogue/anko-baby-wipes-480pk.webp",
+      "links": [
+        {
+          "retailer": "Target",
+          "url": "https://www.target.com.au/p/fragrance-free-wipes-48-pack-anko/68768300",
+          "price": 8,
+          "size": null
+        }
+      ]
+    },
+    {
+      "id": "whiskas-mixed-favourites-jelly",
+      "name": "Whiskas Mixed Favourites in Jelly",
+      "packIds": [
+        "pet"
+      ],
+      "image": "/catalogue/whiskas-mixed-favourites-jelly.webp",
+      "links": [
+        {
+          "retailer": "Kmart",
+          "url": "https://www.kmart.com.au/product/whiskas-mixed-favourites-in-jelly-43740048/",
+          "price": 10,
+          "size": null
+        },
+        {
+          "retailer": "The Reject Shop",
+          "url": "https://www.rejectshop.com.au/p/whiskas-cat-food-mixed-favourites-in-jelly-12x85g",
+          "price": 10,
+          "size": null
+        }
+      ]
+    },
+    {
+      "id": "whiskas-adult-dry-cat-food-800g",
+      "name": "Whiskas Adult Dry Cat Food 800g",
+      "packIds": [
+        "pet"
+      ],
+      "image": "/catalogue/whiskas-adult-dry-cat-food-800g.webp",
+      "links": [
+        {
+          "retailer": "The Reject Shop",
+          "url": "https://www.rejectshop.com.au/p/whiskas-adult-chicken-and-rabbit-flavours-800g",
+          "price": 6,
+          "size": null
+        }
+      ]
+    },
+    {
+      "id": "dine-classic-cat-pouch-85g",
+      "name": "Dine Classic Cat Pouch 85g",
+      "packIds": [
+        "pet"
+      ],
+      "image": "/catalogue/dine-classic-cat-pouch-85g.webp",
+      "links": [
+        {
+          "retailer": "The Reject Shop",
+          "url": "https://www.rejectshop.com.au/p/dine-classic-chicken-in-gravy-pouch-85g",
+          "price": 1.2,
+          "size": null
+        }
+      ]
+    },
+    {
+      "id": "fancy-feast-creamy-tuna-85g",
+      "name": "Fancy Feast Creamy Tuna 85g",
+      "packIds": [
+        "pet"
+      ],
+      "image": "/catalogue/fancy-feast-creamy-tuna-85g.webp",
+      "links": [
+        {
+          "retailer": "The Reject Shop",
+          "url": "https://www.rejectshop.com.au/p/fancy-feast-creamy-tuna-85g",
+          "price": 1.4,
+          "size": null
+        }
+      ]
+    },
+    {
+      "id": "schmackos-beef-strapz",
+      "name": "Schmackos Beef Strapz",
+      "packIds": [
+        "pet"
+      ],
+      "image": "/catalogue/schmackos-beef-strapz.webp",
+      "links": [
+        {
+          "retailer": "Kmart",
+          "url": "https://www.kmart.com.au/product/schmackos-real-beefy-air-dried-strapz-with-beef-43804832/",
+          "price": 15,
+          "size": null
+        },
+        {
+          "retailer": "The Reject Shop",
+          "url": "https://www.rejectshop.com.au/p/schmackos-beef-strapz-1kg",
+          "price": 22.95,
+          "size": null
+        }
+      ]
+    },
+    {
+      "id": "schmackos-chicken-strapz",
+      "name": "Schmackos Chicken Strapz",
+      "packIds": [
+        "pet"
+      ],
+      "image": "/catalogue/schmackos-chicken-strapz.webp",
+      "links": [
+        {
+          "retailer": "Kmart",
+          "url": "https://www.kmart.com.au/product/schmackos-chicken-strapz-43749799/",
+          "price": 10,
+          "size": null
+        },
+        {
+          "retailer": "The Reject Shop",
+          "url": "https://www.rejectshop.com.au/p/schmackos-chicken-strapz-1kg",
+          "price": 22.95,
+          "size": null
+        }
+      ]
+    },
+    {
+      "id": "pedigree-casserole-beef-1-2kg",
+      "name": "Pedigree Casserole Beef Wet Dog Food 1.2kg",
+      "packIds": [
+        "pet"
+      ],
+      "image": "/catalogue/pedigree-casserole-beef-1-2kg.webp",
+      "links": [
+        {
+          "retailer": "The Reject Shop",
+          "url": "https://www.rejectshop.com.au/p/pedigree-casserole-beef-gravy-1-2kg",
+          "price": 3.95,
+          "size": null
+        }
+      ]
+    },
+    {
+      "id": "pedigree-adult-dry-dog-3kg",
+      "name": "Pedigree Adult Dry Dog Food 3kg",
+      "packIds": [
+        "pet"
+      ],
+      "image": "/catalogue/pedigree-adult-dry-dog-3kg.webp",
+      "links": [
+        {
+          "retailer": "The Reject Shop",
+          "url": "https://www.rejectshop.com.au/p/pedigree-3kg-adult-with-real-chicken",
+          "price": 11.5,
+          "size": null
+        }
+      ]
+    },
+    {
+      "id": "my-dog-shredded-kangaroo-12pk",
+      "name": "My Dog Meals 100g 12 Pack",
+      "packIds": [
+        "pet"
+      ],
+      "image": "/catalogue/my-dog-shredded-kangaroo-12pk.webp",
+      "links": [
+        {
+          "retailer": "The Reject Shop",
+          "url": "https://www.rejectshop.com.au/p/my-dog-shredded-meals-kangaroo-12x100g",
+          "price": 1.4,
+          "size": null
+        }
+      ]
+    },
+    {
+      "id": "cat-litter-crystal-3-2kg",
+      "name": "Crystal Cat Litter 3.2kg",
+      "packIds": [
+        "pet"
+      ],
+      "image": "/catalogue/cat-litter-crystal-3-2kg.webp",
+      "links": [
+        {
+          "retailer": "Kmart",
+          "url": "https://www.kmart.com.au/product/cat-litter-crystal-3.2kg-42240815/",
+          "price": 9,
+          "size": null
+        }
+      ]
+    },
+    {
+      "id": "pet-haven-clumping-litter-7kg",
+      "name": "Pet Haven Clay Clumping Cat Litter 7kg",
+      "packIds": [
+        "pet"
+      ],
+      "image": "/catalogue/pet-haven-clumping-litter-7kg.webp",
+      "links": [
+        {
+          "retailer": "The Reject Shop",
+          "url": "https://www.rejectshop.com.au/p/pet-haven-clay-clumping-litter-7kg",
+          "price": 6,
+          "size": null
+        }
+      ]
+    },
+    {
+      "id": "optimum-adult-cat-800g",
+      "name": "Optimum Adult Ocean Fish Cat Food 800g",
+      "packIds": [
+        "pet"
+      ],
+      "image": "/catalogue/optimum-adult-cat-800g.webp",
+      "links": [
+        {
+          "retailer": "The Reject Shop",
+          "url": "https://www.rejectshop.com.au/p/optimum-adult-1-ocean-fish-800g",
+          "price": 7.5,
+          "size": null
         }
       ]
     },
@@ -1627,7 +2844,7 @@
         {
           "retailer": "Target",
           "url": "https://www.target.com.au/p/hot-wheels-2-corvette-c8-r-building-toy-kit/73129165",
-          "price": 23.2,
+          "price": 22,
           "size": null
         },
         {
@@ -1670,8 +2887,8 @@
       "links": [
         {
           "retailer": "Target",
-          "url": "https://www.target.com.au/p/hot-wheels-monster-trucks-neon-crashin-slamway-playset/72794784",
-          "price": 36,
+          "url": "https://www.target.com.au/p/hot-wheels-monster-trucks-neon-smashers/73719540",
+          "price": 34,
           "size": null
         },
         {
@@ -1693,7 +2910,7 @@
         {
           "retailer": "Target",
           "url": "https://www.target.com.au/p/matchbox-australian-cotton-t-shirt/72875667",
-          "price": 9,
+          "price": 12,
           "size": null
         },
         {
@@ -1953,7 +3170,7 @@
         {
           "retailer": "Target",
           "url": "https://www.target.com.au/p/bluey-plush-single-pack-family-assorted/71277981",
-          "price": 15,
+          "price": 9,
           "size": null
         },
         {
@@ -1987,6 +3204,252 @@
       ]
     },
     {
+      "id": "nescafe-blend-43-1kg",
+      "name": "Nescafe Blend 43 Instant Coffee 1kg",
+      "packIds": [
+        "drinks"
+      ],
+      "image": "/catalogue/nescafe-blend-43-1kg.webp",
+      "links": [
+        {
+          "retailer": "Kmart",
+          "url": "https://www.kmart.com.au/product/nescafe-blend-43-instant-coffee-1kg-110027792/",
+          "price": 44,
+          "size": null
+        }
+      ]
+    },
+    {
+      "id": "nescafe-original-180g",
+      "name": "Nescafe Original Coffee 180g",
+      "packIds": [
+        "drinks"
+      ],
+      "image": "/catalogue/nescafe-original-180g.webp",
+      "links": [
+        {
+          "retailer": "The Reject Shop",
+          "url": "https://www.rejectshop.com.au/p/nescafe-original-coffee-180g",
+          "price": 9.5,
+          "size": null
+        }
+      ]
+    },
+    {
+      "id": "moccona-classic-tin-1kg",
+      "name": "Moccona Classic Medium Roast 1kg",
+      "packIds": [
+        "drinks"
+      ],
+      "image": "/catalogue/moccona-classic-tin-1kg.webp",
+      "links": [
+        {
+          "retailer": "Kmart",
+          "url": "https://www.kmart.com.au/product/moccona-classic-medium-roast-tin-1kg-110027063/",
+          "price": 58,
+          "size": null
+        }
+      ]
+    },
+    {
+      "id": "moccona-smooth-500g",
+      "name": "Moccona Smooth Instant Coffee 500g",
+      "packIds": [
+        "drinks"
+      ],
+      "image": "/catalogue/moccona-smooth-500g.webp",
+      "links": [
+        {
+          "retailer": "Kmart",
+          "url": "https://www.kmart.com.au/product/moccona-smooth-granulated-instant-coffee-500g-110026887/",
+          "price": 28,
+          "size": null
+        }
+      ]
+    },
+    {
+      "id": "lipton-black-tea-100pk",
+      "name": "Lipton Quality Black Tea 100 Pack",
+      "packIds": [
+        "drinks"
+      ],
+      "image": "/catalogue/lipton-black-tea-100pk.webp",
+      "links": [
+        {
+          "retailer": "Kmart",
+          "url": "https://www.kmart.com.au/product/lipton-quality-black-tea-bags-100-pack-110027850/",
+          "price": 10,
+          "size": null
+        }
+      ]
+    },
+    {
+      "id": "twinings-english-breakfast-tea",
+      "name": "Twinings English Breakfast Tea 10 Pack",
+      "packIds": [
+        "drinks"
+      ],
+      "image": "/catalogue/twinings-english-breakfast-tea.webp",
+      "links": [
+        {
+          "retailer": "Kmart",
+          "url": "https://www.kmart.com.au/product/twinings-english-breakfast-tea-bags-10-pack-110026758/",
+          "price": 3,
+          "size": null
+        }
+      ]
+    },
+    {
+      "id": "lipton-ice-tea-peach-500ml",
+      "name": "Lipton Ice Tea Peach 500mL",
+      "packIds": [
+        "drinks"
+      ],
+      "image": "/catalogue/lipton-ice-tea-peach-500ml.webp",
+      "links": [
+        {
+          "retailer": "The Reject Shop",
+          "url": "https://www.rejectshop.com.au/p/lipton-ice-tea-peach-500ml",
+          "price": 3.75,
+          "size": null
+        }
+      ]
+    },
+    {
+      "id": "pepsi-max-2l",
+      "name": "Pepsi Max Soft Drink 2L",
+      "packIds": [
+        "drinks"
+      ],
+      "image": "/catalogue/pepsi-max-2l.webp",
+      "links": [
+        {
+          "retailer": "The Reject Shop",
+          "url": "https://www.rejectshop.com.au/p/pepsi-max-soft-drink-2l",
+          "price": 3.5,
+          "size": null
+        }
+      ]
+    },
+    {
+      "id": "solo-soft-drink-2l",
+      "name": "Solo Soft Drink 2L",
+      "packIds": [
+        "drinks"
+      ],
+      "image": "/catalogue/solo-soft-drink-2l.webp",
+      "links": [
+        {
+          "retailer": "The Reject Shop",
+          "url": "https://www.rejectshop.com.au/p/solo-soft-drink-2l",
+          "price": 3.5,
+          "size": null
+        }
+      ]
+    },
+    {
+      "id": "schweppes-lemonade-2l",
+      "name": "Schweppes Lemonade Soft Drink 2L",
+      "packIds": [
+        "drinks"
+      ],
+      "image": "/catalogue/schweppes-lemonade-2l.webp",
+      "links": [
+        {
+          "retailer": "The Reject Shop",
+          "url": "https://www.rejectshop.com.au/p/schweppes-lemonade-soft-drink-2l",
+          "price": 3.5,
+          "size": null
+        }
+      ]
+    },
+    {
+      "id": "red-bull-250ml",
+      "name": "Red Bull Energy Drink 250mL",
+      "packIds": [
+        "drinks"
+      ],
+      "image": "/catalogue/red-bull-250ml.webp",
+      "links": [
+        {
+          "retailer": "Kmart",
+          "url": "https://www.kmart.com.au/product/red-bull-energy-drink-250ml-42520160/",
+          "price": 3.25,
+          "size": null
+        },
+        {
+          "retailer": "The Reject Shop",
+          "url": "https://www.rejectshop.com.au/p/red-bull-energy-can-250ml-1",
+          "price": 3.5,
+          "size": null
+        }
+      ]
+    },
+    {
+      "id": "monster-energy-500ml",
+      "name": "Monster Energy Drink 500mL",
+      "packIds": [
+        "drinks"
+      ],
+      "image": "/catalogue/monster-energy-500ml.webp",
+      "links": [
+        {
+          "retailer": "Kmart",
+          "url": "https://www.kmart.com.au/product/monster-energy-drink-original-500ml-43527045/",
+          "price": 4.5,
+          "size": null
+        }
+      ]
+    },
+    {
+      "id": "powerade-mountain-blast-600ml",
+      "name": "Powerade Mountain Blast 600mL",
+      "packIds": [
+        "drinks"
+      ],
+      "image": "/catalogue/powerade-mountain-blast-600ml.webp",
+      "links": [
+        {
+          "retailer": "Kmart",
+          "url": "https://www.kmart.com.au/product/powerade-ion4-isotonic-mountain-blast-sports-drink-600ml-43527083/",
+          "price": 4.7,
+          "size": null
+        }
+      ]
+    },
+    {
+      "id": "gatorade-lemon-lime-600ml",
+      "name": "Gatorade Lemon Lime 600mL",
+      "packIds": [
+        "drinks"
+      ],
+      "image": "/catalogue/gatorade-lemon-lime-600ml.webp",
+      "links": [
+        {
+          "retailer": "The Reject Shop",
+          "url": "https://www.rejectshop.com.au/p/gatorade-lemon-lime-600ml",
+          "price": 2.5,
+          "size": null
+        }
+      ]
+    },
+    {
+      "id": "mount-franklin-water-600ml",
+      "name": "Mount Franklin Spring Water 600mL",
+      "packIds": [
+        "drinks"
+      ],
+      "image": "/catalogue/mount-franklin-water-600ml.webp",
+      "links": [
+        {
+          "retailer": "Kmart",
+          "url": "https://www.kmart.com.au/product/mount-franklin-spring-water-bottle-600ml-22379306/",
+          "price": 3.5,
+          "size": null
+        }
+      ]
+    },
+    {
       "id": "panadol-tablets-16pk",
       "name": "Panadol 500mg Tablets 16 Pack",
       "packIds": [
@@ -1999,6 +3462,18 @@
           "url": "https://www.woolworths.com.au/shop/productdetails/916787/panadol-tablet-with-paracetamol-for-fast-pain-relief-500mg",
           "price": 4,
           "size": "16 pack"
+        },
+        {
+          "retailer": "Kmart",
+          "url": "https://www.kmart.com.au/product/16-pack-panadol-rapid-paracetamol-500mg-43491261/",
+          "price": 6.5,
+          "size": null
+        },
+        {
+          "retailer": "Target",
+          "url": "https://www.target.com.au/p/16-pack-panadol-rapid-paracetamol-5-mg/70267037",
+          "price": 6.5,
+          "size": null
         }
       ]
     },
@@ -2047,6 +3522,12 @@
           "url": "https://www.woolworths.com.au/shop/productdetails/6037767/cancer-council-spf50-sensitive-sunscreen",
           "price": 15.5,
           "size": "110mL"
+        },
+        {
+          "retailer": "Kmart",
+          "url": "https://www.kmart.com.au/product/cancer-council-spf50+-ultra-sunscreen-35ml-43111718/",
+          "price": 6,
+          "size": null
         }
       ]
     },
@@ -2063,6 +3544,12 @@
           "url": "https://www.woolworths.com.au/shop/productdetails/341157/sudocrem-nappy-rash-cream-tube",
           "price": 9,
           "size": "30g"
+        },
+        {
+          "retailer": "Kmart",
+          "url": "https://www.kmart.com.au/product/sudocrem-healing-cream-37929404/",
+          "price": 14,
+          "size": null
         }
       ]
     },
@@ -2079,6 +3566,18 @@
           "url": "https://www.woolworths.com.au/shop/productdetails/822391/colgate-total-active-prevention-original-toothpaste",
           "price": 6,
           "size": "200g"
+        },
+        {
+          "retailer": "Kmart",
+          "url": "https://www.kmart.com.au/product/colgate-total-active-prevention-original-toothpaste-42760672/",
+          "price": 2.5,
+          "size": null
+        },
+        {
+          "retailer": "The Reject Shop",
+          "url": "https://www.rejectshop.com.au/p/colgate-toothpaste-total-220g",
+          "price": 6.5,
+          "size": null
         }
       ]
     },
@@ -2095,6 +3594,18 @@
           "url": "https://www.woolworths.com.au/shop/productdetails/1113741387/kids-electric-toothbrush-heads-for-oral-b-replacement-brush-heads-for-kids-brush-heads-compatible-with-sensitive-clean-soft-bristles-pack-of-20",
           "price": 22.5,
           "size": "1EA"
+        },
+        {
+          "retailer": "Kmart",
+          "url": "https://www.kmart.com.au/product/oral-b-3-pack-precision-clean-brush-heads-42535850/",
+          "price": 22,
+          "size": null
+        },
+        {
+          "retailer": "Target",
+          "url": "https://www.target.com.au/p/oral-b-precision-clean-brush-heads-3-pack/69227516",
+          "price": 22,
+          "size": null
         }
       ]
     },
@@ -2111,6 +3622,206 @@
           "url": "https://www.woolworths.com.au/shop/productdetails/31435/band-aid-plastic-strips",
           "price": 8.5,
           "size": "100 pack"
+        },
+        {
+          "retailer": "Kmart",
+          "url": "https://www.kmart.com.au/product/40-pack-johnson-and-johnson-band-aid-adhesive-bandages-42306030/",
+          "price": 5,
+          "size": null
+        }
+      ]
+    },
+    {
+      "id": "nurofen-tablets-12pk",
+      "name": "Nurofen Ibuprofen 200mg 12 Pack",
+      "packIds": [
+        "health"
+      ],
+      "image": "/catalogue/nurofen-tablets-12pk.webp",
+      "links": [
+        {
+          "retailer": "Kmart",
+          "url": "https://www.kmart.com.au/product/12-pack-nurofen-ibuprofen-200mg-tablets-43318292/",
+          "price": 5.5,
+          "size": null
+        }
+      ]
+    },
+    {
+      "id": "listerine-freshburst-mouthwash",
+      "name": "Listerine Freshburst Mouthwash",
+      "packIds": [
+        "health"
+      ],
+      "image": "/catalogue/listerine-freshburst-mouthwash.webp",
+      "links": [
+        {
+          "retailer": "Kmart",
+          "url": "https://www.kmart.com.au/product/listerine-freshburst-antiseptic-mouthwash-42060642/",
+          "price": 8,
+          "size": null
+        }
+      ]
+    },
+    {
+      "id": "dove-body-wash-1l",
+      "name": "Dove Moisturising Body Wash 1L",
+      "packIds": [
+        "health"
+      ],
+      "image": "/catalogue/dove-body-wash-1l.webp",
+      "links": [
+        {
+          "retailer": "Kmart",
+          "url": "https://www.kmart.com.au/product/dove-triple-moisturising-bodywash-1l-41744765/",
+          "price": 14,
+          "size": null
+        }
+      ]
+    },
+    {
+      "id": "dove-beauty-bar-4pk",
+      "name": "Dove Beauty Bar Soap 90g 4 Pack",
+      "packIds": [
+        "health"
+      ],
+      "image": "/catalogue/dove-beauty-bar-4pk.webp",
+      "links": [
+        {
+          "retailer": "The Reject Shop",
+          "url": "https://www.rejectshop.com.au/p/dove-beauty-bar-deep-moist-original-90gx4",
+          "price": 5,
+          "size": null
+        }
+      ]
+    },
+    {
+      "id": "palmolive-hand-wash-3pk",
+      "name": "Palmolive Liquid Hand Wash 250mL 3 Pack",
+      "packIds": [
+        "health"
+      ],
+      "image": "/catalogue/palmolive-hand-wash-3pk.webp",
+      "links": [
+        {
+          "retailer": "Kmart",
+          "url": "https://www.kmart.com.au/product/palmolive-3-pack-liquid-hand-wash-250ml-40643397/",
+          "price": 6,
+          "size": null
+        },
+        {
+          "retailer": "The Reject Shop",
+          "url": "https://www.rejectshop.com.au/p/palmolive-foaming-hand-wash-skin-food-native-river-mint-400ml",
+          "price": 3.5,
+          "size": null
+        }
+      ]
+    },
+    {
+      "id": "rexona-antiperspirant",
+      "name": "Rexona Original Antiperspirant 250mL",
+      "packIds": [
+        "health"
+      ],
+      "image": "/catalogue/rexona-antiperspirant.webp",
+      "links": [
+        {
+          "retailer": "Kmart",
+          "url": "https://www.kmart.com.au/product/rexona-motionsense-original-antiperspirant-250ml-17462136/",
+          "price": 6.5,
+          "size": null
+        },
+        {
+          "retailer": "The Reject Shop",
+          "url": "https://www.rejectshop.com.au/p/rexona-women-antiperspirant-deodorant-cotton-250ml",
+          "price": 4.25,
+          "size": null
+        }
+      ]
+    },
+    {
+      "id": "head-and-shoulders-shampoo",
+      "name": "Head & Shoulders Shampoo 660mL",
+      "packIds": [
+        "health"
+      ],
+      "image": "/catalogue/head-and-shoulders-shampoo.webp",
+      "links": [
+        {
+          "retailer": "Kmart",
+          "url": "https://www.kmart.com.au/product/head-and-shoulders-clean-and-balanced-anti-dandruff-shampoo-660ml-43618750/",
+          "price": 18,
+          "size": null
+        }
+      ]
+    },
+    {
+      "id": "pantene-shampoo-375ml",
+      "name": "Pantene Pro-V Shampoo 375mL",
+      "packIds": [
+        "health"
+      ],
+      "image": "/catalogue/pantene-shampoo-375ml.webp",
+      "links": [
+        {
+          "retailer": "Kmart",
+          "url": "https://www.kmart.com.au/product/pantene-pro-v-smooth-and-sleek-shampoo-375ml-provitamin-b5-43618729/",
+          "price": 8,
+          "size": null
+        },
+        {
+          "retailer": "The Reject Shop",
+          "url": "https://www.rejectshop.com.au/p/pantene-pro-v-long-and-strong-shampoo-375ml",
+          "price": 4.5,
+          "size": null
+        }
+      ]
+    },
+    {
+      "id": "tresemme-shampoo-940ml",
+      "name": "TRESemme Length Protect Shampoo 940mL",
+      "packIds": [
+        "health"
+      ],
+      "image": "/catalogue/tresemme-shampoo-940ml.webp",
+      "links": [
+        {
+          "retailer": "The Reject Shop",
+          "url": "https://www.rejectshop.com.au/p/tresemme-length-protect-shampoo-940ml",
+          "price": 5,
+          "size": null
+        }
+      ]
+    },
+    {
+      "id": "vaseline-aloe-jelly-250ml",
+      "name": "Vaseline Aloe Soothing Jelly 250mL",
+      "packIds": [
+        "health"
+      ],
+      "image": "/catalogue/vaseline-aloe-jelly-250ml.webp",
+      "links": [
+        {
+          "retailer": "The Reject Shop",
+          "url": "https://www.rejectshop.com.au/p/vaseline-aloe-soothing-jelly-250ml",
+          "price": 6,
+          "size": null
+        }
+      ]
+    },
+    {
+      "id": "nivea-creme-150ml",
+      "name": "Nivea Creme 150mL",
+      "packIds": [
+        "health"
+      ],
+      "image": "/catalogue/nivea-creme-150ml.webp",
+      "links": [
+        {
+          "retailer": "Kmart",
+          "url": "https://www.kmart.com.au/product/nivea-creme-150ml-42488644/",
+          "price": 10,
+          "size": null
         }
       ]
     }
