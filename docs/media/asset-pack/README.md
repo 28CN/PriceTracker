@@ -26,3 +26,16 @@ These files live in `docs/media/asset-pack/` as staging candidates until approve
 | `ui-deco-bg-dark.webp` | 1280×720 | Subtle WA eucalyptus + price-tag tileable hero/banner background for **Dark** theme (`#111713`) |
 | `ui-deco-bg-bento.webp` | 1280×720 | Subtle pastel stationery tileable hero/banner background for **Bento** theme (`#fbf8f3`) |
 | `ui-chart-spot-pack.webp` | 1248×832 | 4 matching spot illustrations (price-drop chart card, compare scale, die-cast car shelf, savings Drop Tag jar) for `/watch`, `/compare`, `/collection`, `/about` |
+
+## Next scheduled cycle (Cycle 2 remaining — resumes ~20 Dec 2026)
+
+The next batch will generate the remaining 8 targets from `ai-handoff/ASSET-ROADMAP.md`:
+1. `friend-kip-parrot.webp` (Kip the Perth Twenty-Eight Parrot canonical master)
+2. `friend-bob-bobtail.webp` (Bob the WA Bobtail Skink canonical master)
+3. `trio-perth-friends.webp` (Pip, Kip & Bob together with Rottnest daisies & Drop Tag)
+4. `pip-guide-step2-left-clear.webp` (Guide Step 2 clear left-facing bullseye redraw)
+5. `pip-guide-step3-left-clear.webp` (Guide Step 3 clear left-facing magnifying glass + chart redraw)
+6. `pip-guide-step4-left-clear.webp` (Guide Step 4 clear left-facing walking phone redraw)
+7. `ui-deco-bg-paper.webp` (Paper theme subtle botanical & ledger watermark background)
+8. `ui-deco-bg-pop.webp` (Pop theme halftone dot & comic frame background)
+

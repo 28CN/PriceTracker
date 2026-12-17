@@ -20,7 +20,7 @@ Full character bible lives in `ai-handoff/DESIGN-HANDBOOK.md` §9.
 
 ## Generation Schedule by Gemini Quota Reset Cycle
 
-**Measured quota cadence (15 Dec 2026):** `gemini-nano-banana-3` yielded **13 images** in one window before returning `Quota exceeded: retry after ~4h35m` (approx. 5-hour rolling window; next reset ~11:40 UTC / 19:40 AWST on 15 Dec 2026). Plan **10–12 images per reset cycle** so every cycle uses the quota cleanly without waste, compress into `docs/media/asset-pack/`, and tick off the table below so neither Direct Antigravity nor Grok Bot ever duplicates work.
+**Measured quota cadence (17 Dec 2026):** `gemini-nano-banana-3` returned `Quota exceeded: retry after ~56h53m` (extended multi-day quota window; reset expected ~02:40 UTC / 10:40 AWST on Sunday 20 Dec 2026). The scheduled task cron `45 19,1,7,13 * * *` (Australia/Perth) remains active and will resume image generation immediately upon quota reset. Plan **8–10 images per reset cycle**, compress into `docs/media/asset-pack/`, and maintain this audit log.
 
 ### Cycle 1 — Core Utility Scenes & UI Primitives (DONE — 15 Dec 2026, 12 assets)
 
@@ -39,19 +39,19 @@ Full character bible lives in `ai-handoff/DESIGN-HANDBOOK.md` §9.
 | Done | `ui-deco-bg-dark.webp` | Background | Seamless Dark forest eucalyptus + price-tag pattern |
 | Done | `ui-deco-bg-bento.webp` | Background | Seamless Bento soft pastel stationery pattern |
 
-### Cycle 2 — Rottnest Lore, Sidekick Masters, Guide Left-Gaze Set & Paper/Pop Backgrounds (1/9 DONE — resumes next reset)
+### Cycle 2 — Rottnest Lore, Sidekick Masters, Guide Left-Gaze Set & Paper/Pop Backgrounds (1/9 DONE — resumes next reset ~20 Dec 2026)
 
-| Status | File (`docs/media/asset-pack/`) | Category | Purpose |
+| Status | File (`docs/media/asset-pack/`) | Category | Purpose & Prompt Anchor |
 | --- | --- | --- | --- |
 | Done | `pip-rottnest-daisy.webp` | Lore / Pip | Pip with pale-blue Rottnest Island Daisy sprig & tidy canvas lunch pouch (`/about` story) |
-| Pending | `friend-kip-parrot.webp` | Character master | Kip the Perth Twenty-Eight Parrot canonical master (hub for future Kip scenes) |
-| Pending | `friend-bob-bobtail.webp` | Character master | Bob the WA Bobtail Skink canonical master (hub for future Bob scenes) |
-| Pending | `trio-perth-friends.webp` | Trio scene | Pip, Kip & Bob together with Rottnest daisies & Drop Tag (About / Welcome / Install) |
-| Pending | `pip-guide-step2-left-clear.webp` | Pip scene | Clear left-gaze Guide Step 2 (Goal bullseye) |
-| Pending | `pip-guide-step3-left-clear.webp` | Pip scene | Clear left-gaze Guide Step 3 (Magnifying glass + price chart) |
-| Pending | `pip-guide-step4-left-clear.webp` | Pip scene | Clear left-gaze Guide Step 4 (Walking left holding phone) |
-| Pending | `ui-deco-bg-paper.webp` | Background | Subtle vintage WA botanical & ledger watermark background for Paper theme |
-| Pending | `ui-deco-bg-pop.webp` | Background | Crisp restrained cream/yellow halftone dot & comic frame background for Pop theme |
+| Pending | `friend-kip-parrot.webp` | Character master | Kip the Perth Twenty-Eight Parrot canonical master (hub for Kip scenes; `#437560` eucalyptus, `#e3a45d` collar, `#566797` slate-blue wing accent; pure `#FFFFFF` bg, zero shadow) |
+| Pending | `friend-bob-bobtail.webp` | Character master | Bob the WA Bobtail Skink canonical master (hub for Bob scenes; pine-cone scales, gentle half-smile; pure `#FFFFFF` bg, zero shadow) |
+| Pending | `trio-perth-friends.webp` | Trio scene | Pip, Kip & Bob together with Rottnest daisies & Drop Tag (About / Welcome / Install; pure `#FFFFFF` bg) |
+| Pending | `pip-guide-step2-left-clear.webp` | Pip scene | Clear left-gaze Guide Step 2 (Goal bullseye; 3/4 left facing, pointing left, pure `#FFFFFF` bg) |
+| Pending | `pip-guide-step3-left-clear.webp` | Pip scene | Clear left-gaze Guide Step 3 (Magnifying glass + price chart; 3/4 left facing, inspecting chart, pure `#FFFFFF` bg) |
+| Pending | `pip-guide-step4-left-clear.webp` | Pip scene | Clear left-gaze Guide Step 4 (Walking left holding phone; side profile, walking left, pure `#FFFFFF` bg) |
+| Pending | `ui-deco-bg-paper.webp` | Background | Subtle vintage WA botanical & ledger watermark background for Paper theme (16:9, muted cream `#fcfbf7`) |
+| Pending | `ui-deco-bg-pop.webp` | Background | Crisp restrained cream/yellow halftone dot & comic frame background for Pop theme (16:9, warm cream `#faf6ea`) |
 
 ### Cycle 3 — Sidekick Feature Scenes & More UI Components (Next Quota Reset, ~10 assets)
 

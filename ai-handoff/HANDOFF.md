@@ -1,14 +1,15 @@
-# Handoff: current state (15 Dec 2026)
+# Handoff: current state (17 Dec 2026)
 
 ## Session Handoff (read this first!)
 
 | Field | Value |
 | --- | --- |
-| **Last driver** | `direct-agy` (15 Dec 2026) |
-| **Production (`main`)** | `12e0b3a` (released 15 Dec 2026) |
-| **Active branch** | `feat/crawler-opt-and-handoff-workflow` (branched from `develop`, ready to review/squash into `develop`) |
-| **Just completed** | 1) Pruned all 136 stale remote branches & enabled GitHub `delete_branch_on_merge=true`; 2) Optimized `crawler/main.py` + `scripts/crawl-background.ps1` (URL dedup, owner priority/filters, 20h freshness skip, 3-block shop circuit breaker, API-only browser skip, proxy-aware `browser_mode()`, heavy-asset bandwidth saver); 3) Built ready-to-import **Apify Free Tier Actor** (`.actor/actor.json`, `.actor/input_schema.json`, `.actor/Dockerfile`, `crawler/apify_runner.py`, `docs/APIFY-CRAWLER.md`) to fully detach blocked AU shops from the local PC using Apify's built-in AU residential proxy; 4) Added `ai-handoff/SYNC-WORKFLOW.md`, WA mascot lore (`DESIGN-HANDBOOK.md`), multi-cycle `ai-handoff/ASSET-ROADMAP.md`, and 13 staging WebP assets in `docs/media/asset-pack/`. |
-| **Next up** | 1) Merge PR #154 into `develop` (then release to `main`) so Apify can import `main` cleanly; 2) Owner links `28CN/PriceTracker` in Apify Console (`docs/APIFY-CRAWLER.md`), tests one run, schedules Mon/Thu, and unregisters the Windows scheduled task; 3) After image-gen quota resets (~19:40 AWST), generate remaining 8 Cycle 2 assets in `ASSET-ROADMAP.md`; 4) Tackle Todo #1 (grocery catalogue expansion). |
+| **Last driver** | `scheduled-asset-agy` (17 Dec 2026) |
+| **Production (`main`)** | `17d00e9` (released 16 Dec 2026) |
+| **Active branch** | `develop` |
+| **Just completed** | 1) Audited staged assets in `docs/media/asset-pack/` (13 verified `@2x` WebP assets); 2) Tested image-gen quota reset window for `gemini-nano-banana-3` (`Quota exceeded: retry after ~56h53m`, next reset ~02:40 UTC / 10:40 AWST on 20 Dec 2026); 3) Updated `ASSET-ROADMAP.md` and `docs/media/asset-pack/README.md` with detailed prompt anchors for remaining 8 Cycle 2 targets; 4) Built comprehensive visual preview gallery artifact. |
+| **Next up** | 1) When image-gen quota resets on ~20 Dec 2026 (10:40 AWST), scheduled trigger will generate remaining 8 Cycle 2 assets (`friend-kip-parrot.webp`, `friend-bob-bobtail.webp`, `trio-perth-friends.webp`, `pip-guide-step2..4-left-clear.webp`, `ui-deco-bg-paper.webp`, `ui-deco-bg-pop.webp`); 2) Owner reviews visual preview gallery and approves cutout wiring into `public/mascot/` and `public/themes/`; 3) Expand grocery catalogue (~500–800 staples, Todo #1). |
+
 
 Live site: https://pricetracker-au.vercel.app · See [SYNC-WORKFLOW.md](SYNC-WORKFLOW.md) before switching between Grok Bot and Direct Antigravity.
 
