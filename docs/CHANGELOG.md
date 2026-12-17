@@ -5,6 +5,7 @@ Who is `owner`, `agy` (Antigravity), or `agent`. Details live in the commit/PR.
 
 ## What's new since Nov 29
 
+- 2026-12-17 · agy · Eat map upgrade (`feat/eat-map-upgrade`): broadened OzBargain dining/delivery/chain sources (25 feeds) with coupon code pills (`<ozb:meta coupon>` + title extraction) and fuel/subscription filters, expanded coverage from 20 to 36 channels (33 physical chains / 1,043 Perth stores in 187 suburbs + Uber Eats/DoorDash/Menulog) and 13 recurring weekly/daily value specials (`checked = 2026-12-17`), integrated Eat colours across all 7 themes (removing `.eat-in-deals` warm wrapper box), and sped up map loading & mobile UX (2D OpenFreeMap styles with parallel `/planet` TileJSON inlining, persistent mobile map mount, floating controls, WA/smart bounds, loading overlay, and WebGL store-list fallback).
 - 2026-12-17 · agy · Visual asset schedule check: verified 23 staged assets in docs/media/asset-pack/ and live-measured image-gen cooldown countdown (68h53m remaining to 20 Dec 10:40 AWST).
 - 2026-12-16 · agy · Visual asset schedule check: verified 23 staged assets in docs/media/asset-pack/ and live-measured image-gen cooldown countdown (74h53m remaining to 20 Dec 10:40 AWST).
 - 2026-12-16 · agy · Visual asset schedule check: verified 23 staged assets in docs/media/asset-pack/ and live-measured image-gen cooldown countdown (80h53m remaining to 20 Dec 10:40 AWST).

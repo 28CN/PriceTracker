@@ -1,6 +1,17 @@
 'use client';
 
-import { ExternalLink, Loader2, LocateFixed, Map as MapIcon, MapPin, Navigation, TriangleAlert, X } from 'lucide-react';
+import {
+  Check,
+  Copy,
+  ExternalLink,
+  Loader2,
+  LocateFixed,
+  Map as MapIcon,
+  MapPin,
+  Navigation,
+  TriangleAlert,
+  X
+} from 'lucide-react';
 import dynamic from 'next/dynamic';
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 
@@ -8,7 +19,7 @@ import EatChainLogo from '@/components/EatChainLogo';
 import type { EatMapPoint } from '@/components/EatMap';
 import EatSuburbBox from '@/components/EatSuburbBox';
 import { appLinkFor, detectPlatform, type Platform } from '@/lib/eat/appLink';
-import type { EatChain } from '@/lib/eat/chains';
+import { EAT_VOUCHER_HUBS, type EatChain } from '@/lib/eat/chains';
 import type { EatDealView, EatGroups } from '@/lib/eat/eatDeals';
 import {
   NEAR_KM,
@@ -20,7 +31,8 @@ import {
   type NearestStore,
   type StoresFile
 } from '@/lib/eat/geo';
-import { WEEKLY_DEALS, type WeekDay, type WeeklyDeal } from '@/lib/eat/weekly';
+import { preconnectMapTiles, prefetchMapStyle } from '@/lib/eat/mapStyle';
+import { dailyDealsFor, type WeekDay, type WeeklyDeal } from '@/lib/eat/weekly';
 
 const EatMap = dynamic(() => import('@/components/EatMap'), {
   ssr: false,
@@ -69,6 +81,14 @@ function storePopupName(store: NearestStore, chainName: string): string {
   return `${chainName} — ${store.name}`;
 }
 
+function isDarkDoc(): boolean {
+  if (typeof document === 'undefined') return false;
+  const theme = document.documentElement.dataset.theme;
+  if (theme === 'dark') return true;
+  if (theme === 'light') return false;
+  return window.matchMedia?.('(prefers-color-scheme: dark)').matches ?? false;
+}
+
 function EatThumb({ src, href }: { src: string; href: string }) {
   const [failed, setFailed] = useState(false);
   const imgRef = useRef<HTMLImageElement>(null);
@@ -95,6 +115,41 @@ function EatThumb({ src, href }: { src: string; href: string }) {
         onError={() => setFailed(true)}
       />
     </a>
+  );
+}
+
+function EatCodeButton({ code }: { code: string }) {
+  const [copied, setCopied] = useState(false);
+  const timerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (timerRef.current !== null) window.clearTimeout(timerRef.current);
+    };
+  }, []);
+
+  const handleCopy = async () => {
+    try {
+      await navigator.clipboard.writeText(code);
+      setCopied(true);
+      if (timerRef.current !== null) window.clearTimeout(timerRef.current);
+      timerRef.current = window.setTimeout(() => setCopied(false), 1800);
+    } catch {
+      // Clipboard may be blocked; code text remains selectable.
+    }
+  };
+
+  return (
+    <button
+      type="button"
+      className={`eat-code-pill${copied ? ' is-copied' : ''}`}
+      onClick={handleCopy}
+      aria-label={copied ? `Copied ${code}` : `Copy code ${code}`}
+    >
+      <code className="eat-code-text">{code}</code>
+      {copied ? <Check size={12} aria-hidden="true" /> : <Copy size={12} aria-hidden="true" />}
+      <span>{copied ? 'Copied' : 'Copy'}</span>
+    </button>
   );
 }
 
@@ -133,6 +188,7 @@ function DealCard({
           <span className="eat-card-votes" aria-label={`${deal.votes} votes`}>
             ▲ {deal.votes}
           </span>
+          {deal.couponCode ? <EatCodeButton code={deal.couponCode} /> : null}
         </div>
 
         {store ? (
@@ -168,10 +224,12 @@ export default function EatBoard({ groups, updated, loadFailed, week, weeklyChec
   const [suburbValue, setSuburbValue] = useState('');
   const [geoState, setGeoState] = useState<GeoState>('idle');
   const [withinNear, setWithinNear] = useState(false);
+  const [selectedChain, setSelectedChain] = useState<string | null>(null);
   const [platform, setPlatform] = useState<Platform>('other');
 
   const [storesFile, setStoresFile] = useState<StoresFile | null>(null);
   const [storesLoading, setStoresLoading] = useState(false);
+  const [storesFailed, setStoresFailed] = useState(false);
   const storesPromiseRef = useRef<Promise<StoresFile | null> | null>(null);
 
   const [openWeeklyId, setOpenWeeklyId] = useState<string | null>(null);
@@ -179,6 +237,7 @@ export default function EatBoard({ groups, updated, loadFailed, week, weeklyChec
   const [isDesktop, setIsDesktop] = useState(false);
   const [desktopMapInView, setDesktopMapInView] = useState(false);
   const [mobileMapOpen, setMobileMapOpen] = useState(false);
+  const [mapEverOpened, setMapEverOpened] = useState(false);
 
   const suburbInputRef = useRef<HTMLInputElement>(null);
   const mapSlotRef = useRef<HTMLDivElement>(null);
@@ -196,15 +255,21 @@ export default function EatBoard({ groups, updated, loadFailed, week, weeklyChec
     if (storesPromiseRef.current) return storesPromiseRef.current;
 
     setStoresLoading(true);
+    setStoresFailed(false);
     const pending = fetch('/eat/stores-perth.json')
       .then((res) => (res.ok ? (res.json() as Promise<StoresFile>) : null))
       .then((data) => {
-        if (data) setStoresFile(data);
-        else storesPromiseRef.current = null;
+        if (data) {
+          setStoresFile(data);
+        } else {
+          storesPromiseRef.current = null;
+          setStoresFailed(true);
+        }
         return data;
       })
       .catch(() => {
         storesPromiseRef.current = null;
+        setStoresFailed(true);
         return null;
       })
       .finally(() => {
@@ -215,8 +280,16 @@ export default function EatBoard({ groups, updated, loadFailed, week, weeklyChec
     return pending;
   }, [storesFile]);
 
+  const warmMapAssets = useCallback(() => {
+    preconnectMapTiles();
+    void ensureStores();
+    prefetchMapStyle(isDarkDoc() ? 'dark' : 'light');
+    void import('@/components/EatMap');
+  }, [ensureStores]);
+
   useEffect(() => {
     setPlatform(detectPlatform(navigator.userAgent, navigator.maxTouchPoints ?? 0));
+    preconnectMapTiles();
   }, []);
 
   useEffect(() => {
@@ -287,8 +360,11 @@ export default function EatBoard({ groups, updated, loadFailed, week, weeklyChec
   const showMap = isDesktop ? desktopMapInView : mobileMapOpen;
 
   useEffect(() => {
-    if (showMap) void ensureStores();
-  }, [showMap, ensureStores]);
+    if (showMap) {
+      setMapEverOpened(true);
+      warmMapAssets();
+    }
+  }, [showMap, warmMapAssets]);
 
   const clearGeoWatchdog = () => {
     if (geoWatchdogRef.current !== null) {
@@ -309,7 +385,7 @@ export default function EatBoard({ groups, updated, loadFailed, week, weeklyChec
   };
 
   const handleNearMe = () => {
-    void ensureStores();
+    warmMapAssets();
 
     const supported =
       typeof navigator !== 'undefined' &&
@@ -368,7 +444,6 @@ export default function EatBoard({ groups, updated, loadFailed, week, weeklyChec
 
     geoWatchdogRef.current = window.setTimeout(() => {
       if (geoAttemptRef.current !== attempt) return;
-      geoWatchdogRef.current = null;
       geoAttemptRef.current += 1;
       setGeoState('unavailable');
       selectPerthFallback();
@@ -400,7 +475,7 @@ export default function EatBoard({ groups, updated, loadFailed, week, weeklyChec
       return;
     }
     if (value === PERTH_CBD.name) {
-      void ensureStores();
+      warmMapAssets();
       setPlace({
         kind: 'suburb',
         label: PERTH_CBD.name,
@@ -425,6 +500,10 @@ export default function EatBoard({ groups, updated, loadFailed, week, weeklyChec
     setWithinNear(false);
   };
 
+  const handleSelectChain = useCallback((chainKey: string) => {
+    setSelectedChain((current) => (current === chainKey ? null : chainKey));
+  }, []);
+
   const mapCenter = useMemo<LatLon>(
     () => (place ? { lat: place.lat, lon: place.lon } : { lat: PERTH_CBD.lat, lon: PERTH_CBD.lon }),
     [place]
@@ -439,14 +518,16 @@ export default function EatBoard({ groups, updated, loadFailed, week, weeklyChec
 
   const prepareGroup = useCallback(
     (deals: EatDealView[]): { items: EatDealView[]; hidden: number } => {
-      if (!place || !nearestMap) return { items: deals, hidden: 0 };
+      const chainFiltered = selectedChain ? deals.filter((deal) => deal.chain === selectedChain) : deals;
+      if (!place || !nearestMap) return { items: chainFiltered, hidden: 0 };
       const filtered = withinNear
-        ? deals.filter((deal) => {
+        ? chainFiltered.filter((deal) => {
+            if (deal.isDelivery) return true;
             const store = nearestMap.get(deal.chain);
             return store !== undefined && store.km <= NEAR_KM;
           })
-        : deals;
-      const hidden = deals.length - filtered.length;
+        : chainFiltered;
+      const hidden = chainFiltered.length - filtered.length;
       const sorted = [...filtered].sort((a, b) => {
         const ka = nearestMap.get(a.chain)?.km ?? Number.POSITIVE_INFINITY;
         const kb = nearestMap.get(b.chain)?.km ?? Number.POSITIVE_INFINITY;
@@ -454,14 +535,15 @@ export default function EatBoard({ groups, updated, loadFailed, week, weeklyChec
       });
       return { items: sorted, hidden };
     },
-    [place, nearestMap, withinNear]
+    [selectedChain, place, nearestMap, withinNear]
   );
 
   const everyoneGroup = useMemo(() => prepareGroup(groups.everyone), [prepareGroup, groups.everyone]);
   const waGroup = useMemo(() => prepareGroup(groups.wa), [prepareGroup, groups.wa]);
   const appGroup = useMemo(() => prepareGroup(groups.app), [prepareGroup, groups.app]);
+  const deliveryGroup = useMemo(() => prepareGroup(groups.delivery), [prepareGroup, groups.delivery]);
 
-  const dailyDeals = useMemo(() => WEEKLY_DEALS.filter((deal) => deal.day === 'daily'), []);
+  const dailyDeals = useMemo(() => dailyDealsFor(), []);
 
   const weeklyById = useMemo(() => {
     const map = new Map<string, WeeklyDeal>();
@@ -491,10 +573,11 @@ export default function EatBoard({ groups, updated, loadFailed, week, weeklyChec
 
     const points: EatMapPoint[] = [];
     for (const chainKey of activeChains) {
+      const chainInfo = chainByKey.get(chainKey);
+      if (chainInfo?.isDelivery) continue;
       const store = nearestMap.get(chainKey);
       if (!store) continue;
       if (place && withinNear && store.km > NEAR_KM) continue;
-      const chainInfo = chainByKey.get(chainKey);
       const chainName = chainInfo?.name ?? chainKey;
       points.push({
         chain: chainKey,
@@ -533,6 +616,7 @@ export default function EatBoard({ groups, updated, loadFailed, week, weeklyChec
 
   const isLocating = geoState === 'locating';
   const isPhone = platform === 'android' || platform === 'ios';
+  const shouldMountMap = mapEverOpened && (storesFile !== null || storesFailed);
 
   const renderGroup = (
     id: string,
@@ -543,6 +627,7 @@ export default function EatBoard({ groups, updated, loadFailed, week, weeklyChec
     appChips?: EatGroups['appChains']
   ) => {
     if (!alwaysShow && rawCount === 0) return null;
+    if (selectedChain && group.items.length === 0) return null;
     return (
       <section className="eat-group" aria-labelledby={id}>
         <div className="eat-group-head">
@@ -550,8 +635,8 @@ export default function EatBoard({ groups, updated, loadFailed, week, weeklyChec
           <span className="eat-count">{group.items.length}</span>
         </div>
 
-        {appChips && appChips.length > 0 ? (
-          <div className="eat-app-chips" aria-label="Chain apps">
+        {!selectedChain && appChips && appChips.length > 0 ? (
+          <div className="eat-app-chips" aria-label={`${title} apps`}>
             {appChips.map((item) => {
               const chain = chainByKey.get(item.key);
               const href = chain ? appLinkFor(chain, platform) : item.url;
@@ -579,7 +664,7 @@ export default function EatBoard({ groups, updated, loadFailed, week, weeklyChec
                 deal={deal}
                 mark={markOf(deal.chain)}
                 logo={logoOf(deal.chain)}
-                store={place && nearestMap ? (nearestMap.get(deal.chain) ?? null) : null}
+                store={!deal.isDelivery && place && nearestMap ? (nearestMap.get(deal.chain) ?? null) : null}
               />
             ))}
           </ul>
@@ -589,6 +674,10 @@ export default function EatBoard({ groups, updated, loadFailed, week, weeklyChec
       </section>
     );
   };
+
+  const selectedChainName = selectedChain ? (chainByKey.get(selectedChain)?.name ?? selectedChain) : null;
+  const totalVisibleDeals =
+    everyoneGroup.items.length + waGroup.items.length + appGroup.items.length + deliveryGroup.items.length;
 
   return (
     <div className="eat-layout">
@@ -620,7 +709,7 @@ export default function EatBoard({ groups, updated, loadFailed, week, weeklyChec
                 value={suburbValue}
                 suburbs={suburbNames}
                 onSelect={handleSuburbChange}
-                onNeedStores={() => void ensureStores()}
+                onNeedStores={warmMapAssets}
               />
             </div>
           </div>
@@ -642,12 +731,11 @@ export default function EatBoard({ groups, updated, loadFailed, week, weeklyChec
               className="eat-map-toggle"
               aria-expanded={mobileMapOpen}
               aria-controls={mapPanelId}
+              onPointerEnter={warmMapAssets}
+              onTouchStart={warmMapAssets}
               onClick={() => {
-                setMobileMapOpen((open) => {
-                  const next = !open;
-                  if (next) void ensureStores();
-                  return next;
-                });
+                warmMapAssets();
+                setMobileMapOpen((open) => !open);
               }}
             >
               <MapIcon size={15} aria-hidden="true" />
@@ -691,8 +779,14 @@ export default function EatBoard({ groups, updated, loadFailed, week, weeklyChec
           ref={mapSlotRef}
           className={`eat-map-panel glass-surface${mobileMapOpen ? ' is-open' : ''}`}
         >
-          {showMap ? (
-            <EatMap center={mapCenter} here={mapHere} points={mapPoints} />
+          {shouldMountMap ? (
+            <EatMap
+              center={mapCenter}
+              here={mapHere}
+              points={mapPoints}
+              visible={showMap}
+              onSelectChain={handleSelectChain}
+            />
           ) : (
             <div className="eat-map-placeholder">{storesLoading ? 'Loading stores…' : 'Map'}</div>
           )}
@@ -766,12 +860,34 @@ export default function EatBoard({ groups, updated, loadFailed, week, weeklyChec
             </div>
           ) : null}
 
+          {EAT_VOUCHER_HUBS.length > 0 ? (
+            <div className="eat-official">
+              <span className="eat-daily-label">Official offers:</span>
+              <div className="eat-official-list">
+                {EAT_VOUCHER_HUBS.map((hub) => (
+                  <a
+                    key={hub.key}
+                    className="eat-official-link"
+                    href={hub.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    <EatChainLogo src={logoOf(hub.key)} mark={markOf(hub.key)} size="store" />
+                    <span>{hub.name}</span>
+                    <ExternalLink size={11} aria-hidden="true" />
+                  </a>
+                ))}
+              </div>
+            </div>
+          ) : null}
+
           {openWeekly ? (
             <div className="eat-week-detail" role="region" aria-label={`${openWeekly.title} details`}>
               <div className="eat-week-detail-head">
                 <div className="eat-week-detail-title">
                   <EatChainLogo src={logoOf(openWeekly.chain)} mark={markOf(openWeekly.chain)} size="chip" />
                   <strong>{openWeekly.title}</strong>
+                  {openWeekly.window ? <span className="eat-pill eat-week-window">{openWeekly.window}</span> : null}
                   {openWeekly.app ? <span className="eat-pill is-app">App</span> : null}
                 </div>
                 <button
@@ -801,6 +917,21 @@ export default function EatBoard({ groups, updated, loadFailed, week, weeklyChec
           ) : null}
         </section>
 
+        {selectedChainName ? (
+          <div className="eat-filter-bar" role="status">
+            <button
+              type="button"
+              className="eat-chain-filter"
+              onClick={() => setSelectedChain(null)}
+              aria-label={`Clear ${selectedChainName} filter`}
+            >
+              <span>Showing {selectedChainName}</span>
+              <X size={13} aria-hidden="true" />
+            </button>
+            {totalVisibleDeals === 0 ? <span className="eat-hidden-note">No live deals for {selectedChainName}.</span> : null}
+          </div>
+        ) : null}
+
         {loadFailed ? (
           <p className="eat-alert" role="alert">
             <TriangleAlert size={15} aria-hidden="true" />
@@ -810,7 +941,15 @@ export default function EatBoard({ groups, updated, loadFailed, week, weeklyChec
 
         {renderGroup('eat-group-everyone', 'For everyone', groups.everyone.length, everyoneGroup, false)}
         {renderGroup('eat-group-wa', 'WA only', groups.wa.length, waGroup, false)}
-        {renderGroup('eat-group-app', 'In the app', groups.app.length, appGroup, true, groups.appChains)}
+        {renderGroup('eat-group-app', 'In the app', groups.app.length, appGroup, !selectedChain, groups.appChains)}
+        {renderGroup(
+          'eat-group-delivery',
+          'Delivery apps',
+          groups.delivery.length,
+          deliveryGroup,
+          !selectedChain && groups.deliveryChains.length > 0,
+          groups.deliveryChains
+        )}
       </div>
 
       <footer className="eat-footer">
@@ -822,7 +961,7 @@ export default function EatBoard({ groups, updated, loadFailed, week, weeklyChec
                 <a href="https://www.ozbargain.com.au" target="_blank" rel="noopener noreferrer">
                   OzBargain
                 </a>{' '}
-                · <span title={updated.exact}>updated {updated.label}</span>
+                (food, dining &amp; delivery feeds) · <span title={updated.exact}>updated {updated.label}</span>
               </span>
               <span aria-hidden="true"> · </span>
             </>

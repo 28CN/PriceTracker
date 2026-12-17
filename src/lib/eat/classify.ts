@@ -34,7 +34,7 @@ export function regionOf(title: string): EatRegion {
 }
 
 const APP =
-  /\b(apps?|mymacca'?s|online\/app|members?(hip)?|rewards? members?|relish|gomex|zamfam|red royalty|flame rewards|flock rewards|peri[- ]?perks|account required|sign[- ]?up)\b/i;
+  /\b(apps?|mymacca'?s|online\/app|members?(hip)?|rewards? members?|relish|gomex|zamfam|red royalty|flame rewards|flock rewards|peri[- ]?perks|my 7[- ]?eleven|loyal[- ]?tea|soulmates|dough getters|ikea family|starbucks rewards|vip club|account required|sign[- ]?up)\b/i;
 
 /** Needs the chain's app, account or membership. */
 export function needsApp(title: string): boolean {
@@ -42,12 +42,72 @@ export function needsApp(title: string): boolean {
 }
 
 const NOT_FOOD =
-  /\b(rewards? points|points\b.*\b(for|@)|binge|travel|night package|dashpass|subscription|warcraft|bowling|gift ?cards?|merch only|perks\b(?!.*meal)|cash ?back|topcashback|shopback|cashrewards)/i;
+  /\b(rewards? points|points\b.*\b(for|@)|binge|travel|night package|dashpass|uber ?one|menulog ?pass|subscription|warcraft|bowling|gift ?cards?|merch only|perks\b(?!.*meal)|cash ?back|topcashback|shopback|cashrewards|fuel ?lock|unleaded|petrol|diesel|e10|ulp)\b|\d+\s*c\s*\/\s*l\b|\bcents per litre\b/i;
 
-/** Food, not points-for-travel, merch or cashback offers. */
+/** Food, not points-for-travel, fuel, merch or cashback offers. */
 export function isFoodDeal(title: string, category: string | null): boolean {
   if (category && !/dining|takeaway|food/i.test(category)) return false;
   return !NOT_FOOD.test(title);
+}
+
+const CODE_STOPWORDS = new Set([
+  'ONLY',
+  'FREE',
+  'APP',
+  'OFF',
+  'DEAL',
+  'DEALS',
+  'ONLINE',
+  'PICKUP',
+  'DELIVERY',
+  'STORE',
+  'STORES',
+  'VALID',
+  'SELECT',
+  'SELECTED',
+  'MEMBERS',
+  'MEMBER',
+  'NEW',
+  'USERS',
+  'FIRST',
+  'ORDER',
+  'ORDERS',
+  'TODAY',
+  'REQUIRED',
+  'AVAILABLE',
+  'MINIMUM',
+  'SPEND',
+  'AUD',
+  'PERTH',
+  'WA',
+  'NSW',
+  'VIC',
+  'QLD',
+  'SA',
+  'TAS',
+  'NT',
+  'ACT'
+]);
+
+const EXPLICIT_CODE_RE =
+  /(?:(?:promo|coupon|voucher|discount)\s+)?code\s*[:#-]?\s*['"`]?([A-Za-z0-9][A-Za-z0-9_-]{2,23})['"`]?|(?:use|with|w\/|enter|apply)\s+(?:promo|coupon|voucher)?\s*code\s+['"`]?([A-Za-z0-9][A-Za-z0-9_-]{2,23})['"`]?|(?:voucher|coupon)\s*[:#]\s*['"`]?([A-Za-z0-9][A-Za-z0-9_-]{2,23})['"`]?/i;
+const PAREN_NUMERIC_CODE_RE = /\(\s*([0-9]{5,8})\s*\)/;
+
+/** Extract an explicit promo/coupon code from a deal title when present. */
+export function extractCouponCode(title: string): string | null {
+  const explicit = EXPLICIT_CODE_RE.exec(title);
+  const candidate = explicit?.[1] ?? explicit?.[2] ?? explicit?.[3] ?? PAREN_NUMERIC_CODE_RE.exec(title)?.[1] ?? null;
+  if (!candidate) return null;
+  const clean = candidate.trim();
+  if (clean.length < 3 || clean.length > 24) return null;
+  const upper = clean.toUpperCase();
+  if (CODE_STOPWORDS.has(upper)) return null;
+  const hasDigit = /\d/.test(clean);
+  const isAllUpperOrDigit = /^[A-Z0-9_-]+$/.test(clean);
+  if (!hasDigit && !isAllUpperOrDigit && !explicit) return null;
+  // Require colon/prefix or uppercase/digits so prose like "code for pickup" never triggers.
+  if (!hasDigit && !/^[A-Z0-9_-]{4,24}$/.test(clean)) return null;
+  return clean;
 }
 
 /** Same chain and the same words before the "@": one card. */

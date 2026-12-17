@@ -61,7 +61,11 @@ export const BASE_CONTRAST: Record<'light' | 'dark', readonly ContrastPair[]> = 
     { name: 'warn on warn-soft', fg: '#8b6326', bg: '#f7f0e2', minRatio: 4.5 },
     { name: 'info on info-soft', fg: '#486b88', bg: '#e9f0f5', minRatio: 4.5 },
     { name: 'blocked on blocked-soft', fg: '#715d88', bg: '#f0ebf5', minRatio: 4.5 },
-    { name: 'stock on stock-soft', fg: '#77693a', bg: '#f3efdf', minRatio: 4.5 }
+    { name: 'stock on stock-soft', fg: '#77693a', bg: '#f3efdf', minRatio: 4.5 },
+    { name: 'Eat pin badge text on brand', fg: '#ffffff', bg: '#566797', minRatio: 4.5 },
+    { name: 'Eat price ink on price-bg', fg: '#1f6b45', bg: '#e5f5ec', minRatio: 4.5 },
+    { name: 'Eat app pill ink on app-bg', fg: '#92600a', bg: '#fdf3e2', minRatio: 4.5 },
+    { name: 'Eat geo ink on geo-bg', fg: '#1f4f73', bg: '#e8f1f7', minRatio: 4.5 }
   ],
   dark: [
     { name: 'text on canvas', fg: '#f1f3ec', bg: '#111713', minRatio: 4.5 },
@@ -74,7 +78,9 @@ export const BASE_CONTRAST: Record<'light' | 'dark', readonly ContrastPair[]> = 
     { name: 'warn on warn-soft', fg: '#e3bd72', bg: '#352d1a', minRatio: 4.5 },
     { name: 'info on info-soft', fg: '#8bc1ad', bg: '#192d26', minRatio: 4.5 },
     { name: 'blocked on blocked-soft', fg: '#c4ab91', bg: '#302820', minRatio: 4.5 },
-    { name: 'stock on stock-soft', fg: '#dfc47f', bg: '#332d1d', minRatio: 4.5 }
+    { name: 'stock on stock-soft', fg: '#dfc47f', bg: '#332d1d', minRatio: 4.5 },
+    { name: 'Eat pin badge text on brand', fg: '#111713', bg: '#e3a45d', minRatio: 4.5 },
+    { name: 'Eat brand accent on card', fg: '#e3a45d', bg: '#19221d', minRatio: 4.5 }
   ]
 };
 
@@ -96,6 +102,7 @@ export const PALETTE_CONTRAST: Record<PaletteId, readonly ContrastPair[]> = {
     { name: 'hot pink accent on canvas', fg: '#c4006b', bg: '#fffdf5', minRatio: 4.5 },
     { name: 'hot pink accent on surface-2', fg: '#c4006b', bg: '#ffffff', minRatio: 4.5 },
     { name: 'hot pink accent on accent-soft', fg: '#c4006b', bg: '#fde6f2', minRatio: 4.5 },
+    { name: 'Eat pin badge text on hot pink accent', fg: '#ffffff', bg: '#c4006b', minRatio: 4.5 },
     { name: 'success on success-soft', fg: '#0d6b3d', bg: '#e0f7eb', minRatio: 4.5 },
     { name: 'danger on danger-soft', fg: '#b81d18', bg: '#ffe6e5', minRatio: 4.5 },
     { name: 'warn on warn-soft', fg: '#7d4d00', bg: '#fff2cc', minRatio: 4.5 },
@@ -172,6 +179,8 @@ export const PALETTE_CONTRAST: Record<PaletteId, readonly ContrastPair[]> = {
     { name: 'success on success-soft', fg: '#116641', bg: '#d8f5e6', minRatio: 4.5 },
     { name: 'danger on danger-soft', fg: '#b81f38', bg: '#ffe2e7', minRatio: 4.5 },
     { name: 'warn on warn-soft', fg: '#7c4900', bg: '#fff0c4', minRatio: 4.5 },
+    { name: 'Eat app pill warn on peach tile', fg: '#7c4900', bg: '#ffe3d1', minRatio: 4.5 },
+    { name: 'Eat tomorrow warn on butter tile', fg: '#7c4900', bg: '#fff2bf', minRatio: 4.5 },
     { name: 'info on info-soft', fg: '#185094', bg: '#d9ecff', minRatio: 4.5 },
     { name: 'blocked on blocked-soft', fg: '#5b338a', bg: '#ede4ff', minRatio: 4.5 },
     { name: 'stock on stock-soft', fg: '#664f06', bg: '#f7eec9', minRatio: 4.5 }
