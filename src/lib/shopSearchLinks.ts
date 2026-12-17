@@ -54,6 +54,18 @@ const DIRECT_SHOP_SEARCHES: readonly ShopSearchTemplate[] = [
     buildUrl: (q) => `https://www.chemistwarehouse.com.au/search?searchtext=${q}`
   },
   {
+    key: 'therejectshop',
+    shop: 'The Reject Shop',
+    domain: 'rejectshop.com.au',
+    buildUrl: (q) => `https://www.rejectshop.com.au/search?q=${q}`
+  },
+  {
+    key: 'priceline',
+    shop: 'Priceline',
+    domain: 'priceline.com.au',
+    buildUrl: (q) => `https://www.priceline.com.au/search?text=${q}`
+  },
+  {
     key: 'bunnings',
     shop: 'Bunnings',
     domain: 'bunnings.com.au',
