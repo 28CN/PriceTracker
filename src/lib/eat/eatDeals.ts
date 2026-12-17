@@ -3,7 +3,7 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import { isDealLive, isNewDeal, postedAgoLabel, priceFromTitle, timeLeftLabel, updatedAgoLabel } from '@/lib/deals';
 
 import { EAT_CHAINS, eatChain } from './chains';
-import { dedupeKey, isFoodDeal, needsApp, regionOf, type EatRegion } from './classify';
+import { dedupeKey, extractCouponCode, isFoodDeal, needsApp, regionOf, type EatRegion } from './classify';
 
 /** One row of public.eat_deals, as the page reads it. */
 export type EatDealRow = {
@@ -27,6 +27,8 @@ export type EatDealView = {
   chainName: string;
   region: Exclude<EatRegion, 'other'>;
   app: boolean;
+  isDelivery: boolean;
+  couponCode: string | null;
   price: string | null;
   votes: number;
   image: string | null;
@@ -39,8 +41,11 @@ export type EatGroups = {
   everyone: EatDealView[];
   wa: EatDealView[];
   app: EatDealView[];
-  /** Chains whose deals live in their app: an "open the app" chip each. */
+  delivery: EatDealView[];
+  /** Physical chains whose deals live in their app: an "open the app" chip each. */
   appChains: { key: string; name: string; url: string }[];
+  /** Delivery platforms with recurring voucher codes & promos. */
+  deliveryChains: { key: string; name: string; url: string }[];
 };
 
 export const EAT_DEAL_COLUMNS =
@@ -65,6 +70,8 @@ export function buildEatGroups(rows: EatDealRow[], now: number): EatGroups {
       chainName: chain.name,
       region,
       app: needsApp(row.title),
+      isDelivery: Boolean(chain.isDelivery),
+      couponCode: extractCouponCode(row.title),
       price: priceFromTitle(row.title),
       votes: row.votes_pos - row.votes_neg,
       image: row.image_url,
@@ -74,14 +81,22 @@ export function buildEatGroups(rows: EatDealRow[], now: number): EatGroups {
     };
     const key = dedupeKey(chain.key, row.title);
     const kept = byKey.get(key);
-    if (!kept || view.votes > kept.votes) byKey.set(key, view);
+    if (!kept) {
+      byKey.set(key, view);
+    } else if (view.votes > kept.votes) {
+      byKey.set(key, { ...view, couponCode: view.couponCode ?? kept.couponCode });
+    } else if (!kept.couponCode && view.couponCode) {
+      byKey.set(key, { ...kept, couponCode: view.couponCode });
+    }
   }
   const all = [...byKey.values()].sort((a, b) => Number(b.isNew) - Number(a.isNew) || b.votes - a.votes);
   return {
-    everyone: all.filter((d) => !d.app && d.region === 'national'),
-    wa: all.filter((d) => !d.app && d.region === 'wa'),
-    app: all.filter((d) => d.app),
-    appChains: EAT_CHAINS.filter((c) => c.appDeals).map((c) => ({ key: c.key, name: c.name, url: c.url }))
+    everyone: all.filter((d) => !d.isDelivery && !d.app && d.region === 'national'),
+    wa: all.filter((d) => !d.isDelivery && !d.app && d.region === 'wa'),
+    app: all.filter((d) => !d.isDelivery && d.app),
+    delivery: all.filter((d) => d.isDelivery),
+    appChains: EAT_CHAINS.filter((c) => c.appDeals && !c.isDelivery).map((c) => ({ key: c.key, name: c.name, url: c.url })),
+    deliveryChains: EAT_CHAINS.filter((c) => c.isDelivery).map((c) => ({ key: c.key, name: c.name, url: c.url }))
   };
 }
 
