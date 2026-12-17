@@ -5,6 +5,9 @@ import Link from 'next/link';
 import Mascot from '@/components/Mascot';
 import { FormEvent, KeyboardEvent, useEffect, useId, useRef, useState } from 'react';
 import {
+  buildAuthSwitchHref,
+  EMAIL_MAX_LENGTH,
+  evaluatePasswordStrength,
   getPasswordValidityMessage,
   getUsernameValidityMessage,
   readCapsLock,
@@ -23,6 +26,7 @@ type AuthPanelProps = {
 export default function AuthPanel({ mode, nextPath }: AuthPanelProps) {
   const usernameId = useId();
   const passwordId = useId();
+  const confirmPasswordId = useId();
   const phoneId = useId();
   const errorRef = useRef<HTMLDivElement>(null);
   const [showPassword, setShowPassword] = useState(false);
@@ -30,8 +34,26 @@ export default function AuthPanel({ mode, nextPath }: AuthPanelProps) {
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [errorTick, setErrorTick] = useState(0);
+  const [usernameValue, setUsernameValue] = useState('');
+  const [passwordValue, setPasswordValue] = useState('');
+  const [confirmPasswordValue, setConfirmPasswordValue] = useState('');
+  const [confirmTouched, setConfirmTouched] = useState(false);
 
   const registering = mode === 'register';
+  const switchHref = buildAuthSwitchHref(registering ? '/login' : '/register', nextPath);
+  const passwordStrength = registering ? evaluatePasswordStrength(passwordValue) : null;
+  const trimmedUsername = usernameValue.trim();
+  const normalizedPreview = trimmedUsername.toLowerCase();
+  const usernameLiveIssue =
+    registering && (trimmedUsername.includes('--') || (trimmedUsername.length > 0 && /\s/.test(trimmedUsername)))
+      ? trimmedUsername.includes('--')
+        ? 'Hyphens cannot appear twice in a row.'
+        : 'Spaces are not allowed in usernames.'
+      : null;
+  const passwordsMismatch =
+    registering &&
+    (confirmTouched || confirmPasswordValue.length > 0) &&
+    confirmPasswordValue !== passwordValue;
 
   useEffect(() => {
     if (error) {
@@ -61,22 +83,30 @@ export default function AuthPanel({ mode, nextPath }: AuthPanelProps) {
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    setPending(true);
     setError(null);
 
     const form = new FormData(event.currentTarget);
+    const password = String(form.get('password') || '');
+    if (registering && password !== confirmPasswordValue) {
+      setConfirmTouched(true);
+      setError('Passwords do not match.');
+      setErrorTick((n) => n + 1);
+      return;
+    }
+
+    setPending(true);
     const payload =
       mode === 'register'
         ? {
             username: form.get('username'),
-            password: form.get('password'),
+            password,
             email: form.get('email'),
             phone: form.get('phone'),
             country: form.get('country')
           }
         : {
             username: form.get('username'),
-            password: form.get('password')
+            password
           };
 
     try {
@@ -97,7 +127,12 @@ export default function AuthPanel({ mode, nextPath }: AuthPanelProps) {
       }
 
       if (result?.requiresSignIn) {
-        window.location.assign('/login?created=1');
+        const nextSafe = safeNextPath(nextPath);
+        const loginUrl =
+          nextPath && nextSafe !== '/'
+            ? `/login?created=1&next=${encodeURIComponent(nextSafe)}`
+            : '/login?created=1';
+        window.location.assign(loginUrl);
       } else {
         window.location.assign(safeNextPath(result?.redirectTo || nextPath));
       }
@@ -126,7 +161,7 @@ export default function AuthPanel({ mode, nextPath }: AuthPanelProps) {
             <label htmlFor={usernameId}>Username</label>
             {registering ? (
               <InfoTip label="Username rules">
-                3–30 letters, numbers or hyphens. Capitalisation does not matter.
+                3–30 letters, numbers or single hyphens. Capitalisation does not matter.
               </InfoTip>
             ) : null}
           </span>
@@ -142,11 +177,22 @@ export default function AuthPanel({ mode, nextPath }: AuthPanelProps) {
               maxLength={30}
               pattern="[A-Za-z0-9](?:[A-Za-z0-9\-]{1,28}[A-Za-z0-9])"
               placeholder="Enter username"
+              value={usernameValue}
               onInvalid={handleUsernameInvalid}
-              onInput={(event) => event.currentTarget.setCustomValidity('')}
+              onInput={(event) => {
+                setUsernameValue(event.currentTarget.value);
+                event.currentTarget.setCustomValidity('');
+              }}
               required
             />
           </span>
+          {usernameLiveIssue ? (
+            <small className="field-inline-error" role="status">{usernameLiveIssue}</small>
+          ) : registering && trimmedUsername && normalizedPreview !== trimmedUsername ? (
+            <small className="caps-lock-hint" aria-live="polite">
+              Saved as {normalizedPreview}
+            </small>
+          ) : null}
         </div>
 
         <div className="field">
@@ -166,8 +212,12 @@ export default function AuthPanel({ mode, nextPath }: AuthPanelProps) {
               minLength={registering ? 8 : undefined}
               maxLength={72}
               placeholder={registering ? 'Use a memorable phrase' : 'Your password'}
+              value={passwordValue}
               onInvalid={handlePasswordInvalid}
-              onInput={(event) => event.currentTarget.setCustomValidity('')}
+              onInput={(event) => {
+                setPasswordValue(event.currentTarget.value);
+                event.currentTarget.setCustomValidity('');
+              }}
               onKeyDown={handlePasswordKey}
               onKeyUp={handlePasswordKey}
               onBlur={() => setCapsLockOn(false)}
@@ -184,10 +234,56 @@ export default function AuthPanel({ mode, nextPath }: AuthPanelProps) {
               {showPassword ? <EyeOff size={17} aria-hidden="true" /> : <Eye size={17} aria-hidden="true" />}
             </button>
           </span>
+          {passwordStrength && passwordValue.length > 0 ? (
+            <div className="password-strength" data-level={passwordStrength.level} aria-live="polite">
+              <div className="password-strength-bars" aria-hidden="true">
+                {[1, 2, 3].map((step) => (
+                  <span
+                    key={step}
+                    className={`password-strength-bar${passwordStrength.score >= step ? ' active' : ''}`}
+                  />
+                ))}
+              </div>
+              <small className="password-strength-label">{passwordStrength.label}</small>
+            </div>
+          ) : null}
           <small className="caps-lock-hint" aria-live="polite">
             {capsLockOn ? 'Caps Lock is on' : ''}
           </small>
         </div>
+
+        {registering ? (
+          <div className="field">
+            <span className="field-label-row">
+              <label htmlFor={confirmPasswordId}>Confirm password</label>
+            </span>
+            <span className="input-with-icon">
+              <LockKeyhole size={17} aria-hidden="true" />
+              <input
+                id={confirmPasswordId}
+                name="confirmPassword"
+                type={showPassword ? 'text' : 'password'}
+                autoComplete="new-password"
+                minLength={8}
+                maxLength={72}
+                placeholder="Repeat password"
+                value={confirmPasswordValue}
+                onChange={(event) => {
+                  setConfirmPasswordValue(event.currentTarget.value);
+                  event.currentTarget.setCustomValidity('');
+                }}
+                onBlur={() => setConfirmTouched(true)}
+                aria-invalid={passwordsMismatch || undefined}
+                required
+              />
+            </span>
+            {passwordsMismatch ? (
+              <small className="field-inline-error" role="alert">
+                Passwords do not match.
+              </small>
+            ) : null}
+          </div>
+        ) : null}
 
         {registering ? (
           <details className="optional-contact">
@@ -199,6 +295,7 @@ export default function AuthPanel({ mode, nextPath }: AuthPanelProps) {
                   name="email"
                   type="email"
                   autoComplete="email"
+                  maxLength={EMAIL_MAX_LENGTH}
                   placeholder="you@example.com"
                   disabled={!EMAIL_UI_ENABLED}
                 />
@@ -257,7 +354,7 @@ export default function AuthPanel({ mode, nextPath }: AuthPanelProps) {
 
         <p className="auth-switch">
           {registering ? 'Already have an account?' : 'New to PriceTracker?'}{' '}
-          <Link href={registering ? '/login' : '/register'}>
+          <Link href={switchHref}>
             {registering ? 'Sign in' : 'Create account'}
           </Link>
         </p>

@@ -30,7 +30,7 @@ function money(value: unknown): string {
   const amount = Number(value);
   return Number.isFinite(amount)
     ? new Intl.NumberFormat('en-AU', { style: 'currency', currency: 'AUD' }).format(amount)
-    : 'the target price';
+    : 'the goal price';
 }
 
 async function contentFor(row: OutboxRow) {
@@ -50,7 +50,7 @@ async function contentFor(row: OutboxRow) {
       .map(
         (item) =>
           `${item.productName} is ${money(item.currentPrice)} at ${item.retailer}. ` +
-          `Target: ${money(item.targetPrice)}. ${item.url || ''}`
+          `Goal: ${money(item.targetPrice)}. ${item.url || ''}`
       )
       .join('\n');
     const rows = items
@@ -61,7 +61,7 @@ async function contentFor(row: OutboxRow) {
             <strong style="display:block;font-size:16px">${escapeHtml(item.productName)}</strong>
             <span style="display:block;margin:5px 0;color:#52605a">
               ${escapeHtml(money(item.currentPrice))} at ${escapeHtml(item.retailer || 'a tracked retailer')}
-              · target ${escapeHtml(money(item.targetPrice))}
+              · goal ${escapeHtml(money(item.targetPrice))}
             </span>
             ${shopUrl ? `<a href="${escapeHtml(shopUrl)}" style="color:#356b55;font-weight:700">View at retailer</a>` : ''}
           </div>
@@ -71,11 +71,11 @@ async function contentFor(row: OutboxRow) {
     return {
       subject:
         items.length === 1
-          ? `${items[0].productName} reached your target`
-          : `${items.length} tracked products reached your targets`,
+          ? `${items[0].productName} reached your goal`
+          : `${items.length} tracked products reached your goals`,
       text,
       body: `
-        <p style="margin:0 0 8px;color:#68736e;font-size:13px">Weekly target-price update</p>
+        <p style="margin:0 0 8px;color:#68736e;font-size:13px">Weekly goal-price update</p>
         <h1 style="margin:0 0 12px;font-size:25px;line-height:1.25">Prices worth checking this week</h1>
         ${rows}
       `

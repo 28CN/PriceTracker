@@ -7,6 +7,7 @@ import { useState, type ClipboardEvent, type DragEvent } from 'react';
 
 import InfoTip from '@/components/InfoTip';
 import RetailerLogo from '@/components/RetailerLogo';
+import { isLinkPaused, pausedShopTip } from '@/lib/pausedShops';
 import { cleanHttpUrl, firstUrlIn } from '@/lib/productUrl';
 import { detectRetailer, retailerKey, SUPPORTED_RETAILERS } from '@/lib/retailer';
 import type { CategoryView } from '@/lib/types';
@@ -163,8 +164,18 @@ export default function AddProductForm({
   async function handleSubmit(event: React.FormEvent) {
     event.preventDefault();
     if (readOnly) return;
-    setIsSaving(true);
     setFeedback(null);
+
+    const trimmedGoal = targetPrice.trim();
+    if (trimmedGoal) {
+      const parsedGoal = Number(trimmedGoal);
+      if (!Number.isFinite(parsedGoal) || parsedGoal < 0) {
+        setFeedback({ tone: 'error', text: 'Enter a valid goal price of 0 or more.' });
+        return;
+      }
+    }
+
+    setIsSaving(true);
 
     try {
       const response = await fetch('/api/products', {
@@ -174,12 +185,12 @@ export default function AddProductForm({
           name,
           categoryId: categoryId || null,
           newCategoryName: categoryId ? null : newCategoryName,
-          targetPrice: targetPrice || null,
+          targetPrice: trimmedGoal || null,
           links: links.filter((link) => link.url.trim().length > 0)
         })
       });
 
-      const data = (await response.json()) as { error?: string };
+      const data = (await response.json().catch(() => ({}))) as { error?: string };
       if (!response.ok) {
         throw new Error(data.error || 'Could not save the product.');
       }
@@ -283,43 +294,54 @@ export default function AddProductForm({
 
       {links.map((link, index) => {
         const detectedShop = supportedShopForUrl(link.url);
+        const linkShopName = detectedShop?.name || link.retailer;
+        const linkPaused =
+          Boolean(link.url.trim() || link.retailer.trim()) &&
+          isLinkPaused({ retailer: linkShopName, url: link.url });
         return (
-          <div className="link-row" key={index}>
-            <div className={`link-url-field${detectedShop ? ' has-shop-logo' : ''}`}>
-              {detectedShop ? (
-                <span className="link-url-logo" aria-hidden="true" title={detectedShop.name}>
-                  <RetailerLogo
-                    key={detectedShop.domain}
-                    retailer={detectedShop.name}
-                    url={link.url}
-                  />
-                </span>
-              ) : null}
+          <div className="link-row-group" key={index}>
+            <div className="link-row">
+              <div className={`link-url-field${detectedShop ? ' has-shop-logo' : ''}`}>
+                {detectedShop ? (
+                  <span className="link-url-logo" aria-hidden="true" title={detectedShop.name}>
+                    <RetailerLogo
+                      key={detectedShop.domain}
+                      retailer={detectedShop.name}
+                      url={link.url}
+                    />
+                  </span>
+                ) : null}
+                <input
+                  type="url"
+                  inputMode="url"
+                  aria-label={`Shop link ${index + 1}`}
+                  placeholder="Paste a shop link"
+                  value={link.url}
+                  onChange={(event) => updateLink(index, { url: event.target.value })}
+                />
+              </div>
               <input
-                type="url"
-                inputMode="url"
-                aria-label={`Shop link ${index + 1}`}
-                placeholder="Paste a shop link"
-                value={link.url}
-                onChange={(event) => updateLink(index, { url: event.target.value })}
+                type="text"
+                aria-label={`Shop name ${index + 1}`}
+                placeholder="Shop"
+                value={link.retailer}
+                onChange={(event) => updateLink(index, { retailer: event.target.value })}
               />
+              {links.length > 1 ? (
+                <button
+                  type="button"
+                  className="button danger link-remove"
+                  onClick={() => removeLinkRow(index)}
+                  aria-label={`Remove link row ${index + 1}`}
+                >
+                  <Trash2 size={15} aria-hidden="true" />
+                </button>
+              ) : null}
             </div>
-            <input
-              type="text"
-              aria-label={`Shop name ${index + 1}`}
-              placeholder="Shop"
-              value={link.retailer}
-              onChange={(event) => updateLink(index, { retailer: event.target.value })}
-            />
-            {links.length > 1 ? (
-              <button
-                type="button"
-                className="button danger link-remove"
-                onClick={() => removeLinkRow(index)}
-                aria-label={`Remove link row ${index + 1}`}
-              >
-                <Trash2 size={15} aria-hidden="true" />
-              </button>
+            {linkPaused ? (
+              <p className="paused-shop-hint" role="note">
+                {pausedShopTip(linkShopName || link.url)}
+              </p>
             ) : null}
           </div>
         );

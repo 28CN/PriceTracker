@@ -2,9 +2,10 @@
 
 import { Pause, Play, Save, Trash2, X } from 'lucide-react';
 import { useRouter } from 'next/navigation';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 
 import { CATEGORY_NAME_MAX_LENGTH, UNCATEGORISED_LABEL } from '@/lib/categoryName';
+import { isLinkPaused, pausedShopTip } from '@/lib/pausedShops';
 import { detectRetailer } from '@/lib/retailer';
 import type { CategoryView, ProductView } from '@/lib/types';
 
@@ -94,6 +95,16 @@ export default function EditProductForm({ product, categories = [], onClose }: P
   const [busy, setBusy] = useState(false);
   const [feedback, setFeedback] = useState<{ tone: 'ok' | 'error'; text: string } | null>(null);
 
+  useEffect(() => {
+    function onKeyDown(event: KeyboardEvent) {
+      if (event.key === 'Escape' && !busy) {
+        onClose();
+      }
+    }
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [busy, onClose]);
+
   const categoryOptions =
     product.categoryId &&
     product.categoryName &&
@@ -105,10 +116,18 @@ export default function EditProductForm({ product, categories = [], onClose }: P
       : categories;
 
   async function saveProductFields() {
+    const trimmedGoal = targetPrice.trim();
+    if (trimmedGoal) {
+      const parsedGoal = Number(trimmedGoal);
+      if (!Number.isFinite(parsedGoal) || parsedGoal < 0) {
+        throw new Error('Enter a valid goal price of 0 or more.');
+      }
+    }
+
     const chosenImage = pastedImage.trim() || imageChoice;
     const payload: Record<string, unknown> = {
       name,
-      targetPrice: targetPrice.trim() === '' ? null : targetPrice
+      targetPrice: trimmedGoal === '' ? null : trimmedGoal
     };
     if ((chosenImage || null) !== (product.imageUrl || null)) {
       payload.imageUrl = chosenImage || null;
@@ -129,7 +148,7 @@ export default function EditProductForm({ product, categories = [], onClose }: P
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(payload)
     });
-    const data = (await response.json()) as { error?: string };
+    const data = (await response.json().catch(() => ({}))) as { error?: string };
     if (!response.ok) {
       throw new Error(data.error || 'Could not update the product.');
     }
@@ -159,7 +178,7 @@ export default function EditProductForm({ product, categories = [], onClose }: P
           isActive: draft.isActive
         })
       });
-      const data = (await response.json()) as { error?: string };
+      const data = (await response.json().catch(() => ({}))) as { error?: string };
       if (!response.ok) {
         throw new Error(data.error || 'Could not update a shop link.');
       }
@@ -179,7 +198,7 @@ export default function EditProductForm({ product, categories = [], onClose }: P
         links: [{ url: newUrl, retailer: newRetailer || detectRetailer(newUrl) }]
       })
     });
-    const data = (await response.json()) as { error?: string };
+    const data = (await response.json().catch(() => ({}))) as { error?: string };
     if (!response.ok) {
       throw new Error(data.error || 'Could not add the shop link.');
     }
@@ -194,7 +213,7 @@ export default function EditProductForm({ product, categories = [], onClose }: P
     setFeedback(null);
     try {
       const response = await fetch(`/api/links/${linkId}`, { method: 'DELETE' });
-      const data = (await response.json()) as { error?: string };
+      const data = (await response.json().catch(() => ({}))) as { error?: string };
       if (!response.ok) {
         throw new Error(data.error || 'Could not delete the link.');
       }
@@ -346,97 +365,113 @@ export default function EditProductForm({ product, categories = [], onClose }: P
         Shop links
       </p>
 
-      {linkDrafts.map((link, index) => (
-        <div key={link.id} className="edit-link-block">
-          <div className="link-row">
-            <input
-              type="url"
-              inputMode="url"
-              aria-label={`Shop link ${index + 1}`}
-              value={link.url}
-              onChange={(event) => {
-                const url = event.target.value;
-                setLinkDrafts((current) =>
-                  current.map((row, position) =>
-                    position === index
-                      ? {
-                          ...row,
-                          url,
-                          retailer: row.retailer || detectRetailer(url)
-                        }
-                      : row
+      {linkDrafts.map((link, index) => {
+        const linkPaused = isLinkPaused({ retailer: link.retailer, url: link.url });
+        return (
+          <div key={link.id} className="edit-link-block">
+            <div className="link-row">
+              <input
+                type="url"
+                inputMode="url"
+                aria-label={`Shop link ${index + 1}`}
+                value={link.url}
+                onChange={(event) => {
+                  const url = event.target.value;
+                  setLinkDrafts((current) =>
+                    current.map((row, position) =>
+                      position === index
+                        ? {
+                            ...row,
+                            url,
+                            retailer: row.retailer || detectRetailer(url)
+                          }
+                        : row
+                    )
+                  );
+                }}
+              />
+              <input
+                type="text"
+                aria-label={`Shop name ${index + 1}`}
+                placeholder="Shop"
+                value={link.retailer}
+                onChange={(event) => {
+                  const retailer = event.target.value;
+                  setLinkDrafts((current) =>
+                    current.map((row, position) =>
+                      position === index ? { ...row, retailer } : row
+                    )
+                  );
+                }}
+              />
+            </div>
+            {linkPaused ? (
+              <p className="paused-shop-hint" role="note">
+                {pausedShopTip(link.retailer || link.url)}
+              </p>
+            ) : null}
+            <div className="form-actions">
+              <button
+                type="button"
+                className="button"
+                disabled={busy}
+                onClick={() =>
+                  setLinkDrafts((current) =>
+                    current.map((row, position) =>
+                      position === index ? { ...row, isActive: !row.isActive } : row
+                    )
                   )
-                );
-              }}
-            />
-            <input
-              type="text"
-              aria-label={`Shop name ${index + 1}`}
-              placeholder="Shop"
-              value={link.retailer}
-              onChange={(event) => {
-                const retailer = event.target.value;
-                setLinkDrafts((current) =>
-                  current.map((row, position) =>
-                    position === index ? { ...row, retailer } : row
-                  )
-                );
-              }}
-            />
+                }
+              >
+                {link.isActive ? <Pause size={15} aria-hidden="true" /> : <Play size={15} aria-hidden="true" />}
+                {link.isActive ? 'Pause' : 'Resume'}
+              </button>
+              <button
+                type="button"
+                className="button danger"
+                disabled={busy}
+                onClick={() => removeLink(link.id)}
+              >
+                <Trash2 size={15} aria-hidden="true" />
+                Delete
+              </button>
+            </div>
           </div>
-          <div className="form-actions">
-            <button
-              type="button"
-              className="button"
-              disabled={busy}
-              onClick={() =>
-                setLinkDrafts((current) =>
-                  current.map((row, position) =>
-                    position === index ? { ...row, isActive: !row.isActive } : row
-                  )
-                )
-              }
-            >
-              {link.isActive ? <Pause size={15} aria-hidden="true" /> : <Play size={15} aria-hidden="true" />}
-              {link.isActive ? 'Pause' : 'Resume'}
-            </button>
-            <button
-              type="button"
-              className="button danger"
-              disabled={busy}
-              onClick={() => removeLink(link.id)}
-            >
-              <Trash2 size={15} aria-hidden="true" />
-              Delete
-            </button>
-          </div>
-        </div>
-      ))}
+        );
+      })}
 
       <p className="hint" style={{ marginTop: 8 }}>
         Add another shop
       </p>
-      <div className="link-row">
-        <input
-          type="url"
-          inputMode="url"
-          aria-label="New shop link"
-          placeholder="https://www.toymate.com.au/..."
-          value={newUrl}
-          onChange={(event) => {
-            setNewUrl(event.target.value);
-            if (!newRetailer) {
-              setNewRetailer(detectRetailer(event.target.value));
-            }
-          }}
-        />
-        <input
-          type="text"
-          aria-label="New shop name"
-          placeholder="Shop"
-          value={newRetailer}
-          onChange={(event) => setNewRetailer(event.target.value)}
-        />
+      <div className="link-row-group">
+        <div className="link-row">
+          <input
+            type="url"
+            inputMode="url"
+            aria-label="New shop link"
+            placeholder="https://www.toymate.com.au/..."
+            value={newUrl}
+            onChange={(event) => {
+              setNewUrl(event.target.value);
+              if (!newRetailer) {
+                setNewRetailer(detectRetailer(event.target.value));
+              }
+            }}
+          />
+          <input
+            type="text"
+            aria-label="New shop name"
+            placeholder="Shop"
+            value={newRetailer}
+            onChange={(event) => setNewRetailer(event.target.value)}
+          />
+        </div>
+        {(newUrl.trim() || newRetailer.trim()) &&
+        isLinkPaused({ retailer: newRetailer || detectRetailer(newUrl), url: newUrl }) ? (
+          <p className="paused-shop-hint" role="note">
+            {pausedShopTip(newRetailer || detectRetailer(newUrl) || newUrl)}
+          </p>
+        ) : null}
       </div>
 
       <div className="form-actions" style={{ marginTop: 12 }}>

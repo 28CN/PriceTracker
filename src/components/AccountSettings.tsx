@@ -5,7 +5,9 @@ import {
   Bell,
   Bookmark,
   Camera,
+  Check,
   CheckCircle2,
+  Copy,
   Eye,
   EyeOff,
   KeyRound,
@@ -19,9 +21,13 @@ import {
 } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { FormEvent, useId, useMemo, useRef, useState } from 'react';
+import { FormEvent, useEffect, useId, useMemo, useRef, useState } from 'react';
 
-import { getPasswordValidityMessage, readCapsLock } from '@/lib/authValidation';
+import {
+  evaluatePasswordStrength,
+  getPasswordValidityMessage,
+  readCapsLock
+} from '@/lib/authValidation';
 import { validatePasswordChange } from '@/lib/passwordChange';
 import { validatePublicSlug } from '@/lib/publicSlug';
 import { createBrowserSupabaseClient } from '@/lib/supabase/browser';
@@ -32,6 +38,12 @@ import ListCsvSection from './ListCsvSection';
 import PartnerLinkSection, { type ShareLinkStatus } from './PartnerLinkSection';
 
 const EMAIL_UI_ENABLED = isEmailUiEnabled();
+const AVATAR_EXTENSIONS: Record<string, string> = {
+  'image/jpeg': 'jpg',
+  'image/png': 'png',
+  'image/webp': 'webp',
+  'image/gif': 'gif'
+};
 
 type FieldName =
   | 'displayName'
@@ -73,17 +85,27 @@ function Message({ value }: { value: { type: 'ok' | 'error'; text: string } | nu
 export default function AccountSettings({
   initial,
   initialShareLink,
-  isDemo = false
+  isDemo = false,
+  forceSecurityOpen = false
 }: {
   initial: AccountSettingsData;
   initialShareLink?: ShareLinkStatus;
   isDemo?: boolean;
+  forceSecurityOpen?: boolean;
 }) {
   const router = useRouter();
   const supabase = useMemo(() => createBrowserSupabaseClient(), []);
   const [avatarPath, setAvatarPath] = useState(initial.avatarPath);
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState(false);
+  const [displayNameValue, setDisplayNameValue] = useState(initial.displayName);
+  const [bioValue, setBioValue] = useState(initial.bio);
+  const [visibilityValue, setVisibilityValue] = useState<'private' | 'public'>(
+    initial.watchlistVisibility
+  );
+  const [publicSlugValue, setPublicSlugValue] = useState(initial.publicSlug);
+  const [copiedPublicLink, setCopiedPublicLink] = useState(false);
+  const [otherOptionsOpen, setOtherOptionsOpen] = useState(forceSecurityOpen);
   const [message, setMessage] = useState<{ type: 'ok' | 'error'; text: string } | null>(null);
   const [fieldErrors, setFieldErrors] = useState<Partial<Record<FieldName, string>>>({});
   const fieldRefs = useRef<Partial<Record<FieldName, HTMLElement | null>>>({});
@@ -117,16 +139,41 @@ export default function AccountSettings({
   const [deleteMessage, setDeleteMessage] = useState<string | null>(null);
   const [showCurrentPassword, setShowCurrentPassword] = useState(false);
   const [showNewPassword, setShowNewPassword] = useState(false);
+  const [showDeletePassword, setShowDeletePassword] = useState(false);
+  const [newPasswordValue, setNewPasswordValue] = useState('');
+  const [confirmNewPasswordValue, setConfirmNewPasswordValue] = useState('');
   const [currentCapsLockOn, setCurrentCapsLockOn] = useState(false);
   const [newCapsLockOn, setNewCapsLockOn] = useState(false);
   const [changingPassword, setChangingPassword] = useState(false);
+  const [deleting, setDeleting] = useState(false);
   const [dataMessage, setDataMessage] =
     useState<{ type: 'ok' | 'error'; text: string } | null>(null);
   const [clearing, setClearing] = useState<'watchlist' | 'price-history' | null>(null);
 
+  useEffect(() => {
+    if (!forceSecurityOpen) return;
+    setOtherOptionsOpen(true);
+    window.requestAnimationFrame(() => {
+      const section = document.getElementById('security');
+      section?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      const currentInput = document.getElementById(currentPasswordId);
+      if (currentInput instanceof HTMLInputElement) {
+        currentInput.focus();
+      }
+    });
+  }, [forceSecurityOpen, currentPasswordId]);
+
   const avatarUrl = avatarPath
     ? supabase.storage.from('avatars').getPublicUrl(avatarPath).data.publicUrl
     : null;
+  const normalizedSlugPreview = publicSlugValue.trim().toLowerCase();
+  const slugPreviewValid =
+    visibilityValue === 'public' &&
+    Boolean(normalizedSlugPreview) &&
+    !validatePublicSlug(normalizedSlugPreview);
+  const newPasswordStrength = evaluatePasswordStrength(newPasswordValue);
+  const newPasswordsMismatch =
+    confirmNewPasswordValue.length > 0 && confirmNewPasswordValue !== newPasswordValue;
 
   async function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -134,8 +181,8 @@ export default function AccountSettings({
     setMessage(null);
     setFieldErrors({});
     const form = new FormData(event.currentTarget);
-    const visibility = form.get('watchlistVisibility') === 'public' ? 'public' : 'private';
-    const publicSlug = String(form.get('publicSlug') || '').trim().toLowerCase();
+    const visibility = visibilityValue;
+    const publicSlug = normalizedSlugPreview;
     if (publicSlug) {
       const slugError = validatePublicSlug(publicSlug);
       if (slugError) {
@@ -149,58 +196,65 @@ export default function AccountSettings({
       return;
     }
 
-    const response = await fetch('/api/account', {
-      method: 'PATCH',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        displayName: form.get('displayName'),
-        bio: form.get('bio'),
-        watchlistVisibility: visibility,
-        publicSlug,
-        contactEmail: EMAIL_UI_ENABLED ? form.get('contactEmail') : initial.contactEmail,
-        phone: form.get('phone'),
-        phoneCountry: form.get('phoneCountry'),
-        allowProductImprovement: form.get('allowProductImprovement') === 'on',
-        // Disabled inputs are not submitted, so keep the saved values while email is off.
-        targetPriceEmail: EMAIL_UI_ENABLED
-          ? form.get('targetPriceEmail') === 'on'
-          : initial.targetPriceEmail,
-        popularDealsEmail: EMAIL_UI_ENABLED
-          ? form.get('popularDealsEmail') === 'on'
-          : initial.popularDealsEmail,
-        personalisedRecommendationsEmail: EMAIL_UI_ENABLED
-          ? form.get('personalisedRecommendationsEmail') === 'on'
-          : initial.personalisedRecommendationsEmail,
-        digestFrequency: 'weekly',
-        timezone: Intl.DateTimeFormat().resolvedOptions().timeZone || initial.timezone
-      })
-    });
-    const result = (await response.json().catch(() => null)) as
-      | { error?: string; field?: FieldName; emailNeedsVerification?: boolean }
-      | null;
-    if (!response.ok) {
-      const field = result?.field;
-      const text = result?.error || 'Could not save your settings.';
-      if (field && field !== 'form') {
-        showFieldError(field, text);
-      } else {
-        setMessage({ type: 'error', text });
-      }
-    } else {
-      setMessage({
-        type: 'ok',
-        text: result?.emailNeedsVerification
-          ? 'Settings saved. Verify the new email before alerts can be delivered.'
-          : 'Account settings saved.'
+    try {
+      const response = await fetch('/api/account', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          displayName: displayNameValue,
+          bio: bioValue,
+          watchlistVisibility: visibility,
+          publicSlug,
+          contactEmail: EMAIL_UI_ENABLED ? form.get('contactEmail') : initial.contactEmail,
+          phone: form.get('phone'),
+          phoneCountry: form.get('phoneCountry'),
+          allowProductImprovement: form.get('allowProductImprovement') === 'on',
+          // Disabled inputs are not submitted, so keep the saved values while email is off.
+          targetPriceEmail: EMAIL_UI_ENABLED
+            ? form.get('targetPriceEmail') === 'on'
+            : initial.targetPriceEmail,
+          popularDealsEmail: EMAIL_UI_ENABLED
+            ? form.get('popularDealsEmail') === 'on'
+            : initial.popularDealsEmail,
+          personalisedRecommendationsEmail: EMAIL_UI_ENABLED
+            ? form.get('personalisedRecommendationsEmail') === 'on'
+            : initial.personalisedRecommendationsEmail,
+          digestFrequency: 'weekly',
+          timezone: Intl.DateTimeFormat().resolvedOptions().timeZone || initial.timezone
+        })
       });
-      router.refresh();
+      const result = (await response.json().catch(() => null)) as
+        | { error?: string; field?: FieldName; emailNeedsVerification?: boolean }
+        | null;
+      if (!response.ok) {
+        const field = result?.field;
+        const text = result?.error || 'Could not save your settings.';
+        if (field && field !== 'form') {
+          showFieldError(field, text);
+        } else {
+          setMessage({ type: 'error', text });
+        }
+      } else {
+        setPublicSlugValue(visibility === 'private' && !publicSlug ? '' : publicSlug);
+        setMessage({
+          type: 'ok',
+          text: result?.emailNeedsVerification
+            ? 'Settings saved. Verify the new email before alerts can be delivered.'
+            : 'Account settings saved.'
+        });
+        router.refresh();
+      }
+    } catch {
+      setMessage({ type: 'error', text: 'Could not connect. Please try again.' });
+    } finally {
+      setSaving(false);
     }
-    setSaving(false);
   }
 
   async function uploadAvatar(file: File | undefined) {
     if (!file) return;
-    if (!['image/jpeg', 'image/png', 'image/webp', 'image/gif'].includes(file.type)) {
+    const extension = AVATAR_EXTENSIONS[file.type];
+    if (!extension) {
       setMessage({ type: 'error', text: 'Choose a JPG, PNG, WebP or GIF image.' });
       return;
     }
@@ -211,36 +265,62 @@ export default function AccountSettings({
 
     setUploading(true);
     setMessage(null);
-    const extension = file.name.split('.').pop()?.toLowerCase() || 'jpg';
     const path = `${initial.userId}/avatar-${Date.now()}.${extension}`;
-    const { error: uploadError } = await supabase.storage
-      .from('avatars')
-      .upload(path, file, { contentType: file.type, upsert: false });
+    try {
+      const { error: uploadError } = await supabase.storage
+        .from('avatars')
+        .upload(path, file, { contentType: file.type, upsert: false });
 
-    if (uploadError) {
-      setMessage({ type: 'error', text: uploadError.message });
+      if (uploadError) {
+        setMessage({ type: 'error', text: uploadError.message });
+        return;
+      }
+
+      const { error: profileError } = await supabase
+        .from('profiles')
+        .update({ avatar_path: path })
+        .eq('id', initial.userId);
+      if (profileError) {
+        await supabase.storage.from('avatars').remove([path]);
+        setMessage({ type: 'error', text: profileError.message });
+        return;
+      }
+
+      if (avatarPath) {
+        await supabase.storage.from('avatars').remove([avatarPath]);
+      }
+      setAvatarPath(path);
+      setMessage({ type: 'ok', text: 'Profile photo updated.' });
+      router.refresh();
+    } catch {
+      setMessage({ type: 'error', text: 'Could not upload profile photo.' });
+    } finally {
       setUploading(false);
-      return;
     }
+  }
 
-    const { error: profileError } = await supabase
-      .from('profiles')
-      .update({ avatar_path: path })
-      .eq('id', initial.userId);
-    if (profileError) {
-      await supabase.storage.from('avatars').remove([path]);
-      setMessage({ type: 'error', text: profileError.message });
-      setUploading(false);
-      return;
-    }
-
-    if (avatarPath) {
+  async function removeAvatar() {
+    if (!avatarPath || uploading) return;
+    setUploading(true);
+    setMessage(null);
+    try {
+      const { error: profileError } = await supabase
+        .from('profiles')
+        .update({ avatar_path: null })
+        .eq('id', initial.userId);
+      if (profileError) {
+        setMessage({ type: 'error', text: profileError.message });
+        return;
+      }
       await supabase.storage.from('avatars').remove([avatarPath]);
+      setAvatarPath(null);
+      setMessage({ type: 'ok', text: 'Profile photo removed.' });
+      router.refresh();
+    } catch {
+      setMessage({ type: 'error', text: 'Could not remove profile photo.' });
+    } finally {
+      setUploading(false);
     }
-    setAvatarPath(path);
-    setMessage({ type: 'ok', text: 'Profile photo updated.' });
-    setUploading(false);
-    router.refresh();
   }
 
   function handleNewPasswordInvalid(event: FormEvent<HTMLInputElement>) {
@@ -257,8 +337,8 @@ export default function AccountSettings({
     const formElement = event.currentTarget;
     const form = new FormData(formElement);
     const currentPassword = String(form.get('currentPassword') || '');
-    const newPassword = String(form.get('newPassword') || '');
-    const confirmPassword = String(form.get('confirmPassword') || '');
+    const newPassword = newPasswordValue;
+    const confirmPassword = confirmNewPasswordValue;
     const validationError = validatePasswordChange({
       currentPassword,
       newPassword,
@@ -281,6 +361,8 @@ export default function AccountSettings({
         return;
       }
       formElement.reset();
+      setNewPasswordValue('');
+      setConfirmNewPasswordValue('');
       setShowCurrentPassword(false);
       setShowNewPassword(false);
       setCurrentCapsLockOn(false);
@@ -294,25 +376,45 @@ export default function AccountSettings({
     }
   }
 
+  async function copyPublicLink() {
+    if (!slugPreviewValid || typeof window === 'undefined') return;
+    const url = `${window.location.origin}/${normalizedSlugPreview}`;
+    try {
+      await navigator.clipboard.writeText(url);
+      setCopiedPublicLink(true);
+      window.setTimeout(() => setCopiedPublicLink(false), 2000);
+    } catch {
+      setMessage({ type: 'error', text: `Copy failed. Share /${normalizedSlugPreview} directly.` });
+    }
+  }
+
   async function deleteAccount(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (deleting) return;
+    setDeleting(true);
     setDeleteMessage(null);
     const form = new FormData(event.currentTarget);
-    const response = await fetch('/api/account/delete', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        password: form.get('password'),
-        confirmation: form.get('confirmation')
-      })
-    });
-    const result = (await response.json().catch(() => null)) as { error?: string } | null;
-    if (!response.ok) {
-      setDeleteMessage(result?.error || 'Could not delete the account.');
-      return;
+    try {
+      const response = await fetch('/api/account/delete', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          password: form.get('password'),
+          confirmation: form.get('confirmation')
+        })
+      });
+      const result = (await response.json().catch(() => null)) as { error?: string } | null;
+      if (!response.ok) {
+        setDeleteMessage(result?.error || 'Could not delete the account.');
+        return;
+      }
+      router.push('/login?deleted=1');
+      router.refresh();
+    } catch {
+      setDeleteMessage('Could not connect. Please try again.');
+    } finally {
+      setDeleting(false);
     }
-    router.push('/register');
-    router.refresh();
   }
 
   async function clearData(scope: 'watchlist' | 'price-history') {
@@ -320,25 +422,30 @@ export default function AccountSettings({
     if (!window.confirm(`Permanently clear ${label}? This cannot be undone.`)) return;
     setClearing(scope);
     setDataMessage(null);
-    const response = await fetch('/api/account/data', {
-      method: 'DELETE',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ scope })
-    });
-    const result = (await response.json().catch(() => null)) as { error?: string } | null;
-    setClearing(null);
-    if (!response.ok) {
-      setDataMessage({
-        type: 'error',
-        text: result?.error || 'Could not clear the selected data.'
+    try {
+      const response = await fetch('/api/account/data', {
+        method: 'DELETE',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ scope })
       });
-      return;
+      const result = (await response.json().catch(() => null)) as { error?: string } | null;
+      if (!response.ok) {
+        setDataMessage({
+          type: 'error',
+          text: result?.error || 'Could not clear the selected data.'
+        });
+        return;
+      }
+      setDataMessage({
+        type: 'ok',
+        text: scope === 'watchlist' ? 'Watchlist cleared.' : 'Price history cleared.'
+      });
+      router.refresh();
+    } catch {
+      setDataMessage({ type: 'error', text: 'Could not connect. Please try again.' });
+    } finally {
+      setClearing(null);
     }
-    setDataMessage({
-      type: 'ok',
-      text: scope === 'watchlist' ? 'Watchlist cleared.' : 'Price history cleared.'
-    });
-    router.refresh();
   }
 
   return (
@@ -353,23 +460,40 @@ export default function AccountSettings({
                 How you appear
               </h2>
             </div>
-            <label className="avatar-editor">
-              <input
-                type="file"
-                accept="image/jpeg,image/png,image/webp,image/gif"
-                onChange={(event) => uploadAvatar(event.target.files?.[0])}
-                disabled={uploading}
-              />
-              <span className="avatar-preview">
-                {avatarUrl ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img src={avatarUrl} alt="" />
-                ) : (
-                  initial.username.slice(0, 1).toUpperCase()
-                )}
-              </span>
-              <span><Camera size={15} aria-hidden="true" /> {uploading ? 'Uploading…' : 'Change photo'}</span>
-            </label>
+            <div className="avatar-actions">
+              <label className="avatar-editor">
+                <input
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp,image/gif"
+                  onChange={(event) => {
+                    const file = event.target.files?.[0];
+                    event.target.value = '';
+                    void uploadAvatar(file);
+                  }}
+                  disabled={uploading}
+                />
+                <span className="avatar-preview">
+                  {avatarUrl ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={avatarUrl} alt="" />
+                  ) : (
+                    initial.username.slice(0, 1).toUpperCase()
+                  )}
+                </span>
+                <span><Camera size={15} aria-hidden="true" /> {uploading ? 'Uploading…' : 'Change photo'}</span>
+              </label>
+              {avatarPath ? (
+                <button
+                  type="button"
+                  className="avatar-remove-btn"
+                  onClick={removeAvatar}
+                  disabled={uploading}
+                >
+                  <Trash2 size={14} aria-hidden="true" />
+                  Remove photo
+                </button>
+              ) : null}
+            </div>
           </div>
 
           <div className="settings-grid">
@@ -379,11 +503,15 @@ export default function AccountSettings({
               <small>Used to sign in. Kept private.</small>
             </label>
             <label className="field" ref={setFieldRef('displayName')}>
-              <span>Display name</span>
+              <span className="field-meta-row">
+                <span>Display name</span>
+                <small className="field-char-count">{displayNameValue.length}/60</small>
+              </span>
               <input
                 name="displayName"
                 type="text"
-                defaultValue={initial.displayName}
+                value={displayNameValue}
+                onChange={(event) => setDisplayNameValue(event.currentTarget.value)}
                 maxLength={60}
                 placeholder="Public display name"
                 aria-invalid={Boolean(fieldErrors.displayName)}
@@ -394,10 +522,14 @@ export default function AccountSettings({
             </label>
           </div>
           <label className="field" ref={setFieldRef('bio')}>
-            <span>Bio</span>
+            <span className="field-meta-row">
+              <span>Bio</span>
+              <small className="field-char-count">{bioValue.length}/280</small>
+            </span>
             <textarea
               name="bio"
-              defaultValue={initial.bio}
+              value={bioValue}
+              onChange={(event) => setBioValue(event.currentTarget.value)}
               maxLength={280}
               rows={3}
               placeholder="Short bio (optional)"
@@ -482,7 +614,13 @@ export default function AccountSettings({
               <strong>Watchlist visibility</strong>
               <small>Visitors can view, not edit.</small>
             </span>
-            <select name="watchlistVisibility" defaultValue={initial.watchlistVisibility}>
+            <select
+              name="watchlistVisibility"
+              value={visibilityValue}
+              onChange={(event) =>
+                setVisibilityValue(event.currentTarget.value === 'public' ? 'public' : 'private')
+              }
+            >
               <option value="private">Private</option>
               <option value="public">Public</option>
             </select>
@@ -492,20 +630,38 @@ export default function AccountSettings({
             <input
               name="publicSlug"
               type="text"
-              defaultValue={initial.publicSlug}
+              value={publicSlugValue}
+              onChange={(event) => setPublicSlugValue(event.currentTarget.value)}
               maxLength={30}
               autoCapitalize="none"
               autoCorrect="off"
               spellCheck={false}
-              placeholder="hiahiahia"
+              placeholder="e.g. perth-bargains"
               aria-invalid={Boolean(fieldErrors.publicSlug)}
             />
             {fieldErrors.publicSlug ? (
               <small className="field-error">{fieldErrors.publicSlug}</small>
+            ) : slugPreviewValid ? (
+              <div className="public-slug-preview">
+                <small>
+                  Link: <Link href={`/${normalizedSlugPreview}`}>/{normalizedSlugPreview}</Link> (login stays private).
+                </small>
+                <button
+                  type="button"
+                  className="button secondary public-slug-copy"
+                  onClick={copyPublicLink}
+                >
+                  {copiedPublicLink ? (
+                    <><Check size={14} aria-hidden="true" /> Copied</>
+                  ) : (
+                    <><Copy size={14} aria-hidden="true" /> Copy link</>
+                  )}
+                </button>
+              </div>
             ) : (
               <small>
-                {initial.watchlistVisibility === 'public' && initial.publicSlug
-                  ? `Link: /${initial.publicSlug} (login stays private).`
+                {visibilityValue === 'public'
+                  ? 'Choose a public name before making your watchlist public.'
                   : 'Needed for a public list. Shown as /this-name; separate from your login.'}
               </small>
             )}
@@ -604,7 +760,11 @@ export default function AccountSettings({
         </section>
       ) : null}
 
-      <details className="account-other-options">
+      <details
+        className="account-other-options"
+        open={otherOptionsOpen}
+        onToggle={(event) => setOtherOptionsOpen(event.currentTarget.open)}
+      >
         <summary><MoreHorizontal size={18} aria-hidden="true" /> Other options</summary>
       <section className="settings-section" id="security">
         <span className="eyebrow"><ShieldCheck size={14} aria-hidden="true" /> Security</span>
@@ -659,8 +819,12 @@ export default function AccountSettings({
                 minLength={8}
                 maxLength={72}
                 disabled={changingPassword}
+                value={newPasswordValue}
                 onInvalid={handleNewPasswordInvalid}
-                onInput={(event) => event.currentTarget.setCustomValidity('')}
+                onInput={(event) => {
+                  setNewPasswordValue(event.currentTarget.value);
+                  event.currentTarget.setCustomValidity('');
+                }}
                 onKeyDown={(event) => setNewCapsLockOn(readCapsLock(event))}
                 onKeyUp={(event) => setNewCapsLockOn(readCapsLock(event))}
                 onBlur={() => setNewCapsLockOn(false)}
@@ -677,6 +841,19 @@ export default function AccountSettings({
                 {showNewPassword ? <EyeOff size={17} aria-hidden="true" /> : <Eye size={17} aria-hidden="true" />}
               </button>
             </span>
+            {newPasswordValue.length > 0 ? (
+              <div className="password-strength" data-level={newPasswordStrength.level} aria-live="polite">
+                <div className="password-strength-bars" aria-hidden="true">
+                  {[1, 2, 3].map((step) => (
+                    <span
+                      key={step}
+                      className={`password-strength-bar${newPasswordStrength.score >= step ? ' active' : ''}`}
+                    />
+                  ))}
+                </div>
+                <small className="password-strength-label">{newPasswordStrength.label}</small>
+              </div>
+            ) : null}
             <small className="caps-lock-hint" aria-live="polite">
               {newCapsLockOn ? 'Caps Lock is on' : ''}
             </small>
@@ -694,8 +871,13 @@ export default function AccountSettings({
                 minLength={8}
                 maxLength={72}
                 disabled={changingPassword}
+                value={confirmNewPasswordValue}
                 onInvalid={handleNewPasswordInvalid}
-                onInput={(event) => event.currentTarget.setCustomValidity('')}
+                onInput={(event) => {
+                  setConfirmNewPasswordValue(event.currentTarget.value);
+                  event.currentTarget.setCustomValidity('');
+                }}
+                aria-invalid={newPasswordsMismatch || undefined}
                 required
               />
               <button
@@ -709,6 +891,11 @@ export default function AccountSettings({
                 {showNewPassword ? <EyeOff size={17} aria-hidden="true" /> : <Eye size={17} aria-hidden="true" />}
               </button>
             </span>
+            {newPasswordsMismatch ? (
+              <small className="field-inline-error" role="alert">
+                Passwords do not match.
+              </small>
+            ) : null}
           </div>
           <div className="security-feedback">
             <Message value={securityMessage} />
@@ -754,14 +941,35 @@ export default function AccountSettings({
           <form className="delete-account-form" onSubmit={deleteAccount}>
             <label className="field">
               <span>Type {initial.username} to confirm</span>
-              <input name="confirmation" type="text" autoComplete="off" required />
+              <input name="confirmation" type="text" autoComplete="off" disabled={deleting} required />
             </label>
-            <label className="field">
+            <div className="field">
               <span>Password</span>
-              <input name="password" type="password" autoComplete="current-password" required />
-            </label>
+              <span className="input-with-icon password-input">
+                <input
+                  name="password"
+                  type={showDeletePassword ? 'text' : 'password'}
+                  autoComplete="current-password"
+                  aria-label="Password to confirm deletion"
+                  disabled={deleting}
+                  required
+                />
+                <button
+                  type="button"
+                  className="password-visibility"
+                  onClick={() => setShowDeletePassword((value) => !value)}
+                  aria-label={showDeletePassword ? 'Hide password' : 'Show password'}
+                  aria-pressed={showDeletePassword}
+                  title={showDeletePassword ? 'Hide password' : 'Show password'}
+                >
+                  {showDeletePassword ? <EyeOff size={17} aria-hidden="true" /> : <Eye size={17} aria-hidden="true" />}
+                </button>
+              </span>
+            </div>
             {deleteMessage ? <div className="form-error" role="alert">{deleteMessage}</div> : null}
-            <button type="submit" className="button danger-button">Permanently delete account</button>
+            <button type="submit" className="button danger-button" disabled={deleting}>
+              {deleting ? 'Deleting account…' : 'Permanently delete account'}
+            </button>
           </form>
         </details>
       </section>

@@ -60,8 +60,12 @@ export default function AccountMenu({
 
   async function logout() {
     setPending(true);
-    await fetch('/api/auth/logout', { method: 'POST' });
-    window.location.assign('/login');
+    try {
+      await fetch('/api/auth/logout', { method: 'POST' });
+      window.location.assign('/login');
+    } catch {
+      setPending(false);
+    }
   }
 
   return (
