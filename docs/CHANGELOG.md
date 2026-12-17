@@ -5,6 +5,7 @@ Who is `owner`, `agy` (Antigravity), or `agent`. Details live in the commit/PR.
 
 ## What's new since Nov 29
 
+- 2026-12-17 · agy · Visual asset schedule check: verified 23 staged assets in docs/media/asset-pack/ and live-measured image-gen cooldown countdown (68h53m remaining to 20 Dec 10:40 AWST).
 - 2026-12-16 · agy · Visual asset schedule check: verified 23 staged assets in docs/media/asset-pack/ and live-measured image-gen cooldown countdown (74h53m remaining to 20 Dec 10:40 AWST).
 - 2026-12-16 · agy · Visual asset schedule check: verified 23 staged assets in docs/media/asset-pack/ and live-measured image-gen cooldown countdown (80h53m remaining to 20 Dec 10:40 AWST).
 - 2026-12-16 · agy · Visual asset schedule check: verified 23 staged assets in docs/media/asset-pack/ and live-measured image-gen cooldown countdown (86h54m remaining to 20 Dec 10:40 AWST); confirmed Cycle 3 hub references and trigger cadence.
