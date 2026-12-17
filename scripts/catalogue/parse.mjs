@@ -33,6 +33,8 @@ export function decodeHtmlEntities(text) {
 
 function normaliseForMatch(text) {
   return decodeHtmlEntities(String(text || ''))
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
     .toLowerCase()
     .replace(/[\u2018\u2019'`]/g, '')
     .replace(/\s+/g, ' ')
@@ -418,4 +420,130 @@ export function parseTarget(html) {
   });
 
   return results;
+}
+
+/** Kmart Constructor API JSON: https://ac.cnstrc.com/search/... */
+export function parseKmart(json) {
+  const rawResults = Array.isArray(json?.response?.results) ? json.response.results : [];
+  const direct = [];
+  const indirect = [];
+  const seen = new Set();
+
+  for (const r of rawResults) {
+    const data = r?.data;
+    const rawUri = typeof data?.url === 'string' ? data.url : typeof data?.uri === 'string' ? data.uri : '';
+    const name = decodeHtmlEntities(String(r?.value || '').trim());
+    if (!rawUri || !name) continue;
+
+    const sellers = Array.isArray(data?.Seller) ? data.Seller.map((s) => String(s).trim()).filter(Boolean) : [];
+    const lowerSellers = sellers.map((s) => s.toLowerCase());
+    if (lowerSellers.length > 0 && lowerSellers.every((s) => s === 'marketplace')) {
+      continue;
+    }
+
+    const cleanPath = rawUri.split('?')[0].trim();
+    const url = cleanPath.startsWith('http')
+      ? cleanPath
+      : `https://www.kmart.com.au${cleanPath.startsWith('/') ? cleanPath : `/${cleanPath}`}`;
+    if (seen.has(url)) continue;
+    seen.add(url);
+
+    const price = parsePrice(data?.price);
+    if (!price) continue;
+
+    const item = {
+      name,
+      url,
+      price,
+      size: null,
+      image: cleanImageUrl(data?.image_url || null)
+    };
+    if (lowerSellers.includes('kmart')) {
+      direct.push(item);
+    } else {
+      indirect.push(item);
+    }
+  }
+
+  return [...direct, ...indirect];
+}
+
+/** Reject Shop product sitemap XML -> list of { url, slug }. */
+export function parseRejectShopSitemap(xml) {
+  const text = String(xml || '');
+  const entries = [];
+  const seen = new Set();
+
+  for (const match of text.matchAll(/<loc>\s*([^<\s]+)\s*<\/loc>/gi)) {
+    const rawUrl = decodeHtmlEntities(match[1].trim());
+    const normalized = rawUrl
+      .replace(/^http:\/\//i, 'https://')
+      .replace(/^https:\/\/rejectshop\.com\.au\//i, 'https://www.rejectshop.com.au/');
+    const slugMatch = normalized.match(/^https:\/\/www\.rejectshop\.com\.au\/p\/([^/?#]+)$/i);
+    if (!slugMatch) continue;
+    if (seen.has(normalized)) continue;
+    seen.add(normalized);
+    entries.push({ url: normalized, slug: slugMatch[1].toLowerCase() });
+  }
+
+  return entries;
+}
+
+/** Reject Shop PDP HTML (JSON-LD Product and/or __NEXT_DATA__). */
+export function parseRejectShopProduct(html, url) {
+  const text = String(html || '');
+  const cleanUrl = String(url || '')
+    .trim()
+    .replace(/^http:\/\//i, 'https://')
+    .replace(/^https:\/\/rejectshop\.com\.au\//i, 'https://www.rejectshop.com.au/');
+  if (!cleanUrl) return null;
+
+  let productJsonLd = null;
+  for (const match of text.matchAll(/<script[^>]*type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi)) {
+    try {
+      const parsed = JSON.parse(match[1]);
+      walkObjects(parsed, (obj) => {
+        const type = obj['@type'];
+        const isProduct =
+          type === 'Product' || (Array.isArray(type) && type.includes('Product'));
+        if (isProduct && !productJsonLd) {
+          productJsonLd = obj;
+          return false;
+        }
+      });
+    } catch {
+      // ignore invalid json-ld blocks
+    }
+    if (productJsonLd) break;
+  }
+
+  const next = extractNextData(text);
+  const nextProduct = next?.props?.pageProps?.product || null;
+
+  const rawName = nextProduct?.title || productJsonLd?.name || '';
+  const name = decodeHtmlEntities(String(rawName).trim());
+  if (!name) return null;
+
+  const variantPrice = Array.isArray(nextProduct?.variants)
+    ? nextProduct.variants[0]?.price?.amount ?? nextProduct.variants[0]?.price
+    : null;
+  const offersNode = productJsonLd?.offers;
+  const offerFirst = Array.isArray(offersNode) ? offersNode[0] : offersNode;
+  const jsonLdPrice = offerFirst?.price ?? offerFirst?.lowPrice ?? null;
+  const price = parsePrice(variantPrice ?? jsonLdPrice);
+  if (!price) return null;
+
+  const nextImage = Array.isArray(nextProduct?.images) ? nextProduct.images[0]?.src : null;
+  const ldImage = Array.isArray(productJsonLd?.image)
+    ? productJsonLd.image[0]
+    : productJsonLd?.image;
+  const image = cleanImageUrl(nextImage || ldImage || null);
+
+  return {
+    name,
+    url: cleanUrl,
+    price,
+    size: null,
+    image
+  };
 }

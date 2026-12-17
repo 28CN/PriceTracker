@@ -721,7 +721,7 @@ def build_dom_extractors(retailer: str, url: str) -> Tuple[Tuple[str, Optional[s
             ('[data-test="price-ticket"]', None),
             ('[data-test="price"]', None),
         ) + generic
-    if matches("therejectshop", "reject shop"):
+    if matches("therejectshop", "rejectshop", "reject shop"):
         return (('[class*="product-price" i]', None),) + generic
     if matches("toymate"):
         # BigCommerce stencil: price lives in .price--withoutTax / meta itemprop.
@@ -931,6 +931,7 @@ KNOWN_HOST_FRAGMENTS = (
     "coles.com.au",
     "woolworths.com.au",
     "therejectshop.com.au",
+    "rejectshop.com.au",
     "amazon.com.au",
     "ebay.com.au",
     "myer.com.au",
@@ -970,6 +971,7 @@ def infer_retailer_from_hostname(hostname: str) -> str:
         "coles": "Coles",
         "woolworths": "Woolworths",
         "therejectshop": "The Reject Shop",
+        "rejectshop": "The Reject Shop",
         "toymate": "Toymate",
         "toysrus": "Toys R Us",
         "toyworld": "Toyworld",
@@ -2123,6 +2125,7 @@ WARMUP_HOSTS = (
     "kmart",
     "target",
     "therejectshop",
+    "rejectshop",
     "toysrus",
     "toyworld",
     "toymate",

@@ -5,6 +5,9 @@ import {
   parseAutobarn,
   parseBunnings,
   parseColes,
+  parseKmart,
+  parseRejectShopProduct,
+  parseRejectShopSitemap,
   parseSupercheap,
   parseTarget,
   parseToyworld,
@@ -211,8 +214,10 @@ describe('catalogue search parsers', () => {
     ]);
   });
 
-  it('matches all must words case-insensitively and ignores apostrophes', () => {
+  it('matches all must words case-insensitively and ignores apostrophes and accents', () => {
     expect(matchesMust("Arnott's Shapes Barbecue 175g", ['arnotts', 'shapes', 'barbecue'])).toBe(true);
+    expect(matchesMust('Nescafé Original Coffee 180g', ['nescafe', '180g'])).toBe(true);
+    expect(matchesMust('TRESemmé Length Protect Shampoo 940mL', ['tresemme', 'shampoo'])).toBe(true);
     expect(matchesMust('Dairy Farmers Lite Milk 2L', ['dairy farmers', 'full cream', '2l'])).toBe(false);
 
     const chosen = pickMatch(
@@ -223,5 +228,93 @@ describe('catalogue search parsers', () => {
       ['dairy farmers', 'full cream', '2l']
     );
     expect(chosen?.url).toBe('https://example.com/2');
+  });
+
+  it('parses Kmart Constructor API results, drops Marketplace-only rows, and prefers Kmart seller', () => {
+    const sample = {
+      response: {
+        results: [
+          {
+            value: 'Market Seller Item',
+            data: {
+              url: '/product/market-item-999/',
+              price: 49,
+              Seller: ['Marketplace'],
+              image_url: 'https://assets.kmart.com.au/999.jpg'
+            }
+          },
+          {
+            value: 'Morning Fresh Dishwashing Liquid Lemon 400mL',
+            data: {
+              url: '/product/morning-fresh-123/',
+              price: 6,
+              Seller: ['Officeworks'],
+              image_url: 'https://assets.kmart.com.au/123.jpg'
+            }
+          },
+          {
+            value: 'Smiths Crinkle Potato Chips 175g',
+            data: {
+              url: '/product/smiths-chips-456/',
+              price: 3,
+              Seller: ['Kmart'],
+              image_url: 'https://assets.kmart.com.au/456.jpg'
+            }
+          }
+        ]
+      }
+    };
+
+    const items = parseKmart(sample);
+    expect(items.map((i) => i.name)).toEqual([
+      'Smiths Crinkle Potato Chips 175g',
+      'Morning Fresh Dishwashing Liquid Lemon 400mL'
+    ]);
+    expect(items[0]).toEqual({
+      name: 'Smiths Crinkle Potato Chips 175g',
+      url: 'https://www.kmart.com.au/product/smiths-chips-456/',
+      price: 3,
+      size: null,
+      image: 'https://assets.kmart.com.au/456.jpg'
+    });
+  });
+
+  it('parses Reject Shop product sitemap XML and normalises domain', () => {
+    const xml = `<?xml version="1.0" encoding="UTF-8"?>
+      <urlset>
+        <url><loc>https://rejectshop.com.au/p/pepsi-max-soft-drink-2l</loc></url>
+        <url><loc>https://www.rejectshop.com.au/p/pepsi-max-soft-drink-2l</loc></url>
+        <url><loc>https://rejectshop.com.au/c/food-drinks</loc></url>
+      </urlset>`;
+
+    expect(parseRejectShopSitemap(xml)).toEqual([
+      {
+        url: 'https://www.rejectshop.com.au/p/pepsi-max-soft-drink-2l',
+        slug: 'pepsi-max-soft-drink-2l'
+      }
+    ]);
+  });
+
+  it('parses Reject Shop PDP HTML from __NEXT_DATA__ and JSON-LD', () => {
+    const nextData = {
+      props: {
+        pageProps: {
+          product: {
+            title: 'Pepsi Max Cola Soft Drink Bottle 2L',
+            variants: [{ price: { amount: '3.5' } }],
+            images: [{ src: 'https://cdn.shopify.com/s/files/1/pepsi.jpg' }]
+          }
+        }
+      }
+    };
+    const html = `<html><script id="__NEXT_DATA__" type="application/json">${JSON.stringify(nextData)}</script></html>`;
+
+    expect(parseRejectShopProduct(html, 'https://rejectshop.com.au/p/pepsi-max-soft-drink-2l')).toEqual({
+      name: 'Pepsi Max Cola Soft Drink Bottle 2L',
+      url: 'https://www.rejectshop.com.au/p/pepsi-max-soft-drink-2l',
+      price: 3.5,
+      size: null,
+      image: 'https://cdn.shopify.com/s/files/1/pepsi.jpg'
+    });
   });
 });
