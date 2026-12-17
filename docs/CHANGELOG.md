@@ -5,6 +5,7 @@ Who is `owner`, `agy` (Antigravity), or `agent`. Details live in the commit/PR.
 
 ## What's new since Nov 29
 
+- 2026-12-18 · agy · Visual asset schedule check: verified 23 staged assets in `docs/media/asset-pack/` and live-measured image-gen cooldown countdown (50h53m remaining to 20 Dec 10:40 AWST).
 - 2026-12-18 · agy · Visual asset schedule check: verified 23 staged assets in docs/media/asset-pack/ and live-measured image-gen cooldown countdown (56h53m remaining to 20 Dec 10:40 AWST).
 - 2026-12-17 · agy · Everyday grocery catalogue, Smart Picks & live search upgrade (`feat/grocery-catalogue-picks-upgrade`): added Kmart Constructor + Reject Shop sitemap/PDP catalogue builders and bare `rejectshop.com.au` crawler domain support, expanded `packs.json` and `src/data/catalogue.json` (`106.4 KB`, `15` packs / `182` items / `152` active-shop items / `176` hosted `.webp` thumbnails) including new `Drinks & coffee`, `Baby care`, and `Pet care` packs, upgraded `rulePicks` + `/api/catalogue/picks` with shopper domain affinity and category/keyword hints so grocery/snack/vegetarian/baby/pet users stop receiving DIY/toy fallback picks, and added free Kmart Constructor live search fallback/supplementation + Reject Shop/Priceline direct links with zero-round-trip tracking in `TrackPanel`.
 - 2026-12-17 · agy · Visual asset schedule check: verified 23 staged assets in docs/media/asset-pack/ and live-measured image-gen cooldown countdown (62h52m remaining to 20 Dec 10:40 AWST).
