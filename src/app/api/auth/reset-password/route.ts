@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto';
 import { createClient } from '@supabase/supabase-js';
 import { NextRequest, NextResponse } from 'next/server';
 
-import { assertSameOrigin, validatePassword } from '@/lib/auth';
+import { assertSameOrigin, consumeAuthRateLimit, validatePassword } from '@/lib/auth';
 import { DEMO_USER_ID, demoReadOnlyResponse } from '@/lib/demo';
 import { resolveUserAuthEmail } from '@/lib/passwordChange';
 import { isPwnedPassword, PWNED_PASSWORD_MESSAGE } from '@/lib/pwned';
@@ -12,6 +12,13 @@ import { getSupabasePublishableKey, getSupabaseUrl } from '@/lib/supabase/config
 export async function POST(request: NextRequest) {
   if (!assertSameOrigin(request)) {
     return NextResponse.json({ error: 'Invalid request origin.' }, { status: 403 });
+  }
+  const allowedIp = await consumeAuthRateLimit(request, 'recover', 'reset-confirm', 20);
+  if (!allowedIp) {
+    return NextResponse.json(
+      { error: 'Too many attempts. Try again in 15 minutes.' },
+      { status: 429 }
+    );
   }
   const body = await request.json().catch(() => null);
   const token = typeof body?.token === 'string' ? body.token : '';
@@ -117,5 +124,8 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  return NextResponse.json({ ok: true });
+  return NextResponse.json(
+    { ok: true },
+    { headers: { 'Cache-Control': 'private, no-store' } }
+  );
 }

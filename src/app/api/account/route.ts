@@ -3,13 +3,13 @@ import { parsePhoneNumberFromString, type CountryCode } from 'libphonenumber-js'
 import { NextRequest, NextResponse } from 'next/server';
 
 import { assertSameOrigin, consumeAuthRateLimit, normalizeUsername } from '@/lib/auth';
+import { validateEmailAddress, validateTimezone } from '@/lib/authValidation';
 import { EMAIL_DISABLED_MESSAGE, accountUpdateNeedsEmail, isEmailEnabled } from '@/lib/emailFeature';
 import { absoluteUrl } from '@/lib/siteUrl';
 import { validatePublicSlug } from '@/lib/publicSlug';
 import { createAdminSupabaseClient } from '@/lib/supabase/admin';
 import { getWritableApiAuth } from '@/lib/demoGuard';
 
-const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const COUNTRIES = new Set<CountryCode>(['AU', 'NZ', 'GB', 'US', 'CA', 'CN']);
 
 export async function PATCH(request: NextRequest) {
@@ -63,6 +63,8 @@ export async function PATCH(request: NextRequest) {
       );
     }
     publicSlug = requestedSlug;
+  } else if (visibility === 'private' && !requestedSlug) {
+    publicSlug = null;
   }
   if (visibility === 'public' && !publicSlug) {
     return NextResponse.json(
@@ -90,9 +92,10 @@ export async function PATCH(request: NextRequest) {
     typeof body.contactEmail === 'string' && body.contactEmail.trim()
       ? body.contactEmail.trim().toLowerCase()
       : null;
-  if (contactEmail && !EMAIL_PATTERN.test(contactEmail)) {
+  const contactEmailError = contactEmail ? validateEmailAddress(contactEmail) : null;
+  if (contactEmailError) {
     return NextResponse.json(
-      { error: 'Enter a valid email address.', field: 'contactEmail' },
+      { error: contactEmailError, field: 'contactEmail' },
       { status: 400 }
     );
   }
@@ -144,7 +147,7 @@ export async function PATCH(request: NextRequest) {
     popular_deals_email: body.popularDealsEmail === true,
     personalised_recommendations_email: body.personalisedRecommendationsEmail === true,
     digest_frequency: 'weekly',
-    timezone: typeof body.timezone === 'string' ? body.timezone : 'Australia/Sydney'
+    timezone: validateTimezone(body.timezone)
   };
 
   const [{ error: profileError }, { error: preferenceError }] = await Promise.all([
