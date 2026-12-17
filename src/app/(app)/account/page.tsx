@@ -1,3 +1,4 @@
+import type { Metadata } from 'next';
 import { Bell, CheckCircle2, Clock, Eye, Mail, Settings } from 'lucide-react';
 import AccountSettings, { type AccountSettingsData } from '@/components/AccountSettings';
 import AdminMfaPanel from '@/components/AdminMfaPanel';
@@ -34,10 +35,21 @@ function describeLatestAlert(
 export const dynamic = 'force-dynamic';
 export const fetchCache = 'force-no-store';
 
-export default async function AccountPage() {
+export const metadata: Metadata = {
+  title: 'Account · PriceTracker',
+  robots: { index: false, follow: false }
+};
+
+export default async function AccountPage({
+  searchParams
+}: {
+  searchParams: Promise<{ security?: string }>;
+}) {
   const viewer = await requireViewer('/account');
   // Demo is read-only: no settings to change.
   if (viewer.isDemo) redirect('/');
+  const { security } = await searchParams;
+  const securityRequired = security === 'required';
   const supabase = await createServerSupabaseClient();
   const [
     { data: profile },
@@ -172,6 +184,11 @@ export default async function AccountPage() {
           </Link>
         ) : null}
       </header>
+      {securityRequired ? (
+        <div className="security-required-banner" role="alert">
+          Please update your password before continuing.
+        </div>
+      ) : null}
       <div className="account-settings">
         <section className="settings-section alert-status">
           <h2 className="section-heading-icon">
@@ -206,6 +223,7 @@ export default async function AccountPage() {
         initial={initial}
         initialShareLink={initialShareLink}
         isDemo={viewer.isDemo}
+        forceSecurityOpen={securityRequired}
       />
       <ExtensionTokensSection initialTokens={initialExtensionTokens} />
       {categories.length > 0 ? (

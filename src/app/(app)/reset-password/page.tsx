@@ -1,6 +1,13 @@
+import type { Metadata } from 'next';
+
 import RecoveryPanel from '@/components/RecoveryPanel';
 
 export const dynamic = 'force-dynamic';
+
+export const metadata: Metadata = {
+  title: 'Choose new password · PriceTracker',
+  robots: { index: false, follow: false }
+};
 
 export default async function ResetPasswordPage({
   searchParams
