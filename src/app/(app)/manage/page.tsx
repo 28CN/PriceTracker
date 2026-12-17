@@ -1,3 +1,4 @@
+import type { Metadata } from 'next';
 import { redirect } from 'next/navigation';
 
 import ManageWorkspace from '@/components/ManageWorkspace';
@@ -8,6 +9,11 @@ import type { CategoryView, ProductView } from '@/lib/types';
 
 export const dynamic = 'force-dynamic';
 export const fetchCache = 'force-no-store';
+
+export const metadata: Metadata = {
+  title: 'Manage products · PriceTracker',
+  robots: { index: false, follow: false }
+};
 
 export default async function ManagePage() {
   const viewer = await requireViewer('/manage');

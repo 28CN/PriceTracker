@@ -2651,7 +2651,7 @@ select:focus-visible {
   pointer-events: none;
 }
 
-.input-with-icon > input {
+.input-with-icon:has(> svg) > input {
   padding-left: 40px !important;
 }
 
@@ -3401,6 +3401,7 @@ select:focus-visible {
     display: grid;
   }
 
+  .avatar-actions,
   .avatar-editor {
     grid-row: 1;
   }
@@ -10877,94 +10878,44 @@ a.deal-shop:focus-visible,
 .eat-in-deals,
 html[data-theme='light'] .eat-page,
 html[data-theme='light'] .eat-in-deals {
-  --eat-bg: #fcf4e9;
-  --eat-card: #fffaf3;
-  --eat-surface-soft: #f6e8d7;
-  --eat-line: rgba(154, 92, 54, 0.22);
-  --eat-ink: #2b1d14;
-  --eat-muted: #6c4f3e;
-  --eat-accent: #b83726;
-  --eat-accent-2: #a8470c;
-  --eat-accent-soft: #fdeae2;
-  --eat-chip-bg: #fff5e8;
-  --eat-tomorrow-bg: #ffeed8;
-  --eat-tomorrow-border: rgba(200, 96, 24, 0.44);
-  --eat-price-bg: #e7f4ea;
-  --eat-price-ink: #1b633d;
-  --eat-pill-app-bg: #fcecd6;
-  --eat-pill-app-ink: #8a440d;
-  --eat-geo-bg: #fff1dd;
-  --eat-geo-ink: #7d3c0b;
-  --eat-geo-border: rgba(184, 55, 38, 0.28);
-  --eat-pin-bg: #fffaf3;
-  --eat-pin-ring: #b83726;
-  --eat-pin-ink: #fffaf3;
-  --eat-pin-fallback-ink: #2b1d14;
-  --eat-shadow: 0 1px 2px rgba(90, 42, 16, 0.06), 0 4px 12px rgba(90, 42, 16, 0.06);
-  --eat-shadow-2: 0 2px 6px rgba(90, 42, 16, 0.12), 0 10px 22px rgba(90, 42, 16, 0.14);
-  --eat-ring: 0 0 0 2px var(--eat-card), 0 0 0 4px color-mix(in srgb, var(--eat-accent) 72%, transparent);
+  --eat-bg: var(--canvas);
+  --eat-card: var(--surface-2);
+  --eat-surface-soft: var(--bg-accent);
+  --eat-line: var(--line);
+  --eat-ink: var(--text);
+  --eat-muted: var(--muted);
+  --eat-accent: var(--brand);
+  --eat-accent-2: var(--warn);
+  --eat-accent-soft: var(--brand-soft);
+  --eat-chip-bg: var(--surface-1);
+  --eat-tomorrow-bg: var(--warn-soft);
+  --eat-tomorrow-border: color-mix(in srgb, var(--warn) 42%, transparent);
+  --eat-price-bg: var(--success-soft);
+  --eat-price-ink: var(--success);
+  --eat-pill-app-bg: var(--warn-soft);
+  --eat-pill-app-ink: var(--warn);
+  --eat-geo-bg: var(--info-soft);
+  --eat-geo-ink: var(--info);
+  --eat-geo-border: color-mix(in srgb, var(--info) 36%, transparent);
+  --eat-pin-bg: #ffffff;
+  --eat-pin-ring: var(--brand);
+  --eat-pin-ink: #ffffff;
+  --eat-pin-fallback-ink: #1d2433;
+  --eat-shadow: var(--shadow-1);
+  --eat-shadow-2: var(--shadow-2);
+  --eat-ring: var(--ring);
 }
 
 @media (prefers-color-scheme: dark) {
   html:not([data-theme='light']) .eat-page,
   html:not([data-theme='light']) .eat-in-deals {
-    --eat-bg: #1c1410;
-    --eat-card: #261c16;
-    --eat-surface-soft: #31241c;
-    --eat-line: rgba(244, 198, 160, 0.19);
-    --eat-ink: #fbf2e8;
-    --eat-muted: #cbb4a1;
-    --eat-accent: #f28564;
-    --eat-accent-2: #f0a352;
-    --eat-accent-soft: #3e2219;
-    --eat-chip-bg: #2f221a;
-    --eat-tomorrow-bg: #392717;
-    --eat-tomorrow-border: rgba(240, 163, 82, 0.45);
-    --eat-price-bg: #1f3626;
-    --eat-price-ink: #94d9ad;
-    --eat-pill-app-bg: #3d2b18;
-    --eat-pill-app-ink: #f3be78;
-    --eat-geo-bg: #362417;
-    --eat-geo-ink: #f4c285;
-    --eat-geo-border: rgba(242, 133, 100, 0.36);
-    --eat-pin-bg: #fffaf3;
-    --eat-pin-ring: #f28564;
-    --eat-pin-ink: #1c1410;
-    --eat-pin-fallback-ink: #2b1d14;
-    --eat-shadow: 0 1px 2px rgba(0, 0, 0, 0.28), 0 4px 12px rgba(0, 0, 0, 0.26);
-    --eat-shadow-2: 0 3px 8px rgba(0, 0, 0, 0.34), 0 12px 26px rgba(0, 0, 0, 0.4);
-    --eat-ring: 0 0 0 2px var(--eat-card), 0 0 0 4px color-mix(in srgb, var(--eat-accent) 76%, transparent);
+    --eat-pin-ink: var(--canvas);
   }
 }
 
 html[data-theme='dark'] .eat-page,
 html[data-theme='dark'] .eat-in-deals {
-  --eat-bg: #1c1410;
-  --eat-card: #261c16;
-  --eat-surface-soft: #31241c;
-  --eat-line: rgba(244, 198, 160, 0.19);
-  --eat-ink: #fbf2e8;
-  --eat-muted: #cbb4a1;
-  --eat-accent: #f28564;
-  --eat-accent-2: #f0a352;
-  --eat-accent-soft: #3e2219;
-  --eat-chip-bg: #2f221a;
-  --eat-tomorrow-bg: #392717;
-  --eat-tomorrow-border: rgba(240, 163, 82, 0.45);
-  --eat-price-bg: #1f3626;
-  --eat-price-ink: #94d9ad;
-  --eat-pill-app-bg: #3d2b18;
-  --eat-pill-app-ink: #f3be78;
-  --eat-geo-bg: #362417;
-  --eat-geo-ink: #f4c285;
-  --eat-geo-border: rgba(242, 133, 100, 0.36);
-  --eat-pin-bg: #fffaf3;
-  --eat-pin-ring: #f28564;
-  --eat-pin-ink: #1c1410;
-  --eat-pin-fallback-ink: #2b1d14;
-  --eat-shadow: 0 1px 2px rgba(0, 0, 0, 0.28), 0 4px 12px rgba(0, 0, 0, 0.26);
-  --eat-shadow-2: 0 3px 8px rgba(0, 0, 0, 0.34), 0 12px 26px rgba(0, 0, 0, 0.4);
-  --eat-ring: 0 0 0 2px var(--eat-card), 0 0 0 4px color-mix(in srgb, var(--eat-accent) 76%, transparent);
+  --eat-pin-ink: var(--canvas);
 }
 
 .eat-page {
@@ -10972,13 +10923,6 @@ html[data-theme='dark'] .eat-in-deals {
   gap: var(--space-4);
   min-width: 0;
   color: var(--eat-ink);
-}
-
-.eat-in-deals {
-  padding: var(--space-3);
-  border: 1px solid var(--eat-line);
-  border-radius: var(--radius-lg);
-  background: var(--eat-bg);
 }
 
 .eat-page .glass-surface {
@@ -11275,11 +11219,17 @@ html[data-theme='dark'] .eat-in-deals {
 .eat-map-panel {
   display: none;
   border-radius: var(--radius-lg);
+  overflow: hidden;
   min-width: 0;
 }
 
 .eat-map-panel.is-open {
   display: block;
+}
+
+.eat-map-wrap {
+  position: relative;
+  overflow: hidden;
 }
 
 .eat-map-wrap,
@@ -11289,6 +11239,11 @@ html[data-theme='dark'] .eat-in-deals {
   height: 320px;
 }
 
+.eat-map-wrap.is-expanded,
+.eat-map-wrap.is-expanded .eat-map-canvas {
+  height: min(68dvh, 520px);
+}
+
 .eat-map-placeholder {
   display: flex;
   align-items: center;
@@ -11296,6 +11251,126 @@ html[data-theme='dark'] .eat-in-deals {
   background: var(--eat-surface-soft);
   color: var(--eat-muted);
   font-size: var(--fs-sm);
+}
+
+.eat-map-loading {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  background: color-mix(in srgb, var(--eat-surface-soft) 86%, transparent);
+  color: var(--eat-muted);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  pointer-events: none;
+  backdrop-filter: blur(4px);
+}
+
+.eat-map-controls {
+  position: absolute;
+  top: var(--space-2);
+  right: var(--space-2);
+  z-index: 3;
+  display: grid;
+  gap: 6px;
+}
+
+.eat-map-ctrl-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 1px solid var(--eat-line);
+  border-radius: var(--radius-md);
+  background: color-mix(in srgb, var(--eat-card) 92%, transparent);
+  color: var(--eat-ink);
+  box-shadow: var(--eat-shadow);
+  font: inherit;
+  font-size: var(--fs-md);
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+  backdrop-filter: blur(6px);
+}
+
+.eat-map-ctrl-btn:hover {
+  border-color: color-mix(in srgb, var(--eat-accent) 44%, var(--eat-line));
+  color: var(--eat-accent);
+}
+
+.eat-map-fallback {
+  display: grid;
+  align-content: start;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  min-height: 220px;
+  max-height: 360px;
+  overflow-y: auto;
+  background: var(--eat-card);
+  color: var(--eat-ink);
+}
+
+.eat-map-fallback-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  font-size: var(--fs-xs);
+  color: var(--eat-muted);
+}
+
+.eat-map-fallback-head strong {
+  color: var(--eat-ink);
+  font-size: var(--fs-sm);
+}
+
+.eat-map-fallback-retry {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 36px;
+  padding: 0 var(--space-3);
+  border: 1px solid var(--eat-line);
+  border-radius: 999px;
+  background: var(--eat-chip-bg);
+  color: var(--eat-accent);
+  font: inherit;
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.eat-map-fallback-retry:hover {
+  border-color: color-mix(in srgb, var(--eat-accent) 44%, var(--eat-line));
+}
+
+.eat-map-fallback-list {
+  display: grid;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.eat-map-fallback-item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: var(--space-2);
+  border: 1px solid var(--eat-line);
+  border-radius: var(--radius-sm);
+  background: var(--eat-chip-bg);
+  font-size: var(--fs-xs);
+  line-height: var(--lh-sm);
 }
 
 .eat-map-pin {
@@ -11505,6 +11580,35 @@ html[data-theme='dark'] .eat-in-deals {
   display: grid;
   gap: 1px;
   min-width: 0;
+}
+
+.eat-map-popup-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+}
+
+.eat-map-popup-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 32px;
+  padding: 4px 10px;
+  border: 1px solid var(--eat-line);
+  border-radius: 999px;
+  background: var(--eat-chip-bg);
+  color: var(--eat-accent);
+  font: inherit;
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.eat-map-popup-btn:hover {
+  border-color: color-mix(in srgb, var(--eat-accent) 44%, var(--eat-line));
+  text-decoration: none;
 }
 
 .eat-week {
@@ -11785,6 +11889,18 @@ html[data-theme='dark'] .eat-in-deals {
   color: var(--eat-muted);
 }
 
+.eat-week-window {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 8px;
+  border: 1px solid var(--eat-line);
+  border-radius: 999px;
+  background: var(--eat-card);
+  color: var(--eat-muted);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+}
+
 .eat-week-sources {
   display: flex;
   flex-wrap: wrap;
@@ -11816,6 +11932,75 @@ html[data-theme='dark'] .eat-in-deals {
   color: var(--eat-accent);
   font-size: var(--fs-sm);
   font-weight: 600;
+}
+
+.eat-filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--fs-xs);
+  color: var(--eat-muted);
+  min-width: 0;
+}
+
+.eat-chain-filter {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 0 var(--space-3);
+  border: 1px solid color-mix(in srgb, var(--eat-accent) 44%, var(--eat-line));
+  border-radius: 999px;
+  background: var(--eat-accent-soft);
+  color: var(--eat-accent);
+  font: inherit;
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.eat-chain-filter:hover {
+  border-color: var(--eat-accent);
+}
+
+.eat-official {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border: 1px solid var(--eat-line);
+  border-radius: var(--radius-md);
+  background: var(--eat-card);
+  color: var(--eat-muted);
+  font-size: var(--fs-xs);
+  min-width: 0;
+}
+
+.eat-official-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.eat-official-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 34px;
+  padding: 4px var(--space-3);
+  border: 1px solid var(--eat-line);
+  border-radius: 999px;
+  background: var(--eat-chip-bg);
+  color: var(--eat-ink);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.eat-official-link:hover {
+  border-color: color-mix(in srgb, var(--eat-accent) 44%, var(--eat-line));
+  color: var(--eat-accent);
+  text-decoration: none;
 }
 
 .eat-group {
@@ -11947,6 +12132,45 @@ html[data-theme='dark'] .eat-in-deals {
   color: var(--eat-pill-app-ink);
 }
 
+.eat-code-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 28px;
+  padding: 2px 10px;
+  border: 1px dashed color-mix(in srgb, var(--eat-accent) 52%, var(--eat-line));
+  border-radius: 999px;
+  background: var(--eat-chip-bg);
+  color: var(--eat-ink);
+  font: inherit;
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.eat-code-pill:hover {
+  border-color: var(--eat-accent);
+  background: var(--eat-accent-soft);
+}
+
+.eat-code-pill.is-copied {
+  border-style: solid;
+  border-color: color-mix(in srgb, var(--eat-price-ink) 45%, transparent);
+  background: var(--eat-price-bg);
+  color: var(--eat-price-ink);
+}
+
+.eat-code-text {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-weight: 700;
+  color: var(--eat-accent);
+  letter-spacing: 0.03em;
+}
+
+.eat-code-pill.is-copied .eat-code-text {
+  color: inherit;
+}
+
 .eat-card-title {
   color: var(--eat-ink);
   font-size: var(--fs-base);
@@ -12068,6 +12292,12 @@ html[data-theme='dark'] .eat-in-deals {
 .eat-week-close:focus-visible,
 .eat-week-sources a:focus-visible,
 .eat-app-chip:focus-visible,
+.eat-code-pill:focus-visible,
+.eat-chain-filter:focus-visible,
+.eat-official-link:focus-visible,
+.eat-map-ctrl-btn:focus-visible,
+.eat-map-popup-btn:focus-visible,
+.eat-map-fallback-retry:focus-visible,
 .eat-card-title:focus-visible,
 .eat-directions:focus-visible,
 .eat-map-pin:focus-visible,
@@ -12076,11 +12306,27 @@ html[data-theme='dark'] .eat-in-deals {
   box-shadow: var(--eat-ring);
 }
 
-@media (min-width: 760px) {
-  .eat-in-deals {
-    padding: var(--space-4);
+@media (max-width: 720px) {
+  .eat-near-btn,
+  .eat-toggle,
+  .eat-map-toggle,
+  .eat-suburb-input,
+  .eat-code-pill,
+  .eat-chain-filter,
+  .eat-official-link,
+  .eat-map-fallback-retry,
+  .eat-map-popup-btn {
+    min-height: 44px;
   }
 
+  .eat-map-ctrl-btn,
+  .eat-week-close {
+    width: 44px;
+    height: 44px;
+  }
+}
+
+@media (min-width: 760px) {
   .eat-suburb-input {
     font-size: var(--fs-sm);
   }
@@ -12133,8 +12379,14 @@ html[data-theme='dark'] .eat-in-deals {
 
   .eat-map-wrap,
   .eat-map-canvas,
-  .eat-map-placeholder {
+  .eat-map-placeholder,
+  .eat-map-wrap.is-expanded,
+  .eat-map-wrap.is-expanded .eat-map-canvas {
     height: 420px;
+  }
+
+  .eat-map-expand-btn {
+    display: none;
   }
 
   .eat-days {
@@ -12160,6 +12412,12 @@ html[data-theme='dark'] .eat-in-deals {
   .eat-map-toggle,
   .eat-week-chip,
   .eat-app-chip,
+  .eat-code-pill,
+  .eat-chain-filter,
+  .eat-official-link,
+  .eat-map-ctrl-btn,
+  .eat-map-popup-btn,
+  .eat-map-fallback-retry,
   .eat-map-pin {
     transition: transform 140ms ease, opacity 140ms ease;
   }
@@ -12173,7 +12431,13 @@ html[data-theme='dark'] .eat-in-deals {
   .eat-toggle:active,
   .eat-map-toggle:active,
   .eat-week-chip:active,
-  .eat-app-chip:active {
+  .eat-app-chip:active,
+  .eat-code-pill:active,
+  .eat-chain-filter:active,
+  .eat-official-link:active,
+  .eat-map-ctrl-btn:active,
+  .eat-map-popup-btn:active,
+  .eat-map-fallback-retry:active {
     transform: scale(0.98);
   }
 }
@@ -12537,9 +12801,14 @@ html[data-palette='pop'] .brand-mark,
 html[data-palette='pop'] .deal-card,
 html[data-palette='pop'] .deals-note,
 html[data-palette='pop'] .deals-empty,
+html[data-palette='pop'] .eat-official,
 html[data-palette='pop'] .home-shortcut-card,
 html[data-palette='pop'] .product-search {
   border: 2px solid var(--line);
+}
+
+html[data-palette='pop'] .eat-official {
+  box-shadow: var(--shadow-1);
 }
 
 html[data-palette='pop'][data-theme] .button.primary {
@@ -12557,23 +12826,38 @@ html[data-palette='pop'][data-theme] .button.primary:hover {
   box-shadow: var(--shadow-2);
 }
 
-html[data-palette='pop'] a:not(.button):not(.brand-link):not(.main-nav-link):not(.account-pill):not(.home-shortcut-card):not(.deal-title) {
+html[data-palette='pop'] .eat-near-btn {
+  border: 2px solid var(--line);
+  background: var(--pop-yellow);
+  color: var(--text);
+  font-weight: 800;
+  box-shadow: 2px 2px 0 var(--text);
+}
+
+html[data-palette='pop'] .eat-near-btn:hover {
+  background: color-mix(in srgb, var(--pop-yellow) 86%, #ffffff);
+}
+
+html[data-palette='pop'] a:not(.button):not(.brand-link):not(.main-nav-link):not(.account-pill):not(.home-shortcut-card):not(.deal-title):not(.eat-card-title):not(.eat-app-chip):not(.eat-official-link):not(.eat-directions):not(.eat-map-popup-btn) {
   color: var(--brand);
   text-decoration-color: var(--brand);
 }
 
-html[data-palette='pop'] a:not(.button):not(.brand-link):not(.main-nav-link):not(.account-pill):not(.home-shortcut-card):not(.deal-title):hover {
+html[data-palette='pop'] a:not(.button):not(.brand-link):not(.main-nav-link):not(.account-pill):not(.home-shortcut-card):not(.deal-title):not(.eat-card-title):not(.eat-app-chip):not(.eat-official-link):not(.eat-directions):not(.eat-map-popup-btn):hover {
   color: var(--accent);
   text-decoration-color: var(--accent);
 }
 
-html[data-palette='pop'] a.deal-title {
+html[data-palette='pop'] a.deal-title,
+html[data-palette='pop'] a.eat-card-title {
   color: var(--text);
   text-decoration: none;
 }
 
 html[data-palette='pop'] a.deal-title:hover,
-html[data-palette='pop'] a.deal-title:focus-visible {
+html[data-palette='pop'] a.deal-title:focus-visible,
+html[data-palette='pop'] a.eat-card-title:hover,
+html[data-palette='pop'] a.eat-card-title:focus-visible {
   color: var(--text);
   text-decoration: underline;
   text-decoration-color: var(--brand);
@@ -12584,19 +12868,34 @@ html[data-palette='pop'] a.deal-title:focus-visible {
 html[data-palette='pop'] .account-menu-panel > a,
 html[data-palette='pop'] a.watch-chip,
 html[data-palette='pop'] a.compare-group,
-html[data-palette='pop'] a.fuel-directions {
+html[data-palette='pop'] a.fuel-directions,
+html[data-palette='pop'] a.eat-app-chip,
+html[data-palette='pop'] a.eat-official-link {
   color: var(--text);
   text-decoration: none;
 }
 
 html[data-palette='pop'] .account-menu-panel > a:hover,
 html[data-palette='pop'] a.watch-chip:hover,
-html[data-palette='pop'] a.compare-group:hover {
+html[data-palette='pop'] a.compare-group:hover,
+html[data-palette='pop'] a.eat-app-chip:hover,
+html[data-palette='pop'] a.eat-official-link:hover {
   color: var(--text);
 }
 
 html[data-palette='pop'] a.fuel-directions:hover {
   color: var(--brand);
+}
+
+html[data-palette='pop'] a.eat-directions,
+html[data-palette='pop'] a.eat-map-popup-btn {
+  color: var(--brand);
+  text-decoration: none;
+}
+
+html[data-palette='pop'] a.eat-directions:hover,
+html[data-palette='pop'] a.eat-map-popup-btn:hover {
+  color: var(--accent);
 }
 
 html[data-palette='pop'] a.compare-view {
@@ -12654,6 +12953,14 @@ html[data-palette='pop'] .currency-toggle-btn,
 html[data-palette='pop'] .trip-quick-chip,
 html[data-palette='pop'] .eat-week-chip,
 html[data-palette='pop'] .eat-toggle,
+html[data-palette='pop'] .eat-map-toggle,
+html[data-palette='pop'] .eat-app-chip,
+html[data-palette='pop'] .eat-official-link,
+html[data-palette='pop'] .eat-code-pill,
+html[data-palette='pop'] .eat-chain-filter,
+html[data-palette='pop'] .eat-map-ctrl-btn,
+html[data-palette='pop'] .eat-map-popup-btn,
+html[data-palette='pop'] .eat-map-fallback-retry,
 html[data-palette='pop'] .fuel-near-btn,
 html[data-palette='pop'] .fuel-map-toggle,
 html[data-palette='pop'] .fuel-directions {
@@ -12693,6 +13000,8 @@ html[data-palette='pop'] .currency-seg-btn[aria-pressed='true'],
 html[data-palette='pop'] .currency-toggle-btn[aria-pressed='true'],
 html[data-palette='pop'] .eat-week-chip.is-active,
 html[data-palette='pop'] .eat-toggle[aria-pressed='true'],
+html[data-palette='pop'] .eat-map-toggle[aria-expanded='true'],
+html[data-palette='pop'] .eat-chain-filter,
 html[data-palette='pop'] .main-nav-top .main-nav-link.is-active,
 html[data-palette='pop'] .main-nav-top .main-nav-link[aria-current='page'],
 html[data-palette='pop'] .theme-picker-option.is-selected {
@@ -12710,6 +13019,10 @@ html[data-palette='pop'] .deals-match-toggle[aria-pressed='true']:focus-visible,
 html[data-palette='pop'] .compare-view.is-active:focus-visible,
 html[data-palette='pop'] .compare-group.is-active:focus-visible,
 html[data-palette='pop'] .dashboard-sort-btn.is-active:focus-visible,
+html[data-palette='pop'] .eat-week-chip.is-active:focus-visible,
+html[data-palette='pop'] .eat-toggle[aria-pressed='true']:focus-visible,
+html[data-palette='pop'] .eat-map-toggle[aria-expanded='true']:focus-visible,
+html[data-palette='pop'] .eat-chain-filter:focus-visible,
 html[data-palette='pop'] .main-nav-top .main-nav-link.is-active:focus-visible {
   box-shadow: var(--ring);
 }
@@ -12755,7 +13068,8 @@ html[data-palette='pop'] .summary-tile-value {
 }
 
 html[data-palette='pop'] .compare-price,
-html[data-palette='pop'] .deal-price {
+html[data-palette='pop'] .deal-price,
+html[data-palette='pop'] .eat-price {
   font-weight: 800;
 }
 
@@ -12801,7 +13115,9 @@ html[data-palette='pop'] .watch-section-title,
 html[data-palette='pop'] .category-name,
 html[data-palette='pop'] .overview-copy h1,
 html[data-palette='pop'] .deals-head h1,
-html[data-palette='pop'] .eat-section-head h2 {
+html[data-palette='pop'] .eat-section-head h2,
+html[data-palette='pop'] .eat-week-head h2,
+html[data-palette='pop'] .eat-group-head h2 {
   width: fit-content;
   text-transform: uppercase;
   letter-spacing: 0.03em;
@@ -12826,7 +13142,8 @@ html[data-palette='pop'] .compare-table thead th {
   color: var(--text);
 }
 
-html[data-palette='pop'] .deals-count {
+html[data-palette='pop'] .deals-count,
+html[data-palette='pop'] .eat-count {
   background: var(--bg-accent);
   color: var(--text);
 }
@@ -13069,6 +13386,10 @@ html[data-palette='paper'] .watch-price,
 html[data-palette='paper'] .watch-item-name,
 html[data-palette='paper'] .home-shortcut-title,
 html[data-palette='paper'] .tw-heading,
+html[data-palette='paper'] .eat-week-head h2,
+html[data-palette='paper'] .eat-group-head h2,
+html[data-palette='paper'] .eat-card-title,
+html[data-palette='paper'] .eat-price,
 html[data-palette='paper'] .example-card-top b {
   font-family: var(--font-paper-serif);
 }
@@ -13095,6 +13416,32 @@ html[data-palette='paper'] .fuel-day-tab,
 html[data-palette='paper'] .collection-seg-btn,
 html[data-palette='paper'] .currency-seg-btn,
 html[data-palette='paper'] .currency-toggle-btn,
+html[data-palette='paper'] .eat-near-btn,
+html[data-palette='paper'] .eat-toggle,
+html[data-palette='paper'] .eat-map-toggle,
+html[data-palette='paper'] .eat-week-chip,
+html[data-palette='paper'] .eat-app-chip,
+html[data-palette='paper'] .eat-code-pill,
+html[data-palette='paper'] .eat-chain-filter,
+html[data-palette='paper'] .eat-official,
+html[data-palette='paper'] .eat-official-link,
+html[data-palette='paper'] .eat-map-panel,
+html[data-palette='paper'] .eat-map-ctrl-btn,
+html[data-palette='paper'] .eat-map-popup-btn,
+html[data-palette='paper'] .eat-map-fallback-retry,
+html[data-palette='paper'] .eat-map-fallback-item,
+html[data-palette='paper'] .eat-day,
+html[data-palette='paper'] .eat-week-detail,
+html[data-palette='paper'] .eat-week-window,
+html[data-palette='paper'] .eat-count,
+html[data-palette='paper'] .eat-pill,
+html[data-palette='paper'] .eat-card-votes,
+html[data-palette='paper'] .eat-thumb,
+html[data-palette='paper'] .eat-alert,
+html[data-palette='paper'] .eat-geo-msg,
+html[data-palette='paper'] .eat-geo-retry,
+html[data-palette='paper'] .eat-suburb-list,
+html[data-palette='paper'] .eat-suburb-option,
 html[data-palette='paper'] .deal-badge,
 html[data-palette='paper'] .deal-votes,
 html[data-palette='paper'] .deal-ends,
@@ -13891,6 +14238,32 @@ html[data-palette='console'] .fuel-day-tab,
 html[data-palette='console'] .collection-seg-btn,
 html[data-palette='console'] .currency-seg-btn,
 html[data-palette='console'] .currency-toggle-btn,
+html[data-palette='console'] .eat-near-btn,
+html[data-palette='console'] .eat-toggle,
+html[data-palette='console'] .eat-map-toggle,
+html[data-palette='console'] .eat-week-chip,
+html[data-palette='console'] .eat-app-chip,
+html[data-palette='console'] .eat-code-pill,
+html[data-palette='console'] .eat-chain-filter,
+html[data-palette='console'] .eat-official,
+html[data-palette='console'] .eat-official-link,
+html[data-palette='console'] .eat-map-panel,
+html[data-palette='console'] .eat-map-ctrl-btn,
+html[data-palette='console'] .eat-map-popup-btn,
+html[data-palette='console'] .eat-map-fallback-retry,
+html[data-palette='console'] .eat-map-fallback-item,
+html[data-palette='console'] .eat-day,
+html[data-palette='console'] .eat-week-detail,
+html[data-palette='console'] .eat-week-window,
+html[data-palette='console'] .eat-count,
+html[data-palette='console'] .eat-pill,
+html[data-palette='console'] .eat-card-votes,
+html[data-palette='console'] .eat-thumb,
+html[data-palette='console'] .eat-alert,
+html[data-palette='console'] .eat-geo-msg,
+html[data-palette='console'] .eat-geo-retry,
+html[data-palette='console'] .eat-suburb-list,
+html[data-palette='console'] .eat-suburb-option,
 html[data-palette='console'] .deal-badge,
 html[data-palette='console'] .deal-votes,
 html[data-palette='console'] .deal-ends,
@@ -13927,6 +14300,21 @@ html[data-palette='console'] .deals-match-toggle,
 html[data-palette='console'] .compare-views,
 html[data-palette='console'] .compare-group,
 html[data-palette='console'] .dashboard-sort-segmented,
+html[data-palette='console'] .eat-near-btn,
+html[data-palette='console'] .eat-toggle,
+html[data-palette='console'] .eat-map-toggle,
+html[data-palette='console'] .eat-week-chip,
+html[data-palette='console'] .eat-app-chip,
+html[data-palette='console'] .eat-code-pill,
+html[data-palette='console'] .eat-chain-filter,
+html[data-palette='console'] .eat-official,
+html[data-palette='console'] .eat-official-link,
+html[data-palette='console'] .eat-map-ctrl-btn,
+html[data-palette='console'] .eat-map-popup-btn,
+html[data-palette='console'] .eat-map-fallback-retry,
+html[data-palette='console'] .eat-day,
+html[data-palette='console'] .eat-week-detail,
+html[data-palette='console'] .eat-suburb-list,
 html[data-palette='console'] .auth-shell,
 html[data-palette='console'] .glass-surface,
 html[data-palette='console'] .card,
@@ -13936,6 +14324,13 @@ html[data-palette='console'] input,
 html[data-palette='console'] select,
 html[data-palette='console'] textarea {
   border: 1px solid var(--console-ui-line);
+}
+
+html[data-palette='console'] .eat-toggle[aria-pressed='true'],
+html[data-palette='console'] .eat-map-toggle[aria-expanded='true'],
+html[data-palette='console'] .eat-week-chip.is-active,
+html[data-palette='console'] .eat-chain-filter {
+  border-color: var(--brand);
 }
 
 html[data-palette='console'] .panel,
@@ -14619,7 +15014,11 @@ html[data-palette='bento'] .price,
 html[data-palette='bento'] .deal-price,
 html[data-palette='bento'] .summary-tile-value,
 html[data-palette='bento'] .compare-price,
-html[data-palette='bento'] .watch-price {
+html[data-palette='bento'] .watch-price,
+html[data-palette='bento'] .eat-week-head h2,
+html[data-palette='bento'] .eat-group-head h2,
+html[data-palette='bento'] .eat-card-title,
+html[data-palette='bento'] .eat-price {
   font-family: var(--font-bento-display);
   font-weight: 700;
 }
@@ -14646,7 +15045,18 @@ html[data-palette='bento'] .pocket-shop-pill,
 html[data-palette='bento'] .fuel-type-pill,
 html[data-palette='bento'] .fuel-day-tab,
 html[data-palette='bento'] .collection-seg-btn,
-html[data-palette='bento'] .trip-quick-chip {
+html[data-palette='bento'] .trip-quick-chip,
+html[data-palette='bento'] .eat-near-btn,
+html[data-palette='bento'] .eat-toggle,
+html[data-palette='bento'] .eat-map-toggle,
+html[data-palette='bento'] .eat-week-chip,
+html[data-palette='bento'] .eat-app-chip,
+html[data-palette='bento'] .eat-code-pill,
+html[data-palette='bento'] .eat-chain-filter,
+html[data-palette='bento'] .eat-official-link,
+html[data-palette='bento'] .eat-map-popup-btn,
+html[data-palette='bento'] .eat-map-fallback-retry,
+html[data-palette='bento'] .eat-map-ctrl-btn {
   border-radius: 999px;
 }
 
@@ -14677,6 +15087,13 @@ html[data-palette='bento'] .product-card {
   border-radius: 28px;
   border: 1px solid rgba(27, 27, 47, 0.08);
   box-shadow: var(--shadow-1);
+}
+
+html[data-palette='bento'] .eat-official,
+html[data-palette='bento'] .eat-day,
+html[data-palette='bento'] .eat-week-detail {
+  border-radius: 20px;
+  border: 1px solid rgba(27, 27, 47, 0.08);
 }
 
 html[data-palette='bento'] .panel,
@@ -15136,7 +15553,8 @@ html[data-palette='bento'] .deal-thumb {
   grid-template-rows: minmax(0, 1fr);
 }
 
-html[data-palette='bento'] .deals-count {
+html[data-palette='bento'] .deals-count,
+html[data-palette='bento'] .eat-count {
   background: rgba(27, 27, 47, 0.08);
   color: var(--text);
 }
@@ -17997,3 +18415,208 @@ html[data-palette='bento'] .deal-card:nth-child(n) {
   line-clamp: 3;
   overflow: hidden;
 }
+
+.skip-link {
+  position: fixed;
+  top: -80px;
+  left: var(--space-4);
+  z-index: 200;
+  padding: 10px 16px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--text);
+  font-weight: 700;
+  font-size: var(--fs-sm);
+  text-decoration: none;
+  box-shadow: var(--shadow-2);
+}
+
+.skip-link:focus,
+.skip-link:focus-visible {
+  top: var(--space-3);
+  outline: none;
+  box-shadow: var(--ring), var(--shadow-2);
+}
+
+.field-inline-error {
+  color: var(--danger);
+  font-size: var(--fs-xs);
+  line-height: var(--lh-xs);
+}
+
+.field-meta-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.field-char-count {
+  color: var(--muted);
+  font-size: var(--fs-xs);
+  font-variant-numeric: tabular-nums;
+}
+
+.password-strength {
+  display: grid;
+  gap: 5px;
+  margin-top: 2px;
+}
+
+.password-strength-bars {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.password-strength-bar {
+  height: 4px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--line) 85%, transparent);
+  transition: background-color 140ms ease;
+}
+
+.password-strength[data-level='weak'] .password-strength-bar.active {
+  background: var(--danger);
+}
+
+.password-strength[data-level='fair'] .password-strength-bar.active {
+  background: var(--warn);
+}
+
+.password-strength[data-level='strong'] .password-strength-bar.active {
+  background: var(--success);
+}
+
+.password-strength-label {
+  color: var(--muted);
+  font-size: var(--fs-xs);
+}
+
+.password-strength[data-level='weak'] .password-strength-label {
+  color: var(--danger);
+}
+
+.password-strength[data-level='fair'] .password-strength-label {
+  color: var(--warn);
+}
+
+.password-strength[data-level='strong'] .password-strength-label {
+  color: var(--success);
+}
+
+.avatar-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.avatar-remove-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 6px 12px;
+  border-radius: var(--radius-md);
+  border: 1px solid color-mix(in srgb, var(--danger) 35%, var(--border));
+  background: var(--surface-1);
+  color: var(--danger);
+  font: inherit;
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.avatar-remove-btn:hover:not(:disabled) {
+  background: var(--danger-soft);
+}
+
+.avatar-remove-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.public-slug-preview {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  margin-top: 2px;
+}
+
+.public-slug-copy {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 34px;
+  padding: 5px 11px;
+  font-size: var(--fs-xs);
+}
+
+.security-required-banner {
+  margin: 0 0 var(--space-4);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
+  border: 1px solid color-mix(in srgb, var(--warn) 45%, var(--border));
+  background: var(--warn-soft);
+  color: var(--warn);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+}
+
+.link-row-group {
+  display: grid;
+  gap: 6px;
+}
+
+.paused-shop-hint {
+  margin: 0;
+  padding: 8px 10px;
+  border-radius: var(--radius-sm);
+  border: 1px solid color-mix(in srgb, var(--warn) 35%, var(--border));
+  background: var(--warn-soft);
+  color: var(--warn);
+  font-size: var(--fs-xs);
+  line-height: var(--lh-xs);
+}
+
+.error-boundary-card {
+  max-width: 560px;
+  margin: var(--space-7) auto;
+  padding: var(--space-6);
+  display: grid;
+  gap: var(--space-3);
+}
+
+.error-boundary-card h1 {
+  margin: 0;
+}
+
+.error-boundary-card p {
+  margin: 0;
+  color: var(--muted);
+}
+
+.error-boundary-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+}
+
+@media (max-width: 720px) {
+  .avatar-remove-btn,
+  .public-slug-copy {
+    min-height: 44px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .password-strength-bar {
+    transition: none;
+  }
+}
+

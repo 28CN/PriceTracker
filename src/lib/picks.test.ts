@@ -275,3 +275,124 @@ describe('rulePicks', () => {
     expect(picks).toEqual([]);
   });
 });
+
+const NON_GROCERY_PACKS = new Set(['garden', 'makita', 'dewalt', 'car', 'diecast', 'toys']);
+
+describe('domain affinity personas against real catalogue', () => {
+  it('vegetarian grocery shopper receives everyday grocery picks only, zero DIY or toy picks', () => {
+    const current = getCatalogue();
+    const itemById = new Map(current.items.map((item) => [item.id, item]));
+    const picks = rulePicks({
+      products: [
+        {
+          id: 'v1',
+          name: 'Organic Firm Tofu 450g',
+          categoryName: 'Groceries',
+          urls: ['https://www.woolworths.com.au/shop/productdetails/999001/organic-firm-tofu']
+        },
+        {
+          id: 'v2',
+          name: 'Almond Breeze Barista Milk 1L',
+          categoryName: 'Groceries',
+          urls: ['https://www.coles.com.au/product/almond-breeze-1l-999002']
+        }
+      ],
+      items: current.items,
+      packs: current.packs,
+      limit: 28
+    });
+
+    expect(picks.length).toBeGreaterThanOrEqual(20);
+    for (const pick of picks) {
+      const item = itemById.get(pick.itemId);
+      expect(item).toBeDefined();
+      expect(item!.packIds.some((id) => NON_GROCERY_PACKS.has(id))).toBe(false);
+    }
+  });
+
+  it('snack and drinks shopper stays within everyday grocery/snacks/drinks picks', () => {
+    const current = getCatalogue();
+    const itemById = new Map(current.items.map((item) => [item.id, item]));
+    const picks = rulePicks({
+      products: [
+        {
+          id: 's1',
+          name: 'Smiths Salt & Vinegar Crinkle Chips 170g',
+          categoryName: 'Snacks',
+          urls: ['https://www.coles.com.au/product/smiths-salt-vinegar-999003']
+        },
+        {
+          id: 's2',
+          name: 'Pepsi Max Soft Drink 2L',
+          categoryName: 'Drinks',
+          urls: ['https://www.rejectshop.com.au/p/pepsi-max-soft-drink-2l']
+        }
+      ],
+      items: current.items,
+      packs: current.packs,
+      limit: 28
+    });
+
+    expect(picks.length).toBeGreaterThanOrEqual(20);
+    expect(
+      picks.slice(0, 12).some((pick) => {
+        const item = itemById.get(pick.itemId);
+        return item?.packIds.includes('snacks') || item?.packIds.includes('drinks');
+      })
+    ).toBe(true);
+    for (const pick of picks) {
+      const item = itemById.get(pick.itemId);
+      expect(item!.packIds.some((id) => NON_GROCERY_PACKS.has(id))).toBe(false);
+    }
+  });
+
+  it('baby parent shopper gets Baby care picks at the top with zero DIY or toy picks', () => {
+    const current = getCatalogue();
+    const itemById = new Map(current.items.map((item) => [item.id, item]));
+    const picks = rulePicks({
+      products: [
+        {
+          id: 'b1',
+          name: 'Huggies Size 2 Infant Nappies',
+          categoryName: 'Baby',
+          urls: ['https://www.kmart.com.au/product/custom-baby-nappies-123']
+        }
+      ],
+      items: current.items,
+      packs: current.packs,
+      limit: 28
+    });
+
+    expect(picks.length).toBeGreaterThanOrEqual(20);
+    expect(itemById.get(picks[0].itemId)?.packIds).toContain('baby');
+    for (const pick of picks) {
+      const item = itemById.get(pick.itemId);
+      expect(item!.packIds.some((id) => NON_GROCERY_PACKS.has(id))).toBe(false);
+    }
+  });
+
+  it('pet owner gets Pet care picks at the top with zero DIY or toy picks', () => {
+    const current = getCatalogue();
+    const itemById = new Map(current.items.map((item) => [item.id, item]));
+    const picks = rulePicks({
+      products: [
+        {
+          id: 'p1',
+          name: 'Whiskas Beef & Lamb Pouches',
+          categoryName: 'Pets',
+          urls: ['https://www.rejectshop.com.au/p/whiskas-custom-pet-456']
+        }
+      ],
+      items: current.items,
+      packs: current.packs,
+      limit: 28
+    });
+
+    expect(picks.length).toBeGreaterThanOrEqual(20);
+    expect(itemById.get(picks[0].itemId)?.packIds).toContain('pet');
+    for (const pick of picks) {
+      const item = itemById.get(pick.itemId);
+      expect(item!.packIds.some((id) => NON_GROCERY_PACKS.has(id))).toBe(false);
+    }
+  });
+});

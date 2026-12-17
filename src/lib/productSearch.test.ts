@@ -131,3 +131,118 @@ describe('matchCachedShopHits', () => {
     expect(hits.map((h) => h.id)).toEqual(['1']);
   });
 });
+
+describe('parseKmartConstructorResults & mergeShopHits', () => {
+  it('parses direct and partner Kmart hits, filters Marketplace-only and invalid rows, and cleans URLs', async () => {
+    const { parseKmartConstructorResults } = await import('./productSearch');
+    const hits = parseKmartConstructorResults({
+      response: {
+        results: [
+          {
+            value: 'Marketplace Blender',
+            data: {
+              id: 'MK1',
+              url: '/product/marketplace-blender-mk1/',
+              price: 49,
+              Seller: ['Marketplace']
+            }
+          },
+          {
+            value: 'Officeworks Partner Wipes',
+            data: {
+              id: 'P_110035614',
+              url: '/product/huggies-baby-wipes-unscented-320-pack-110035614/?utm_source=test',
+              price: 18,
+              image_url: 'https://assets.kmart.com.au/transform/wipes.jpg',
+              Seller: ['Officeworks']
+            }
+          },
+          {
+            value: 'Glen 20 Disinfectant Spray 300g',
+            data: {
+              id: 'P_110037505',
+              url: '/product/glen-20-disinfectant-spray-300g-110037505/',
+              price: 10,
+              image_url: 'http://insecure.example/img.jpg',
+              Seller: ['Kmart']
+            }
+          },
+          {
+            value: 'Missing Price Item',
+            data: {
+              id: 'P_999',
+              url: '/product/missing-price-999/',
+              Seller: ['Kmart']
+            }
+          }
+        ]
+      }
+    });
+
+    expect(hits).toEqual([
+      {
+        id: 'kmart:P_110037505',
+        name: 'Glen 20 Disinfectant Spray 300g',
+        price: 10,
+        imageUrl: null,
+        shop: 'Kmart',
+        token: null,
+        supported: true,
+        url: 'https://www.kmart.com.au/product/glen-20-disinfectant-spray-300g-110037505'
+      },
+      {
+        id: 'kmart:P_110035614',
+        name: 'Officeworks Partner Wipes',
+        price: 18,
+        imageUrl: 'https://assets.kmart.com.au/transform/wipes.jpg',
+        shop: 'Kmart',
+        token: null,
+        supported: true,
+        url: 'https://www.kmart.com.au/product/huggies-baby-wipes-unscented-320-pack-110035614'
+      }
+    ]);
+  });
+
+  it('merges primary and extra hits deduplicating by URL and ranking active supported first', async () => {
+    const { mergeShopHits } = await import('./productSearch');
+    const merged = mergeShopHits(
+      [
+        { id: 'u1', name: 'Soap Bag', price: 9, imageUrl: null, shop: 'Amazon AU', token: 't1', supported: false },
+        {
+          id: 'k1',
+          name: 'Glen 20 Spray',
+          price: 10,
+          imageUrl: null,
+          shop: 'Kmart',
+          token: 'tk',
+          supported: true,
+          url: 'https://www.kmart.com.au/product/glen-20-disinfectant-spray-300g-110037505'
+        }
+      ],
+      [
+        {
+          id: 'kmart:dup',
+          name: 'Glen 20 Disinfectant Spray 300g',
+          price: 10,
+          imageUrl: null,
+          shop: 'Kmart',
+          token: null,
+          supported: true,
+          url: 'https://www.kmart.com.au/product/glen-20-disinfectant-spray-300g-110037505/'
+        },
+        {
+          id: 'kmart:2',
+          name: 'Dettol Wipes 15 Pack',
+          price: 3.5,
+          imageUrl: null,
+          shop: 'Kmart',
+          token: null,
+          supported: true,
+          url: 'https://www.kmart.com.au/product/dettol-wipes-42538981'
+        }
+      ]
+    );
+
+    expect(merged.map((h) => h.id)).toEqual(['k1', 'kmart:2', 'u1']);
+  });
+});

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { dedupeKey, isFoodDeal, needsApp, regionOf } from './classify';
+import { dedupeKey, extractCouponCode, isFoodDeal, needsApp, regionOf } from './classify';
 
 describe('regionOf', () => {
   it('keeps WA and national deals, drops other states', () => {
@@ -28,13 +28,17 @@ describe('needsApp', () => {
     expect(needsApp('$10 Whole Chicken (Free Membership Required), Was $17.95 @ Red Rooster')).toBe(true);
     expect(needsApp("2-for-1 Veggie Burgers Dine-in on Mondays for Relish Members @ Grill'd")).toBe(true);
     expect(needsApp('Free Burrito for New GOMEX Rewards Members @ Guzman Y Gomez via App')).toBe(true);
+    expect(needsApp('$1 Large Coffee via My7-Eleven App @ 7-Eleven')).toBe(true);
+    expect(needsApp('40% off Orders via UberEats App')).toBe(true);
+    expect(needsApp('$15 off $30 Order via DoorDash App')).toBe(true);
+    expect(needsApp('$10 off First Order via Menulog App')).toBe(true);
     expect(needsApp('Giant Snack Pack $6.95 @ KFC')).toBe(false);
     expect(needsApp("2 Large Value Pizzas + 2 Sides for $24 Pick Up / $32 Delivered @ Domino's")).toBe(false);
   });
 });
 
 describe('isFoodDeal', () => {
-  it('leaves out points, travel and subscriptions', () => {
+  it('leaves out points, travel, fuel lock and subscriptions while keeping food offers', () => {
     expect(isFoodDeal("6 Months of Binge Basic for 8,000 Rewards Points @ McDonald's via MyMacca's App", null)).toBe(
       false
     );
@@ -47,6 +51,25 @@ describe('isFoodDeal', () => {
     expect(isFoodDeal('5% Cashrewards on Oporto Orders', null)).toBe(false);
     expect(isFoodDeal("Free Glass with Any Large Meal @ Hungry Jack's", null)).toBe(true);
     expect(isFoodDeal('Some offer @ KFC', 'Entertainment')).toBe(false);
+    expect(isFoodDeal('7-Eleven Fuel Lock 179.9c/L Unleaded @ 7-Eleven', 'Dining & Takeaway')).toBe(false);
+    expect(isFoodDeal('Uber One 3 Months Free Membership Trial @ Uber', 'Dining & Takeaway')).toBe(false);
+    expect(isFoodDeal('Menulog Pass Free 6 Months Subscription @ Menulog', null)).toBe(false);
+    expect(isFoodDeal('$1 Regular Coffee @ 7-Eleven', 'Dining & Takeaway')).toBe(true);
+    expect(isFoodDeal('Uber Eats: 40% off Participating Restaurants @ Uber Eats', 'Dining & Takeaway')).toBe(true);
+  });
+});
+
+describe('extractCouponCode', () => {
+  it('extracts promo codes from titles and ignores common stopwords', () => {
+    expect(extractCouponCode("40% off Orders @ Uber Eats (Code: SAVE40)")).toBe('SAVE40');
+    expect(extractCouponCode("Domino's Pizza Deal Code: PERTH25")).toBe('PERTH25');
+    expect(extractCouponCode("Use code FEAST15 at checkout @ DoorDash")).toBe('FEAST15');
+    expect(extractCouponCode('Free Delivery @ KFC Code: FREE')).toBeNull();
+    expect(extractCouponCode('Code: ONLY App Orders @ Menulog')).toBeNull();
+    expect(extractCouponCode('Code: DEAL Today @ Pizza Hut')).toBeNull();
+    expect(extractCouponCode('Code: OFF Menu Items @ Subway')).toBeNull();
+    expect(extractCouponCode('Code: APP Exclusive @ McDonald’s')).toBeNull();
+    expect(extractCouponCode('Giant Snack Pack $6.95 @ KFC')).toBeNull();
   });
 });
 

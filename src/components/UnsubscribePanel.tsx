@@ -9,19 +9,30 @@ export default function UnsubscribePanel({ token }: { token: string }) {
   const [error, setError] = useState<string | null>(null);
 
   async function unsubscribe() {
-    setState('pending');
-    const response = await fetch('/api/unsubscribe', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ token })
-    });
-    const result = (await response.json().catch(() => null)) as { error?: string } | null;
-    if (!response.ok) {
-      setError(result?.error || 'Could not update your email preferences.');
+    if (!token) {
+      setError('This unsubscribe link is missing a token.');
       setState('error');
       return;
     }
-    setState('done');
+    setState('pending');
+    setError(null);
+    try {
+      const response = await fetch('/api/unsubscribe', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ token })
+      });
+      const result = (await response.json().catch(() => null)) as { error?: string } | null;
+      if (!response.ok) {
+        setError(result?.error || 'Could not update your email preferences.');
+        setState('error');
+        return;
+      }
+      setState('done');
+    } catch {
+      setError('Network error while updating your email preferences. Try again.');
+      setState('error');
+    }
   }
 
   return (
@@ -30,12 +41,17 @@ export default function UnsubscribePanel({ token }: { token: string }) {
         {state === 'done' ? <CheckCircle2 size={22} /> : <BellOff size={22} />}
       </span>
       <span className="eyebrow">Email preferences</span>
-      <h1>{state === 'done' ? 'Alerts paused' : 'Stop target price emails?'}</h1>
+      <h1>{state === 'done' ? 'Alerts paused' : 'Stop goal price emails?'}</h1>
       <p>
         {state === 'done'
           ? 'Goal price emails are now off. Your watchlist and account are unchanged.'
-          : 'This only disables target price emails. You can turn them back on from account settings.'}
+          : 'This only disables goal price emails. You can turn them back on from account settings.'}
       </p>
+      {!token && state === 'idle' ? (
+        <div className="form-error" role="alert">
+          This unsubscribe link is incomplete. Open the link from your email or change preferences in account settings.
+        </div>
+      ) : null}
       {state === 'error' ? <div className="form-error" role="alert">{error}</div> : null}
       {state === 'done' ? (
         <Link className="button auth-submit" href="/">Return to PriceTracker</Link>

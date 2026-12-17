@@ -54,7 +54,7 @@ export function normalisePublicSlug(value: string): string {
 }
 
 export function isPublicSlugShape(value: string): boolean {
-  return SLUG_PATTERN.test(value);
+  return SLUG_PATTERN.test(value) && !value.includes('--');
 }
 
 export function validatePublicSlug(slug: string): string | null {

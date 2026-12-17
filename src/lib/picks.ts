@@ -25,6 +25,7 @@ import {
 export type TrackedProductInput = {
   id?: string;
   name: string;
+  categoryName?: string | null;
   urls: readonly string[];
   retailers?: readonly string[];
 };
@@ -47,7 +48,17 @@ export type RulePicksOptions = {
 
 export const MAX_REASON_LENGTH = 40;
 
-const EVERYDAY_PACK_ORDER = ['dairy', 'paper', 'pantry', 'household'] as const;
+const EVERYDAY_PACK_ORDER = [
+  'dairy',
+  'paper',
+  'pantry',
+  'household',
+  'snacks',
+  'drinks',
+  'health',
+  'baby',
+  'pet'
+] as const;
 
 const KNOWN_MULTI_WORD_BRANDS: readonly string[] = [
   'Hot Wheels',
@@ -70,7 +81,17 @@ const KNOWN_MULTI_WORD_BRANDS: readonly string[] = [
   'Fisher-Price',
   'Super Mario',
   'Star Wars',
-  'Monster Jam'
+  'Monster Jam',
+  'Glen 20',
+  'Pine-O-Cleen',
+  'Mount Franklin',
+  'Red Bull',
+  'Head & Shoulders',
+  'Tommee Tippee',
+  'Fancy Feast',
+  'My Dog',
+  'Banana Boat',
+  'Uncle Tobys'
 ];
 
 /** Canonical apostrophe/punctuation spellings for single-word brands. */
@@ -79,11 +100,18 @@ const CANONICAL_SINGLE_BRANDS = new Map<string, string>([
   ['smiths', "Smith's"],
   ['allens', "Allen's"],
   ['meguiars', "Meguiar's"],
+  ['johnsons', "Johnson's"],
+  ['reeses', "Reese's"],
+  ['mms', "M&M's"],
   ['dewalt', 'DeWalt'],
   ['lego', 'LEGO'],
   ['omo', 'OMO'],
   ['uno', 'UNO'],
-  ['sunrice', 'SunRice']
+  ['sunrice', 'SunRice'],
+  ['nescafe', 'Nescafé'],
+  ['tresemme', 'TRESemmé'],
+  ['milklab', 'MILKLAB'],
+  ['milo', 'MILO']
 ]);
 
 /** Leading words that are generic descriptors or shop house brands, not product brands. */
@@ -455,6 +483,318 @@ type PreparedTrackedProduct = {
   shopKeys: Set<string>;
 };
 
+type ShopperDomain = 'grocery_everyday' | 'diy_auto' | 'toys_collectibles';
+
+const PACK_DOMAIN: Record<string, ShopperDomain> = {
+  household: 'grocery_everyday',
+  paper: 'grocery_everyday',
+  dairy: 'grocery_everyday',
+  drinks: 'grocery_everyday',
+  snacks: 'grocery_everyday',
+  pantry: 'grocery_everyday',
+  health: 'grocery_everyday',
+  baby: 'grocery_everyday',
+  pet: 'grocery_everyday',
+  garden: 'diy_auto',
+  makita: 'diy_auto',
+  dewalt: 'diy_auto',
+  car: 'diy_auto',
+  diecast: 'toys_collectibles',
+  toys: 'toys_collectibles'
+};
+
+const SHOP_DOMAIN_HINTS: Record<string, ShopperDomain> = {
+  woolworths: 'grocery_everyday',
+  coles: 'grocery_everyday',
+  aldi: 'grocery_everyday',
+  iga: 'grocery_everyday',
+  chemistwarehouse: 'grocery_everyday',
+  priceline: 'grocery_everyday',
+  rejectshop: 'grocery_everyday',
+  therejectshop: 'grocery_everyday',
+  bunnings: 'diy_auto',
+  supercheap: 'diy_auto',
+  supercheapauto: 'diy_auto',
+  autobarn: 'diy_auto',
+  repco: 'diy_auto',
+  mitre10: 'diy_auto',
+  toyworld: 'toys_collectibles',
+  toymate: 'toys_collectibles'
+};
+
+const PACK_KEYWORD_HINTS: ReadonlyArray<{ packId: string; keywords: readonly string[] }> = [
+  {
+    packId: 'dairy',
+    keywords: [
+      'milk',
+      'almond milk',
+      'oat milk',
+      'soy milk',
+      'yoghurt',
+      'yogurt',
+      'cheese',
+      'butter',
+      'margarine',
+      'cream',
+      'dairy'
+    ]
+  },
+  {
+    packId: 'drinks',
+    keywords: [
+      'coffee',
+      'espresso',
+      'latte',
+      'tea',
+      'soft drink',
+      'soda',
+      'cola',
+      'pepsi',
+      'coke',
+      'schweppes',
+      'solo',
+      'energy drink',
+      'red bull',
+      'monster',
+      'powerade',
+      'gatorade',
+      'spring water',
+      'sparkling water',
+      'juice',
+      'kombucha',
+      'drinks'
+    ]
+  },
+  {
+    packId: 'snacks',
+    keywords: [
+      'chips',
+      'crisps',
+      'chocolate',
+      'biscuit',
+      'biscuits',
+      'cookie',
+      'cookies',
+      'cracker',
+      'crackers',
+      'lollies',
+      'lolly',
+      'popcorn',
+      'muesli bar',
+      'tim tam',
+      'shapes',
+      'doritos',
+      'maltesers',
+      'snickers',
+      'oreo',
+      'snacks'
+    ]
+  },
+  {
+    packId: 'pantry',
+    keywords: [
+      'rice',
+      'pasta',
+      'spaghetti',
+      'noodle',
+      'noodles',
+      'cereal',
+      'oats',
+      'weet bix',
+      'flour',
+      'sugar',
+      'honey',
+      'jam',
+      'vegemite',
+      'nutella',
+      'peanut butter',
+      'baked beans',
+      'lentils',
+      'chickpeas',
+      'tofu',
+      'tempeh',
+      'soy sauce',
+      'tomato sauce',
+      'mustard',
+      'olive oil',
+      'vinegar',
+      'pantry'
+    ]
+  },
+  {
+    packId: 'household',
+    keywords: [
+      'dishwashing',
+      'dishwasher',
+      'detergent',
+      'laundry',
+      'fabric conditioner',
+      'fabric softener',
+      'stain remover',
+      'sanitiser',
+      'disinfectant',
+      'bleach',
+      'cling wrap',
+      'baking paper',
+      'aluminium foil',
+      'bin liner',
+      'garbage bag',
+      'air freshener',
+      'batteries',
+      'battery',
+      'aa',
+      'aaa',
+      'household',
+      'cleaning'
+    ]
+  },
+  {
+    packId: 'paper',
+    keywords: [
+      'toilet paper',
+      'toilet tissue',
+      'facial tissue',
+      'tissues',
+      'paper towel',
+      'kitchen towel',
+      'flushable wipes',
+      'serviette',
+      'napkin',
+      'paper goods'
+    ]
+  },
+  {
+    packId: 'health',
+    keywords: [
+      'paracetamol',
+      'ibuprofen',
+      'panadol',
+      'nurofen',
+      'vitamin',
+      'sunscreen',
+      'spf50',
+      'toothpaste',
+      'toothbrush',
+      'mouthwash',
+      'body wash',
+      'soap',
+      'shampoo',
+      'conditioner',
+      'deodorant',
+      'antiperspirant',
+      'band aid',
+      'bandage',
+      'lotion',
+      'health',
+      'pharmacy',
+      'skincare'
+    ]
+  },
+  {
+    packId: 'baby',
+    keywords: [
+      'baby',
+      'nappy',
+      'nappies',
+      'diaper',
+      'baby wipes',
+      'formula',
+      'infant',
+      'teat',
+      'pacifier',
+      'dummy',
+      'wondersuit',
+      'baby bottle'
+    ]
+  },
+  {
+    packId: 'pet',
+    keywords: [
+      'pet',
+      'pets',
+      'cat',
+      'dog',
+      'kitten',
+      'puppy',
+      'cat litter',
+      'cat food',
+      'dog food',
+      'kibble',
+      'pet treats',
+      'whiskas',
+      'pedigree',
+      'schmackos',
+      'fancy feast',
+      'dine'
+    ]
+  },
+  {
+    packId: 'garden',
+    keywords: [
+      'garden',
+      'plant food',
+      'potting mix',
+      'fertiliser',
+      'fertilizer',
+      'weedkiller',
+      'hose',
+      'soil',
+      'mulch',
+      'trimmer line'
+    ]
+  },
+  { packId: 'makita', keywords: ['makita'] },
+  { packId: 'dewalt', keywords: ['dewalt'] },
+  {
+    packId: 'car',
+    keywords: [
+      'car wash',
+      'engine oil',
+      'coolant',
+      'oil filter',
+      'wiper blade',
+      'windscreen',
+      'automotive',
+      'car care'
+    ]
+  },
+  { packId: 'diecast', keywords: ['hot wheels', 'matchbox', 'diecast'] },
+  { packId: 'toys', keywords: ['lego', 'barbie', 'bluey', 'play doh', 'uno', 'board game', 'toys'] }
+];
+
+const GROCERY_GENERAL_KEYWORDS: readonly string[] = [
+  'groceries',
+  'grocery',
+  'supermarket',
+  'vegetarian',
+  'vegan',
+  'plant based',
+  'organic',
+  'produce',
+  'fruit',
+  'vegetable',
+  'vegetables',
+  'veggies',
+  'salad',
+  'bread',
+  'bakery',
+  'eggs',
+  'food'
+];
+
+function containsHintKeyword(paddedHay: string, keyword: string): boolean {
+  const norm = normalizeSearchText(keyword);
+  return norm.length > 0 && paddedHay.includes(` ${norm} `);
+}
+
+function itemDomainFor(item: CatalogueItem): ShopperDomain | null {
+  for (const packId of item.packIds) {
+    const domain = PACK_DOMAIN[packId];
+    if (domain) return domain;
+  }
+  return null;
+}
+
 function addCount(map: Map<string, number>, key: string, delta: number): void {
   map.set(key, (map.get(key) ?? 0) + delta);
 }
@@ -479,7 +819,8 @@ function productShopKeysFor(product: TrackedProductInput): Set<string> {
  * 1. Similar listings from OTHER shops for products the user already tracks ("Similar to <Product>")
  * 2. Shared brand with a tracked product ("You track <Brand>")
  * 3. Packs the user already tracks items from ("More from <Pack>")
- * 4. Popular everyday packs and remaining active packs ("Popular staple" / "Popular pick")
+ * 4. Popular everyday packs and remaining active packs ("Popular staple" / "Popular pick"),
+ *    filtered toward the shopper's inferred domain when tracked items give a clear signal.
  *
  * Excludes items already tracked by URL, dismissed items, and paused shops.
  */
@@ -531,11 +872,37 @@ export function rulePicks({
     };
   });
 
-  // Track which brands and packs the user is already into.
+  // Track which brands, packs, and high-level shopper domains the user is already into.
   const brandHits = new Map<string, { label: string; count: number }>();
   const packHits = new Map<string, number>();
+  const userDomains = new Set<ShopperDomain>();
 
-  for (const product of products) {
+  const recordPackHit = (packId: string, delta: number) => {
+    addCount(packHits, packId, delta);
+    const domain = PACK_DOMAIN[packId];
+    if (domain) userDomains.add(domain);
+  };
+
+  for (const { product, shopKeys } of preparedProducts) {
+    for (const shopKey of shopKeys) {
+      const domain = SHOP_DOMAIN_HINTS[shopKey];
+      if (domain) userDomains.add(domain);
+    }
+
+    const paddedText = ` ${normalizeSearchText(`${product.name} ${product.categoryName ?? ''}`)} `;
+    if (GROCERY_GENERAL_KEYWORDS.some((kw) => containsHintKeyword(paddedText, kw))) {
+      userDomains.add('grocery_everyday');
+    }
+
+    const hintMatchedPacks = new Set<string>();
+    for (const hint of PACK_KEYWORD_HINTS) {
+      if (hint.keywords.some((kw) => containsHintKeyword(paddedText, kw))) {
+        hintMatchedPacks.add(hint.packId);
+        const domain = PACK_DOMAIN[hint.packId];
+        if (domain) userDomains.add(domain);
+      }
+    }
+
     const productUrlKeys = normaliseTrackedUrls(product.urls);
     const productBrand = extractBrand(product.name);
     if (productBrand) {
@@ -553,7 +920,7 @@ export function rulePicks({
       if (productUrlKeys.size > 0 && isItemTracked(entry.item, productUrlKeys)) {
         matchedDirect = true;
         for (const packId of entry.item.packIds) {
-          addCount(packHits, packId, 2);
+          recordPackHit(packId, 2);
         }
         if (entry.brand && !productBrand) {
           const existing = brandHits.get(entry.brand.key);
@@ -570,7 +937,7 @@ export function rulePicks({
       if (isNearIdenticalName(product.name, entry.item.name)) {
         matchedExactName = true;
         for (const packId of entry.item.packIds) {
-          addCount(packHits, packId, 2);
+          recordPackHit(packId, 2);
         }
         if (entry.brand && !productBrand) {
           const existing = brandHits.get(entry.brand.key);
@@ -581,7 +948,7 @@ export function rulePicks({
     }
     if (matchedExactName) continue;
 
-    // 3. Name similarity using searchMatch helpers: brand match, token overlap, or query match.
+    // 3. Name similarity using searchMatch helpers: brand match, token overlap, or keyword hint.
     const productField = prepareField(product.name);
     const productTokens = meaningfulTokens(productField);
     const matchedPacksForProduct = new Set<string>();
@@ -616,8 +983,15 @@ export function rulePicks({
       }
     }
 
+    // 3c. Category/keyword fallback when exact items aren't in the starter catalogue (e.g. Tofu, Almond Milk).
+    if (matchedPacksForProduct.size === 0 && hintMatchedPacks.size > 0) {
+      for (const packId of hintMatchedPacks) {
+        matchedPacksForProduct.add(packId);
+      }
+    }
+
     for (const packId of matchedPacksForProduct) {
-      addCount(packHits, packId, 1);
+      recordPackHit(packId, 1);
     }
   }
 
@@ -747,7 +1121,13 @@ export function rulePicks({
       reason = clampReason(packName ? `More from ${packName}` : 'Matches your list');
     } else if (everydayRank.has(item.id)) {
       const meta = everydayRank.get(item.id)!;
-      score = (meta.isEveryday ? 10 : 5) - meta.rank * 0.01;
+      if (userDomains.size > 0) {
+        const domain = itemDomainFor(item);
+        const inDomain = Boolean(domain && userDomains.has(domain));
+        score = (inDomain ? (meta.isEveryday ? 14 : 11) : meta.isEveryday ? 3 : 1) - meta.rank * 0.01;
+      } else {
+        score = (meta.isEveryday ? 10 : 5) - meta.rank * 0.01;
+      }
       reason = meta.isEveryday ? 'Popular staple' : 'Popular pick';
       order = meta.rank;
     }

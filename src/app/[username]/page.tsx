@@ -46,7 +46,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const name = profile.display_name || profile.public_slug;
   return {
     title: `${name}'s watchlist · PriceTracker`,
-    description: `See the products and target prices ${name} tracks.`
+    description: `See the products and goal prices ${name} tracks.`
   };
 }
 

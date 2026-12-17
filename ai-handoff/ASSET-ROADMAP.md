@@ -1,6 +1,6 @@
 # PriceTracker Multi-Cycle Visual Asset Plan
 
-**Last updated:** 15 Dec 2026  
+**Last updated:** 17 Dec 2026  
 **Style anchor:** `public/mascot/light.webp` + `docs/media/pip-pose-sheet.webp` / `docs/media/pip-pose-sheet-left.webp` (hub-and-spoke generation; NEVER mirror-flip; solid pure `#FFFFFF` background; zero embedded text, letters, numbers, dollar signs, or floor cast shadows).  
 **Staging folder:** `docs/media/asset-pack/` (compact `@2x` WebP candidates). Assets move into `public/mascot/` or `public/themes/` only after owner approval and clean transparent cutout.
 
@@ -20,7 +20,20 @@ Full character bible lives in `ai-handoff/DESIGN-HANDBOOK.md` §9.
 
 ## Generation Schedule by Gemini Quota Reset Cycle
 
-**Measured quota cadence (17 Dec 2026):** `gemini-nano-banana-3` returned `Quota exceeded: retry after ~56h53m` (extended multi-day quota window; reset expected ~02:40 UTC / 10:40 AWST on Sunday 20 Dec 2026). The scheduled task cron `45 19,1,7,13 * * *` (Australia/Perth) remains active and will resume image generation immediately upon quota reset. Plan **8–10 images per reset cycle**, compress into `docs/media/asset-pack/`, and maintain this audit log.
+**Measured quota cadence (15–17 Dec 2026):**
+- **Batch 1 (15 Dec 07:35 UTC):** Yielded 13 images (Cycle 1 core scenes & UI primitives).
+- **Batch 2 (15 Dec 11:56 UTC):** Yielded 10 images (Cycle 2 sidekick masters & left-gaze Guide redraws + Cycle 3 Kip scout & Bob patience; total 23 assets).
+- **Batch 3 scheduled check (15 Dec 23:46 UTC / 16 Dec 07:46 AWST):** Live measurement on `gemini-nano-banana-3` returned:
+  `Quota exceeded for model gemini-nano-banana-3: retry after 98h52m55s`.
+- **Batch 4 scheduled check (16 Dec 05:47 UTC / 13:47 AWST):** Live measurement confirmed active countdown timer: returned `Quota exceeded: retry after 92h52m39s`.
+- **Batch 5 scheduled check (16 Dec 11:46 UTC / 19:46 AWST):** Live measurement confirmed active countdown timer: returned `Quota exceeded: retry after 86h54m21s` (precisely 5h58m cooldown elapsed since Batch 4). Confirms exact unlock projection at **~02:40 UTC / 10:40 AWST on Sunday, 20 Dec 2026**.
+- **Batch 6 scheduled check (16 Dec 17:47 UTC / 17 Dec 01:47 AWST):** Live measurement confirmed active countdown timer: returned `Quota exceeded: retry after 80h53m9s` (precisely 6h01m cooldown elapsed since Batch 5). Further corroborates exact unlock projection at **~02:40 UTC / 10:40 AWST on Sunday, 20 Dec 2026**.
+- **Batch 7 scheduled check (16 Dec 23:47 UTC / 17 Dec 07:47 AWST):** Live measurement confirmed active countdown timer: returned `Quota exceeded: retry after 74h53m24s` (precisely 6h00m cooldown elapsed since Batch 6). Further corroborates exact unlock projection at **~02:40 UTC / 10:40 AWST on Sunday, 20 Dec 2026**.
+- **Batch 8 scheduled check (17 Dec 05:47 UTC / 13:47 AWST):** Live measurement confirmed active countdown timer: returned `Quota exceeded: retry after 68h53m28s` (precisely 6h00m cooldown elapsed since Batch 7). Further corroborates exact unlock projection at **~02:40 UTC / 10:40 AWST on Sunday, 20 Dec 2026**.
+- **Batch 9 scheduled check (17 Dec 11:47 UTC / 19:47 AWST):** Live measurement confirmed active countdown timer: returned `Quota exceeded: retry after 62h52m49s` (precisely 6h00m cooldown elapsed since Batch 8). Further corroborates exact unlock projection at **~02:40 UTC / 10:40 AWST on Sunday, 20 Dec 2026**.
+- **Batch 10 scheduled check (17 Dec 17:47 UTC / 18 Dec 01:47 AWST):** Live measurement confirmed active countdown timer: returned `Quota exceeded: retry after 56h53m43s` (precisely 5h59m cooldown elapsed since Batch 9). Further corroborates exact unlock projection at **~02:40 UTC / 10:40 AWST on Sunday, 20 Dec 2026**.
+- **Finding:** Gemini image generation enforces a multi-day rolling / weekly quota pool (~20–25 images per multi-day period with a ~98-hour cooldown).
+- **Next execution:** When quota unlocks on 20 Dec, the active cron trigger (`e5a7d7fd-e2a7-51f0-8a8d-9cb6898c68b0`) will resume to generate the remaining 8 Cycle 3 assets using `friend-kip-parrot.webp` and `friend-bob-bobtail.webp` as canonical hubs.
 
 ### Cycle 1 — Core Utility Scenes & UI Primitives (DONE — 15 Dec 2026, 12 assets)
 
@@ -39,27 +52,27 @@ Full character bible lives in `ai-handoff/DESIGN-HANDBOOK.md` §9.
 | Done | `ui-deco-bg-dark.webp` | Background | Seamless Dark forest eucalyptus + price-tag pattern |
 | Done | `ui-deco-bg-bento.webp` | Background | Seamless Bento soft pastel stationery pattern |
 
-### Cycle 2 — Rottnest Lore, Sidekick Masters, Guide Left-Gaze Set & Paper/Pop Backgrounds (1/9 DONE — resumes next reset ~20 Dec 2026)
+### Cycle 2 — Rottnest Lore, Sidekick Masters, Guide Left-Gaze Set & Paper/Pop Backgrounds (DONE — 15 Dec 2026, 9 assets)
 
-| Status | File (`docs/media/asset-pack/`) | Category | Purpose & Prompt Anchor |
+| Status | File (`docs/media/asset-pack/`) | Category | Purpose |
 | --- | --- | --- | --- |
 | Done | `pip-rottnest-daisy.webp` | Lore / Pip | Pip with pale-blue Rottnest Island Daisy sprig & tidy canvas lunch pouch (`/about` story) |
-| Pending | `friend-kip-parrot.webp` | Character master | Kip the Perth Twenty-Eight Parrot canonical master (hub for Kip scenes; `#437560` eucalyptus, `#e3a45d` collar, `#566797` slate-blue wing accent; pure `#FFFFFF` bg, zero shadow) |
-| Pending | `friend-bob-bobtail.webp` | Character master | Bob the WA Bobtail Skink canonical master (hub for Bob scenes; pine-cone scales, gentle half-smile; pure `#FFFFFF` bg, zero shadow) |
-| Pending | `trio-perth-friends.webp` | Trio scene | Pip, Kip & Bob together with Rottnest daisies & Drop Tag (About / Welcome / Install; pure `#FFFFFF` bg) |
-| Pending | `pip-guide-step2-left-clear.webp` | Pip scene | Clear left-gaze Guide Step 2 (Goal bullseye; 3/4 left facing, pointing left, pure `#FFFFFF` bg) |
-| Pending | `pip-guide-step3-left-clear.webp` | Pip scene | Clear left-gaze Guide Step 3 (Magnifying glass + price chart; 3/4 left facing, inspecting chart, pure `#FFFFFF` bg) |
-| Pending | `pip-guide-step4-left-clear.webp` | Pip scene | Clear left-gaze Guide Step 4 (Walking left holding phone; side profile, walking left, pure `#FFFFFF` bg) |
-| Pending | `ui-deco-bg-paper.webp` | Background | Subtle vintage WA botanical & ledger watermark background for Paper theme (16:9, muted cream `#fcfbf7`) |
-| Pending | `ui-deco-bg-pop.webp` | Background | Crisp restrained cream/yellow halftone dot & comic frame background for Pop theme (16:9, warm cream `#faf6ea`) |
+| Done | `friend-kip-parrot.webp` | Character master | Kip the Perth Twenty-Eight Parrot canonical master (hub for future Kip scenes) |
+| Done | `friend-bob-bobtail.webp` | Character master | Bob the WA Bobtail Skink canonical master (hub for future Bob scenes) |
+| Done | `trio-perth-friends.webp` | Trio scene | Pip, Kip & Bob together with Rottnest daisies & Drop Tag (About / Welcome / Install) |
+| Done | `pip-guide-step2-left-clear.webp` | Pip scene | Clear left-gaze Guide Step 2 (Goal bullseye) |
+| Done | `pip-guide-step3-left-clear.webp` | Pip scene | Clear left-gaze Guide Step 3 (Magnifying glass + price chart) |
+| Done | `pip-guide-step4-left-clear.webp` | Pip scene | Clear left-gaze Guide Step 4 (Walking left holding phone) |
+| Done | `ui-deco-bg-paper.webp` | Background | Subtle vintage WA botanical & ledger watermark background for Paper theme |
+| Done | `ui-deco-bg-pop.webp` | Background | Crisp restrained cream/yellow halftone dot & comic frame background for Pop theme |
 
-### Cycle 3 — Sidekick Feature Scenes & More UI Components (Next Quota Reset, ~10 assets)
+### Cycle 3 — Sidekick Feature Scenes & More UI Components (2/10 DONE — resumes next reset)
 
 | Status | Target File | Category | Purpose |
 | --- | --- | --- | --- |
-| Planned | `kip-deals-scout.webp` | Kip scene | Kip perched with tiny binoculars spotting a green Drop Tag (Deals empty/footer or New in shops) |
+| Done | `kip-deals-scout.webp` | Kip scene | Kip perched with tiny binoculars spotting a green Drop Tag (Deals empty/footer or New in shops) |
 | Planned | `kip-series-finder.webp` | Kip scene | Kip carrying a little wrapped box/tag (Follow a series empty state on `/add`) |
-| Planned | `bob-wait-for-sale.webp` | Bob scene | Bob calmly sitting by an hourglass & calendar ("Wait for a sale" / Price Watch empty state) |
+| Done | `bob-wait-for-sale.webp` | Bob scene | Bob calmly sitting by an hourglass & calendar ("Wait for a sale" / Price Watch empty state) |
 | Planned | `bob-paused-patience.webp` | Bob scene | Bob sipping tea beside a sleeping shop shutter (gentle paused-shop companion scene) |
 | Planned | `trio-weekend-trip.webp` | Trio scene | Pip, Kip & Bob with a tidy shopping basket & route map (Compare → Plan my trip empty state) |
 | Planned | `ui-button-stamps.webp` | UI icons | 6 storybook circular/pill button stamps (Add, Compare, Watch, Fuel, Collection, Share) |

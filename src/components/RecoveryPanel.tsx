@@ -1,9 +1,10 @@
 'use client';
 
-import { KeyRound } from 'lucide-react';
+import { Eye, EyeOff, KeyRound, LockKeyhole } from 'lucide-react';
 import Link from 'next/link';
 import { FormEvent, useState } from 'react';
 
+import { evaluatePasswordStrength } from '@/lib/authValidation';
 import { EMAIL_DISABLED_MESSAGE, isEmailUiEnabled } from '@/lib/emailFeature';
 
 const EMAIL_UI_ENABLED = isEmailUiEnabled();
@@ -18,6 +19,18 @@ export default function RecoveryPanel({
   const [pending, setPending] = useState(false);
   const [success, setSuccess] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [showPassword, setShowPassword] = useState(false);
+  const [passwordValue, setPasswordValue] = useState('');
+  const [confirmPasswordValue, setConfirmPasswordValue] = useState('');
+
+  const resetting = mode === 'reset';
+  // Requesting a reset link sends email; using an existing link (reset mode) does not.
+  const requestDisabled = !resetting && !EMAIL_UI_ENABLED;
+  const strength = resetting ? evaluatePasswordStrength(passwordValue) : null;
+  const passwordsMismatch =
+    resetting &&
+    confirmPasswordValue.length > 0 &&
+    confirmPasswordValue !== passwordValue;
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -25,38 +38,39 @@ export default function RecoveryPanel({
     setError(null);
     const form = new FormData(event.currentTarget);
     const password = String(form.get('password') || '');
-    if (mode === 'reset' && password !== String(form.get('confirmPassword') || '')) {
+    if (resetting && password !== String(form.get('confirmPassword') || '')) {
       setError('The passwords do not match.');
       setPending(false);
       return;
     }
-    const response = await fetch(
-      mode === 'request' ? '/api/auth/recover' : '/api/auth/reset-password',
-      {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(
-          mode === 'request'
-            ? { username: form.get('username') }
-            : { token, password }
-        )
+    try {
+      const response = await fetch(
+        mode === 'request' ? '/api/auth/recover' : '/api/auth/reset-password',
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(
+            mode === 'request'
+              ? { username: form.get('username') }
+              : { token, password }
+          )
+        }
+      );
+      const result = (await response.json().catch(() => null)) as
+        | { error?: string; message?: string }
+        | null;
+      if (!response.ok) {
+        setError(result?.error || 'Could not complete the request.');
+        return;
       }
-    );
-    const result = (await response.json().catch(() => null)) as
-      | { error?: string; message?: string }
-      | null;
-    if (!response.ok) {
-      setError(result?.error || 'Could not complete the request.');
+      setSuccess(true);
+    } catch {
+      setError('Could not connect. Please try again.');
+    } finally {
       setPending(false);
-      return;
     }
-    setSuccess(true);
-    setPending(false);
   }
 
-  const resetting = mode === 'reset';
-  // Requesting a reset link sends email; using an existing link (reset mode) does not.
-  const requestDisabled = !resetting && !EMAIL_UI_ENABLED;
   return (
     <section className="auth-shell">
       <span className="auth-mark" aria-hidden="true"><KeyRound size={22} /></span>
@@ -73,33 +87,85 @@ export default function RecoveryPanel({
       </p>
 
       {success ? (
-        <Link href="/login" className="button auth-submit">Return to sign in</Link>
+        <Link href={resetting ? '/login?reset=1' : '/login'} className="button auth-submit">
+          Return to sign in
+        </Link>
       ) : (
         <form className="auth-form" onSubmit={submit}>
+          {resetting && !token ? (
+            <div className="form-error" role="alert">
+              This reset link is missing a token. Request a new password reset link.
+            </div>
+          ) : null}
           {resetting ? (
             <>
-              <label className="field">
-                <span>New password</span>
-                <input
-                  name="password"
-                  type="password"
-                  autoComplete="new-password"
-                  minLength={8}
-                  maxLength={72}
-                  required
-                />
-              </label>
-              <label className="field">
-                <span>Confirm new password</span>
-                <input
-                  name="confirmPassword"
-                  type="password"
-                  autoComplete="new-password"
-                  minLength={8}
-                  maxLength={72}
-                  required
-                />
-              </label>
+              <div className="field">
+                <span className="field-label-row">
+                  <label htmlFor="recovery-password">New password</label>
+                </span>
+                <span className="input-with-icon password-input">
+                  <LockKeyhole size={17} aria-hidden="true" />
+                  <input
+                    id="recovery-password"
+                    name="password"
+                    type={showPassword ? 'text' : 'password'}
+                    autoComplete="new-password"
+                    minLength={8}
+                    maxLength={72}
+                    value={passwordValue}
+                    onChange={(event) => setPasswordValue(event.currentTarget.value)}
+                    required
+                  />
+                  <button
+                    type="button"
+                    className="password-visibility"
+                    onClick={() => setShowPassword((value) => !value)}
+                    aria-label={showPassword ? 'Hide password' : 'Show password'}
+                    aria-pressed={showPassword}
+                    title={showPassword ? 'Hide password' : 'Show password'}
+                  >
+                    {showPassword ? <EyeOff size={17} aria-hidden="true" /> : <Eye size={17} aria-hidden="true" />}
+                  </button>
+                </span>
+                {strength && passwordValue.length > 0 ? (
+                  <div className="password-strength" data-level={strength.level} aria-live="polite">
+                    <div className="password-strength-bars" aria-hidden="true">
+                      {[1, 2, 3].map((step) => (
+                        <span
+                          key={step}
+                          className={`password-strength-bar${strength.score >= step ? ' active' : ''}`}
+                        />
+                      ))}
+                    </div>
+                    <small className="password-strength-label">{strength.label}</small>
+                  </div>
+                ) : null}
+              </div>
+              <div className="field">
+                <span className="field-label-row">
+                  <label htmlFor="recovery-confirm-password">Confirm new password</label>
+                </span>
+                <span className="input-with-icon">
+                  <LockKeyhole size={17} aria-hidden="true" />
+                  <input
+                    id="recovery-confirm-password"
+                    name="confirmPassword"
+                    type={showPassword ? 'text' : 'password'}
+                    autoComplete="new-password"
+                    minLength={8}
+                    maxLength={72}
+                    value={confirmPasswordValue}
+                    onChange={(event) => setConfirmPasswordValue(event.currentTarget.value)}
+                    aria-invalid={passwordsMismatch || undefined}
+                    required
+                  />
+                </span>
+                {passwordsMismatch ? (
+                  <small className="field-inline-error" role="alert">
+                    Passwords do not match.
+                  </small>
+                ) : null}
+              </div>
             </>
           ) : (
             <label className="field">
@@ -117,9 +183,16 @@ export default function RecoveryPanel({
             <p className="email-disabled-note" role="note">{EMAIL_DISABLED_MESSAGE}</p>
           ) : null}
           {error ? <div className="form-error" role="alert">{error}</div> : null}
-          <button className="button auth-submit" type="submit" disabled={pending || requestDisabled || (resetting && !token)}>
+          <button
+            className="button primary auth-submit"
+            type="submit"
+            disabled={pending || requestDisabled || (resetting && !token)}
+          >
             {pending ? 'Please wait…' : resetting ? 'Set new password' : 'Send reset link'}
           </button>
+          <p className="auth-switch">
+            Remembered your password? <Link href="/login">Back to sign in</Link>
+          </p>
         </form>
       )}
     </section>
