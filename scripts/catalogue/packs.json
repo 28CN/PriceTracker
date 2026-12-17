@@ -10,72 +10,427 @@
           "id": "morning-fresh-dishwashing-liquid-900ml",
           "name": "Morning Fresh Dishwashing Liquid 900mL",
           "shops": {
-            "woolworths": { "query": "morning fresh dishwashing liquid 900ml", "must": ["morning fresh", "900ml"] },
-            "coles": { "query": "morning fresh dishwashing liquid 900ml", "must": ["morning fresh", "900ml"] }
+            "woolworths": {
+              "query": "morning fresh dishwashing liquid 900ml",
+              "must": [
+                "morning fresh",
+                "900ml"
+              ]
+            },
+            "coles": {
+              "query": "morning fresh dishwashing liquid 900ml",
+              "must": [
+                "morning fresh",
+                "900ml"
+              ]
+            },
+            "rejectshop": {
+              "query": "morning fresh dishwashing liquid summer berries 900ml",
+              "must": [
+                "morning fresh",
+                "900ml"
+              ]
+            }
           }
         },
         {
           "id": "finish-dishwasher-tablets",
           "name": "Finish Dishwasher Tablets",
           "shops": {
-            "woolworths": { "query": "finish quantum dishwasher tablets", "must": ["finish", "dishwasher"] },
-            "coles": { "query": "finish quantum dishwasher tablets", "must": ["finish", "dishwasher"] }
+            "woolworths": {
+              "query": "finish quantum dishwasher tablets",
+              "must": [
+                "finish",
+                "dishwasher"
+              ]
+            },
+            "coles": {
+              "query": "finish quantum dishwasher tablets",
+              "must": [
+                "finish",
+                "dishwasher"
+              ]
+            },
+            "kmart": {
+              "query": "finish powerball dishwasher tablets",
+              "must": [
+                "finish",
+                "powerball"
+              ]
+            },
+            "rejectshop": {
+              "query": "finish ultimate plus dishwashing tablets 31pk",
+              "must": [
+                "finish",
+                "dishwashing"
+              ]
+            },
+            "target": {
+              "query": "finish dishwasher",
+              "must": [
+                "finish",
+                "powerballs"
+              ]
+            }
           }
         },
         {
           "id": "omo-laundry-liquid-2l",
           "name": "OMO Laundry Liquid 2L",
           "shops": {
-            "woolworths": { "query": "omo laundry liquid 2l", "must": ["omo", "laundry", "2l"] },
-            "coles": { "query": "omo laundry liquid 2l", "must": ["omo", "laundry", "2l"] }
+            "woolworths": {
+              "query": "omo laundry liquid 2l",
+              "must": [
+                "omo",
+                "laundry",
+                "2l"
+              ]
+            },
+            "coles": {
+              "query": "omo laundry liquid 2l",
+              "must": [
+                "omo",
+                "laundry",
+                "2l"
+              ]
+            }
           }
         },
         {
           "id": "glad-cling-wrap",
           "name": "Glad Cling Wrap",
           "shops": {
-            "woolworths": { "query": "glad cling wrap", "must": ["glad", "cling"] },
-            "coles": { "query": "glad cling wrap", "must": ["glad", "cling"] }
+            "woolworths": {
+              "query": "glad cling wrap",
+              "must": [
+                "glad",
+                "cling"
+              ]
+            },
+            "coles": {
+              "query": "glad cling wrap",
+              "must": [
+                "glad",
+                "cling"
+              ]
+            },
+            "kmart": {
+              "query": "glad wrap 33cm 150m",
+              "must": [
+                "glad",
+                "wrap"
+              ]
+            }
           }
         },
         {
           "id": "glad-garbage-bags",
           "name": "Glad Garbage Bags",
           "shops": {
-            "woolworths": { "query": "glad kitchen tidy bags", "must": ["glad", "bags"] },
-            "coles": { "query": "glad kitchen tidy bags", "must": ["glad", "bags"] }
+            "woolworths": {
+              "query": "glad kitchen tidy bags",
+              "must": [
+                "glad",
+                "bags"
+              ]
+            },
+            "coles": {
+              "query": "glad kitchen tidy bags",
+              "must": [
+                "glad",
+                "bags"
+              ]
+            }
           }
         },
         {
           "id": "dettol-hand-wash",
           "name": "Dettol Liquid Hand Wash",
           "shops": {
-            "woolworths": { "query": "dettol liquid hand wash", "must": ["dettol", "hand wash"] },
-            "coles": { "query": "dettol liquid hand wash", "must": ["dettol", "hand wash"] }
+            "woolworths": {
+              "query": "dettol liquid hand wash",
+              "must": [
+                "dettol",
+                "hand wash"
+              ]
+            },
+            "coles": {
+              "query": "dettol liquid hand wash",
+              "must": [
+                "dettol",
+                "hand wash"
+              ]
+            },
+            "rejectshop": {
+              "query": "dettol raspberry hand wash 250ml",
+              "must": [
+                "dettol",
+                "hand wash"
+              ]
+            }
           }
         },
         {
           "id": "ajax-spray-n-wipe",
           "name": "Ajax Spray n' Wipe Multipurpose",
           "shops": {
-            "woolworths": { "query": "ajax spray n wipe", "must": ["ajax", "spray"] },
-            "coles": { "query": "ajax spray n wipe", "must": ["ajax", "spray"] }
+            "woolworths": {
+              "query": "ajax spray n wipe",
+              "must": [
+                "ajax",
+                "spray"
+              ]
+            },
+            "coles": {
+              "query": "ajax spray n wipe",
+              "must": [
+                "ajax",
+                "spray"
+              ]
+            },
+            "rejectshop": {
+              "query": "ajax spray wipe concentrate lemon 500ml",
+              "must": [
+                "ajax",
+                "spray"
+              ]
+            }
           }
         },
         {
           "id": "energizer-aa-batteries",
           "name": "Energizer Max AA Batteries",
           "shops": {
-            "woolworths": { "query": "energizer max aa batteries", "must": ["energizer", "aa"] },
-            "coles": { "query": "energizer max aa batteries", "must": ["energizer", "aa"] }
+            "woolworths": {
+              "query": "energizer max aa batteries",
+              "must": [
+                "energizer",
+                "aa"
+              ]
+            },
+            "coles": {
+              "query": "energizer max aa batteries",
+              "must": [
+                "energizer",
+                "aa"
+              ]
+            },
+            "kmart": {
+              "query": "energizer max aa battery",
+              "must": [
+                "energizer",
+                "aa"
+              ]
+            }
           }
         },
         {
           "id": "earth-choice-dish-liquid",
           "name": "Earth Choice Dishwashing Liquid",
           "shops": {
-            "woolworths": { "query": "earth choice dishwashing liquid", "must": ["earth choice", "dish"] },
-            "coles": { "query": "earth choice dishwashing liquid", "must": ["earth choice", "dish"] }
+            "woolworths": {
+              "query": "earth choice dishwashing liquid",
+              "must": [
+                "earth choice",
+                "dish"
+              ]
+            },
+            "coles": {
+              "query": "earth choice dishwashing liquid",
+              "must": [
+                "earth choice",
+                "dish"
+              ]
+            }
+          }
+        },
+        {
+          "id": "morning-fresh-dishwashing-liquid-400ml",
+          "name": "Morning Fresh Dishwashing Liquid 400mL",
+          "shops": {
+            "kmart": {
+              "query": "morning fresh dishwashing liquid 400ml",
+              "must": [
+                "morning fresh",
+                "400ml"
+              ]
+            },
+            "rejectshop": {
+              "query": "morning fresh dishwashing liquid strawberry guava 400ml",
+              "must": [
+                "morning fresh",
+                "400ml"
+              ]
+            }
+          }
+        },
+        {
+          "id": "glen-20-disinfectant-spray",
+          "name": "Glen 20 Disinfectant Spray 300g",
+          "shops": {
+            "kmart": {
+              "query": "glen 20 disinfectant spray 300g",
+              "must": [
+                "glen 20",
+                "300g"
+              ]
+            },
+            "rejectshop": {
+              "query": "glen 20 disinfectant spray linen 300g",
+              "must": [
+                "glen 20",
+                "300g"
+              ]
+            }
+          }
+        },
+        {
+          "id": "pine-o-cleen-disinfectant-1-25l",
+          "name": "Pine-O-Cleen Disinfectant 1.25L",
+          "shops": {
+            "kmart": {
+              "query": "pine o cleen disinfectant 1.25l",
+              "must": [
+                "pine",
+                "1.25l"
+              ]
+            },
+            "rejectshop": {
+              "query": "pine o cleen disinfectant lavender 1 25l",
+              "must": [
+                "pine",
+                "disinfectant"
+              ]
+            }
+          }
+        },
+        {
+          "id": "vanish-stain-remover-1kg",
+          "name": "Vanish Stain Remover 1kg",
+          "shops": {
+            "rejectshop": {
+              "query": "vanish stain remover 1kg",
+              "must": [
+                "vanish",
+                "1kg"
+              ]
+            }
+          }
+        },
+        {
+          "id": "vanish-oxi-action-spray-500ml",
+          "name": "Vanish Oxi Action Spray 500mL",
+          "shops": {
+            "rejectshop": {
+              "query": "vanish oxi action grease oil spray 500ml",
+              "must": [
+                "vanish",
+                "500ml"
+              ]
+            }
+          }
+        },
+        {
+          "id": "fairy-dishwasher-capsules",
+          "name": "Fairy Platinum Plus Dishwasher Capsules 70 Pack",
+          "shops": {
+            "rejectshop": {
+              "query": "fairy caps platinum plus miracle70pk",
+              "must": [
+                "fairy"
+              ]
+            }
+          }
+        },
+        {
+          "id": "omo-laundry-capsules-28pk",
+          "name": "OMO 3-in-1 Laundry Capsules 28 Pack",
+          "shops": {
+            "rejectshop": {
+              "query": "omo 3 in 1 laundry capsules eucalyptus 28pk",
+              "must": [
+                "omo",
+                "28"
+              ]
+            }
+          }
+        },
+        {
+          "id": "duracell-aa-batteries-12pk",
+          "name": "Duracell Coppertop AA Batteries 12 Pack",
+          "shops": {
+            "kmart": {
+              "query": "duracell coppertop aa 12 pack batteries",
+              "must": [
+                "duracell",
+                "aa",
+                "12"
+              ]
+            }
+          }
+        },
+        {
+          "id": "multix-bin-liners-10pk",
+          "name": "Multix Drawstring Bin Liners 10 Pack",
+          "shops": {
+            "kmart": {
+              "query": "multix drawstring bin liners 76l 10 pack",
+              "must": [
+                "multix",
+                "bin"
+              ]
+            },
+            "rejectshop": {
+              "query": "multix council liner 240l large 10pk",
+              "must": [
+                "multix"
+              ]
+            }
+          }
+        },
+        {
+          "id": "glade-air-freshener-spray",
+          "name": "Glade Air Freshener Spray",
+          "shops": {
+            "kmart": {
+              "query": "glade air freshener spray clean linen 400g",
+              "must": [
+                "glade",
+                "air freshener"
+              ]
+            },
+            "rejectshop": {
+              "query": "glade air freshener spray clean linen 200g",
+              "must": [
+                "glade"
+              ]
+            }
+          }
+        },
+        {
+          "id": "sard-laundry-sanitiser-2l",
+          "name": "Sard Laundry Sanitiser 2L",
+          "shops": {
+            "rejectshop": {
+              "query": "sard laundry sanitiser 2l",
+              "must": [
+                "sard",
+                "2l"
+              ]
+            }
+          }
+        },
+        {
+          "id": "comfort-fabric-conditioner-900ml",
+          "name": "Comfort Fabric Conditioner 900mL",
+          "shops": {
+            "rejectshop": {
+              "query": "comfort fabric conditioner rainforest fresh 900ml",
+              "must": [
+                "comfort",
+                "900ml"
+              ]
+            }
           }
         }
       ]
@@ -90,64 +445,270 @@
           "id": "quilton-3-ply-toilet-tissue-24pk",
           "name": "Quilton 3 Ply Toilet Tissue 24 Pack",
           "shops": {
-            "woolworths": { "query": "quilton toilet tissue 24 pack", "must": ["quilton", "24"] },
-            "coles": { "query": "quilton toilet tissue 24 pack", "must": ["quilton", "24"] }
+            "woolworths": {
+              "query": "quilton toilet tissue 24 pack",
+              "must": [
+                "quilton",
+                "24"
+              ]
+            },
+            "coles": {
+              "query": "quilton toilet tissue 24 pack",
+              "must": [
+                "quilton",
+                "24"
+              ]
+            }
           }
         },
         {
           "id": "kleenex-complete-clean-12pk",
           "name": "Kleenex Complete Clean Toilet Tissue 12 Pack",
           "shops": {
-            "woolworths": { "query": "kleenex complete clean 12 pack", "must": ["kleenex", "12"] },
-            "coles": { "query": "kleenex complete clean 12 pack", "must": ["kleenex", "12"] }
+            "woolworths": {
+              "query": "kleenex complete clean 12 pack",
+              "must": [
+                "kleenex",
+                "12"
+              ]
+            },
+            "coles": {
+              "query": "kleenex complete clean 12 pack",
+              "must": [
+                "kleenex",
+                "12"
+              ]
+            }
           }
         },
         {
           "id": "sorbent-toilet-tissue",
           "name": "Sorbent Toilet Tissue",
           "shops": {
-            "woolworths": { "query": "sorbent toilet tissue", "must": ["sorbent", "toilet"] },
-            "coles": { "query": "sorbent toilet tissue", "must": ["sorbent", "toilet"] }
+            "woolworths": {
+              "query": "sorbent toilet tissue",
+              "must": [
+                "sorbent",
+                "toilet"
+              ]
+            },
+            "coles": {
+              "query": "sorbent toilet tissue",
+              "must": [
+                "sorbent",
+                "toilet"
+              ]
+            },
+            "rejectshop": {
+              "query": "sorbent toilet paper compact 24pk",
+              "must": [
+                "sorbent",
+                "24"
+              ]
+            }
           }
         },
         {
           "id": "viva-paper-towel",
           "name": "Viva Paper Towel",
           "shops": {
-            "woolworths": { "query": "viva paper towel", "must": ["viva", "paper towel"] },
-            "coles": { "query": "viva paper towel", "must": ["viva", "paper towel"] }
+            "woolworths": {
+              "query": "viva paper towel",
+              "must": [
+                "viva",
+                "paper towel"
+              ]
+            },
+            "coles": {
+              "query": "viva paper towel",
+              "must": [
+                "viva",
+                "paper towel"
+              ]
+            },
+            "kmart": {
+              "query": "kleenex viva kitchen towels",
+              "must": [
+                "viva"
+              ]
+            },
+            "rejectshop": {
+              "query": "viva rinse reuse towel 20 sheets",
+              "must": [
+                "viva"
+              ]
+            }
           }
         },
         {
           "id": "kleenex-facial-tissues-box",
           "name": "Kleenex Everyday Facial Tissues",
           "shops": {
-            "woolworths": { "query": "kleenex everyday facial tissues", "must": ["kleenex", "tissues"] },
-            "coles": { "query": "kleenex everyday facial tissues", "must": ["kleenex", "tissues"] }
+            "woolworths": {
+              "query": "kleenex everyday facial tissues",
+              "must": [
+                "kleenex",
+                "tissues"
+              ]
+            },
+            "coles": {
+              "query": "kleenex everyday facial tissues",
+              "must": [
+                "kleenex",
+                "tissues"
+              ]
+            },
+            "kmart": {
+              "query": "kleenex everyday tissues 200 pack",
+              "must": [
+                "kleenex",
+                "tissues"
+              ]
+            },
+            "rejectshop": {
+              "query": "kleenex everyday tissues grab go 100pk",
+              "must": [
+                "kleenex",
+                "tissues"
+              ]
+            }
           }
         },
         {
           "id": "handee-paper-towel",
           "name": "Handee Ultra Paper Towel",
           "shops": {
-            "woolworths": { "query": "handee ultra paper towel", "must": ["handee", "paper towel"] },
-            "coles": { "query": "handee ultra paper towel", "must": ["handee", "paper towel"] }
+            "woolworths": {
+              "query": "handee ultra paper towel",
+              "must": [
+                "handee",
+                "paper towel"
+              ]
+            },
+            "coles": {
+              "query": "handee ultra paper towel",
+              "must": [
+                "handee",
+                "paper towel"
+              ]
+            },
+            "rejectshop": {
+              "query": "handee double length paper towel 4pk",
+              "must": [
+                "handee"
+              ]
+            }
           }
         },
         {
           "id": "quilton-3-ply-toilet-tissue-12pk",
           "name": "Quilton 3 Ply Toilet Tissue 12 Pack",
           "shops": {
-            "woolworths": { "query": "quilton toilet tissue 12 pack", "must": ["quilton", "12"] },
-            "coles": { "query": "quilton toilet tissue 12 pack", "must": ["quilton", "12"] }
+            "woolworths": {
+              "query": "quilton toilet tissue 12 pack",
+              "must": [
+                "quilton",
+                "12"
+              ]
+            },
+            "coles": {
+              "query": "quilton toilet tissue 12 pack",
+              "must": [
+                "quilton",
+                "12"
+              ]
+            },
+            "rejectshop": {
+              "query": "quilton toilet paper 3ply 12pk",
+              "must": [
+                "quilton",
+                "12"
+              ]
+            }
           }
         },
         {
           "id": "sorbent-facial-tissues",
           "name": "Sorbent Facial Tissues",
           "shops": {
-            "woolworths": { "query": "sorbent facial tissues", "must": ["sorbent", "tissues"] },
-            "coles": { "query": "sorbent facial tissues", "must": ["sorbent", "tissues"] }
+            "woolworths": {
+              "query": "sorbent facial tissues",
+              "must": [
+                "sorbent",
+                "tissues"
+              ]
+            },
+            "coles": {
+              "query": "sorbent facial tissues",
+              "must": [
+                "sorbent",
+                "tissues"
+              ]
+            }
+          }
+        },
+        {
+          "id": "quilton-toilet-tissue-30pk",
+          "name": "Quilton 3 Ply Toilet Tissue 30 Pack",
+          "shops": {
+            "kmart": {
+              "query": "quilton toilet tissue 3 ply 30 pack",
+              "must": [
+                "quilton",
+                "30"
+              ]
+            }
+          }
+        },
+        {
+          "id": "quilton-toilet-paper-36pk",
+          "name": "Quilton 3 Ply Toilet Paper 36 Pack",
+          "shops": {
+            "rejectshop": {
+              "query": "quilton toilet paper 3ply 36pk",
+              "must": [
+                "quilton",
+                "36"
+              ]
+            }
+          }
+        },
+        {
+          "id": "kleenex-flushable-wipes",
+          "name": "Kleenex Flushable Wipes 36 Pack",
+          "shops": {
+            "kmart": {
+              "query": "kleenex flushable wipes 36 pack",
+              "must": [
+                "kleenex",
+                "flushable"
+              ]
+            }
+          }
+        },
+        {
+          "id": "sorbent-flushable-wipes-40pk",
+          "name": "Sorbent Flushable Wipes 40 Pack",
+          "shops": {
+            "rejectshop": {
+              "query": "sorbent hypo allergenic flushable wipes 40pk",
+              "must": [
+                "sorbent",
+                "wipes"
+              ]
+            }
+          }
+        },
+        {
+          "id": "quilton-facial-tissues-110pk",
+          "name": "Quilton 3 Ply Facial Tissues 110 Sheets",
+          "shops": {
+            "rejectshop": {
+              "query": "quilton tissue 3ply 110 sheets",
+              "must": [
+                "quilton"
+              ]
+            }
           }
         }
       ]
@@ -162,78 +723,456 @@
           "id": "dairy-farmers-full-cream-2l",
           "name": "Dairy Farmers Full Cream Milk 2L",
           "shops": {
-            "woolworths": { "query": "dairy farmers full cream milk 2l", "must": ["dairy farmers", "full cream", "2l"] },
-            "coles": { "query": "dairy farmers full cream milk 2l", "must": ["dairy farmers", "full cream", "2l"] }
+            "woolworths": {
+              "query": "dairy farmers full cream milk 2l",
+              "must": [
+                "dairy farmers",
+                "full cream",
+                "2l"
+              ]
+            },
+            "coles": {
+              "query": "dairy farmers full cream milk 2l",
+              "must": [
+                "dairy farmers",
+                "full cream",
+                "2l"
+              ]
+            }
           }
         },
         {
           "id": "a2-full-cream-milk-2l",
           "name": "a2 Full Cream Milk 2L",
           "shops": {
-            "woolworths": { "query": "a2 full cream milk 2l", "must": ["a2", "full cream", "2l"] },
-            "coles": { "query": "a2 full cream milk 2l", "must": ["a2", "full cream", "2l"] }
+            "woolworths": {
+              "query": "a2 full cream milk 2l",
+              "must": [
+                "a2",
+                "full cream",
+                "2l"
+              ]
+            },
+            "coles": {
+              "query": "a2 full cream milk 2l",
+              "must": [
+                "a2",
+                "full cream",
+                "2l"
+              ]
+            }
           }
         },
         {
           "id": "a2-light-milk-2l",
           "name": "a2 Light Milk 2L",
           "shops": {
-            "woolworths": { "query": "a2 light milk 2l", "must": ["a2", "light", "2l"] },
-            "coles": { "query": "a2 light milk 2l", "must": ["a2", "light", "2l"] }
+            "woolworths": {
+              "query": "a2 light milk 2l",
+              "must": [
+                "a2",
+                "light",
+                "2l"
+              ]
+            },
+            "coles": {
+              "query": "a2 light milk 2l",
+              "must": [
+                "a2",
+                "light",
+                "2l"
+              ]
+            }
           }
         },
         {
           "id": "pauls-full-cream-milk-2l",
           "name": "Pauls Full Cream Milk 2L",
           "shops": {
-            "woolworths": { "query": "pauls full cream milk 2l", "must": ["pauls", "full cream", "2l"] },
-            "coles": { "query": "pauls full cream milk 2l", "must": ["pauls", "full cream", "2l"] }
+            "woolworths": {
+              "query": "pauls full cream milk 2l",
+              "must": [
+                "pauls",
+                "full cream",
+                "2l"
+              ]
+            },
+            "coles": {
+              "query": "pauls full cream milk 2l",
+              "must": [
+                "pauls",
+                "full cream",
+                "2l"
+              ]
+            }
           }
         },
         {
           "id": "western-star-butter-250g",
           "name": "Western Star Original Butter 250g",
           "shops": {
-            "woolworths": { "query": "western star butter 250g", "must": ["western star", "butter", "250g"] },
-            "coles": { "query": "western star butter 250g", "must": ["western star", "butter", "250g"] }
+            "woolworths": {
+              "query": "western star butter 250g",
+              "must": [
+                "western star",
+                "butter",
+                "250g"
+              ]
+            },
+            "coles": {
+              "query": "western star butter 250g",
+              "must": [
+                "western star",
+                "butter",
+                "250g"
+              ]
+            }
           }
         },
         {
           "id": "bega-tasty-cheese-500g",
           "name": "Bega Tasty Cheese Block 500g",
           "shops": {
-            "woolworths": { "query": "bega tasty cheese block 500g", "must": ["bega", "tasty", "500g"] },
-            "coles": { "query": "bega tasty cheese block 500g", "must": ["bega", "tasty", "500g"] }
+            "woolworths": {
+              "query": "bega tasty cheese block 500g",
+              "must": [
+                "bega",
+                "tasty",
+                "500g"
+              ]
+            },
+            "coles": {
+              "query": "bega tasty cheese block 500g",
+              "must": [
+                "bega",
+                "tasty",
+                "500g"
+              ]
+            }
           }
         },
         {
           "id": "chobani-greek-yoghurt-907g",
           "name": "Chobani Greek Yoghurt 907g",
           "shops": {
-            "woolworths": { "query": "chobani greek yogurt 907g", "must": ["chobani", "907g"] },
-            "coles": { "query": "chobani greek yoghurt 907g", "must": ["chobani", "907g"] }
+            "woolworths": {
+              "query": "chobani greek yogurt 907g",
+              "must": [
+                "chobani",
+                "907g"
+              ]
+            },
+            "coles": {
+              "query": "chobani greek yoghurt 907g",
+              "must": [
+                "chobani",
+                "907g"
+              ]
+            }
           }
         },
         {
           "id": "devondale-long-life-milk-1l",
           "name": "Devondale Long Life Full Cream Milk 1L",
           "shops": {
-            "woolworths": { "query": "devondale long life full cream milk 1l", "must": ["devondale", "full cream", "1l"] },
-            "coles": { "query": "devondale long life full cream milk 1l", "must": ["devondale", "full cream", "1l"] }
+            "woolworths": {
+              "query": "devondale long life full cream milk 1l",
+              "must": [
+                "devondale",
+                "full cream",
+                "1l"
+              ]
+            },
+            "coles": {
+              "query": "devondale long life full cream milk 1l",
+              "must": [
+                "devondale",
+                "full cream",
+                "1l"
+              ]
+            }
           }
         },
         {
           "id": "woolworths-full-cream-milk-3l",
           "name": "Woolworths Full Cream Milk 3L",
           "shops": {
-            "woolworths": { "query": "woolworths full cream milk 3l", "must": ["woolworths", "full cream", "3l"] }
+            "woolworths": {
+              "query": "woolworths full cream milk 3l",
+              "must": [
+                "woolworths",
+                "full cream",
+                "3l"
+              ]
+            }
           }
         },
         {
           "id": "coles-full-cream-milk-3l",
           "name": "Coles Full Cream Milk 3L",
           "shops": {
-            "coles": { "query": "coles full cream milk 3l", "must": ["coles", "full cream", "3l"] }
+            "coles": {
+              "query": "coles full cream milk 3l",
+              "must": [
+                "coles",
+                "full cream",
+                "3l"
+              ]
+            }
+          }
+        },
+        {
+          "id": "devondale-semi-skim-uht-10pk",
+          "name": "Devondale Semi Skim UHT Milk 1L 10 Pack",
+          "shops": {
+            "kmart": {
+              "query": "devondale semi skim uht milk 1l 10 pack",
+              "must": [
+                "devondale",
+                "milk"
+              ]
+            }
+          }
+        },
+        {
+          "id": "devondale-milk-powder-1kg",
+          "name": "Devondale Instant Full Cream Milk Powder 1kg",
+          "shops": {
+            "kmart": {
+              "query": "devondale instant full cream milk powder 1kg",
+              "must": [
+                "devondale",
+                "powder",
+                "1kg"
+              ]
+            }
+          }
+        },
+        {
+          "id": "milklab-oat-milk-1l",
+          "name": "MILKLAB Oat Milk 1L",
+          "shops": {
+            "kmart": {
+              "query": "milklab oat milk 1l",
+              "must": [
+                "milklab",
+                "oat"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "drinks",
+      "name": "Drinks & coffee",
+      "icon": "Coffee",
+      "category": "Drinks",
+      "items": [
+        {
+          "id": "nescafe-blend-43-1kg",
+          "name": "Nescafe Blend 43 Instant Coffee 1kg",
+          "shops": {
+            "kmart": {
+              "query": "nescafe blend 43 instant coffee 1kg",
+              "must": [
+                "nescafe",
+                "blend 43",
+                "1kg"
+              ]
+            }
+          }
+        },
+        {
+          "id": "nescafe-original-180g",
+          "name": "Nescafe Original Coffee 180g",
+          "shops": {
+            "rejectshop": {
+              "query": "nescafe original coffee 180g",
+              "must": [
+                "nescafe",
+                "180g"
+              ]
+            }
+          }
+        },
+        {
+          "id": "moccona-classic-tin-1kg",
+          "name": "Moccona Classic Medium Roast 1kg",
+          "shops": {
+            "kmart": {
+              "query": "moccona classic medium roast tin 1kg",
+              "must": [
+                "moccona",
+                "1kg"
+              ]
+            }
+          }
+        },
+        {
+          "id": "moccona-smooth-500g",
+          "name": "Moccona Smooth Instant Coffee 500g",
+          "shops": {
+            "kmart": {
+              "query": "moccona smooth granulated instant coffee 500g",
+              "must": [
+                "moccona",
+                "500g"
+              ]
+            }
+          }
+        },
+        {
+          "id": "lipton-black-tea-100pk",
+          "name": "Lipton Quality Black Tea 100 Pack",
+          "shops": {
+            "kmart": {
+              "query": "lipton quality black tea bags 100 pack",
+              "must": [
+                "lipton",
+                "tea",
+                "100"
+              ]
+            }
+          }
+        },
+        {
+          "id": "twinings-english-breakfast-tea",
+          "name": "Twinings English Breakfast Tea 10 Pack",
+          "shops": {
+            "kmart": {
+              "query": "twinings english breakfast tea bags 10 pack",
+              "must": [
+                "twinings",
+                "english breakfast"
+              ]
+            }
+          }
+        },
+        {
+          "id": "lipton-ice-tea-peach-500ml",
+          "name": "Lipton Ice Tea Peach 500mL",
+          "shops": {
+            "rejectshop": {
+              "query": "lipton ice tea peach 500ml",
+              "must": [
+                "lipton",
+                "500ml"
+              ]
+            }
+          }
+        },
+        {
+          "id": "pepsi-max-2l",
+          "name": "Pepsi Max Soft Drink 2L",
+          "shops": {
+            "rejectshop": {
+              "query": "pepsi max soft drink 2l",
+              "must": [
+                "pepsi",
+                "max",
+                "2l"
+              ]
+            }
+          }
+        },
+        {
+          "id": "solo-soft-drink-2l",
+          "name": "Solo Soft Drink 2L",
+          "shops": {
+            "rejectshop": {
+              "query": "solo soft drink 2l",
+              "must": [
+                "solo",
+                "2l"
+              ]
+            }
+          }
+        },
+        {
+          "id": "schweppes-lemonade-2l",
+          "name": "Schweppes Lemonade Soft Drink 2L",
+          "shops": {
+            "rejectshop": {
+              "query": "schweppes lemonade soft drink 2l",
+              "must": [
+                "schweppes",
+                "lemonade",
+                "2l"
+              ]
+            }
+          }
+        },
+        {
+          "id": "red-bull-250ml",
+          "name": "Red Bull Energy Drink 250mL",
+          "shops": {
+            "kmart": {
+              "query": "red bull energy drink 250ml",
+              "must": [
+                "red bull",
+                "250ml"
+              ]
+            },
+            "rejectshop": {
+              "query": "red bull energy can 250ml",
+              "must": [
+                "red bull",
+                "250ml"
+              ]
+            }
+          }
+        },
+        {
+          "id": "monster-energy-500ml",
+          "name": "Monster Energy Drink 500mL",
+          "shops": {
+            "kmart": {
+              "query": "monster energy drink original 500ml",
+              "must": [
+                "monster",
+                "500ml"
+              ]
+            }
+          }
+        },
+        {
+          "id": "powerade-mountain-blast-600ml",
+          "name": "Powerade Mountain Blast 600mL",
+          "shops": {
+            "kmart": {
+              "query": "powerade mountain blast sports drink 600ml",
+              "must": [
+                "powerade",
+                "600ml"
+              ]
+            }
+          }
+        },
+        {
+          "id": "gatorade-lemon-lime-600ml",
+          "name": "Gatorade Lemon Lime 600mL",
+          "shops": {
+            "rejectshop": {
+              "query": "gatorade lemon lime 600ml",
+              "must": [
+                "gatorade",
+                "600ml"
+              ]
+            }
+          }
+        },
+        {
+          "id": "mount-franklin-water-600ml",
+          "name": "Mount Franklin Spring Water 600mL",
+          "shops": {
+            "kmart": {
+              "query": "mount franklin spring water bottle 600ml",
+              "must": [
+                "mount franklin",
+                "600ml"
+              ]
+            }
           }
         }
       ]
@@ -248,64 +1187,325 @@
           "id": "arnotts-tim-tam-original",
           "name": "Arnott's Tim Tam Original",
           "shops": {
-            "woolworths": { "query": "arnotts tim tam original", "must": ["tim tam", "original"] },
-            "coles": { "query": "arnotts tim tam original", "must": ["tim tam", "original"] }
+            "woolworths": {
+              "query": "arnotts tim tam original",
+              "must": [
+                "tim tam",
+                "original"
+              ]
+            },
+            "coles": {
+              "query": "arnotts tim tam original",
+              "must": [
+                "tim tam",
+                "original"
+              ]
+            },
+            "kmart": {
+              "query": "arnotts tim tam family pack 365g",
+              "must": [
+                "tim tam"
+              ]
+            },
+            "rejectshop": {
+              "query": "tim tam original family pack 365g",
+              "must": [
+                "tim tam"
+              ]
+            }
           }
         },
         {
           "id": "arnotts-shapes-bbq",
           "name": "Arnott's Shapes Barbecue",
           "shops": {
-            "woolworths": { "query": "arnotts shapes barbecue", "must": ["shapes", "barbecue"] },
-            "coles": { "query": "arnotts shapes barbecue", "must": ["shapes", "barbecue"] }
+            "woolworths": {
+              "query": "arnotts shapes barbecue",
+              "must": [
+                "shapes",
+                "barbecue"
+              ]
+            },
+            "coles": {
+              "query": "arnotts shapes barbecue",
+              "must": [
+                "shapes",
+                "barbecue"
+              ]
+            }
           }
         },
         {
           "id": "smiths-original-chips-170g",
           "name": "Smith's Original Crinkle Cut Chips 170g",
           "shops": {
-            "woolworths": { "query": "smiths original chips 170g", "must": ["smiths", "original", "170g"] },
-            "coles": { "query": "smiths original chips 170g", "must": ["smiths", "original", "170g"] }
+            "woolworths": {
+              "query": "smiths original chips 170g",
+              "must": [
+                "smiths",
+                "original",
+                "170g"
+              ]
+            },
+            "coles": {
+              "query": "smiths original chips 170g",
+              "must": [
+                "smiths",
+                "original",
+                "170g"
+              ]
+            }
           }
         },
         {
           "id": "cadbury-dairy-milk-180g",
           "name": "Cadbury Dairy Milk Chocolate 180g",
           "shops": {
-            "woolworths": { "query": "cadbury dairy milk 180g", "must": ["cadbury", "dairy milk", "180g"] },
-            "coles": { "query": "cadbury dairy milk 180g", "must": ["cadbury", "dairy milk", "180g"] }
+            "woolworths": {
+              "query": "cadbury dairy milk 180g",
+              "must": [
+                "cadbury",
+                "dairy milk",
+                "180g"
+              ]
+            },
+            "coles": {
+              "query": "cadbury dairy milk 180g",
+              "must": [
+                "cadbury",
+                "dairy milk",
+                "180g"
+              ]
+            }
           }
         },
         {
           "id": "doritos-cheese-supreme",
           "name": "Doritos Cheese Supreme Corn Chips",
           "shops": {
-            "woolworths": { "query": "doritos cheese supreme", "must": ["doritos", "cheese supreme"] },
-            "coles": { "query": "doritos cheese supreme", "must": ["doritos", "cheese supreme"] }
+            "woolworths": {
+              "query": "doritos cheese supreme",
+              "must": [
+                "doritos",
+                "cheese supreme"
+              ]
+            },
+            "coles": {
+              "query": "doritos cheese supreme",
+              "must": [
+                "doritos",
+                "cheese supreme"
+              ]
+            },
+            "kmart": {
+              "query": "doritos cheese supreme 221g",
+              "must": [
+                "doritos",
+                "cheese supreme"
+              ]
+            }
           }
         },
         {
           "id": "kettle-sea-salt-chips",
           "name": "Kettle Sea Salt Potato Chips",
           "shops": {
-            "woolworths": { "query": "kettle sea salt potato chips", "must": ["kettle", "sea salt"] },
-            "coles": { "query": "kettle sea salt potato chips", "must": ["kettle", "sea salt"] }
+            "woolworths": {
+              "query": "kettle sea salt potato chips",
+              "must": [
+                "kettle",
+                "sea salt"
+              ]
+            },
+            "coles": {
+              "query": "kettle sea salt potato chips",
+              "must": [
+                "kettle",
+                "sea salt"
+              ]
+            }
           }
         },
         {
           "id": "allens-snakes-alive",
           "name": "Allen's Snakes Alive",
           "shops": {
-            "woolworths": { "query": "allens snakes alive", "must": ["allens", "snakes alive"] },
-            "coles": { "query": "allens snakes alive", "must": ["allens", "snakes alive"] }
+            "woolworths": {
+              "query": "allens snakes alive",
+              "must": [
+                "allens",
+                "snakes alive"
+              ]
+            },
+            "coles": {
+              "query": "allens snakes alive",
+              "must": [
+                "allens",
+                "snakes alive"
+              ]
+            },
+            "rejectshop": {
+              "query": "allens fam size snakes alive 405g",
+              "must": [
+                "snakes alive"
+              ]
+            }
           }
         },
         {
           "id": "arnotts-scotch-finger",
           "name": "Arnott's Scotch Finger",
           "shops": {
-            "woolworths": { "query": "arnotts scotch finger", "must": ["scotch finger"] },
-            "coles": { "query": "arnotts scotch finger", "must": ["scotch finger"] }
+            "woolworths": {
+              "query": "arnotts scotch finger",
+              "must": [
+                "scotch finger"
+              ]
+            },
+            "coles": {
+              "query": "arnotts scotch finger",
+              "must": [
+                "scotch finger"
+              ]
+            }
+          }
+        },
+        {
+          "id": "smiths-thinly-cut-175g",
+          "name": "Smiths Thinly Cut Potato Chips 175g",
+          "shops": {
+            "kmart": {
+              "query": "smiths thinly cut sour cream onion potato chips 175g",
+              "must": [
+                "smith",
+                "175g"
+              ]
+            },
+            "rejectshop": {
+              "query": "smiths thinly cut original 175g",
+              "must": [
+                "smith",
+                "175g"
+              ]
+            }
+          }
+        },
+        {
+          "id": "cadbury-dairy-milk-sharepack",
+          "name": "Cadbury Dairy Milk Share Pack 144g",
+          "shops": {
+            "kmart": {
+              "query": "12 pack cadbury dairy milk chocolate 144g",
+              "must": [
+                "cadbury",
+                "dairy milk",
+                "144g"
+              ]
+            },
+            "rejectshop": {
+              "query": "cadbury marvel creations sharepack 160g",
+              "must": [
+                "cadbury",
+                "sharepack"
+              ]
+            }
+          }
+        },
+        {
+          "id": "maltesers-bucket-465g",
+          "name": "Maltesers Party Bucket 465g",
+          "shops": {
+            "kmart": {
+              "query": "maltesers party bucket 465g",
+              "must": [
+                "maltesers",
+                "465g"
+              ]
+            },
+            "rejectshop": {
+              "query": "maltesers bucket 465g",
+              "must": [
+                "maltesers",
+                "465g"
+              ]
+            }
+          }
+        },
+        {
+          "id": "mms-milk-chocolate-180g",
+          "name": "M&Ms Milk Chocolate Bag 180g",
+          "shops": {
+            "kmart": {
+              "query": "m&ms milk chocolate snack share bag 180g",
+              "must": [
+                "180g"
+              ]
+            }
+          }
+        },
+        {
+          "id": "cheezels-party-pack-190g",
+          "name": "Cheezels Cheese Party Pack 190g",
+          "shops": {
+            "rejectshop": {
+              "query": "cheezels party pack 190g",
+              "must": [
+                "cheezels",
+                "190g"
+              ]
+            }
+          }
+        },
+        {
+          "id": "twisties-cheese-270g",
+          "name": "Twisties Cheese Party Bag 270g",
+          "shops": {
+            "rejectshop": {
+              "query": "twisties party bag cheese 270g",
+              "must": [
+                "twisties",
+                "270g"
+              ]
+            }
+          }
+        },
+        {
+          "id": "oreo-original-cookies",
+          "name": "Oreo Original Cookies 133g",
+          "shops": {
+            "rejectshop": {
+              "query": "oreo original cookies 133g",
+              "must": [
+                "oreo",
+                "133g"
+              ]
+            }
+          }
+        },
+        {
+          "id": "snickers-funsize-12pk",
+          "name": "Snickers Funsize Sharepack 12 Pack",
+          "shops": {
+            "rejectshop": {
+              "query": "snickers funsize sharepack 12pk 180g",
+              "must": [
+                "snickers",
+                "12"
+              ]
+            }
+          }
+        },
+        {
+          "id": "mars-funsize-value-bag-320g",
+          "name": "Mars Funsize Value Bag 320g",
+          "shops": {
+            "rejectshop": {
+              "query": "mars funsize value bag 320g",
+              "must": [
+                "mars",
+                "320g"
+              ]
+            }
           }
         }
       ]
@@ -320,515 +1520,256 @@
           "id": "vegemite-380g",
           "name": "Vegemite 380g",
           "shops": {
-            "woolworths": { "query": "vegemite 380g", "must": ["vegemite", "380g"] },
-            "coles": { "query": "vegemite 380g", "must": ["vegemite", "380g"] }
+            "woolworths": {
+              "query": "vegemite 380g",
+              "must": [
+                "vegemite",
+                "380g"
+              ]
+            },
+            "coles": {
+              "query": "vegemite 380g",
+              "must": [
+                "vegemite",
+                "380g"
+              ]
+            }
           }
         },
         {
           "id": "weet-bix-1-2kg",
           "name": "Sanitarium Weet-Bix 1.2kg",
           "shops": {
-            "woolworths": { "query": "weet-bix 1.2kg", "must": ["weet", "1.2kg"] },
-            "coles": { "query": "weet-bix 1.2kg", "must": ["weet", "1.2kg"] }
+            "woolworths": {
+              "query": "weet-bix 1.2kg",
+              "must": [
+                "weet",
+                "1.2kg"
+              ]
+            },
+            "coles": {
+              "query": "weet-bix 1.2kg",
+              "must": [
+                "weet",
+                "1.2kg"
+              ]
+            }
           }
         },
         {
           "id": "milo-1kg",
           "name": "Milo 1kg",
           "shops": {
-            "woolworths": { "query": "milo 1kg", "must": ["milo", "1kg"] },
-            "coles": { "query": "milo 1kg", "must": ["milo", "1kg"] }
+            "woolworths": {
+              "query": "milo 1kg",
+              "must": [
+                "milo",
+                "1kg"
+              ]
+            },
+            "coles": {
+              "query": "milo 1kg",
+              "must": [
+                "milo",
+                "1kg"
+              ]
+            }
           }
         },
         {
           "id": "heinz-baked-beans",
           "name": "Heinz Baked Beans",
           "shops": {
-            "woolworths": { "query": "heinz baked beans", "must": ["heinz", "baked beans"] },
-            "coles": { "query": "heinz baked beans", "must": ["heinz", "baked beans"] }
+            "woolworths": {
+              "query": "heinz baked beans",
+              "must": [
+                "heinz",
+                "baked beans"
+              ]
+            },
+            "coles": {
+              "query": "heinz baked beans",
+              "must": [
+                "heinz",
+                "baked beans"
+              ]
+            }
           }
         },
         {
           "id": "san-remo-spaghetti",
           "name": "San Remo Spaghetti 500g",
           "shops": {
-            "woolworths": { "query": "san remo spaghetti 500g", "must": ["san remo", "spaghetti", "500g"] },
-            "coles": { "query": "san remo spaghetti 500g", "must": ["san remo", "spaghetti", "500g"] }
+            "woolworths": {
+              "query": "san remo spaghetti 500g",
+              "must": [
+                "san remo",
+                "spaghetti",
+                "500g"
+              ]
+            },
+            "coles": {
+              "query": "san remo spaghetti 500g",
+              "must": [
+                "san remo",
+                "spaghetti",
+                "500g"
+              ]
+            }
           }
         },
         {
           "id": "sunrice-jasmine-rice-5kg",
           "name": "SunRice Jasmine Rice 5kg",
           "shops": {
-            "woolworths": { "query": "sunrice jasmine rice 5kg", "must": ["sunrice", "jasmine", "5kg"] },
-            "coles": { "query": "sunrice jasmine rice 5kg", "must": ["sunrice", "jasmine", "5kg"] }
+            "woolworths": {
+              "query": "sunrice jasmine rice 5kg",
+              "must": [
+                "sunrice",
+                "jasmine",
+                "5kg"
+              ]
+            },
+            "coles": {
+              "query": "sunrice jasmine rice 5kg",
+              "must": [
+                "sunrice",
+                "jasmine",
+                "5kg"
+              ]
+            }
           }
         },
         {
           "id": "moccona-classic-coffee",
           "name": "Moccona Classic Medium Roast Coffee 200g",
           "shops": {
-            "woolworths": { "query": "moccona classic medium roast 200g", "must": ["moccona", "classic", "200g"] },
-            "coles": { "query": "moccona classic medium roast 200g", "must": ["moccona", "classic", "200g"] }
+            "woolworths": {
+              "query": "moccona classic medium roast 200g",
+              "must": [
+                "moccona",
+                "classic",
+                "200g"
+              ]
+            },
+            "coles": {
+              "query": "moccona classic medium roast 200g",
+              "must": [
+                "moccona",
+                "classic",
+                "200g"
+              ]
+            }
           }
         },
         {
           "id": "bundaberg-sugar-2kg",
           "name": "Bundaberg White Sugar 2kg",
           "shops": {
-            "woolworths": { "query": "bundaberg white sugar 2kg", "must": ["bundaberg", "sugar", "2kg"] },
-            "coles": { "query": "bundaberg white sugar 2kg", "must": ["bundaberg", "sugar", "2kg"] }
-          }
-        }
-      ]
-    },
-    {
-      "id": "garden",
-      "name": "Garden",
-      "icon": "Sprout",
-      "category": "Garden",
-      "items": [
-        {
-          "id": "osmocote-all-purpose-plant-food",
-          "name": "Scotts Osmocote All Purpose Plant Food",
-          "shops": {
-            "bunnings": { "query": "osmocote all purpose fertiliser", "must": ["osmocote", "all purpose"] }
-          }
-        },
-        {
-          "id": "seasol-seaweed-1-2l",
-          "name": "Seasol Seaweed Health Treatment 1.2L",
-          "shops": {
-            "bunnings": { "query": "seasol 1.2l", "must": ["seasol", "1.2l"] }
+            "woolworths": {
+              "query": "bundaberg white sugar 2kg",
+              "must": [
+                "bundaberg",
+                "sugar",
+                "2kg"
+              ]
+            },
+            "coles": {
+              "query": "bundaberg white sugar 2kg",
+              "must": [
+                "bundaberg",
+                "sugar",
+                "2kg"
+              ]
+            }
           }
         },
         {
-          "id": "yates-thrive-plant-food",
-          "name": "Yates Thrive All Purpose Plant Food",
+          "id": "milo-tin-460g",
+          "name": "Nestle MILO 460g",
           "shops": {
-            "bunnings": { "query": "yates thrive all purpose", "must": ["yates", "thrive"] }
+            "kmart": {
+              "query": "nestle milo 460g",
+              "must": [
+                "milo",
+                "460g"
+              ]
+            }
           }
         },
         {
-          "id": "osmocote-premium-potting-mix-25l",
-          "name": "Scotts Osmocote Premium Potting Mix 25L",
+          "id": "milo-softpack-730g",
+          "name": "Nestle MILO Softpack 730g",
           "shops": {
-            "bunnings": { "query": "osmocote premium potting mix 25l", "must": ["osmocote", "potting mix", "25l"] }
+            "rejectshop": {
+              "query": "milo softpack 730g",
+              "must": [
+                "milo",
+                "730g"
+              ]
+            }
           }
         },
         {
-          "id": "richgro-black-marvel-potting-mix-25l",
-          "name": "Richgro Black Marvel Premium Potting Mix 25L",
+          "id": "indomie-mi-goreng-5pk",
+          "name": "Indomie Mi Goreng Instant Noodles 5 Pack",
           "shops": {
-            "bunnings": { "query": "richgro black marvel potting mix 25l", "must": ["richgro", "potting mix", "25l"] }
+            "rejectshop": {
+              "query": "indomie mi goreng instant noodles 5pk",
+              "must": [
+                "indomie"
+              ]
+            }
           }
         },
         {
-          "id": "roundup-weedkiller",
-          "name": "Roundup Ready To Use Weedkiller",
+          "id": "nutella-b-ready-6pk",
+          "name": "Nutella B-Ready Wafer Biscuit 6 Pack",
           "shops": {
-            "bunnings": { "query": "roundup weedkiller", "must": ["roundup"] }
+            "kmart": {
+              "query": "nutella b-ready wafer chocolate biscuit 132g",
+              "must": [
+                "nutella"
+              ]
+            }
           }
         },
         {
-          "id": "pope-garden-hose-15m",
-          "name": "Pope Garden Hose 15m",
+          "id": "reeses-peanut-butter-cups",
+          "name": "Reeses Miniature Peanut Butter Cups 150g",
           "shops": {
-            "bunnings": { "query": "pope garden hose 15m", "must": ["pope", "hose", "15m"] }
+            "rejectshop": {
+              "query": "reeses miniature peanut butter cup 150g",
+              "must": [
+                "150g"
+              ]
+            }
           }
         },
         {
-          "id": "ozito-trimmer-line",
-          "name": "Ozito Line Trimmer Line",
+          "id": "heinz-american-mustard",
+          "name": "Heinz American Mustard 220mL",
           "shops": {
-            "bunnings": { "query": "ozito trimmer line", "must": ["ozito", "line"] }
-          }
-        }
-      ]
-    },
-    {
-      "id": "makita",
-      "name": "Makita tools",
-      "icon": "Wrench",
-      "category": "Tools",
-      "items": [
-        {
-          "id": "makita-18v-brushless-drill-skin",
-          "name": "Makita 18V LXT Brushless Drill Driver (Skin)",
-          "shops": {
-            "bunnings": { "query": "makita 18v brushless drill driver skin", "must": ["makita", "18v", "drill"] }
+            "rejectshop": {
+              "query": "heinz american mustard 220ml",
+              "must": [
+                "heinz",
+                "mustard"
+              ]
+            }
           }
         },
         {
-          "id": "makita-18v-impact-driver-skin",
-          "name": "Makita 18V LXT Brushless Impact Driver (Skin)",
+          "id": "milo-biscuits-12pk",
+          "name": "Nestle MILO Biscuits 12 Pack",
           "shops": {
-            "bunnings": { "query": "makita 18v brushless impact driver skin", "must": ["makita", "18v", "impact driver"] }
-          }
-        },
-        {
-          "id": "makita-18v-5ah-battery",
-          "name": "Makita 18V 5.0Ah Battery",
-          "shops": {
-            "bunnings": { "query": "makita 18v 5.0ah battery", "must": ["makita", "18v", "5.0ah", "battery"] }
-          }
-        },
-        {
-          "id": "makita-18v-rapid-charger",
-          "name": "Makita 18V Rapid Charger",
-          "shops": {
-            "bunnings": { "query": "makita 18v rapid charger", "must": ["makita", "18v", "charger"] }
-          }
-        },
-        {
-          "id": "makita-18v-circular-saw-skin",
-          "name": "Makita 18V LXT Circular Saw (Skin)",
-          "shops": {
-            "bunnings": { "query": "makita 18v circular saw skin", "must": ["makita", "18v", "circular saw"] }
-          }
-        },
-        {
-          "id": "makita-18v-angle-grinder-skin",
-          "name": "Makita 18V LXT Angle Grinder (Skin)",
-          "shops": {
-            "bunnings": { "query": "makita 18v angle grinder skin", "must": ["makita", "18v", "angle grinder"] }
-          }
-        },
-        {
-          "id": "makita-18v-blower-skin",
-          "name": "Makita 18V LXT Blower (Skin)",
-          "shops": {
-            "bunnings": { "query": "makita 18v blower skin", "must": ["makita", "18v", "blower"] }
-          }
-        },
-        {
-          "id": "makita-18v-2-battery-kit",
-          "name": "Makita 18V 2 Piece / Twin Battery Kit",
-          "shops": {
-            "bunnings": { "query": "makita 18v 5.0ah twin battery charger kit", "must": ["makita", "18v", "kit"] }
-          }
-        }
-      ]
-    },
-    {
-      "id": "dewalt",
-      "name": "DeWalt tools",
-      "icon": "Hammer",
-      "category": "Tools",
-      "items": [
-        {
-          "id": "dewalt-18v-xr-drill-skin",
-          "name": "DeWalt 18V XR Brushless Drill Driver (Skin)",
-          "shops": {
-            "bunnings": { "query": "dewalt 18v xr brushless drill driver skin", "must": ["dewalt", "18v", "drill"] }
-          }
-        },
-        {
-          "id": "dewalt-18v-xr-impact-driver-skin",
-          "name": "DeWalt 18V XR Brushless Impact Driver (Skin)",
-          "shops": {
-            "bunnings": { "query": "dewalt 18v xr brushless impact driver skin", "must": ["dewalt", "18v", "impact driver"] }
-          }
-        },
-        {
-          "id": "dewalt-18v-5ah-battery",
-          "name": "DeWalt 18V XR 5.0Ah Battery",
-          "shops": {
-            "bunnings": { "query": "dewalt 18v 5.0ah battery", "must": ["dewalt", "18v", "battery"] }
-          }
-        },
-        {
-          "id": "dewalt-18v-xr-charger",
-          "name": "DeWalt 18V XR Battery Charger",
-          "shops": {
-            "bunnings": { "query": "dewalt 18v charger", "must": ["dewalt", "charger"] }
-          }
-        },
-        {
-          "id": "dewalt-18v-xr-multi-tool-skin",
-          "name": "DeWalt 18V XR Multi-Tool (Skin)",
-          "shops": {
-            "bunnings": { "query": "dewalt 18v xr multi tool skin", "must": ["dewalt", "18v", "multi"] }
-          }
-        },
-        {
-          "id": "dewalt-18v-xr-angle-grinder-skin",
-          "name": "DeWalt 18V XR Angle Grinder (Skin)",
-          "shops": {
-            "bunnings": { "query": "dewalt 18v xr angle grinder skin", "must": ["dewalt", "18v", "grinder"] }
-          }
-        },
-        {
-          "id": "dewalt-18v-xr-combo-kit",
-          "name": "DeWalt 18V XR Combo Kit",
-          "shops": {
-            "bunnings": { "query": "dewalt 18v xr combo kit", "must": ["dewalt", "18v", "kit"] }
-          }
-        }
-      ]
-    },
-    {
-      "id": "car",
-      "name": "Car care",
-      "icon": "Car",
-      "category": "Car care",
-      "items": [
-        {
-          "id": "penrite-petrol-total-system-cleaner-375ml",
-          "name": "Penrite Petrol Total System Cleaner 375mL",
-          "shops": {
-            "repco": { "url": "https://www.repco.com.au/oils-fluids/additives/fuel-additives/penrite-petrol-total-system-cleaner-375ml-adptsc375/p/A9672161" },
-            "supercheapauto": { "url": "https://www.supercheapauto.com.au/p/penrite-penrite-petrol-total-system-cleaner---375ml/598917.html" },
-            "autobarn": { "url": "https://autobarn.com.au/ab/p/OA04092" }
-          }
-        },
-        {
-          "id": "nulon-petrol-system-extreme-clean-500ml",
-          "name": "Nulon Petrol System Extreme Clean 500mL",
-          "shops": {
-            "repco": { "url": "https://www.repco.com.au/oils-fluids/additives/fuel-additives/nulon-petrol-system-extreme-clean-500ml-pec/p/A5373225" },
-            "supercheapauto": { "url": "https://www.supercheapauto.com.au/p/nulon-nulon-pro-strength-petrol-system-extreme-clean---500ml/561439.html" },
-            "autobarn": { "url": "https://autobarn.com.au/ab/p/DI03095" }
-          }
-        },
-        {
-          "id": "castrol-10w-40-engine-oil-5l",
-          "name": "Castrol 10W-40 Engine Oil 5L",
-          "shops": {
-            "supercheapauto": { "query": "castrol 10w-40 5 litre", "must": ["castrol", "10w-40", "5"] },
-            "autobarn": { "query": "castrol 10w-40 5l", "must": ["castrol", "10w-40", "5l"] }
-          }
-        },
-        {
-          "id": "castrol-5w-30-full-synthetic-5l",
-          "name": "Castrol 5W-30 Full Synthetic Engine Oil 5L",
-          "shops": {
-            "supercheapauto": { "query": "castrol edge 5w-30 5 litre", "must": ["castrol", "5w-30", "5"] },
-            "autobarn": { "query": "castrol edge 5w-30 5l", "must": ["castrol", "5w-30", "5l"] }
-          }
-        },
-        {
-          "id": "nulon-long-life-coolant",
-          "name": "Nulon Long Life Coolant",
-          "shops": {
-            "supercheapauto": { "query": "nulon long life coolant", "must": ["nulon", "coolant"] },
-            "autobarn": { "query": "nulon long life coolant", "must": ["nulon", "coolant"] }
-          }
-        },
-        {
-          "id": "meguiars-car-wash",
-          "name": "Meguiar's Car Wash",
-          "shops": {
-            "supercheapauto": { "query": "meguiars gold class car wash", "must": ["meguiars", "wash"] },
-            "autobarn": { "query": "meguiars gold class car wash", "must": ["meguiars", "wash"] }
-          }
-        },
-        {
-          "id": "armor-all-protectant",
-          "name": "Armor All Protectant",
-          "shops": {
-            "supercheapauto": { "query": "armor all protectant", "must": ["armor all", "protectant"] },
-            "autobarn": { "query": "armor all protectant", "must": ["armor all", "protectant"] }
-          }
-        },
-        {
-          "id": "rain-x-windscreen-wash",
-          "name": "Rain-X Windscreen Water Repellent",
-          "shops": {
-            "supercheapauto": { "query": "rain-x glass water repellent", "must": ["rain-x"] },
-            "autobarn": { "query": "rain-x", "must": ["rain-x"] }
-          }
-        },
-        {
-          "id": "ryco-z386-oil-filter",
-          "name": "Ryco Z386 Oil Filter",
-          "shops": {
-            "supercheapauto": { "query": "ryco z386 oil filter", "must": ["ryco", "z386"] },
-            "autobarn": { "query": "ryco z386 oil filter", "must": ["ryco", "z386"] }
-          }
-        },
-        {
-          "id": "bosch-wiper-blade-20",
-          "name": "Bosch Aerotwin Wiper Blade 20\"",
-          "shops": {
-            "supercheapauto": { "query": "bosch wiper blade 20", "must": ["bosch", "wiper", "20"] },
-            "autobarn": { "query": "bosch wiper blade 20", "must": ["bosch", "wiper", "20"] }
-          }
-        }
-      ]
-    },
-    {
-      "id": "diecast",
-      "name": "Hot Wheels & Matchbox",
-      "icon": "CarFront",
-      "category": "Diecast",
-      "items": [
-        {
-          "id": "hot-wheels-basic-car",
-          "name": "Hot Wheels Basic Car (Assorted)",
-          "shops": {
-            "kmart": { "url": "https://www.kmart.com.au/product/hot-wheels-basic-car-assorted-5621682/" },
-            "bigw": { "url": "https://www.bigw.com.au/product/hot-wheels-worldwide-basic-car-assorted-/p/723746" },
-            "target": { "url": "https://www.target.com.au/p/hot-wheels-basic-car-assorted/10439616" },
-            "rejectshop": { "url": "https://www.rejectshop.com.au/p/hot-wheels-car-assorted" },
-            "coles": { "query": "hot wheels single car", "must": ["hot wheels"] },
-            "woolworths": { "query": "hot wheels basic car", "must": ["hot wheels"] },
-            "toyworld": { "query": "hot wheels basic car", "must": ["hot wheels"] }
-          }
-        },
-        {
-          "id": "hot-wheels-super-rigs",
-          "name": "Hot Wheels Super Rigs / Hauling Rig",
-          "shops": {
-            "kmart": { "url": "https://www.kmart.com.au/product/hot-wheels-hauling-rig-assorted-42606147/" },
-            "bigw": { "url": "https://www.bigw.com.au/product/hot-wheels-super-rig-assorted-/p/680023" },
-            "target": { "url": "https://www.target.com.au/p/hot-wheels-hauling-rig-assorted/61666467" },
-            "toymate": { "url": "https://toymate.com.au/hotwheels-super-rigs/" },
-            "coles": { "url": "https://www.coles.com.au/product/hot-wheels-super-rig-1-each-2229716" },
-            "woolworths": { "url": "https://www.woolworths.com.au/shop/productdetails/680023" },
-            "toyworld": { "url": "https://www.toyworld.com.au/products/hot-wheels-hauling-rig-asst-styles-vary" }
-          }
-        },
-        {
-          "id": "hot-wheels-5-pack",
-          "name": "Hot Wheels 5-Pack",
-          "shops": {
-            "target": { "query": "hot wheels 5 pack", "must": ["hot wheels", "5"] },
-            "toyworld": { "query": "hot wheels 5 pack", "must": ["hot wheels", "5"] },
-            "coles": { "query": "hot wheels 5 pack", "must": ["hot wheels", "5"] },
-            "woolworths": { "query": "hot wheels 5 pack", "must": ["hot wheels", "5"] }
-          }
-        },
-        {
-          "id": "hot-wheels-20-car-gift-pack",
-          "name": "Hot Wheels 20-Car Gift Pack",
-          "shops": {
-            "target": { "query": "hot wheels 20 car", "must": ["hot wheels", "20"] },
-            "toyworld": { "query": "hot wheels 20 car", "must": ["hot wheels", "20"] }
-          }
-        },
-        {
-          "id": "hot-wheels-premium-car-culture",
-          "name": "Hot Wheels Premium Car Culture",
-          "shops": {
-            "target": { "query": "hot wheels car culture", "must": ["hot wheels", "car culture"] },
-            "toyworld": { "query": "hot wheels car culture", "must": ["hot wheels", "car culture"] }
-          }
-        },
-        {
-          "id": "hot-wheels-monster-trucks",
-          "name": "Hot Wheels Monster Trucks 1:64",
-          "shops": {
-            "target": { "query": "hot wheels monster trucks", "must": ["hot wheels", "monster trucks"] },
-            "toyworld": { "query": "hot wheels monster trucks", "must": ["hot wheels", "monster trucks"] }
-          }
-        },
-        {
-          "id": "matchbox-basic-car",
-          "name": "Matchbox Basic Car",
-          "shops": {
-            "target": { "query": "matchbox basic car", "must": ["matchbox"] },
-            "toyworld": { "query": "matchbox basic car", "must": ["matchbox"] },
-            "coles": { "query": "matchbox car", "must": ["matchbox"] },
-            "woolworths": { "query": "matchbox car", "must": ["matchbox"] }
-          }
-        },
-        {
-          "id": "matchbox-moving-parts",
-          "name": "Matchbox Moving Parts",
-          "shops": {
-            "bigw": { "url": "https://www.bigw.com.au/product/matchbox-moving-parts-vehicles-assorted-/p/855712" },
-            "toymate": { "url": "https://toymate.com.au/matchbox-the-movie-moving-parts-vehicle/" },
-            "coles": { "url": "https://www.coles.com.au/product/matchbox-moving-parts-assortment-1-each-7548609" },
-            "woolworths": { "url": "https://www.woolworths.com.au/shop/productdetails/855712/matchbox-moving-parts-car-toy-assorted" },
-            "target": { "query": "matchbox moving parts", "must": ["matchbox", "moving parts"] },
-            "toyworld": { "query": "matchbox moving parts", "must": ["matchbox", "moving parts"] }
-          }
-        },
-        {
-          "id": "matchbox-power-grab",
-          "name": "Matchbox Power Grab",
-          "shops": {
-            "bigw": { "url": "https://www.bigw.com.au/product/matchbox-power-grab-assorted-/p/432474" },
-            "coles": { "url": "https://www.coles.com.au/product/matchbox-vehicle-power-grab-1-each-3561300" },
-            "woolworths": { "url": "https://www.woolworths.com.au/shop/productdetails/432474/matchbox-heritage-car-toy-assorted" },
-            "toyworld": { "query": "matchbox power grab", "must": ["matchbox", "power grab"] }
-          }
-        }
-      ]
-    },
-    {
-      "id": "toys",
-      "name": "Toys",
-      "icon": "Blocks",
-      "category": "Toys",
-      "items": [
-        {
-          "id": "lego-classic-medium-creative-brick-box-10696",
-          "name": "LEGO Classic Medium Creative Brick Box 10696",
-          "shops": {
-            "bigw": { "url": "https://www.bigw.com.au/product/lego-classic-medium-creative-brick-box-10696/p/41222" },
-            "woolworths": { "url": "https://www.woolworths.com.au/shop/productdetails/1116257333" },
-            "target": { "query": "lego 10696", "must": ["lego", "10696"] },
-            "toyworld": { "query": "lego classic", "must": ["lego", "10696"] }
-          }
-        },
-        {
-          "id": "lego-minifigures-series-29-71052",
-          "name": "LEGO Minifigures Series 29 (71052)",
-          "shops": {
-            "kmart": { "url": "https://www.kmart.com.au/product/lego-minifigures-series-29-71052-assorted-43684892/" },
-            "bigw": { "url": "https://www.bigw.com.au/product/lego-minifigures-series-29-mystery-box-toy-71052/p/206566" },
-            "target": { "url": "https://www.target.com.au/p/lego-minifigures-series-29-71-52/72976333" },
-            "toymate": { "url": "https://toymate.com.au/lego-minifigures-series-29-71052/" },
-            "coles": { "url": "https://www.coles.com.au/product/lego-mini-figures-1-each-8095328" },
-            "woolworths": { "url": "https://www.woolworths.com.au/shop/productdetails/206566" },
-            "toyworld": { "url": "https://www.toyworld.com.au/products/lego-71052-minifigures-series-29" }
-          }
-        },
-        {
-          "id": "lego-classic-creative-food-friends-11039",
-          "name": "LEGO Classic Creative Food Friends 11039",
-          "shops": {
-            "bigw": { "url": "https://www.bigw.com.au/product/lego-classic-creative-food-friends-imaginative-pretend-play-toy-11039/p/24496" },
-            "target": { "url": "https://www.target.com.au/p/lego-classic-creative-food-friends-11-39/70761924" },
-            "toyworld": { "query": "lego 11039", "must": ["lego", "11039"] }
-          }
-        },
-        {
-          "id": "uno-card-game",
-          "name": "UNO Card Game",
-          "shops": {
-            "target": { "query": "uno card game", "must": ["uno"] },
-            "toyworld": { "query": "uno card game", "must": ["uno"] },
-            "coles": { "query": "uno card game", "must": ["uno"] },
-            "woolworths": { "query": "uno card game", "must": ["uno"] }
-          }
-        },
-        {
-          "id": "play-doh-4-pack",
-          "name": "Play-Doh 4 Pack",
-          "shops": {
-            "target": { "query": "play-doh 4 pack", "must": ["play-doh", "4"] },
-            "toyworld": { "query": "play-doh 4 pack", "must": ["play-doh", "4"] },
-            "coles": { "query": "play-doh 4 pack", "must": ["play-doh", "4"] },
-            "woolworths": { "query": "play-doh 4 pack", "must": ["play-doh", "4"] }
-          }
-        },
-        {
-          "id": "bluey-plush",
-          "name": "Bluey Plush Toy",
-          "shops": {
-            "target": { "query": "bluey plush", "must": ["bluey", "plush"] },
-            "toyworld": { "query": "bluey plush", "must": ["bluey", "plush"] }
-          }
-        },
-        {
-          "id": "barbie-doll",
-          "name": "Barbie Doll",
-          "shops": {
-            "target": { "query": "barbie fashionistas doll", "must": ["barbie", "doll"] },
-            "toyworld": { "query": "barbie doll", "must": ["barbie", "doll"] }
+            "rejectshop": {
+              "query": "nestle milo biscuits 408g 12pk",
+              "must": [
+                "milo",
+                "biscuit"
+              ]
+            }
           }
         }
       ]
@@ -843,64 +1784,1688 @@
           "id": "panadol-tablets-16pk",
           "name": "Panadol 500mg Tablets 16 Pack",
           "shops": {
-            "woolworths": { "query": "panadol tablets 500mg 16", "must": ["panadol", "16"] },
-            "coles": { "query": "panadol tablets 500mg 16", "must": ["panadol", "16"] }
+            "woolworths": {
+              "query": "panadol tablets 500mg 16",
+              "must": [
+                "panadol",
+                "16"
+              ]
+            },
+            "coles": {
+              "query": "panadol tablets 500mg 16",
+              "must": [
+                "panadol",
+                "16"
+              ]
+            },
+            "kmart": {
+              "query": "16 pack panadol rapid paracetamol 500mg",
+              "must": [
+                "panadol",
+                "16"
+              ]
+            },
+            "target": {
+              "query": "panadol rapid 16",
+              "must": [
+                "panadol",
+                "16"
+              ]
+            }
           }
         },
         {
           "id": "nurofen-tablets-24pk",
           "name": "Nurofen Tablets 24 Pack",
           "shops": {
-            "woolworths": { "query": "nurofen 24 pack", "must": ["nurofen", "24"] },
-            "coles": { "query": "nurofen 24 pack", "must": ["nurofen", "24"] }
+            "woolworths": {
+              "query": "nurofen 24 pack",
+              "must": [
+                "nurofen",
+                "24"
+              ]
+            },
+            "coles": {
+              "query": "nurofen 24 pack",
+              "must": [
+                "nurofen",
+                "24"
+              ]
+            }
           }
         },
         {
           "id": "cenovis-vitamin-c",
           "name": "Cenovis Vitamin C",
           "shops": {
-            "woolworths": { "query": "cenovis vitamin c", "must": ["cenovis", "vitamin c"] },
-            "coles": { "query": "cenovis vitamin c", "must": ["cenovis", "vitamin c"] }
+            "woolworths": {
+              "query": "cenovis vitamin c",
+              "must": [
+                "cenovis",
+                "vitamin c"
+              ]
+            },
+            "coles": {
+              "query": "cenovis vitamin c",
+              "must": [
+                "cenovis",
+                "vitamin c"
+              ]
+            }
           }
         },
         {
           "id": "cancer-council-spf50-sunscreen",
           "name": "Cancer Council SPF50+ Sunscreen",
           "shops": {
-            "woolworths": { "query": "cancer council spf50 sunscreen", "must": ["cancer council", "sunscreen"] },
-            "coles": { "query": "cancer council spf50 sunscreen", "must": ["cancer council", "sunscreen"] }
+            "woolworths": {
+              "query": "cancer council spf50 sunscreen",
+              "must": [
+                "cancer council",
+                "sunscreen"
+              ]
+            },
+            "coles": {
+              "query": "cancer council spf50 sunscreen",
+              "must": [
+                "cancer council",
+                "sunscreen"
+              ]
+            },
+            "kmart": {
+              "query": "cancer council ultra sunscreen 35ml",
+              "must": [
+                "cancer council",
+                "sunscreen"
+              ]
+            }
           }
         },
         {
           "id": "sudocrem-healing-cream",
           "name": "Sudocrem Healing Cream",
           "shops": {
-            "woolworths": { "query": "sudocrem healing cream", "must": ["sudocrem"] },
-            "coles": { "query": "sudocrem healing cream", "must": ["sudocrem"] }
+            "woolworths": {
+              "query": "sudocrem healing cream",
+              "must": [
+                "sudocrem"
+              ]
+            },
+            "coles": {
+              "query": "sudocrem healing cream",
+              "must": [
+                "sudocrem"
+              ]
+            },
+            "kmart": {
+              "query": "sudocrem healing cream",
+              "must": [
+                "sudocrem"
+              ]
+            }
           }
         },
         {
           "id": "colgate-total-toothpaste",
           "name": "Colgate Total Toothpaste",
           "shops": {
-            "woolworths": { "query": "colgate total toothpaste", "must": ["colgate", "total"] },
-            "coles": { "query": "colgate total toothpaste", "must": ["colgate", "total"] }
+            "woolworths": {
+              "query": "colgate total toothpaste",
+              "must": [
+                "colgate",
+                "total"
+              ]
+            },
+            "coles": {
+              "query": "colgate total toothpaste",
+              "must": [
+                "colgate",
+                "total"
+              ]
+            },
+            "kmart": {
+              "query": "colgate total toothpaste",
+              "must": [
+                "colgate",
+                "total"
+              ]
+            },
+            "rejectshop": {
+              "query": "colgate toothpaste total 220g",
+              "must": [
+                "colgate",
+                "total"
+              ]
+            }
           }
         },
         {
           "id": "oral-b-brush-heads",
           "name": "Oral-B Replacement Brush Heads",
           "shops": {
-            "woolworths": { "query": "oral-b replacement brush heads", "must": ["oral-b", "brush"] },
-            "coles": { "query": "oral-b replacement brush heads", "must": ["oral-b", "brush"] }
+            "woolworths": {
+              "query": "oral-b replacement brush heads",
+              "must": [
+                "oral-b",
+                "brush"
+              ]
+            },
+            "coles": {
+              "query": "oral-b replacement brush heads",
+              "must": [
+                "oral-b",
+                "brush"
+              ]
+            },
+            "kmart": {
+              "query": "oral-b 3 pack precision clean brush heads",
+              "must": [
+                "oral-b",
+                "brush"
+              ]
+            },
+            "target": {
+              "query": "oral b precision clean brush heads",
+              "must": [
+                "oral-b",
+                "brush"
+              ]
+            }
           }
         },
         {
           "id": "band-aid-strips",
           "name": "Band-Aid Adhesive Strips",
           "shops": {
-            "woolworths": { "query": "band-aid strips", "must": ["band-aid"] },
-            "coles": { "query": "band-aid strips", "must": ["band-aid"] }
+            "woolworths": {
+              "query": "band-aid strips",
+              "must": [
+                "band-aid"
+              ]
+            },
+            "coles": {
+              "query": "band-aid strips",
+              "must": [
+                "band-aid"
+              ]
+            },
+            "kmart": {
+              "query": "40 pack band-aid adhesive bandages",
+              "must": [
+                "band-aid"
+              ]
+            }
+          }
+        },
+        {
+          "id": "nurofen-tablets-12pk",
+          "name": "Nurofen Ibuprofen 200mg 12 Pack",
+          "shops": {
+            "kmart": {
+              "query": "12 pack nurofen ibuprofen 200mg tablets",
+              "must": [
+                "nurofen",
+                "12"
+              ]
+            }
+          }
+        },
+        {
+          "id": "listerine-freshburst-mouthwash",
+          "name": "Listerine Freshburst Mouthwash",
+          "shops": {
+            "kmart": {
+              "query": "listerine freshburst antiseptic mouthwash",
+              "must": [
+                "listerine"
+              ]
+            }
+          }
+        },
+        {
+          "id": "dove-body-wash-1l",
+          "name": "Dove Moisturising Body Wash 1L",
+          "shops": {
+            "kmart": {
+              "query": "dove triple moisturising bodywash 1l",
+              "must": [
+                "dove",
+                "1l"
+              ]
+            }
+          }
+        },
+        {
+          "id": "dove-beauty-bar-4pk",
+          "name": "Dove Beauty Bar Soap 90g 4 Pack",
+          "shops": {
+            "rejectshop": {
+              "query": "dove beauty bar deep moist original 90gx4",
+              "must": [
+                "dove"
+              ]
+            }
+          }
+        },
+        {
+          "id": "palmolive-hand-wash-3pk",
+          "name": "Palmolive Liquid Hand Wash 250mL 3 Pack",
+          "shops": {
+            "kmart": {
+              "query": "palmolive 3 pack liquid hand wash 250ml",
+              "must": [
+                "palmolive",
+                "hand wash"
+              ]
+            },
+            "rejectshop": {
+              "query": "palmolive foaming hand wash river mint 400ml",
+              "must": [
+                "palmolive",
+                "hand wash"
+              ]
+            }
+          }
+        },
+        {
+          "id": "rexona-antiperspirant",
+          "name": "Rexona Original Antiperspirant 250mL",
+          "shops": {
+            "kmart": {
+              "query": "rexona motionsense original antiperspirant 250ml",
+              "must": [
+                "rexona",
+                "250ml"
+              ]
+            },
+            "rejectshop": {
+              "query": "rexona women antiperspirant deodorant cotton 250ml",
+              "must": [
+                "rexona",
+                "250ml"
+              ]
+            }
+          }
+        },
+        {
+          "id": "head-and-shoulders-shampoo",
+          "name": "Head & Shoulders Shampoo 660mL",
+          "shops": {
+            "kmart": {
+              "query": "head & shoulders clean balanced shampoo 660ml",
+              "must": [
+                "head",
+                "shampoo",
+                "660ml"
+              ]
+            }
+          }
+        },
+        {
+          "id": "pantene-shampoo-375ml",
+          "name": "Pantene Pro-V Shampoo 375mL",
+          "shops": {
+            "kmart": {
+              "query": "pantene pro-v smooth sleek shampoo 375ml",
+              "must": [
+                "pantene",
+                "shampoo",
+                "375ml"
+              ]
+            },
+            "rejectshop": {
+              "query": "pantene pro-v long and strong shampoo 375ml",
+              "must": [
+                "pantene",
+                "shampoo",
+                "375ml"
+              ]
+            }
+          }
+        },
+        {
+          "id": "tresemme-shampoo-940ml",
+          "name": "TRESemme Length Protect Shampoo 940mL",
+          "shops": {
+            "rejectshop": {
+              "query": "tresemme length protect shampoo 940ml",
+              "must": [
+                "tresemme",
+                "shampoo"
+              ]
+            }
+          }
+        },
+        {
+          "id": "vaseline-aloe-jelly-250ml",
+          "name": "Vaseline Aloe Soothing Jelly 250mL",
+          "shops": {
+            "rejectshop": {
+              "query": "vaseline aloe soothing jelly 250ml",
+              "must": [
+                "vaseline",
+                "250ml"
+              ]
+            }
+          }
+        },
+        {
+          "id": "nivea-creme-150ml",
+          "name": "Nivea Creme 150mL",
+          "shops": {
+            "kmart": {
+              "query": "nivea creme 150ml",
+              "must": [
+                "nivea",
+                "150ml"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "baby",
+      "name": "Baby care",
+      "icon": "Baby",
+      "category": "Baby",
+      "items": [
+        {
+          "id": "huggies-nappies-newborn-28pk",
+          "name": "Huggies Essentials Nappies Newborn 28 Pack",
+          "shops": {
+            "kmart": {
+              "query": "huggies essentials nappies newborn 28 pack",
+              "must": [
+                "huggies",
+                "nappies",
+                "28"
+              ]
+            }
+          }
+        },
+        {
+          "id": "huggies-nappies-crawler-52pk",
+          "name": "Huggies Essentials Nappies Crawler 52 Pack",
+          "shops": {
+            "kmart": {
+              "query": "huggies essentials nappies crawler 52 pack",
+              "must": [
+                "huggies",
+                "nappies",
+                "52"
+              ]
+            }
+          }
+        },
+        {
+          "id": "huggies-baby-wipes-320pk",
+          "name": "Huggies Baby Wipes Unscented 320 Pack",
+          "shops": {
+            "kmart": {
+              "query": "huggies baby wipes unscented 320 pack",
+              "must": [
+                "huggies",
+                "wipes",
+                "320"
+              ]
+            }
+          }
+        },
+        {
+          "id": "huggies-baby-wipes-80pk",
+          "name": "Huggies Baby Wipes 80 Pack",
+          "shops": {
+            "kmart": {
+              "query": "huggies baby wipes unscented 80 pack",
+              "must": [
+                "huggies",
+                "wipes",
+                "80"
+              ]
+            },
+            "rejectshop": {
+              "query": "huggies baby wipes pure nat soft 56s",
+              "must": [
+                "huggies",
+                "wipes"
+              ]
+            }
+          }
+        },
+        {
+          "id": "tommee-tippee-starter-set",
+          "name": "Tommee Tippee Newborn Starter Set",
+          "shops": {
+            "kmart": {
+              "query": "8 piece tommee tippee natural start newborn starter set",
+              "must": [
+                "tommee tippee",
+                "starter"
+              ]
+            },
+            "target": {
+              "query": "tommee tippee natural start newborn starter set",
+              "must": [
+                "tommee tippee",
+                "starter"
+              ]
+            }
+          }
+        },
+        {
+          "id": "tommee-tippee-bottles-3pk",
+          "name": "Tommee Tippee Baby Bottles 3 Pack",
+          "shops": {
+            "target": {
+              "query": "tommee tippee natural start baby bottles 3 pack",
+              "must": [
+                "tommee tippee",
+                "bottles"
+              ]
+            }
+          }
+        },
+        {
+          "id": "bonds-zip-wondersuit",
+          "name": "Bonds Baby Zip Wondersuit Coverall",
+          "shops": {
+            "kmart": {
+              "query": "bonds baby print zip wondersuit coverall",
+              "must": [
+                "bonds",
+                "wondersuit"
+              ]
+            },
+            "target": {
+              "query": "bonds baby zip wondersuit coverall",
+              "must": [
+                "bonds",
+                "wondersuit"
+              ]
+            }
+          }
+        },
+        {
+          "id": "johnsons-baby-powder-50g",
+          "name": "Johnsons Baby Powder 50g",
+          "shops": {
+            "rejectshop": {
+              "query": "johnsons baby powder 50g",
+              "must": [
+                "baby powder"
+              ]
+            }
+          }
+        },
+        {
+          "id": "anko-baby-wipes-480pk",
+          "name": "Anko Fragrance Free Baby Wipes 480 Pack",
+          "shops": {
+            "target": {
+              "query": "fragrance free wipes 480 pack anko",
+              "must": [
+                "480",
+                "wipes"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "pet",
+      "name": "Pet care",
+      "icon": "PawPrint",
+      "category": "Pets",
+      "items": [
+        {
+          "id": "whiskas-mixed-favourites-jelly",
+          "name": "Whiskas Mixed Favourites in Jelly",
+          "shops": {
+            "kmart": {
+              "query": "whiskas mixed favourites in jelly",
+              "must": [
+                "whiskas"
+              ]
+            },
+            "rejectshop": {
+              "query": "whiskas cat food mixed favourites in jelly 12x85g",
+              "must": [
+                "whiskas"
+              ]
+            }
+          }
+        },
+        {
+          "id": "whiskas-adult-dry-cat-food-800g",
+          "name": "Whiskas Adult Dry Cat Food 800g",
+          "shops": {
+            "rejectshop": {
+              "query": "whiskas adult chicken and rabbit flavours 800g",
+              "must": [
+                "whiskas",
+                "800g"
+              ]
+            }
+          }
+        },
+        {
+          "id": "dine-classic-cat-pouch-85g",
+          "name": "Dine Classic Cat Pouch 85g",
+          "shops": {
+            "rejectshop": {
+              "query": "dine classic chicken in gravy pouch 85g",
+              "must": [
+                "dine",
+                "85g"
+              ]
+            }
+          }
+        },
+        {
+          "id": "fancy-feast-creamy-tuna-85g",
+          "name": "Fancy Feast Creamy Tuna 85g",
+          "shops": {
+            "rejectshop": {
+              "query": "fancy feast creamy tuna 85g",
+              "must": [
+                "fancy feast",
+                "85g"
+              ]
+            }
+          }
+        },
+        {
+          "id": "schmackos-beef-strapz",
+          "name": "Schmackos Beef Strapz",
+          "shops": {
+            "kmart": {
+              "query": "schmackos beef strapz",
+              "must": [
+                "schmackos",
+                "beef"
+              ]
+            },
+            "rejectshop": {
+              "query": "schmackos beef strapz 1kg",
+              "must": [
+                "schmackos",
+                "beef"
+              ]
+            }
+          }
+        },
+        {
+          "id": "schmackos-chicken-strapz",
+          "name": "Schmackos Chicken Strapz",
+          "shops": {
+            "kmart": {
+              "query": "schmackos chicken strapz",
+              "must": [
+                "schmackos",
+                "chicken"
+              ]
+            },
+            "rejectshop": {
+              "query": "schmackos chicken strapz 1kg",
+              "must": [
+                "schmackos",
+                "chicken"
+              ]
+            }
+          }
+        },
+        {
+          "id": "pedigree-casserole-beef-1-2kg",
+          "name": "Pedigree Casserole Beef Wet Dog Food 1.2kg",
+          "shops": {
+            "rejectshop": {
+              "query": "pedigree casserole beef gravy 1 2kg",
+              "must": [
+                "pedigree",
+                "beef"
+              ]
+            }
+          }
+        },
+        {
+          "id": "pedigree-adult-dry-dog-3kg",
+          "name": "Pedigree Adult Dry Dog Food 3kg",
+          "shops": {
+            "rejectshop": {
+              "query": "pedigree 3kg adult with real chicken",
+              "must": [
+                "pedigree",
+                "3kg"
+              ]
+            }
+          }
+        },
+        {
+          "id": "my-dog-shredded-kangaroo-12pk",
+          "name": "My Dog Meals 100g 12 Pack",
+          "shops": {
+            "rejectshop": {
+              "query": "my dog shredded meals kangaroo 12x100g",
+              "must": [
+                "my dog"
+              ]
+            }
+          }
+        },
+        {
+          "id": "cat-litter-crystal-3-2kg",
+          "name": "Crystal Cat Litter 3.2kg",
+          "shops": {
+            "kmart": {
+              "query": "cat litter crystal 3.2kg",
+              "must": [
+                "cat litter",
+                "3.2kg"
+              ]
+            }
+          }
+        },
+        {
+          "id": "pet-haven-clumping-litter-7kg",
+          "name": "Pet Haven Clay Clumping Cat Litter 7kg",
+          "shops": {
+            "rejectshop": {
+              "query": "pet haven clay clumping litter 7kg",
+              "must": [
+                "litter",
+                "7kg"
+              ]
+            }
+          }
+        },
+        {
+          "id": "optimum-adult-cat-800g",
+          "name": "Optimum Adult Ocean Fish Cat Food 800g",
+          "shops": {
+            "rejectshop": {
+              "query": "optimum adult 1 ocean fish 800g",
+              "must": [
+                "optimum",
+                "800g"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "garden",
+      "name": "Garden",
+      "icon": "Sprout",
+      "category": "Garden",
+      "items": [
+        {
+          "id": "osmocote-all-purpose-plant-food",
+          "name": "Scotts Osmocote All Purpose Plant Food",
+          "shops": {
+            "bunnings": {
+              "query": "osmocote all purpose fertiliser",
+              "must": [
+                "osmocote",
+                "all purpose"
+              ]
+            }
+          }
+        },
+        {
+          "id": "seasol-seaweed-1-2l",
+          "name": "Seasol Seaweed Health Treatment 1.2L",
+          "shops": {
+            "bunnings": {
+              "query": "seasol 1.2l",
+              "must": [
+                "seasol",
+                "1.2l"
+              ]
+            }
+          }
+        },
+        {
+          "id": "yates-thrive-plant-food",
+          "name": "Yates Thrive All Purpose Plant Food",
+          "shops": {
+            "bunnings": {
+              "query": "yates thrive all purpose",
+              "must": [
+                "yates",
+                "thrive"
+              ]
+            }
+          }
+        },
+        {
+          "id": "osmocote-premium-potting-mix-25l",
+          "name": "Scotts Osmocote Premium Potting Mix 25L",
+          "shops": {
+            "bunnings": {
+              "query": "osmocote premium potting mix 25l",
+              "must": [
+                "osmocote",
+                "potting mix",
+                "25l"
+              ]
+            }
+          }
+        },
+        {
+          "id": "richgro-black-marvel-potting-mix-25l",
+          "name": "Richgro Black Marvel Premium Potting Mix 25L",
+          "shops": {
+            "bunnings": {
+              "query": "richgro black marvel potting mix 25l",
+              "must": [
+                "richgro",
+                "potting mix",
+                "25l"
+              ]
+            }
+          }
+        },
+        {
+          "id": "roundup-weedkiller",
+          "name": "Roundup Ready To Use Weedkiller",
+          "shops": {
+            "bunnings": {
+              "query": "roundup weedkiller",
+              "must": [
+                "roundup"
+              ]
+            }
+          }
+        },
+        {
+          "id": "pope-garden-hose-15m",
+          "name": "Pope Garden Hose 15m",
+          "shops": {
+            "bunnings": {
+              "query": "pope garden hose 15m",
+              "must": [
+                "pope",
+                "hose",
+                "15m"
+              ]
+            }
+          }
+        },
+        {
+          "id": "ozito-trimmer-line",
+          "name": "Ozito Line Trimmer Line",
+          "shops": {
+            "bunnings": {
+              "query": "ozito trimmer line",
+              "must": [
+                "ozito",
+                "line"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "makita",
+      "name": "Makita tools",
+      "icon": "Wrench",
+      "category": "Tools",
+      "items": [
+        {
+          "id": "makita-18v-brushless-drill-skin",
+          "name": "Makita 18V LXT Brushless Drill Driver (Skin)",
+          "shops": {
+            "bunnings": {
+              "query": "makita 18v brushless drill driver skin",
+              "must": [
+                "makita",
+                "18v",
+                "drill"
+              ]
+            }
+          }
+        },
+        {
+          "id": "makita-18v-impact-driver-skin",
+          "name": "Makita 18V LXT Brushless Impact Driver (Skin)",
+          "shops": {
+            "bunnings": {
+              "query": "makita 18v brushless impact driver skin",
+              "must": [
+                "makita",
+                "18v",
+                "impact driver"
+              ]
+            }
+          }
+        },
+        {
+          "id": "makita-18v-5ah-battery",
+          "name": "Makita 18V 5.0Ah Battery",
+          "shops": {
+            "bunnings": {
+              "query": "makita 18v 5.0ah battery",
+              "must": [
+                "makita",
+                "18v",
+                "5.0ah",
+                "battery"
+              ]
+            }
+          }
+        },
+        {
+          "id": "makita-18v-rapid-charger",
+          "name": "Makita 18V Rapid Charger",
+          "shops": {
+            "bunnings": {
+              "query": "makita 18v rapid charger",
+              "must": [
+                "makita",
+                "18v",
+                "charger"
+              ]
+            }
+          }
+        },
+        {
+          "id": "makita-18v-circular-saw-skin",
+          "name": "Makita 18V LXT Circular Saw (Skin)",
+          "shops": {
+            "bunnings": {
+              "query": "makita 18v circular saw skin",
+              "must": [
+                "makita",
+                "18v",
+                "circular saw"
+              ]
+            }
+          }
+        },
+        {
+          "id": "makita-18v-angle-grinder-skin",
+          "name": "Makita 18V LXT Angle Grinder (Skin)",
+          "shops": {
+            "bunnings": {
+              "query": "makita 18v angle grinder skin",
+              "must": [
+                "makita",
+                "18v",
+                "angle grinder"
+              ]
+            }
+          }
+        },
+        {
+          "id": "makita-18v-blower-skin",
+          "name": "Makita 18V LXT Blower (Skin)",
+          "shops": {
+            "bunnings": {
+              "query": "makita 18v blower skin",
+              "must": [
+                "makita",
+                "18v",
+                "blower"
+              ]
+            }
+          }
+        },
+        {
+          "id": "makita-18v-2-battery-kit",
+          "name": "Makita 18V 2 Piece / Twin Battery Kit",
+          "shops": {
+            "bunnings": {
+              "query": "makita 18v 5.0ah twin battery charger kit",
+              "must": [
+                "makita",
+                "18v",
+                "kit"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "dewalt",
+      "name": "DeWalt tools",
+      "icon": "Hammer",
+      "category": "Tools",
+      "items": [
+        {
+          "id": "dewalt-18v-xr-drill-skin",
+          "name": "DeWalt 18V XR Brushless Drill Driver (Skin)",
+          "shops": {
+            "bunnings": {
+              "query": "dewalt 18v xr brushless drill driver skin",
+              "must": [
+                "dewalt",
+                "18v",
+                "drill"
+              ]
+            }
+          }
+        },
+        {
+          "id": "dewalt-18v-xr-impact-driver-skin",
+          "name": "DeWalt 18V XR Brushless Impact Driver (Skin)",
+          "shops": {
+            "bunnings": {
+              "query": "dewalt 18v xr brushless impact driver skin",
+              "must": [
+                "dewalt",
+                "18v",
+                "impact driver"
+              ]
+            }
+          }
+        },
+        {
+          "id": "dewalt-18v-5ah-battery",
+          "name": "DeWalt 18V XR 5.0Ah Battery",
+          "shops": {
+            "bunnings": {
+              "query": "dewalt 18v 5.0ah battery",
+              "must": [
+                "dewalt",
+                "18v",
+                "battery"
+              ]
+            }
+          }
+        },
+        {
+          "id": "dewalt-18v-xr-charger",
+          "name": "DeWalt 18V XR Battery Charger",
+          "shops": {
+            "bunnings": {
+              "query": "dewalt 18v charger",
+              "must": [
+                "dewalt",
+                "charger"
+              ]
+            }
+          }
+        },
+        {
+          "id": "dewalt-18v-xr-multi-tool-skin",
+          "name": "DeWalt 18V XR Multi-Tool (Skin)",
+          "shops": {
+            "bunnings": {
+              "query": "dewalt 18v xr multi tool skin",
+              "must": [
+                "dewalt",
+                "18v",
+                "multi"
+              ]
+            }
+          }
+        },
+        {
+          "id": "dewalt-18v-xr-angle-grinder-skin",
+          "name": "DeWalt 18V XR Angle Grinder (Skin)",
+          "shops": {
+            "bunnings": {
+              "query": "dewalt 18v xr angle grinder skin",
+              "must": [
+                "dewalt",
+                "18v",
+                "grinder"
+              ]
+            }
+          }
+        },
+        {
+          "id": "dewalt-18v-xr-combo-kit",
+          "name": "DeWalt 18V XR Combo Kit",
+          "shops": {
+            "bunnings": {
+              "query": "dewalt 18v xr combo kit",
+              "must": [
+                "dewalt",
+                "18v",
+                "kit"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "car",
+      "name": "Car care",
+      "icon": "Car",
+      "category": "Car care",
+      "items": [
+        {
+          "id": "penrite-petrol-total-system-cleaner-375ml",
+          "name": "Penrite Petrol Total System Cleaner 375mL",
+          "shops": {
+            "repco": {
+              "url": "https://www.repco.com.au/oils-fluids/additives/fuel-additives/penrite-petrol-total-system-cleaner-375ml-adptsc375/p/A9672161"
+            },
+            "supercheapauto": {
+              "url": "https://www.supercheapauto.com.au/p/penrite-penrite-petrol-total-system-cleaner---375ml/598917.html"
+            },
+            "autobarn": {
+              "url": "https://autobarn.com.au/ab/p/OA04092"
+            }
+          }
+        },
+        {
+          "id": "nulon-petrol-system-extreme-clean-500ml",
+          "name": "Nulon Petrol System Extreme Clean 500mL",
+          "shops": {
+            "repco": {
+              "url": "https://www.repco.com.au/oils-fluids/additives/fuel-additives/nulon-petrol-system-extreme-clean-500ml-pec/p/A5373225"
+            },
+            "supercheapauto": {
+              "url": "https://www.supercheapauto.com.au/p/nulon-nulon-pro-strength-petrol-system-extreme-clean---500ml/561439.html"
+            },
+            "autobarn": {
+              "url": "https://autobarn.com.au/ab/p/DI03095"
+            }
+          }
+        },
+        {
+          "id": "castrol-10w-40-engine-oil-5l",
+          "name": "Castrol 10W-40 Engine Oil 5L",
+          "shops": {
+            "supercheapauto": {
+              "query": "castrol 10w-40 5 litre",
+              "must": [
+                "castrol",
+                "10w-40",
+                "5"
+              ]
+            },
+            "autobarn": {
+              "query": "castrol 10w-40 5l",
+              "must": [
+                "castrol",
+                "10w-40",
+                "5l"
+              ]
+            }
+          }
+        },
+        {
+          "id": "castrol-5w-30-full-synthetic-5l",
+          "name": "Castrol 5W-30 Full Synthetic Engine Oil 5L",
+          "shops": {
+            "supercheapauto": {
+              "query": "castrol edge 5w-30 5 litre",
+              "must": [
+                "castrol",
+                "5w-30",
+                "5"
+              ]
+            },
+            "autobarn": {
+              "query": "castrol edge 5w-30 5l",
+              "must": [
+                "castrol",
+                "5w-30",
+                "5l"
+              ]
+            }
+          }
+        },
+        {
+          "id": "nulon-long-life-coolant",
+          "name": "Nulon Long Life Coolant",
+          "shops": {
+            "supercheapauto": {
+              "query": "nulon long life coolant",
+              "must": [
+                "nulon",
+                "coolant"
+              ]
+            },
+            "autobarn": {
+              "query": "nulon long life coolant",
+              "must": [
+                "nulon",
+                "coolant"
+              ]
+            }
+          }
+        },
+        {
+          "id": "meguiars-car-wash",
+          "name": "Meguiar's Car Wash",
+          "shops": {
+            "supercheapauto": {
+              "query": "meguiars gold class car wash",
+              "must": [
+                "meguiars",
+                "wash"
+              ]
+            },
+            "autobarn": {
+              "query": "meguiars gold class car wash",
+              "must": [
+                "meguiars",
+                "wash"
+              ]
+            }
+          }
+        },
+        {
+          "id": "armor-all-protectant",
+          "name": "Armor All Protectant",
+          "shops": {
+            "supercheapauto": {
+              "query": "armor all protectant",
+              "must": [
+                "armor all",
+                "protectant"
+              ]
+            },
+            "autobarn": {
+              "query": "armor all protectant",
+              "must": [
+                "armor all",
+                "protectant"
+              ]
+            }
+          }
+        },
+        {
+          "id": "rain-x-windscreen-wash",
+          "name": "Rain-X Windscreen Water Repellent",
+          "shops": {
+            "supercheapauto": {
+              "query": "rain-x glass water repellent",
+              "must": [
+                "rain-x"
+              ]
+            },
+            "autobarn": {
+              "query": "rain-x",
+              "must": [
+                "rain-x"
+              ]
+            }
+          }
+        },
+        {
+          "id": "ryco-z386-oil-filter",
+          "name": "Ryco Z386 Oil Filter",
+          "shops": {
+            "supercheapauto": {
+              "query": "ryco z386 oil filter",
+              "must": [
+                "ryco",
+                "z386"
+              ]
+            },
+            "autobarn": {
+              "query": "ryco z386 oil filter",
+              "must": [
+                "ryco",
+                "z386"
+              ]
+            }
+          }
+        },
+        {
+          "id": "bosch-wiper-blade-20",
+          "name": "Bosch Aerotwin Wiper Blade 20\"",
+          "shops": {
+            "supercheapauto": {
+              "query": "bosch wiper blade 20",
+              "must": [
+                "bosch",
+                "wiper",
+                "20"
+              ]
+            },
+            "autobarn": {
+              "query": "bosch wiper blade 20",
+              "must": [
+                "bosch",
+                "wiper",
+                "20"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "diecast",
+      "name": "Hot Wheels & Matchbox",
+      "icon": "CarFront",
+      "category": "Diecast",
+      "items": [
+        {
+          "id": "hot-wheels-basic-car",
+          "name": "Hot Wheels Basic Car (Assorted)",
+          "shops": {
+            "kmart": {
+              "url": "https://www.kmart.com.au/product/hot-wheels-basic-car-assorted-5621682/"
+            },
+            "bigw": {
+              "url": "https://www.bigw.com.au/product/hot-wheels-worldwide-basic-car-assorted-/p/723746"
+            },
+            "target": {
+              "url": "https://www.target.com.au/p/hot-wheels-basic-car-assorted/10439616"
+            },
+            "rejectshop": {
+              "url": "https://www.rejectshop.com.au/p/hot-wheels-car-assorted"
+            },
+            "coles": {
+              "query": "hot wheels single car",
+              "must": [
+                "hot wheels"
+              ]
+            },
+            "woolworths": {
+              "query": "hot wheels basic car",
+              "must": [
+                "hot wheels"
+              ]
+            },
+            "toyworld": {
+              "query": "hot wheels basic car",
+              "must": [
+                "hot wheels"
+              ]
+            }
+          }
+        },
+        {
+          "id": "hot-wheels-super-rigs",
+          "name": "Hot Wheels Super Rigs / Hauling Rig",
+          "shops": {
+            "kmart": {
+              "url": "https://www.kmart.com.au/product/hot-wheels-hauling-rig-assorted-42606147/"
+            },
+            "bigw": {
+              "url": "https://www.bigw.com.au/product/hot-wheels-super-rig-assorted-/p/680023"
+            },
+            "target": {
+              "url": "https://www.target.com.au/p/hot-wheels-hauling-rig-assorted/61666467"
+            },
+            "toymate": {
+              "url": "https://toymate.com.au/hotwheels-super-rigs/"
+            },
+            "coles": {
+              "url": "https://www.coles.com.au/product/hot-wheels-super-rig-1-each-2229716"
+            },
+            "woolworths": {
+              "url": "https://www.woolworths.com.au/shop/productdetails/680023"
+            },
+            "toyworld": {
+              "url": "https://www.toyworld.com.au/products/hot-wheels-hauling-rig-asst-styles-vary"
+            }
+          }
+        },
+        {
+          "id": "hot-wheels-5-pack",
+          "name": "Hot Wheels 5-Pack",
+          "shops": {
+            "target": {
+              "query": "hot wheels 5 pack",
+              "must": [
+                "hot wheels",
+                "5"
+              ]
+            },
+            "toyworld": {
+              "query": "hot wheels 5 pack",
+              "must": [
+                "hot wheels",
+                "5"
+              ]
+            },
+            "coles": {
+              "query": "hot wheels 5 pack",
+              "must": [
+                "hot wheels",
+                "5"
+              ]
+            },
+            "woolworths": {
+              "query": "hot wheels 5 pack",
+              "must": [
+                "hot wheels",
+                "5"
+              ]
+            }
+          }
+        },
+        {
+          "id": "hot-wheels-20-car-gift-pack",
+          "name": "Hot Wheels 20-Car Gift Pack",
+          "shops": {
+            "target": {
+              "query": "hot wheels 20 car",
+              "must": [
+                "hot wheels",
+                "20"
+              ]
+            },
+            "toyworld": {
+              "query": "hot wheels 20 car",
+              "must": [
+                "hot wheels",
+                "20"
+              ]
+            }
+          }
+        },
+        {
+          "id": "hot-wheels-premium-car-culture",
+          "name": "Hot Wheels Premium Car Culture",
+          "shops": {
+            "target": {
+              "query": "hot wheels car culture",
+              "must": [
+                "hot wheels",
+                "car culture"
+              ]
+            },
+            "toyworld": {
+              "query": "hot wheels car culture",
+              "must": [
+                "hot wheels",
+                "car culture"
+              ]
+            }
+          }
+        },
+        {
+          "id": "hot-wheels-monster-trucks",
+          "name": "Hot Wheels Monster Trucks 1:64",
+          "shops": {
+            "target": {
+              "query": "hot wheels monster trucks",
+              "must": [
+                "hot wheels",
+                "monster trucks"
+              ]
+            },
+            "toyworld": {
+              "query": "hot wheels monster trucks",
+              "must": [
+                "hot wheels",
+                "monster trucks"
+              ]
+            }
+          }
+        },
+        {
+          "id": "matchbox-basic-car",
+          "name": "Matchbox Basic Car",
+          "shops": {
+            "target": {
+              "query": "matchbox basic car",
+              "must": [
+                "matchbox"
+              ]
+            },
+            "toyworld": {
+              "query": "matchbox basic car",
+              "must": [
+                "matchbox"
+              ]
+            },
+            "coles": {
+              "query": "matchbox car",
+              "must": [
+                "matchbox"
+              ]
+            },
+            "woolworths": {
+              "query": "matchbox car",
+              "must": [
+                "matchbox"
+              ]
+            }
+          }
+        },
+        {
+          "id": "matchbox-moving-parts",
+          "name": "Matchbox Moving Parts",
+          "shops": {
+            "bigw": {
+              "url": "https://www.bigw.com.au/product/matchbox-moving-parts-vehicles-assorted-/p/855712"
+            },
+            "toymate": {
+              "url": "https://toymate.com.au/matchbox-the-movie-moving-parts-vehicle/"
+            },
+            "coles": {
+              "url": "https://www.coles.com.au/product/matchbox-moving-parts-assortment-1-each-7548609"
+            },
+            "woolworths": {
+              "url": "https://www.woolworths.com.au/shop/productdetails/855712/matchbox-moving-parts-car-toy-assorted"
+            },
+            "target": {
+              "query": "matchbox moving parts",
+              "must": [
+                "matchbox",
+                "moving parts"
+              ]
+            },
+            "toyworld": {
+              "query": "matchbox moving parts",
+              "must": [
+                "matchbox",
+                "moving parts"
+              ]
+            }
+          }
+        },
+        {
+          "id": "matchbox-power-grab",
+          "name": "Matchbox Power Grab",
+          "shops": {
+            "bigw": {
+              "url": "https://www.bigw.com.au/product/matchbox-power-grab-assorted-/p/432474"
+            },
+            "coles": {
+              "url": "https://www.coles.com.au/product/matchbox-vehicle-power-grab-1-each-3561300"
+            },
+            "woolworths": {
+              "url": "https://www.woolworths.com.au/shop/productdetails/432474/matchbox-heritage-car-toy-assorted"
+            },
+            "toyworld": {
+              "query": "matchbox power grab",
+              "must": [
+                "matchbox",
+                "power grab"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "toys",
+      "name": "Toys",
+      "icon": "Blocks",
+      "category": "Toys",
+      "items": [
+        {
+          "id": "lego-classic-medium-creative-brick-box-10696",
+          "name": "LEGO Classic Medium Creative Brick Box 10696",
+          "shops": {
+            "bigw": {
+              "url": "https://www.bigw.com.au/product/lego-classic-medium-creative-brick-box-10696/p/41222"
+            },
+            "woolworths": {
+              "url": "https://www.woolworths.com.au/shop/productdetails/1116257333"
+            },
+            "target": {
+              "query": "lego 10696",
+              "must": [
+                "lego",
+                "10696"
+              ]
+            },
+            "toyworld": {
+              "query": "lego classic",
+              "must": [
+                "lego",
+                "10696"
+              ]
+            }
+          }
+        },
+        {
+          "id": "lego-minifigures-series-29-71052",
+          "name": "LEGO Minifigures Series 29 (71052)",
+          "shops": {
+            "kmart": {
+              "url": "https://www.kmart.com.au/product/lego-minifigures-series-29-71052-assorted-43684892/"
+            },
+            "bigw": {
+              "url": "https://www.bigw.com.au/product/lego-minifigures-series-29-mystery-box-toy-71052/p/206566"
+            },
+            "target": {
+              "url": "https://www.target.com.au/p/lego-minifigures-series-29-71-52/72976333"
+            },
+            "toymate": {
+              "url": "https://toymate.com.au/lego-minifigures-series-29-71052/"
+            },
+            "coles": {
+              "url": "https://www.coles.com.au/product/lego-mini-figures-1-each-8095328"
+            },
+            "woolworths": {
+              "url": "https://www.woolworths.com.au/shop/productdetails/206566"
+            },
+            "toyworld": {
+              "url": "https://www.toyworld.com.au/products/lego-71052-minifigures-series-29"
+            }
+          }
+        },
+        {
+          "id": "lego-classic-creative-food-friends-11039",
+          "name": "LEGO Classic Creative Food Friends 11039",
+          "shops": {
+            "bigw": {
+              "url": "https://www.bigw.com.au/product/lego-classic-creative-food-friends-imaginative-pretend-play-toy-11039/p/24496"
+            },
+            "target": {
+              "url": "https://www.target.com.au/p/lego-classic-creative-food-friends-11-39/70761924"
+            },
+            "toyworld": {
+              "query": "lego 11039",
+              "must": [
+                "lego",
+                "11039"
+              ]
+            }
+          }
+        },
+        {
+          "id": "uno-card-game",
+          "name": "UNO Card Game",
+          "shops": {
+            "target": {
+              "query": "uno card game",
+              "must": [
+                "uno"
+              ]
+            },
+            "toyworld": {
+              "query": "uno card game",
+              "must": [
+                "uno"
+              ]
+            },
+            "coles": {
+              "query": "uno card game",
+              "must": [
+                "uno"
+              ]
+            },
+            "woolworths": {
+              "query": "uno card game",
+              "must": [
+                "uno"
+              ]
+            }
+          }
+        },
+        {
+          "id": "play-doh-4-pack",
+          "name": "Play-Doh 4 Pack",
+          "shops": {
+            "target": {
+              "query": "play-doh 4 pack",
+              "must": [
+                "play-doh",
+                "4"
+              ]
+            },
+            "toyworld": {
+              "query": "play-doh 4 pack",
+              "must": [
+                "play-doh",
+                "4"
+              ]
+            },
+            "coles": {
+              "query": "play-doh 4 pack",
+              "must": [
+                "play-doh",
+                "4"
+              ]
+            },
+            "woolworths": {
+              "query": "play-doh 4 pack",
+              "must": [
+                "play-doh",
+                "4"
+              ]
+            }
+          }
+        },
+        {
+          "id": "bluey-plush",
+          "name": "Bluey Plush Toy",
+          "shops": {
+            "target": {
+              "query": "bluey plush",
+              "must": [
+                "bluey",
+                "plush"
+              ]
+            },
+            "toyworld": {
+              "query": "bluey plush",
+              "must": [
+                "bluey",
+                "plush"
+              ]
+            }
+          }
+        },
+        {
+          "id": "barbie-doll",
+          "name": "Barbie Doll",
+          "shops": {
+            "target": {
+              "query": "barbie fashionistas doll",
+              "must": [
+                "barbie",
+                "doll"
+              ]
+            },
+            "toyworld": {
+              "query": "barbie doll",
+              "must": [
+                "barbie",
+                "doll"
+              ]
+            }
           }
         }
       ]

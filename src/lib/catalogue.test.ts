@@ -126,17 +126,22 @@ describe('catalogue helpers', () => {
     expect(isCatalogueItemPausedOnly(sampleItems[0])).toBe(false);
     expect(activeCatalogueLinks(sampleItems[0]).map((l) => l.retailer)).toEqual(['Coles']);
 
-    // Household has 1 active item and 8 paused-only items -> hides the paused-only ones.
-    const household = getPackDisplayItems('household');
-    expect(household.allPaused).toBe(false);
-    expect(household.activeCount).toBe(1);
-    expect(household.items).toHaveLength(1);
+    // All everyday packs now carry active non-paused links alongside paused supermarket links.
+    for (const packId of ['household', 'paper', 'dairy', 'drinks', 'snacks', 'pantry', 'health', 'baby', 'pet']) {
+      const display = getPackDisplayItems(packId);
+      expect(display.allPaused).toBe(false);
+      expect(display.activeCount).toBeGreaterThan(0);
+      expect(display.items.length).toBe(display.activeCount);
+    }
 
-    // Snacks is Woolworths-only -> flagged allPaused so UI can show the paused note.
-    const snacks = getPackDisplayItems('snacks');
-    expect(snacks.allPaused).toBe(true);
-    expect(snacks.activeCount).toBe(0);
-    expect(snacks.items.length).toBeGreaterThan(0);
+    // When all retailers in a pack are paused, allPaused is flagged so the UI can explain why.
+    const allRetailersPaused = ['Woolworths', 'Big W', 'Coles', 'Kmart', 'Target', 'The Reject Shop'].map(
+      (shop) => ({ shop, reason: 'Paused' })
+    );
+    const snacksAllPaused = getPackDisplayItems('snacks', allRetailersPaused);
+    expect(snacksAllPaused.allPaused).toBe(true);
+    expect(snacksAllPaused.activeCount).toBe(0);
+    expect(snacksAllPaused.items.length).toBeGreaterThan(0);
 
     // When no shops are paused, every item is active.
     const snacksUnpaused = getPackDisplayItems('snacks', []);

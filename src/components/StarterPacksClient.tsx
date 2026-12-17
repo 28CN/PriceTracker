@@ -1,15 +1,18 @@
 'use client';
 
 import {
+  Baby,
   Blocks,
   Car,
   CarFront,
+  Coffee,
   Cookie,
   Hammer,
   HeartPulse,
   LoaderCircle,
   Milk,
   Package,
+  PawPrint,
   ScrollText,
   SprayCan,
   Sprout,
@@ -44,6 +47,7 @@ const PACK_ICONS: Record<string, LucideIcon> = {
   SprayCan,
   ScrollText,
   Milk,
+  Coffee,
   Cookie,
   Wheat,
   Sprout,
@@ -52,7 +56,9 @@ const PACK_ICONS: Record<string, LucideIcon> = {
   Car,
   CarFront,
   Blocks,
-  HeartPulse
+  HeartPulse,
+  Baby,
+  PawPrint
 };
 
 function PackIcon({ name, size = 16 }: { name: string; size?: number }) {

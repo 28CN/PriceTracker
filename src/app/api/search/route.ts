@@ -5,11 +5,14 @@ import { isDemoUser, type SupabaseLike } from '@/lib/demo';
 import {
   cacheKeyForQuery,
   consumeSearchQuota,
+  fetchKmartSearchHits,
   fetchShopHits,
+  mergeShopHits,
   normalizeQuery,
   readFreshQueryCache,
   searchSharedCache,
   serpApiKey,
+  shopHitSupportTier,
   writeCache
 } from '@/lib/productSearch';
 
@@ -58,8 +61,17 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ query, shops: fallback, cached: fallback.length > 0, limited: 'demo' });
   }
   if (!serpApiKey()) {
-    const fallback = await searchSharedCache(raw);
-    return NextResponse.json({ query, shops: fallback, cached: fallback.length > 0, limited: 'off' });
+    const [fallback, kmartHits] = await Promise.all([
+      searchSharedCache(raw),
+      fetchKmartSearchHits(query)
+    ]);
+    const shops = mergeShopHits(kmartHits, fallback);
+    return NextResponse.json({
+      query,
+      shops,
+      cached: fallback.length > 0 && kmartHits.length === 0,
+      limited: kmartHits.length > 0 ? null : 'off'
+    });
   }
   const quota = await consumeSearchQuota(auth.userId);
   if (quota !== 'ok') {
@@ -68,7 +80,14 @@ export async function POST(request: NextRequest) {
   }
 
   try {
-    const shops = await fetchShopHits(query);
+    let shops = await fetchShopHits(query);
+    const activeSupportedCount = shops.filter((hit) => shopHitSupportTier(hit) === 2).length;
+    if (activeSupportedCount < 2) {
+      const kmartHits = await fetchKmartSearchHits(query);
+      if (kmartHits.length > 0) {
+        shops = mergeShopHits(shops, kmartHits);
+      }
+    }
     const cacheKey = cacheKeyForQuery(raw);
     const fetchedAt = new Date().toISOString();
     await writeCache(cacheKey, shops);

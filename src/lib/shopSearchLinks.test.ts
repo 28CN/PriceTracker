@@ -84,4 +84,11 @@ describe('areShopHitsMostlyUntrackable', () => {
       ])
     ).toBe(false);
   });
+
+  it('includes The Reject Shop and Priceline in directShopSearchLinks', () => {
+    const links = buildDirectShopSearchLinks('panadol');
+    const byKey = new Map(links.map((entry) => [entry.key, entry]));
+    expect(byKey.get('therejectshop')?.href).toBe('https://www.rejectshop.com.au/search?q=panadol');
+    expect(byKey.get('priceline')?.href).toBe('https://www.priceline.com.au/search?text=panadol');
+  });
 });

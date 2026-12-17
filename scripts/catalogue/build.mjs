@@ -19,6 +19,9 @@ import {
   parseAutobarn,
   parseBunnings,
   parseColes,
+  parseKmart,
+  parseRejectShopProduct,
+  parseRejectShopSitemap,
   parseSupercheap,
   parseTarget,
   parseToyworld,
@@ -44,7 +47,9 @@ const MAX_RETRIES = 2;
 const COLES_CHALLENGE_WAIT_MS = 90_000;
 
 const SHOP_PACING = {
-  coles: { minMs: 6000, maxMs: 12000 }
+  coles: { minMs: 6000, maxMs: 12000 },
+  kmart: { minMs: 250, maxMs: 450 },
+  rejectshop: { minMs: 200, maxMs: 350 }
 };
 
 const CHROME_HTML_HEADERS = {
@@ -58,6 +63,7 @@ const RETAILER_TO_SHOP_KEY = Object.fromEntries(
 );
 
 const BLOCKED_HOSTS = [
+  'www.kmart.com.au',
   'kmart.com.au',
   'bigw.com.au',
   'repco.com.au',
@@ -70,6 +76,7 @@ const BROWSER_BLOCKED_IMAGE_HOST = /(^|\.)woolworths\.media$|(^|\.)woolworths\.c
 function isBlockedHost(url) {
   try {
     const host = new URL(url).hostname.toLowerCase();
+    if (host === 'assets.kmart.com.au') return false;
     return BLOCKED_HOSTS.some((blocked) => host === blocked || host.endsWith(`.${blocked}`));
   } catch {
     return true;
@@ -341,11 +348,77 @@ export async function searchShop(shopKey, query, options = {}) {
         return parseTarget(html);
       });
     }
+    if (shopKey === 'kmart') {
+      return scheduleForShop('kmart', async () => {
+        if (challengedShops.has(shopKey)) throw new Error('Skipped after anti-bot challenge');
+        const text = await fetchText(
+          `https://ac.cnstrc.com/search/${q}?key=key_GZTqlLr41FS2p7AY&num_results_per_page=12&section=Products`,
+          { Accept: 'application/json' }
+        );
+        return parseKmart(JSON.parse(text));
+      });
+    }
+    if (shopKey === 'rejectshop') {
+      const sitemapEntries = await getRejectShopSitemap();
+      const qTokens = query
+        .toLowerCase()
+        .replace(/['’]/g, '')
+        .replace(/[^a-z0-9]+/g, ' ')
+        .trim()
+        .split(/\s+/)
+        .filter((t) => t.length >= 2);
+      if (qTokens.length === 0 || sitemapEntries.length === 0) return [];
+
+      const ranked = [];
+      for (const entry of sitemapEntries) {
+        const slugWords = new Set(entry.slug.split('-'));
+        let score = 0;
+        let matched = 0;
+        for (const token of qTokens) {
+          if (slugWords.has(token)) {
+            score += 3;
+            matched += 1;
+          } else if (entry.slug.includes(token)) {
+            score += 1;
+            matched += 1;
+          }
+        }
+        if (matched > 0) {
+          ranked.push({ entry, matched, score });
+        }
+      }
+      ranked.sort((a, b) => {
+        if (b.matched !== a.matched) return b.matched - a.matched;
+        if (b.score !== a.score) return b.score - a.score;
+        return a.entry.slug.length - b.entry.slug.length;
+      });
+
+      const results = [];
+      for (const candidate of ranked.slice(0, 4)) {
+        const parsed = await scheduleForShop('rejectshop', async () => {
+          const html = await fetchText(candidate.entry.url, CHROME_HTML_HEADERS);
+          return parseRejectShopProduct(html, candidate.entry.url);
+        }).catch(() => null);
+        if (parsed) results.push(parsed);
+      }
+      return results;
+    }
     throw new Error(`Unsupported searchable shop: ${shopKey}`);
   })();
 
   searchCache.set(cacheKey, promise);
   return promise;
+}
+
+let rejectShopSitemapPromise = null;
+async function getRejectShopSitemap() {
+  if (!rejectShopSitemapPromise) {
+    rejectShopSitemapPromise = scheduleForShop('rejectshop', async () => {
+      const xml = await fetchText('https://www.rejectshop.com.au/api/sitemap/products.xml', CHROME_HTML_HEADERS);
+      return parseRejectShopSitemap(xml);
+    });
+  }
+  return rejectShopSitemapPromise;
 }
 
 function preferBrowserImage(images) {
@@ -703,6 +776,7 @@ async function buildPack(pack, misses, { shopFilter, merge, existingItemsById, p
     }
 
     const candidateImages = [
+      ...(merge && existingItem?.image?.startsWith('/catalogue/') ? [existingItem.image] : []),
       ...newImages,
       ...(merge && existingItem?.image ? [existingItem.image] : [])
     ];
