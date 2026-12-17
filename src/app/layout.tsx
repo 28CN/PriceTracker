@@ -13,6 +13,7 @@ import {
 } from '@/lib/fx';
 import { INSTALL_CAPTURE_SCRIPT } from '@/lib/installCapture';
 import { fetchLayoutPreferences } from '@/lib/layoutPreferences';
+import { getSiteUrl } from '@/lib/siteUrl';
 import { createServerSupabaseClient } from '@/lib/supabase/server';
 import type { ThemeId } from '@/lib/theme';
 import {
@@ -71,12 +72,25 @@ const figtree = Figtree({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(getSiteUrl()),
   title: 'PriceTracker',
   description: 'Track Australian shop prices for the products you care about',
   applicationName: 'PriceTracker',
   icons: {
     icon: [{ url: '/favicon.svg', type: 'image/svg+xml' }],
     apple: [{ url: '/apple-touch-icon.png' }]
+  },
+  openGraph: {
+    type: 'website',
+    locale: 'en_AU',
+    siteName: 'PriceTracker',
+    title: 'PriceTracker',
+    description: 'Track Australian shop prices for the products you care about'
+  },
+  twitter: {
+    card: 'summary',
+    title: 'PriceTracker',
+    description: 'Track Australian shop prices for the products you care about'
   }
 };
 
@@ -86,8 +100,8 @@ export const viewport: Viewport = {
   maximumScale: 5,
   colorScheme: 'light dark',
   themeColor: [
-    { media: '(prefers-color-scheme: light)', color: '#eef3f0' },
-    { media: '(prefers-color-scheme: dark)', color: '#121816' }
+    { media: '(prefers-color-scheme: light)', color: '#f3f5f8' },
+    { media: '(prefers-color-scheme: dark)', color: '#111713' }
   ]
 };
 
@@ -137,9 +151,14 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           accountSync={Boolean(owner)}
         >
           <div className="app-shell">
+            <a className="skip-link" href="#main-content">
+              Skip to content
+            </a>
             <AmbientBackground />
             <TopBar initialTheme={accountTheme} initialThemeSynced={Boolean(owner)} />
-            <div className="page">{children}</div>
+            <div id="main-content" className="page" tabIndex={-1}>
+              {children}
+            </div>
           </div>
         </CurrencyProvider>
       </body>

@@ -2651,7 +2651,7 @@ select:focus-visible {
   pointer-events: none;
 }
 
-.input-with-icon > input {
+.input-with-icon:has(> svg) > input {
   padding-left: 40px !important;
 }
 
@@ -3401,6 +3401,7 @@ select:focus-visible {
     display: grid;
   }
 
+  .avatar-actions,
   .avatar-editor {
     grid-row: 1;
   }
@@ -18414,3 +18415,208 @@ html[data-palette='bento'] .deal-card:nth-child(n) {
   line-clamp: 3;
   overflow: hidden;
 }
+
+.skip-link {
+  position: fixed;
+  top: -80px;
+  left: var(--space-4);
+  z-index: 200;
+  padding: 10px 16px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--text);
+  font-weight: 700;
+  font-size: var(--fs-sm);
+  text-decoration: none;
+  box-shadow: var(--shadow-2);
+}
+
+.skip-link:focus,
+.skip-link:focus-visible {
+  top: var(--space-3);
+  outline: none;
+  box-shadow: var(--ring), var(--shadow-2);
+}
+
+.field-inline-error {
+  color: var(--danger);
+  font-size: var(--fs-xs);
+  line-height: var(--lh-xs);
+}
+
+.field-meta-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.field-char-count {
+  color: var(--muted);
+  font-size: var(--fs-xs);
+  font-variant-numeric: tabular-nums;
+}
+
+.password-strength {
+  display: grid;
+  gap: 5px;
+  margin-top: 2px;
+}
+
+.password-strength-bars {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.password-strength-bar {
+  height: 4px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--line) 85%, transparent);
+  transition: background-color 140ms ease;
+}
+
+.password-strength[data-level='weak'] .password-strength-bar.active {
+  background: var(--danger);
+}
+
+.password-strength[data-level='fair'] .password-strength-bar.active {
+  background: var(--warn);
+}
+
+.password-strength[data-level='strong'] .password-strength-bar.active {
+  background: var(--success);
+}
+
+.password-strength-label {
+  color: var(--muted);
+  font-size: var(--fs-xs);
+}
+
+.password-strength[data-level='weak'] .password-strength-label {
+  color: var(--danger);
+}
+
+.password-strength[data-level='fair'] .password-strength-label {
+  color: var(--warn);
+}
+
+.password-strength[data-level='strong'] .password-strength-label {
+  color: var(--success);
+}
+
+.avatar-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.avatar-remove-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 6px 12px;
+  border-radius: var(--radius-md);
+  border: 1px solid color-mix(in srgb, var(--danger) 35%, var(--border));
+  background: var(--surface-1);
+  color: var(--danger);
+  font: inherit;
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.avatar-remove-btn:hover:not(:disabled) {
+  background: var(--danger-soft);
+}
+
+.avatar-remove-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.public-slug-preview {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  margin-top: 2px;
+}
+
+.public-slug-copy {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 34px;
+  padding: 5px 11px;
+  font-size: var(--fs-xs);
+}
+
+.security-required-banner {
+  margin: 0 0 var(--space-4);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
+  border: 1px solid color-mix(in srgb, var(--warn) 45%, var(--border));
+  background: var(--warn-soft);
+  color: var(--warn);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+}
+
+.link-row-group {
+  display: grid;
+  gap: 6px;
+}
+
+.paused-shop-hint {
+  margin: 0;
+  padding: 8px 10px;
+  border-radius: var(--radius-sm);
+  border: 1px solid color-mix(in srgb, var(--warn) 35%, var(--border));
+  background: var(--warn-soft);
+  color: var(--warn);
+  font-size: var(--fs-xs);
+  line-height: var(--lh-xs);
+}
+
+.error-boundary-card {
+  max-width: 560px;
+  margin: var(--space-7) auto;
+  padding: var(--space-6);
+  display: grid;
+  gap: var(--space-3);
+}
+
+.error-boundary-card h1 {
+  margin: 0;
+}
+
+.error-boundary-card p {
+  margin: 0;
+  color: var(--muted);
+}
+
+.error-boundary-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+}
+
+@media (max-width: 720px) {
+  .avatar-remove-btn,
+  .public-slug-copy {
+    min-height: 44px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .password-strength-bar {
+    transition: none;
+  }
+}
+
