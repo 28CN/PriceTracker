@@ -4,11 +4,11 @@
 
 | Field | Value |
 | --- | --- |
-| **Last driver** | `direct-agy` (18 Dec 2026, Batch 12 Visual Asset Schedule Check & Cooldown Measurement) |
+| **Last driver** | `grok-bot` (18 Dec 2026, asset pack review and placement) |
 | **Production (`main`)** | `17d00e9` (released 15 Dec 2026) |
 | **Active branch** | `develop` |
-| **Just completed** | Batch 12 visual asset schedule check confirmed active live cooldown timer (44h53m to 20 Dec 10:40 AWST, precisely 5h59m elapsed since Batch 11); verified 23 staged assets in `docs/media/asset-pack/` across Cycles 1–3; generated visual preview gallery artifact. |
-| **Next up** | 1) Block 3: full 6-theme UI polish, crawler health & release; 2) When image quota unlocks on 20 Dec (~10:40 AWST), the active cron trigger (`e5a7d7fd-e2a7-51f0-8a8d-9cb6898c68b0`) will resume to generate the remaining 8 Cycle 3 assets (`kip-series-finder.webp`, `bob-paused-patience.webp`, `trio-weekend-trip.webp`, `ui-button-stamps.webp`, `ui-corner-botanicals.webp`, `ui-divider-ornaments.webp`, `ui-console-grid-bg.webp`, `store-promo-marquee.webp`). |
+| **Just completed** | Reviewed the 23 staged assets in `docs/media/asset-pack/`: applied 5 to empty states (Activity caught-up Pip, Collection car Pip, Perth fuel Pip, Bob on Price watch, Kip on the Deals empty state) as transparent, tightly cropped WebP in `public/mascot/` with sizes that vary by spot (84–124 px desktop, 68–92 px phone); kept 7 as reference/spare; deleted 11 (4 Guide redraws that face less left than the live art, 5 theme backgrounds, striped borders, chart spot pack). Live Guide art unchanged. Decisions: `docs/media/asset-pack/README.md`. Not released to `main`. |
+| **Next up** | 1) Owner looks at the new empty-state art (screenshots in the review) and says if any kept asset should be used or removed; 2) The image cron on 20 Dec should not generate Cycle 3/4 assets unless one has a real, named spot (see `ASSET-ROADMAP.md` review note); 3) Batch release `develop` → `main` later; 4) Block 3 theme polish and crawler health. |
 
 Live site: https://pricetracker-au.vercel.app · See [SYNC-WORKFLOW.md](SYNC-WORKFLOW.md) before switching between Grok Bot and Direct Antigravity.
 
