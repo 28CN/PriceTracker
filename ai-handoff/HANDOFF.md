@@ -4,10 +4,10 @@
 
 | Field | Value |
 | --- | --- |
-| **Last driver** | `grok-bot` (18 Dec 2026, asset pack review and placement) |
+| **Last driver** | `grok-bot` (18 Dec 2026, empty-state art placement revised) |
 | **Production (`main`)** | `17d00e9` (released 15 Dec 2026) |
 | **Active branch** | `develop` |
-| **Just completed** | Reviewed the 23 staged assets in `docs/media/asset-pack/`: applied 5 to empty states (Activity caught-up Pip, Collection car Pip, Perth fuel Pip, Bob on Price watch, Kip on the Deals empty state) as transparent, tightly cropped WebP in `public/mascot/` with sizes that vary by spot (84–124 px desktop, 68–92 px phone); kept 7 as reference/spare; deleted 11 (4 Guide redraws that face less left than the live art, 5 theme backgrounds, striped borders, chart spot pack). Live Guide art unchanged. Decisions: `docs/media/asset-pack/README.md`. Not released to `main`. |
+| **Just completed** | Revised the five empty-state scenes so each has its own side-by-side composition instead of one centred stack: Activity Pip bottom-right corner (164 px), Collection Pip bottom-left corner (184 px), Bob along the bottom-left edge of Price watch (150 px), fuel Pip to the right of the text (172 px), Kip peeking from the bottom-right of the Deals empty strip (112 px). Phones use compact rows (68–112 px). Earlier asset review: 7 kept as reference, 11 deleted. Not released to `main`. |
 | **Next up** | 1) Owner looks at the new empty-state art (screenshots in the review) and says if any kept asset should be used or removed; 2) The image cron on 20 Dec should not generate Cycle 3/4 assets unless one has a real, named spot (see `ASSET-ROADMAP.md` review note); 3) Batch release `develop` → `main` later; 4) Block 3 theme polish and crawler health. |
 
 Live site: https://pricetracker-au.vercel.app · See [SYNC-WORKFLOW.md](SYNC-WORKFLOW.md) before switching between Grok Bot and Direct Antigravity.

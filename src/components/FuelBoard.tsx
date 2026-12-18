@@ -518,10 +518,12 @@ export default function FuelBoard({
           </div>
 
           {activeStations.length === 0 ? (
-            <div className="fuel-empty glass-surface empty-with-art">
-              <PipArt scene="pip-fuel-watch" height={124} className="pip-art-spot" />
-              <strong>No prices yet</strong>
-              <span>FuelWatch prices update each morning and after 2:30 PM Perth time.</span>
+            <div className="fuel-empty glass-surface empty-with-art spot-fuel">
+              <div className="empty-art-copy">
+                <strong>No prices yet</strong>
+                <span>FuelWatch prices update each morning and after 2:30 PM Perth time.</span>
+              </div>
+              <PipArt scene="pip-fuel-watch" height={172} className="pip-art-spot" />
             </div>
           ) : (
             <ol className="fuel-station-list" aria-label={`Cheapest nearby stations ${activeDay}`}>

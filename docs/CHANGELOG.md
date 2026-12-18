@@ -5,6 +5,7 @@ Who is `owner`, `agy` (Antigravity), or `agent`. Details live in the commit/PR.
 
 ## What's new since Nov 29
 
+- 2026-12-18 · agent · Empty-state art placement revised: each of the five scenes gets its own side-by-side composition, corner or edge placement, larger on desktop, compact rows on phones.
 - 2026-12-18 · agent · Asset pack review: 5 staged assets applied to empty states (Activity, Collection, Perth fuel, Price watch, Deals empty), 7 kept as reference, 11 redundant ones deleted; Cycle 3/4 generation marked not needed.
 - 2026-12-18 · agy · Visual asset schedule check: verified 23 staged assets in `docs/media/asset-pack/` and live-measured image-gen cooldown countdown (44h53m remaining to 20 Dec 10:40 AWST).
 - 2026-12-18 · agy · Visual asset schedule check: verified 23 staged assets in `docs/media/asset-pack/` and live-measured image-gen cooldown countdown (50h53m remaining to 20 Dec 10:40 AWST).
