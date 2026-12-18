@@ -27,12 +27,14 @@ import {
   useMemo,
   useRef,
   useState,
+  type CSSProperties,
   type FormEvent,
   type HTMLAttributes,
   type KeyboardEvent
 } from 'react';
 
 import ProductList from '@/components/ProductList';
+import type { BentoCategoryLayout } from '@/lib/bentoCategoryGrid';
 import { categoryIconKey, type CategoryIconKey } from '@/lib/categoryIcon';
 import {
   CATEGORY_NAME_MAX_LENGTH,
@@ -81,7 +83,8 @@ export default function CategorySection({
   selectedProductId = null,
   onToggleSelect,
   sortMode = 'default',
-  priceMetrics
+  priceMetrics,
+  bentoLayout
 }: {
   category: string;
   categoryId?: string | null;
@@ -101,6 +104,7 @@ export default function CategorySection({
   onToggleSelect?: (productId: string, triggerEl: HTMLElement | null) => void;
   sortMode?: ProductSortMode;
   priceMetrics?: ProductPriceMetricsMap;
+  bentoLayout?: BentoCategoryLayout;
 }) {
   const router = useRouter();
   const [isOpen, setIsOpen] = useState(defaultOpen);
@@ -244,13 +248,25 @@ export default function CategorySection({
     }
   }
 
+  const sectionStyle = bentoLayout
+    ? ({
+        ...dragHandleProps?.style,
+        '--bento-span-md': bentoLayout.md.span,
+        '--bento-cols-md': bentoLayout.md.cardCols,
+        '--bento-span-lg': bentoLayout.lg.span,
+        '--bento-cols-lg': bentoLayout.lg.cardCols
+      } as CSSProperties)
+    : dragHandleProps?.style;
+
   return (
     <section
       className={`category-section ${tone} ${showBody ? 'is-open' : 'is-collapsed'}${
         isReordering ? ' is-reorder-row' : ''
       }${isDragging ? ' is-dragging' : ''}`}
       data-category={category}
+      data-bento-compact-head={bentoLayout?.compactHead ? 'true' : undefined}
       {...dragHandleProps}
+      style={sectionStyle}
     >
       <div className={`category-head${isRenaming ? ' is-renaming' : ''}`}>
         {isRenaming ? (
