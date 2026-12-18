@@ -1309,19 +1309,12 @@ select {
 
 .alert {
   border-radius: var(--radius);
-  border: 1px solid #f6cfc9;
+  border: 1px solid color-mix(in srgb, var(--danger) 32%, var(--line));
   background: var(--danger-soft);
-  color: #7a271a;
+  color: var(--danger);
   padding: 12px 14px;
   font-size: 14px;
   overflow-wrap: anywhere;
-}
-
-@media (prefers-color-scheme: dark) {
-  .alert {
-    border-color: #5a322c;
-    color: #f2a49b;
-  }
 }
 
 /* 2026 visual system ----------------------------------------------------- */
@@ -12838,12 +12831,12 @@ html[data-palette='pop'] .eat-near-btn:hover {
   background: color-mix(in srgb, var(--pop-yellow) 86%, #ffffff);
 }
 
-html[data-palette='pop'] a:not(.button):not(.brand-link):not(.main-nav-link):not(.account-pill):not(.home-shortcut-card):not(.deal-title):not(.eat-card-title):not(.eat-app-chip):not(.eat-official-link):not(.eat-directions):not(.eat-map-popup-btn) {
+:where(html[data-palette='pop']) a:where(:not(.button):not(.brand-link):not(.main-nav-link):not(.account-pill):not(.home-shortcut-card):not(.deal-title):not(.eat-card-title):not(.eat-app-chip):not(.eat-official-link):not(.eat-directions):not(.eat-map-popup-btn)) {
   color: var(--brand);
   text-decoration-color: var(--brand);
 }
 
-html[data-palette='pop'] a:not(.button):not(.brand-link):not(.main-nav-link):not(.account-pill):not(.home-shortcut-card):not(.deal-title):not(.eat-card-title):not(.eat-app-chip):not(.eat-official-link):not(.eat-directions):not(.eat-map-popup-btn):hover {
+:where(html[data-palette='pop']) a:where(:not(.button):not(.brand-link):not(.main-nav-link):not(.account-pill):not(.home-shortcut-card):not(.deal-title):not(.eat-card-title):not(.eat-app-chip):not(.eat-official-link):not(.eat-directions):not(.eat-map-popup-btn):hover) {
   color: var(--accent);
   text-decoration-color: var(--accent);
 }
@@ -13034,6 +13027,11 @@ html[data-palette='pop'] .pocket-shop-pill.is-active .pocket-shop-count {
   background: var(--surface-2);
   color: var(--text);
   border: 1px solid var(--text);
+}
+
+html[data-palette='pop'] .compare-group.is-active .compare-group-count {
+  padding: 0 6px;
+  border-radius: 999px;
 }
 
 html[data-palette='pop'] .main-nav-top .main-nav-link {
@@ -13699,7 +13697,7 @@ html[data-palette='paper'] .product-card.is-selected {
   box-shadow: none;
 }
 
-@media (min-width: 641px) {
+@container product (min-width: 560px) {
   html[data-palette='paper'] .product-card:not(.is-expanded-inline):not(.is-editing) .card-layout {
     display: flex;
     grid-template-columns: none;
@@ -13772,7 +13770,7 @@ html[data-palette='paper'] .price.is-at-goal {
   color: var(--brand);
 }
 
-@media (max-width: 640px) {
+@container product (max-width: 559px) {
   html[data-palette='paper'] .product-card .card-layout {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
@@ -13790,7 +13788,10 @@ html[data-palette='paper'] .price.is-at-goal {
     display: none;
   }
 
-  html[data-palette='paper'] .product-card .card-main {
+  html[data-palette='paper'] .product-card .card-layout .card-main {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-2);
     grid-column: 1 / -1;
     grid-row: 1;
     order: 0;
@@ -13853,7 +13854,7 @@ html[data-palette='paper'] .price.is-at-goal {
     min-height: 44px;
   }
 
-  html[data-palette='paper'] .product-card .price-rail {
+  html[data-palette='paper'] .product-card .card-layout .price-rail {
     grid-column: 1 / -1;
     grid-row: 2;
     order: 0;
@@ -14666,7 +14667,7 @@ html[data-palette='console'] .product-card .card-layout .card-thumb-slot .produc
   background: var(--canvas);
 }
 
-@media (min-width: 641px) {
+@container product (min-width: 560px) {
   html[data-palette='console'] .product-card:not(.is-expanded-inline):not(.is-editing) .card-layout {
     grid-template-columns: minmax(0, 1fr) minmax(136px, 12.5rem);
     align-items: center;
@@ -14717,7 +14718,7 @@ html[data-palette='console'] .product-card .card-layout .card-thumb-slot .produc
   }
 }
 
-@media (max-width: 640px) {
+@container product (max-width: 559px) {
   html[data-palette='console'] .product-card .card-layout {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
@@ -14730,7 +14731,10 @@ html[data-palette='console'] .product-card .card-layout .card-thumb-slot .produc
     grid-template-columns: 44px minmax(0, 1fr);
   }
 
-  html[data-palette='console'] .product-card .card-main {
+  html[data-palette='console'] .product-card .card-layout .card-main {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-2);
     grid-column: 1 / -1;
     grid-row: 1;
     width: 100%;
@@ -14763,7 +14767,7 @@ html[data-palette='console'] .product-card .card-layout .card-thumb-slot .produc
     min-height: 44px;
   }
 
-  html[data-palette='console'] .product-card .price-rail {
+  html[data-palette='console'] .product-card .card-layout .price-rail {
     grid-column: 1 / -1;
     grid-row: 2;
     position: static;
@@ -17646,6 +17650,8 @@ button.compare-view.is-active {
   .currency-seg-btn,
   .compare-view,
   .compare-group,
+  .dashboard-sort-btn,
+  .guide-jump-link,
   .pocket-shop-pill,
   .fuel-near-btn,
   .fuel-map-toggle,
@@ -17654,7 +17660,8 @@ button.compare-view.is-active {
     min-height: 44px;
   }
 
-  .bought-remove {
+  .bought-remove,
+  .password-visibility {
     width: 44px;
     height: 44px;
   }
@@ -18475,6 +18482,12 @@ html[data-palette='bento'] .deal-card:nth-child(n) {
   border-radius: 999px;
   background: color-mix(in srgb, var(--line) 85%, transparent);
   transition: background-color 140ms ease;
+}
+
+html[data-palette='pop'] .password-strength-bar {
+  height: 6px;
+  border: 1px solid var(--line);
+  background: var(--bg-accent);
 }
 
 .password-strength[data-level='weak'] .password-strength-bar.active {

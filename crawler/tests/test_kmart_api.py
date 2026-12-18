@@ -2,6 +2,7 @@
 
 import io
 import json
+import urllib.error
 from datetime import date
 from decimal import Decimal
 
@@ -204,8 +205,109 @@ def test_fetch_kmart_price_sends_headers_and_handles_errors(monkeypatch, capsys)
         raise OSError("boom")
 
     monkeypatch.setattr(main.urllib.request, "urlopen", _fail_urlopen)
+    monkeypatch.setattr(main.time, "sleep", lambda _: None)
     assert main.fetch_kmart_price("5621682") is None
     assert "[WARN]" in capsys.readouterr().out
+
+
+def test_fetch_kmart_price_retries_once_after_a_failure(monkeypatch):
+    calls = []
+    sleeps = []
+
+    class _FakeResponse(io.BytesIO):
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *args):
+            return False
+
+    def _flaky_urlopen(request, timeout=None):
+        calls.append(1)
+        if len(calls) == 1:
+            raise OSError("timed out")
+        body = json.dumps({"response": {"results": [SAMPLE_RESULT]}}).encode("utf-8")
+        return _FakeResponse(body)
+
+    monkeypatch.setattr(main.urllib.request, "urlopen", _flaky_urlopen)
+    monkeypatch.setattr(main, "_sydney_today", lambda: date(2025, 12, 10))
+    monkeypatch.setattr(main.time, "sleep", sleeps.append)
+    before = main.RETRY_TALLY.count
+
+    assert main.fetch_kmart_price("5621682") == Decimal("1.00")
+    assert len(calls) == 2
+    assert len(sleeps) == 1  # one back-off, between the two tries
+    assert main.RETRY_TALLY.count - before == 1
+
+
+def test_fetch_kmart_price_gives_up_after_two_tries(monkeypatch):
+    calls = []
+
+    def _fail_urlopen(request, timeout=None):
+        calls.append(1)
+        raise OSError("boom")
+
+    monkeypatch.setattr(main.urllib.request, "urlopen", _fail_urlopen)
+    monkeypatch.setattr(main.time, "sleep", lambda _: None)
+    assert main.fetch_kmart_price("5621682") is None
+    assert len(calls) == main.KMART_API_ATTEMPTS == 2
+
+
+@pytest.mark.parametrize("status", [400, 403, 404, 410])
+def test_fetch_kmart_price_does_not_retry_permanent_4xx(monkeypatch, status):
+    calls = []
+    sleeps = []
+
+    def _http_4xx(request, timeout=None):
+        calls.append(1)
+        raise urllib.error.HTTPError(
+            request.full_url, status, f"HTTP {status}", hdrs={}, fp=None
+        )
+
+    monkeypatch.setattr(main.urllib.request, "urlopen", _http_4xx)
+    monkeypatch.setattr(main.time, "sleep", sleeps.append)
+    before = main.RETRY_TALLY.count
+
+    assert main.fetch_kmart_price("5621682") is None
+    assert len(calls) == 1
+    assert sleeps == []
+    assert main.RETRY_TALLY.count == before
+
+
+def test_fetch_kmart_price_retries_transient_http_and_respects_deadline(monkeypatch):
+    calls = []
+    sleeps = []
+
+    class _FakeResponse(io.BytesIO):
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *args):
+            return False
+
+    def _transient_then_ok(request, timeout=None):
+        calls.append(1)
+        if len(calls) == 1:
+            raise urllib.error.HTTPError(
+                request.full_url, 502, "Bad Gateway", hdrs={}, fp=None
+            )
+        body = json.dumps({"response": {"results": [SAMPLE_RESULT]}}).encode("utf-8")
+        return _FakeResponse(body)
+
+    monkeypatch.setattr(main.urllib.request, "urlopen", _transient_then_ok)
+    monkeypatch.setattr(main, "_sydney_today", lambda: date(2025, 12, 10))
+    monkeypatch.setattr(main.time, "sleep", sleeps.append)
+
+    assert main.fetch_kmart_price("5621682") == Decimal("1.00")
+    assert len(calls) == 2
+    assert len(sleeps) == 1
+
+    # Once the deadline has passed, do not sleep or retry.
+    calls.clear()
+    sleeps.clear()
+    monkeypatch.setattr(main.time, "monotonic", lambda: 200.0)
+    assert main.fetch_kmart_price("5621682", deadline=100.0) is None
+    assert len(calls) == 1
+    assert sleeps == []
 
 
 def test_filter_links_keeps_kmart_sku_and_drops_target_in_ci(monkeypatch, capsys):

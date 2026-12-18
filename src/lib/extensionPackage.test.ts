@@ -101,5 +101,15 @@ describe('Userscript fallback', () => {
   it('matches the copy shipped in public/pricetracker.user.js and embeds extension/panel-ui.js', () => {
     expect(shipped).toBe(source);
     expect(source).toContain('globalThis.__PT_PANEL__ = { mount, looksLikeProductPage };');
+    expect(source).toContain('Only one price so far.');
+    expect(source).toContain('isConnected()');
+  });
+
+  it('wires pre-click tracked state and single-price note in extension scripts', () => {
+    const panelUi = readFileSync(path.join(root, 'extension/panel-ui.js'), 'utf8');
+    const shopPanel = readFileSync(path.join(root, 'extension/shop-panel.js'), 'utf8');
+    expect(panelUi).toContain('Only one price so far.');
+    expect(panelUi).toContain('prefetchLookup');
+    expect(shopPanel).toContain('isConnected:');
   });
 });

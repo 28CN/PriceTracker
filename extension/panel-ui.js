@@ -471,6 +471,11 @@
       border-radius: 10px;
       background: var(--pt-surface);
     }
+    .pt-spark-note {
+      margin: 2px 0 0;
+      font-size: 11px;
+      color: var(--pt-muted);
+    }
     .pt-spark {
       display: block;
       width: 100%;
@@ -705,6 +710,11 @@
         if (Array.isArray(tracked.history) && tracked.history.length > 0) {
           const sparkWrap = el('div', { className: 'pt-spark-wrap' });
           sparkWrap.appendChild(buildSparkline(tracked.history, tracked.goal));
+          if (tracked.history.length === 1) {
+            sparkWrap.appendChild(
+              el('p', { className: 'pt-spark-note' }, 'Only one price so far.')
+            );
+          }
           panel.appendChild(sparkWrap);
         }
 
@@ -851,6 +861,49 @@
       return footer;
     }
 
+    // Asks PriceTracker whether this page is already tracked. `quiet` is the check
+    // made before the panel is opened: a failure then stays silent, so the button
+    // keeps its plain "Track" label and a click simply tries again.
+    async function runLookup(quiet) {
+      const href = window.location.href;
+      lookupState = { loading: true };
+      if (isOpen) renderPanel();
+      const res = await adapter.lookup(href);
+      if (window.location.href !== href) return; // the page changed; its own check will run
+      if (!res || res.ok === false) {
+        if (quiet && !isOpen) {
+          lookupState = null;
+          updateFabBadge();
+          return;
+        }
+        errorMsg = (res && res.error) || 'Could not reach PriceTracker.';
+        lookupState = res && res.signedIn === false ? { signedIn: false } : { signedIn: true, tracked: null, categories: [] };
+      } else {
+        lookupState = res;
+      }
+      updateFabBadge();
+      if (isOpen) renderPanel();
+    }
+
+    // Only when the extension already knows the user is connected. Otherwise nothing
+    // is asked and the button stays as it is.
+    let prefetchHref = '';
+    async function prefetchLookup() {
+      if (isHidden || lookupState || typeof adapter.isConnected !== 'function') return;
+      const href = window.location.href;
+      if (prefetchHref === href || !looksLikeProductPage(href)) return;
+      prefetchHref = href;
+      try {
+        const connected = await adapter.isConnected();
+        if (!connected || lookupState || window.location.href !== href) return;
+        await runLookup(true);
+      } catch {
+        /* stay quiet; a click will look again */
+      } finally {
+        if (prefetchHref === href) prefetchHref = '';
+      }
+    }
+
     async function openAndLookup() {
       isOpen = true;
       panel.hidden = false;
@@ -858,16 +911,8 @@
       errorMsg = '';
 
       if (!lookupState || lookupState.signedIn === false) {
-        lookupState = { loading: true };
-        renderPanel();
-        const res = await adapter.lookup(window.location.href);
-        if (!res || res.ok === false) {
-          errorMsg = (res && res.error) || 'Could not reach PriceTracker.';
-          lookupState = res && res.signedIn === false ? { signedIn: false } : { signedIn: true, tracked: null, categories: [] };
-        } else {
-          lookupState = res;
-        }
-        updateFabBadge();
+        await runLookup(false);
+        return;
       }
       renderPanel();
     }
@@ -899,6 +944,7 @@
           updateFabBadge();
         }
         syncVisibility();
+        void prefetchLookup();
       }, 400);
     }
 
@@ -917,6 +963,7 @@
       isHidden = Boolean(hidden);
       document.documentElement.appendChild(container);
       syncVisibility();
+      void prefetchLookup();
     });
   }
 

@@ -26,11 +26,12 @@ Evaluation and publishing checklist for the PriceTracker Chrome extension (`v1.1
 ### Store assets checklist
 - **Store icon (128×128 PNG):** Ready at `docs/media/store/icon-128.png`.
 - **Small promo tile (440×280 PNG):** Ready at `docs/media/store/promo-440x280.png`.
-- **Screenshots (1280×800 PNG, 1–5 images):** Capture before publishing:
-  1. Floating panel open on an untracked Australian shop product page (category + Goal + "Add to tracking").
-  2. Floating panel open on a tracked product showing Current / Lowest / Usual / Goal and the inline mini sparkline.
-  3. `/extension/connect` showing "Connected ✓".
-  4. Toolbar click opening the `/track` popup picker (fallback for unsupported shops).
+- **Screenshots (1280×800 PNG, 1–5 images):**
+  - Ready (captured on local stand-in shop pages via `PT_SHOTS_DIR=docs/media/store node scripts/test-extension-panel.mjs`):
+    1. `docs/media/store/panel-untracked-1280x800.png` — floating panel open on an untracked product page (category + Goal + "Add to tracking").
+    2. `docs/media/store/panel-tracked-1280x800.png` — floating panel open on a tracked product showing Current / Lowest / Usual / Goal and the inline mini sparkline.
+    3. `docs/media/store/panel-tracked-one-price-1280x800.png` — tracked product with one price point ("Only one price so far.").
+  - Optional extras to capture when signed in: `/extension/connect` showing "Connected ✓", and toolbar click opening the `/track` popup picker.
 
 ### Draft store listing copy
 
@@ -49,7 +50,7 @@ Evaluation and publishing checklist for the PriceTracker Chrome extension (`v1.1
   >
   > Privacy first:
   > - No ads, no selling data, no third-party analytics.
-  > - Lookups run only when you open the panel and are cached for 5 minutes.
+  > - When connected, checks supported product pages against your list (cached for 5 minutes) so the tab shows "✓ Tracked" before you click; makes no lookups when disconnected.
   > - Disconnect any time from the panel or your PriceTracker Account page.
 
 ## 2. Greasy Fork publishing notes (Userscript)
