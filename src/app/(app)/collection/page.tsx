@@ -253,13 +253,15 @@ export default async function CollectionPage() {
           </h1>
         </header>
 
-        <section className="watch-empty glass-surface empty-with-art">
-          <PipArt scene="pip-collector-car" height={120} className="pip-art-spot" />
-          <p>The example list cannot be changed. Create your own list to mark items Owned or Wanted.</p>
-          <div className="collection-empty-actions">
-            <Link className="button primary" href="/register">
-              Make my own list
-            </Link>
+        <section className="watch-empty glass-surface empty-with-art spot-collection">
+          <PipArt scene="pip-collector-car" height={184} className="pip-art-spot" />
+          <div className="empty-art-copy">
+            <p>The example list cannot be changed. Create your own list to mark items Owned or Wanted.</p>
+            <div className="collection-empty-actions">
+              <Link className="button primary" href="/register">
+                Make my own list
+              </Link>
+            </div>
           </div>
         </section>
       </main>
@@ -358,13 +360,15 @@ export default async function CollectionPage() {
           Could not load your collection. Try again.
         </div>
       ) : entries.length === 0 ? (
-        <section className="watch-empty glass-surface empty-with-art">
-          <PipArt scene="pip-collector-car" height={120} className="pip-art-spot" />
-          <p>Nothing marked yet. Open any item on your list and choose Owned or Wanted.</p>
-          <div className="collection-empty-actions">
-            <Link className="button primary" href="/">
-              Go to your list
-            </Link>
+        <section className="watch-empty glass-surface empty-with-art spot-collection">
+          <PipArt scene="pip-collector-car" height={184} className="pip-art-spot" />
+          <div className="empty-art-copy">
+            <p>Nothing marked yet. Open any item on your list and choose Owned or Wanted.</p>
+            <div className="collection-empty-actions">
+              <Link className="button primary" href="/">
+                Go to your list
+              </Link>
+            </div>
           </div>
         </section>
       ) : (

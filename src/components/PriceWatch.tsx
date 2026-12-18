@@ -421,9 +421,11 @@ export default function PriceWatch({
       ) : null}
 
       {chips.length === 0 ? (
-        <section className="watch-empty glass-surface empty-with-art">
-          <PipArt scene="bob-wait-for-sale" height={104} className="pip-art-spot is-wide" />
-          <p>Nothing to act on this week.</p>
+        <section className="watch-empty glass-surface empty-with-art spot-watch">
+          <PipArt scene="bob-wait-for-sale" height={150} className="pip-art-spot is-wide" />
+          <div className="empty-art-copy">
+            <p>Nothing to act on this week.</p>
+          </div>
         </section>
       ) : (
         <>

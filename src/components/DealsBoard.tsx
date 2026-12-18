@@ -447,11 +447,11 @@ export default function DealsBoard({
         {loadFailed ? (
           <p className="deals-empty">Deals could not load right now. Please try again soon.</p>
         ) : visible.length === 0 ? (
-          <div className="deals-empty empty-with-art is-row">
-            <PipArt scene="kip-deals-scout" height={84} className="pip-art-spot" />
+          <div className="deals-empty empty-with-art is-row spot-deals">
             <p>
               {shop ? `No current deals at ${dealShop(shop)?.name ?? shop}.` : 'No current deals here yet.'}
             </p>
+            <PipArt scene="kip-deals-scout" height={112} className="pip-art-spot" />
           </div>
         ) : (
           <ul className="deals-grid">

@@ -18621,52 +18621,177 @@ html[data-palette='bento'] .deal-card:nth-child(n) {
 }
 
 
-/* Asset pack (18 Dec): sidekick art in low-frequency empty states.
-   Each scene keeps its own cropped aspect ratio; sizes vary by spot. */
+/* Asset pack (18 Dec, revised): sidekick art in low-frequency empty states.
+   Each spot has its own composition: the figure stands beside the message on the
+   card's bottom edge, anchored to a corner or set into the row. Cards clip
+   overflow, so nothing spills outside. Figures look front or slightly left, so
+   right-side figures look toward the text; left-side figures are front-facing. */
 .empty-with-art {
+  position: relative;
   display: flex;
-  flex-direction: column;
+  flex-direction: row;
   align-items: center;
-  text-align: center;
+  text-align: left;
 }
 
-.empty-with-art .collection-empty-actions {
-  display: flex;
-  justify-content: center;
+.empty-art-copy {
+  min-width: 0;
+}
+
+.fuel-empty.empty-with-art .empty-art-copy {
+  display: grid;
+  gap: 4px;
 }
 
 .pip-art-spot {
-  margin: -6px auto 10px;
-  transform: rotate(-2deg);
+  flex: none;
+  margin: 0;
 }
 
-.pip-art-spot.is-wide {
-  transform: none;
+/* Activity: Pip stands in the bottom-right corner, message centred in the space left. */
+.spot-activity {
+  justify-content: center;
+  min-height: 176px;
+  padding: var(--space-4) 210px var(--space-4) 170px;
 }
 
+.spot-activity .pip-art-spot {
+  position: absolute;
+  right: clamp(24px, 6vw, 88px);
+  bottom: 0;
+}
+
+.spot-activity .empty-art-copy {
+  text-align: center;
+}
+
+/* Collection: big Pip in the bottom-left corner, text and button to its right. */
+.spot-collection {
+  justify-content: flex-start;
+  min-height: 188px;
+  padding: var(--space-4) var(--space-5) var(--space-4) 236px;
+}
+
+.spot-collection .pip-art-spot {
+  position: absolute;
+  left: clamp(16px, 4vw, 48px);
+  bottom: 0;
+}
+
+.spot-collection .collection-empty-actions {
+  margin-top: var(--space-3);
+}
+
+/* Price watch: wide Bob lying along the bottom-left edge, message beside him. */
+.spot-watch {
+  justify-content: flex-start;
+  align-items: flex-end;
+  gap: var(--space-4);
+  padding: var(--space-2) var(--space-5) 0 0;
+}
+
+.spot-watch .pip-art-spot {
+  margin-left: -6px;
+  margin-top: 6px;
+}
+
+.spot-watch .empty-art-copy {
+  align-self: center;
+  padding-block: var(--space-3);
+}
+
+/* Perth fuel: message on the left, tall Pip on the right half, leaning a little. */
+.spot-fuel {
+  justify-content: center;
+  align-items: flex-end;
+  gap: clamp(20px, 5vw, 56px);
+  padding-block: 0;
+}
+
+.spot-fuel .empty-art-copy {
+  align-self: center;
+  padding-block: var(--space-4);
+}
+
+.spot-fuel .pip-art-spot {
+  margin-top: 8px;
+  transform: rotate(2deg);
+  transform-origin: bottom center;
+}
+
+/* Deals empty: compact strip, Kip peeking up from the bottom-right end. */
 .deals-empty.empty-with-art.is-row {
   flex-direction: row;
   justify-content: center;
-  gap: var(--space-3);
-  text-align: left;
-  padding-block: var(--space-2);
-}
-
-.deals-empty.empty-with-art.is-row .pip-art-spot {
-  margin: -4px 0 -2px;
+  min-height: 96px;
+  padding: var(--space-3) 170px;
+  text-align: center;
 }
 
 .deals-empty.empty-with-art.is-row p {
   margin: 0;
 }
 
-@media (max-width: 480px) {
-  .watch-empty .pip-art-spot,
-  .fuel-empty .pip-art-spot {
-    --pip-art-h: 92px !important;
+.deals-empty.empty-with-art.is-row .pip-art-spot {
+  position: absolute;
+  right: clamp(20px, 7vw, 96px);
+  bottom: 0;
+}
+
+@media (max-width: 640px) {
+  .spot-activity {
+    justify-content: flex-start;
+    min-height: 112px;
+    padding: var(--space-3) 118px var(--space-3) var(--space-4);
   }
 
-  .deals-empty .pip-art-spot {
+  .spot-activity .empty-art-copy {
+    text-align: left;
+  }
+
+  .spot-activity .pip-art-spot {
+    right: 10px;
+    --pip-art-h: 100px !important;
+  }
+
+  .spot-collection {
+    min-height: 124px;
+    padding: var(--space-3) var(--space-3) var(--space-3) 118px;
+  }
+
+  .spot-collection .pip-art-spot {
+    left: 6px;
+    --pip-art-h: 112px !important;
+  }
+
+  .spot-watch {
+    gap: var(--space-3);
+    padding-right: var(--space-3);
+  }
+
+  .spot-watch .pip-art-spot {
+    --pip-art-h: 84px !important;
+  }
+
+  .spot-fuel {
+    gap: var(--space-3);
+    justify-content: space-between;
+    padding-inline: var(--space-4) var(--space-3);
+  }
+
+  .spot-fuel .pip-art-spot {
+    --pip-art-h: 104px !important;
+  }
+
+  .deals-empty.empty-with-art.is-row {
+    justify-content: flex-start;
+    min-height: 72px;
+    padding: var(--space-3) 104px var(--space-3) var(--space-4);
+    text-align: left;
+  }
+
+  .deals-empty.empty-with-art.is-row .pip-art-spot {
+    right: 12px;
     --pip-art-h: 68px !important;
   }
 }
