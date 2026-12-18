@@ -17,7 +17,14 @@ const SCENES = {
   'guide-step-2-left': [482, 360],
   'guide-step-3-left': [396, 360],
   'guide-step-4-left': [315, 360],
-  'install-phone': [304, 360]
+  'install-phone': [304, 360],
+  // Asset-pack scenes (18 Dec): transparent cutouts, tightly cropped, so each
+  // has its own natural aspect ratio instead of a fixed square tile.
+  'pip-activity-caught-up': [295, 360],
+  'pip-collector-car': [296, 360],
+  'pip-fuel-watch': [335, 360],
+  'bob-wait-for-sale': [476, 360],
+  'kip-deals-scout': [341, 360]
 } as const;
 
 export type PipScene = keyof typeof SCENES;

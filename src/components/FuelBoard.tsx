@@ -29,6 +29,7 @@ import {
   type RankedStation
 } from '@/lib/fuel';
 import { FUEL_STORAGE_KEY, parseFuelPreference, type FuelPreference } from '@/lib/fuelPreference';
+import PipArt from '@/components/PipArt';
 
 const EatMap = dynamic(() => import('@/components/EatMap'), {
   ssr: false,
@@ -517,7 +518,8 @@ export default function FuelBoard({
           </div>
 
           {activeStations.length === 0 ? (
-            <div className="fuel-empty glass-surface">
+            <div className="fuel-empty glass-surface empty-with-art">
+              <PipArt scene="pip-fuel-watch" height={124} className="pip-art-spot" />
               <strong>No prices yet</strong>
               <span>FuelWatch prices update each morning and after 2:30 PM Perth time.</span>
             </div>

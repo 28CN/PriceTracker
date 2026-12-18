@@ -18620,3 +18620,53 @@ html[data-palette='bento'] .deal-card:nth-child(n) {
   }
 }
 
+
+/* Asset pack (18 Dec): sidekick art in low-frequency empty states.
+   Each scene keeps its own cropped aspect ratio; sizes vary by spot. */
+.empty-with-art {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.empty-with-art .collection-empty-actions {
+  display: flex;
+  justify-content: center;
+}
+
+.pip-art-spot {
+  margin: -6px auto 10px;
+  transform: rotate(-2deg);
+}
+
+.pip-art-spot.is-wide {
+  transform: none;
+}
+
+.deals-empty.empty-with-art.is-row {
+  flex-direction: row;
+  justify-content: center;
+  gap: var(--space-3);
+  text-align: left;
+  padding-block: var(--space-2);
+}
+
+.deals-empty.empty-with-art.is-row .pip-art-spot {
+  margin: -4px 0 -2px;
+}
+
+.deals-empty.empty-with-art.is-row p {
+  margin: 0;
+}
+
+@media (max-width: 480px) {
+  .watch-empty .pip-art-spot,
+  .fuel-empty .pip-art-spot {
+    --pip-art-h: 92px !important;
+  }
+
+  .deals-empty .pip-art-spot {
+    --pip-art-h: 68px !important;
+  }
+}
