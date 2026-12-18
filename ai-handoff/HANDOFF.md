@@ -8,7 +8,7 @@
 | **Production (`main`)** | `17d00e9` (released 15 Dec 2026) |
 | **Active branch** | `develop` |
 | **Just completed** | Revised the five empty-state scenes so each has its own side-by-side composition instead of one centred stack: Activity Pip bottom-right corner (164 px), Collection Pip bottom-left corner (184 px), Bob along the bottom-left edge of Price watch (150 px), fuel Pip to the right of the text (172 px), Kip peeking from the bottom-right of the Deals empty strip (112 px). Phones use compact rows (68–112 px). Earlier asset review: 7 kept as reference, 11 deleted. Not released to `main`. |
-| **Next up** | 1) Owner looks at the new empty-state art (screenshots in the review) and says if any kept asset should be used or removed; 2) The image cron on 20 Dec should not generate Cycle 3/4 assets unless one has a real, named spot (see `ASSET-ROADMAP.md` review note); 3) Batch release `develop` → `main` later; 4) Block 3 theme polish and crawler health. |
+| **Next up** | 1) Owner looks at the new empty-state art (screenshots in the review) and says if any kept asset should be used or removed; 2) Ruoilin deleted the Antigravity asset Automation on 18 Dec, so no cron will generate more assets; see `PLAN-2026-12-18.md` for the next plan; 3) Batch release `develop` → `main` later; 4) Block 3 theme polish and crawler health. |
 
 Live site: https://pricetracker-au.vercel.app · See [SYNC-WORKFLOW.md](SYNC-WORKFLOW.md) before switching between Grok Bot and Direct Antigravity.
 
