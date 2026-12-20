@@ -24,6 +24,10 @@
 
   panel.mount({
     siteUrl: SITE,
+    isConnected: async () => {
+      const res = await send({ type: 'status' });
+      return Boolean(res && res.ok && res.connected);
+    },
     lookup: (url) => send({ type: 'lookup', url }),
     track: (payload) => send({ type: 'track', ...payload }),
     revoke: () => send({ type: 'revoke' }),
