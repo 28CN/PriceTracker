@@ -15732,6 +15732,90 @@ html[data-palette='bento'] .tw-row {
   }
 }
 
+/* Bento wide-screen sparse categories: share rows on a 12-track grid so 1-3 item
+   categories sit beside neighbours instead of stretching empty strips across the row. */
+@media (min-width: 960px) {
+  html[data-palette='bento'] .category-stack.is-full-width-stack:not(.is-reordering) {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: var(--space-4);
+    align-items: stretch;
+  }
+
+  html[data-palette='bento'] .category-stack.is-full-width-stack:not(.is-reordering) > .category-section {
+    grid-column: span var(--bento-span-md, 12);
+    min-width: 0;
+  }
+
+  html[data-palette='bento'] .category-stack.is-full-width-stack:not(.is-reordering) > .category-section > .category-head {
+    min-height: 60px;
+  }
+
+  html[data-palette='bento'] .category-stack.is-full-width-stack:not(.is-reordering) > .category-section.is-collapsed {
+    align-self: start;
+  }
+
+  html[data-palette='bento'] .category-stack.is-full-width-stack:not(.is-reordering) > .category-section.is-open {
+    display: flex;
+    flex-direction: column;
+  }
+
+  html[data-palette='bento'] .category-stack.is-full-width-stack:not(.is-reordering) > .category-section.is-open > .category-body.is-open {
+    flex: 1;
+  }
+
+  html[data-palette='bento'] .category-stack.is-full-width-stack:not(.is-reordering) > .category-section.is-open .category-body-inner,
+  html[data-palette='bento'] .category-stack.is-full-width-stack:not(.is-reordering) > .category-section.is-open .product-list-container {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+  }
+
+  html[data-palette='bento'] .category-stack.is-full-width-stack:not(.is-reordering) > .category-section.is-open .product-grid {
+    flex: 1;
+  }
+
+  html[data-palette='bento'] .category-stack.is-full-width-stack:not(.is-reordering) > .category-section .product-grid {
+    grid-template-columns: repeat(var(--bento-cols-md, 3), minmax(0, 1fr));
+  }
+
+  /* Compact 1-item category headers keep Rename, Name, Count and Pin readable without wrapping awkwardly. */
+  html[data-palette='bento'] .category-stack.is-full-width-stack:not(.is-reordering) > .category-section[data-bento-compact-head='true'] .category-count-unit {
+    display: none;
+  }
+
+  html[data-palette='bento'] .category-stack.is-full-width-stack:not(.is-reordering) > .category-section[data-bento-compact-head='true'] .category-toggle {
+    padding: 14px 12px;
+  }
+
+  html[data-palette='bento'] .category-stack.is-full-width-stack:not(.is-reordering) > .category-section[data-bento-compact-head='true'] .category-head:has(.category-rename-btn) .category-toggle {
+    padding-left: var(--space-2);
+  }
+
+  html[data-palette='bento'] .category-stack.is-full-width-stack:not(.is-reordering) > .category-section[data-bento-compact-head='true'] .category-toggle-main {
+    gap: 6px 8px;
+  }
+
+  html[data-palette='bento'] .category-stack.is-full-width-stack:not(.is-reordering) > .category-section[data-bento-compact-head='true'] .category-name {
+    min-width: 0;
+    overflow-wrap: break-word;
+  }
+
+  /* Expanding a card inline, editing a product or renaming a category gets the full row width. */
+  html[data-palette='bento'] .category-stack.is-full-width-stack:not(.is-reordering) > .category-section:has(.product-card.is-expanded-inline, .product-card.is-editing, .category-head.is-renaming) {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (min-width: 1280px) {
+  html[data-palette='bento'] .category-stack.is-full-width-stack:not(.is-reordering) > .category-section {
+    grid-column: span var(--bento-span-lg, 12);
+  }
+
+  html[data-palette='bento'] .category-stack.is-full-width-stack:not(.is-reordering) > .category-section .product-grid {
+    grid-template-columns: repeat(var(--bento-cols-lg, 4), minmax(0, 1fr));
+  }
+}
+
 /* Bought it: log a purchase, and the Bought section in Price watch. */
 .bought {
   margin-top: var(--space-3);
