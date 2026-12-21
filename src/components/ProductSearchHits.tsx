@@ -9,7 +9,7 @@ import RetailerLogo from '@/components/RetailerLogo';
 import { formatLastSeen, formatMoney } from '@/lib/format';
 import { isShopPaused } from '@/lib/pausedShops';
 import type { ShopHit, ShopOffer } from '@/lib/productSearch';
-import { cleanHttpUrl } from '@/lib/productUrl';
+import { cleanHttpUrl, isTrackableSearchUrl } from '@/lib/productUrl';
 
 export type SearchLimitReason = 'demo' | 'off' | 'user_day' | 'user_month' | 'site_day' | 'error';
 
@@ -221,6 +221,24 @@ function TrackPanel({
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
+    if (!hit.token && hit.url && isTrackableSearchUrl(hit.url)) {
+      const cleanedUrl = cleanHttpUrl(hit.url) ?? hit.url;
+      const directOffer: ShopOffer = {
+        shop: hit.shop,
+        url: cleanedUrl,
+        price: hit.price,
+        trackable: true
+      };
+      setOffers([directOffer]);
+      setLimited(null);
+      setPicked(
+        isShopPaused(cleanedUrl || hit.shop) || tracked.has(urlKey(cleanedUrl))
+          ? new Set()
+          : new Set([cleanedUrl])
+      );
+      return;
+    }
+
     const controller = new AbortController();
     void (async () => {
       const response = await fetch('/api/search/shops', {

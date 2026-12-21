@@ -41,6 +41,19 @@ from playwright.sync_api import sync_playwright
 from supabase import create_client
 from supabase.lib.client_options import SyncClientOptions
 
+from crawl_health import (
+    RetryTally,
+    backoff_delay,
+    budget_exhausted,
+    format_health_markdown,
+    format_shop_summary,
+    is_permanent_client_error,
+    is_transient_status,
+    new_shop_bucket,
+    split_budget_jobs,
+    time_budget_seconds,
+    write_step_summary,
+)
 from paused_shops import (
     PAUSED_SHOPS_PATH,
     include_paused_env,
@@ -721,7 +734,7 @@ def build_dom_extractors(retailer: str, url: str) -> Tuple[Tuple[str, Optional[s
             ('[data-test="price-ticket"]', None),
             ('[data-test="price"]', None),
         ) + generic
-    if matches("therejectshop", "reject shop"):
+    if matches("therejectshop", "rejectshop", "reject shop"):
         return (('[class*="product-price" i]', None),) + generic
     if matches("toymate"):
         # BigCommerce stencil: price lives in .price--withoutTax / meta itemprop.
@@ -931,6 +944,7 @@ KNOWN_HOST_FRAGMENTS = (
     "coles.com.au",
     "woolworths.com.au",
     "therejectshop.com.au",
+    "rejectshop.com.au",
     "amazon.com.au",
     "ebay.com.au",
     "myer.com.au",
@@ -970,6 +984,7 @@ def infer_retailer_from_hostname(hostname: str) -> str:
         "coles": "Coles",
         "woolworths": "Woolworths",
         "therejectshop": "The Reject Shop",
+        "rejectshop": "The Reject Shop",
         "toymate": "Toymate",
         "toysrus": "Toys R Us",
         "toyworld": "Toyworld",
@@ -1379,7 +1394,20 @@ def _sydney_today() -> date:
         return datetime.now(timezone(timedelta(hours=10))).date()
 
 
-def fetch_kmart_price(sku: str) -> Optional[Decimal]:
+KMART_API_ATTEMPTS = 2  # one try plus one retry after a back-off
+
+# Active monotonic deadline for the current run() budget, if any.
+_RUN_DEADLINE: Optional[float] = None
+
+
+def _deadline_reached(deadline: Optional[float]) -> bool:
+    active = deadline if deadline is not None else _RUN_DEADLINE
+    return active is not None and time.monotonic() >= active
+
+
+def fetch_kmart_price(
+    sku: str, *, deadline: Optional[float] = None
+) -> Optional[Decimal]:
     """Fetch a Kmart SKU's price from Kmart's public Constructor.io search API."""
 
     if not sku:
@@ -1395,11 +1423,32 @@ def fetch_kmart_price(sku: str) -> Optional[Decimal]:
         method="GET",
     )
 
-    try:
-        with urllib.request.urlopen(request, timeout=15) as response:
-            payload = json.loads(response.read().decode("utf-8"))
-    except Exception as error:
-        print(f"[WARN] Kmart API request failed for sku={sku}: {error}")
+    payload = None
+    for attempt in range(KMART_API_ATTEMPTS):
+        if attempt and _deadline_reached(deadline):
+            break
+        try:
+            with urllib.request.urlopen(request, timeout=15) as response:
+                payload = json.loads(response.read().decode("utf-8"))
+            break
+        except urllib.error.HTTPError as error:
+            print(f"[WARN] Kmart API request failed for sku={sku}: {error}")
+            if is_permanent_client_error(getattr(error, "code", None)):
+                break
+            if attempt + 1 < KMART_API_ATTEMPTS:
+                if _deadline_reached(deadline):
+                    break
+                RETRY_TALLY.add()
+                time.sleep(backoff_delay(attempt))
+        except Exception as error:
+            print(f"[WARN] Kmart API request failed for sku={sku}: {error}")
+            if attempt + 1 < KMART_API_ATTEMPTS:
+                if _deadline_reached(deadline):
+                    break
+                RETRY_TALLY.add()
+                time.sleep(backoff_delay(attempt))
+
+    if payload is None:
         return None
 
     return kmart_price_from_constructor(payload, sku, _sydney_today())
@@ -1544,8 +1593,16 @@ def order_and_filter_links_by_owner(
             return 2
         return 1
 
-    # Python's list sort is stable, preserving original order within each tier.
-    return sorted(filtered, key=_tier)
+    def _sort_key(row: dict) -> Tuple[int, int, float]:
+        # Within each owner tier, check never-checked and oldest-checked links
+        # first so a repeated time-budget stop does not starve the same tail.
+        checked = _parse_iso_timestamp(row.get("stock_checked_at"))
+        if checked is None:
+            return (_tier(row), 0, 0.0)
+        return (_tier(row), 1, checked.timestamp())
+
+    # Python's list sort is stable, preserving original order within ties.
+    return sorted(filtered, key=_sort_key)
 
 
 def _parse_iso_timestamp(value: Any) -> Optional[datetime]:
@@ -2123,6 +2180,7 @@ WARMUP_HOSTS = (
     "kmart",
     "target",
     "therejectshop",
+    "rejectshop",
     "toysrus",
     "toyworld",
     "toymate",
@@ -2131,13 +2189,24 @@ WARMUP_HOSTS = (
 
 _WARMED_ORIGINS: set[str] = set()
 
+# Extra tries made by goto_with_retry and fetch_kmart_price; run() reads the
+# difference around each link to report retries per shop.
+RETRY_TALLY = RetryTally()
 
-def goto_with_retry(page, url: str, *, attempts: int = 3):
+
+def goto_with_retry(
+    page, url: str, *, attempts: int = 3, deadline: Optional[float] = None
+):
     """Navigate to url, working around bot walls.
 
     Sites behind Akamai reject a cold request but let the same browser through
     once it holds cookies from the site's own home page, so each origin warms
     up once per crawl session (and again only on retry).
+
+    Bot blocks, load errors and passing server errors (408, 500, 502, 504) are
+    tried again up to `attempts` times in total, waiting longer each time (see
+    crawl_health.backoff_delay) and not at all after the last try or once
+    `deadline` has passed (skipping any extra warm-up and sleep).
 
     Returns (status, error, block_reason). block_reason is set when the shop
     served a refusal page, which it may do under any status code.
@@ -2159,6 +2228,9 @@ def goto_with_retry(page, url: str, *, attempts: int = 3):
     )
 
     for attempt in range(attempts):
+        if attempt and _deadline_reached(deadline):
+            break
+
         if attempt or needs_warmup:
             _human_like_warmup(page, origin)
             _WARMED_ORIGINS.add(origin)
@@ -2169,13 +2241,22 @@ def goto_with_retry(page, url: str, *, attempts: int = 3):
             error = None
         except Exception as nav_error:
             error = nav_error
-            time.sleep(random.uniform(2, 4))
+            print(
+                f"[RETRY] page did not load ({type(nav_error).__name__}) at {url} "
+                f"(attempt {attempt + 1}/{attempts})"
+            )
+            if attempt + 1 < attempts:
+                if _deadline_reached(deadline):
+                    break
+                RETRY_TALLY.add()
+                time.sleep(backoff_delay(attempt))
             continue
 
         if not is_public_url(page.url):
             raise ValueError("blocked non-public address")
 
         status = getattr(response, "status", None)
+        block = None
 
         if status is None or status < 400:
             # Give JS-heavy pages a moment to render price elements, and any
@@ -2186,16 +2267,21 @@ def goto_with_retry(page, url: str, *, attempts: int = 3):
             block = detect_block(page)
             if block is None:
                 return status, None, None
-        elif status not in BLOCKED_STATUSES:
-            return status, None, None
-        else:
+            reason = f"blocked ({block}, HTTP {status})"
+        elif status in BLOCKED_STATUSES:
             block = detect_block(page) or f"HTTP {status}"
+            reason = f"blocked ({block}, HTTP {status})"
+        elif is_transient_status(status):
+            reason = f"server error (HTTP {status})"
+        else:
+            return status, None, None
 
-        print(
-            f"[RETRY] blocked ({block}, HTTP {status}) at {url} "
-            f"(attempt {attempt + 1}/{attempts})"
-        )
-        time.sleep(random.uniform(3, 6))
+        print(f"[RETRY] {reason} at {url} (attempt {attempt + 1}/{attempts})")
+        if attempt + 1 < attempts:
+            if _deadline_reached(deadline):
+                break
+            RETRY_TALLY.add()
+            time.sleep(backoff_delay(attempt))
 
     return status, error, block
 
@@ -2465,6 +2551,19 @@ def run_test_mode(test_url: str) -> None:
     run_with_page(handler)
 
 
+def _count_by_shop(rows: Iterable[dict]) -> dict[str, int]:
+    """Count link rows per shop key, using the same key as the crawl loop."""
+
+    counts: dict[str, int] = {}
+    for row in rows:
+        url = str(row.get("url") or "")
+        hostname = urlparse(url).hostname or ""
+        retailer = str(row.get("retailer") or "") or infer_retailer_from_hostname(hostname)
+        key = normalise_shop_key(retailer) or normalise_shop_key(hostname) or hostname.lower()
+        counts[key] = counts.get(key, 0) + 1
+    return counts
+
+
 def run() -> None:
     _WARMED_ORIGINS.clear()
     project_root = Path(__file__).resolve().parent.parent
@@ -2481,8 +2580,12 @@ def run() -> None:
     job_ids = [str(job.get("id")) for job in jobs if job.get("id")]
     done_ids = list(job_ids)
     requeue_ids: list = []
+    budget_requeue_ids: list = []
+    budget_requeue_message = ""
     outcome = "done"
     error_text = ""
+    global _RUN_DEADLINE
+    _RUN_DEADLINE = None
 
     try:
         raw_links = select_links_for_run(supabase, jobs)
@@ -2518,9 +2621,9 @@ def run() -> None:
             if lid
         }
 
-        links = filter_links_by_retailer(raw_links)
+        retailer_links = filter_links_by_retailer(raw_links)
         profiles = load_owner_profiles(supabase)
-        links = order_and_filter_links_by_owner(links, profiles)
+        links = order_and_filter_links_by_owner(retailer_links, profiles)
         links = filter_recently_checked_links(
             links,
             force_product_ids=force_product_ids,
@@ -2528,8 +2631,25 @@ def run() -> None:
         )
         done_ids, requeue_ids = split_finished_jobs(jobs, unpaused_raw_links, links)
 
+        # Links this run will not touch, by shop, for the health summary.
+        unpaused_ids = {id(row) for row in unpaused_raw_links}
+        kept_ids = {id(row) for row in retailer_links}
+        paused_counts = _count_by_shop(
+            row for row in raw_links if id(row) not in unpaused_ids
+        )
+        not_run_here_counts = _count_by_shop(
+            row
+            for row in unpaused_raw_links
+            if id(row) not in kept_ids
+        )
+
         if not links:
             print("[INFO] No active tracked links matched the current filter.")
+            write_step_summary(
+                format_health_markdown(
+                    {}, paused=paused_counts, not_run_here=not_run_here_counts
+                )
+            )
             return
 
         url_groups = group_links_by_url(links)
@@ -2549,19 +2669,37 @@ def run() -> None:
             message=f"Crawl started ({origin}): {len(links)} link(s){dedup_note}.",
         )
 
-        stats = {"ok": 0, "failed": 0, "skipped_blocked": 0}
+        stats = {"ok": 0, "failed": 0, "skipped_blocked": 0, "not_reached": 0}
         shop_stats: dict[str, dict[str, int]] = {}
+        crawl_started = time.monotonic()
+        budget_seconds = time_budget_seconds(os.environ)
+        _RUN_DEADLINE = (crawl_started + budget_seconds) if budget_seconds > 0 else None
+        budget_hit = False
         pending_entries: list = []
         block_limit = shop_block_limit()
         consecutive_blocks: dict[str, int] = {}
         tripped_shops: set[str] = set()
+        tripped_reasons: dict[str, str] = {}
+        unreached_ids: set[str] = set()
 
         def _shop_bucket(key: str) -> dict[str, int]:
             bucket = shop_stats.get(key)
             if bucket is None:
-                bucket = {"ok": 0, "failed": 0, "skipped_blocked": 0}
+                bucket = new_shop_bucket()
                 shop_stats[key] = bucket
             return bucket
+
+        def _mark_budget_unreached(group: list[dict], bucket: dict[str, int]) -> None:
+            nonlocal budget_hit
+            if not budget_hit:
+                budget_hit = True
+                print(
+                    f"[INFO] Time budget of {budget_seconds / 60:g} minute(s) "
+                    "used up; leaving the remaining links for the next run."
+                )
+            stats["not_reached"] += len(group)
+            bucket["not_reached"] += len(group)
+            unreached_ids.update(str(row.get("id")) for row in group)
 
         def _row_meta(row: dict) -> Tuple[str, str, str, str, Optional[Decimal]]:
             link_id = str(row.get("id"))
@@ -2599,7 +2737,15 @@ def run() -> None:
 
             shop_key = normalise_shop_key(retailer) or "kmart"
             bucket = _shop_bucket(shop_key)
+            if budget_hit or budget_exhausted(
+                crawl_started, time.monotonic(), budget_seconds
+            ):
+                _mark_budget_unreached(group, bucket)
+                continue
+
+            retries_before = RETRY_TALLY.count
             price = fetch_kmart_price(kmart_sku)
+            bucket["retries"] += RETRY_TALLY.count - retries_before
             if price is not None:
                 for row in group:
                     r_id, _, r_retailer, r_name, r_target = _row_meta(row)
@@ -2645,6 +2791,20 @@ def run() -> None:
             # Local PC fallback: try Playwright if the Kmart API missed this SKU.
             browser_groups.append(group)
 
+        def _note_shop_unreachable(
+            shop_key: str, retailer: str, *, reason: str = "would not load"
+        ) -> None:
+            if block_limit <= 0:
+                return
+            consecutive_blocks[shop_key] = consecutive_blocks.get(shop_key, 0) + 1
+            if consecutive_blocks[shop_key] >= block_limit:
+                tripped_shops.add(shop_key)
+                tripped_reasons[shop_key] = reason
+                print(
+                    f"[INFO] {retailer} {reason} {consecutive_blocks[shop_key]} "
+                    f"URL(s) in a row; skipping remaining {retailer} links this run."
+                )
+
         def handler(page) -> None:
             for group in browser_groups:
                 primary = group[0]
@@ -2658,10 +2818,26 @@ def run() -> None:
                     bucket["skipped_blocked"] += len(group)
                     continue
 
+                # Stop starting new links before the Actions job timeout kills
+                # the run, so the summary is printed and jobs are handed back.
+                if budget_hit or budget_exhausted(
+                    crawl_started, time.monotonic(), budget_seconds
+                ):
+                    _mark_budget_unreached(group, bucket)
+                    continue
+
+                retries_before = RETRY_TALLY.count
                 try:
                     status, nav_error, block = goto_with_retry(page, url)
                 except ValueError as blocked_error:
                     status, nav_error, block = None, blocked_error, None
+                bucket["retries"] += RETRY_TALLY.count - retries_before
+
+                # A shop that will not load or keeps answering with server errors
+                # counts towards the circuit breaker just like a bot block.
+                unreachable = (
+                    nav_error is not None and not isinstance(nav_error, ValueError)
+                ) or is_transient_status(status)
 
                 if nav_error is not None:
                     for row in group:
@@ -2674,6 +2850,10 @@ def run() -> None:
                             message=f"{r_name} at {r_retailer}: page would not load ({nav_error}).",
                             link_id=r_id,
                         )
+                    if unreachable:
+                        _note_shop_unreachable(
+                            shop_key, retailer, reason="would not load"
+                        )
                     time.sleep(random.uniform(2, 4))
                     continue
 
@@ -2684,14 +2864,25 @@ def run() -> None:
                         r_id, _, r_retailer, r_name, _ = _row_meta(row)
                         stats["failed"] += 1
                         bucket["failed"] += 1
-                        log_event(
-                            supabase,
-                            level="error",
-                            message=(
+                        if unreachable:
+                            message = (
+                                f"{r_name} at {r_retailer}: the shop had a problem "
+                                f"(HTTP {status}). We will try again next run."
+                            )
+                        else:
+                            message = (
                                 f"{r_name} at {r_retailer}: link looks dead (HTTP {status}). "
                                 "It may need replacing."
-                            ),
+                            )
+                        log_event(
+                            supabase,
+                            level="warning" if unreachable else "error",
+                            message=message,
                             link_id=r_id,
+                        )
+                    if unreachable:
+                        _note_shop_unreachable(
+                            shop_key, retailer, reason="returned server errors for"
                         )
                     time.sleep(random.uniform(2, 4))
                     continue
@@ -2792,6 +2983,7 @@ def run() -> None:
                         consecutive_blocks[shop_key] = consecutive_blocks.get(shop_key, 0) + 1
                         if consecutive_blocks[shop_key] >= block_limit:
                             tripped_shops.add(shop_key)
+                            tripped_reasons[shop_key] = "blocked"
                             print(
                                 f"[INFO] {retailer} blocked {consecutive_blocks[shop_key]} "
                                 f"URL(s) in a row; skipping remaining {retailer} links this run."
@@ -2827,7 +3019,18 @@ def run() -> None:
                 time.sleep(random.uniform(2, 4))
 
         if browser_groups:
-            run_with_page(handler)
+            if budget_hit:
+                for group in browser_groups:
+                    _, url, retailer, _, _ = _row_meta(group[0])
+                    hostname = urlparse(url).hostname or ""
+                    shop_key = (
+                        normalise_shop_key(retailer)
+                        or normalise_shop_key(hostname)
+                        or hostname.lower()
+                    )
+                    _mark_budget_unreached(group, _shop_bucket(shop_key))
+            else:
+                run_with_page(handler)
 
         pending_hosts = record_pending_retailers(pending_entries)
         if pending_entries:
@@ -2844,21 +3047,51 @@ def run() -> None:
         print(f"[PENDING] {len(pending_hosts)} unknown host(s) in {PENDING_RETAILERS_PATH.name}")
 
         if shop_stats:
-            summary_parts = []
-            for shop_key in sorted(shop_stats):
-                s = shop_stats[shop_key]
-                part = f"{shop_key}: ok={s['ok']} failed={s['failed']}"
-                if s["skipped_blocked"]:
-                    part += f" skipped_blocked={s['skipped_blocked']}"
-                summary_parts.append(part)
-            print("[SHOP_SUMMARY] " + " | ".join(summary_parts))
+            print("[SHOP_SUMMARY] " + format_shop_summary(shop_stats))
+
+        if budget_hit:
+            # Any job whose links were only partly reached (or a full crawl with
+            # unreached links) goes back to pending with a time-budget message.
+            done_ids, budget_requeue_ids = split_budget_jobs(
+                jobs, links, unreached_ids, done_ids
+            )
+            budget_requeue_message = (
+                f"Crawl stopped early after {budget_seconds / 60:g} minute(s); "
+                "remaining links will be checked on the next run."
+            )
+            log_event(
+                supabase,
+                level="warning",
+                message=(
+                    f"Crawl stopped early after {budget_seconds / 60:g} minute(s): "
+                    f"{stats['not_reached']} link(s) left for the next run."
+                ),
+            )
+
+        write_step_summary(
+            format_health_markdown(
+                shop_stats,
+                paused=paused_counts,
+                not_run_here=not_run_here_counts,
+                budget_minutes=budget_seconds / 60,
+                budget_hit=budget_hit,
+                elapsed_seconds=time.monotonic() - crawl_started,
+            )
+        )
 
         if stats["skipped_blocked"]:
+            reasons = {tripped_reasons.get(k, "blocked") for k in tripped_shops}
+            if reasons == {"blocked"}:
+                skip_reason = "repeated blocks"
+            elif "blocked" not in reasons:
+                skip_reason = "repeated errors"
+            else:
+                skip_reason = "repeated blocks or errors"
             log_event(
                 supabase,
                 level="info",
                 message=(
-                    f"Skipped {stats['skipped_blocked']} link(s) after repeated blocks at: "
+                    f"Skipped {stats['skipped_blocked']} link(s) after {skip_reason} at: "
                     + ", ".join(sorted(tripped_shops))
                     + "."
                 ),
@@ -2887,24 +3120,35 @@ def run() -> None:
                 if stats["skipped_blocked"]
                 else ""
             )
+            + (f" not_reached={stats['not_reached']}" if stats["not_reached"] else "")
         )
     except Exception as error:
         outcome = "failed"
         error_text = str(error)
         done_ids = job_ids
         requeue_ids = []
+        budget_requeue_ids = []
         print(f"[ERROR] Crawl stopped: {error}")
     finally:
+        _RUN_DEADLINE = None
         if outcome == "failed":
             finish_crawl_jobs(supabase, job_ids, "failed", error_text)
         else:
             finish_crawl_jobs(supabase, done_ids, "done")
-            finish_crawl_jobs(
-                supabase,
-                requeue_ids,
-                "pending",
-                "Waiting for a runner that can reach this shop.",
-            )
+            if requeue_ids:
+                finish_crawl_jobs(
+                    supabase,
+                    requeue_ids,
+                    "pending",
+                    "Waiting for a runner that can reach this shop.",
+                )
+            if budget_requeue_ids:
+                finish_crawl_jobs(
+                    supabase,
+                    budget_requeue_ids,
+                    "pending",
+                    budget_requeue_message,
+                )
 
 
 if __name__ == "__main__":

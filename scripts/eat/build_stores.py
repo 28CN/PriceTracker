@@ -11,6 +11,7 @@ Run by hand now and then (not in CI):
 
 from __future__ import annotations
 
+import argparse
 import json
 import re
 import sys
@@ -40,6 +41,19 @@ SPIDERS = {
     "schnitz_au": "schnitz",
     "rolld_au": "rolld",
     "sushi_sushi_au": "sushisushi",
+    "seven_eleven_au": "seveneleven",
+    "bakers_delight_au": "bakersdelight",
+    "muffin_break_au": "muffinbreak",
+    "the_coffee_club_au": "coffeeclub",
+    "jamaica_blue_au": "jamaicablue",
+    "soul_origin_au": "soulorigin",
+    "chatime_au": "chatime",
+    "noodle_box_au": "noodlebox",
+    "starbucks_au": "starbucks",
+    "donut_king_au": "donutking",
+    "gong_cha": "gongcha",
+    "gloria_jeans_au": "gloriajeans",
+    "ikea": "ikea",
 }
 
 
@@ -56,7 +70,7 @@ def suburb_of(props: dict, known: set[str]) -> str:
     city = props.get("addr:city")
     if city:
         return _title(city)[:40]
-    full = (props.get("addr:full") or "").lower()
+    full = (props.get("addr:full") or props.get("addr:street_address") or props.get("name") or "").lower()
     full = re.split(r"\b(?:wa|western australia)\b", full)[0]
     best = ""
     for name in known:
@@ -75,18 +89,38 @@ def short_address(props: dict) -> str:
 
 
 def main() -> int:
-    src = Path(sys.argv[1])
+    parser = argparse.ArgumentParser(description="Build public/eat/stores-perth.json")
+    parser.add_argument("geojson_dir", help="Directory containing All the Places .geojson files")
+    parser.add_argument("jesters_json", nargs="?", help="Optional Jesters JSON file")
+    parser.add_argument("nene_json", nargs="?", help="Optional NeNe Chicken JSON file")
+    parser.add_argument(
+        "--preserve",
+        help="Existing stores-perth.json to preserve chains missing/empty in the new dump (e.g. zambrero, jesters, nene)",
+    )
+    args = parser.parse_args()
+
+    src = Path(args.geojson_dir)
     stores: list[list] = []
     seen: set[tuple] = set()
     run = None
-    known = {
-        _title(f["properties"]["addr:city"])
-        for path in src.glob("*.geojson")
-        for f in json.loads(path.read_text()).get("features", [])
-        if (f.get("properties") or {}).get("addr:city")
-        and f.get("geometry")
-        and in_perth(f["geometry"]["coordinates"][1], f["geometry"]["coordinates"][0])
-    }
+    preserved: list[list] = []
+    known: set[str] = set()
+
+    if args.preserve and Path(args.preserve).exists():
+        prev = json.loads(Path(args.preserve).read_text())
+        preserved = prev.get("stores", [])
+        for name, _, _ in prev.get("suburbs", []):
+            if name:
+                known.add(name)
+
+    for path in src.glob("*.geojson"):
+        for f in json.loads(path.read_text()).get("features", []):
+            city = (f.get("properties") or {}).get("addr:city")
+            geom = f.get("geometry") or {}
+            if city and geom.get("type") == "Point" and in_perth(geom["coordinates"][1], geom["coordinates"][0]):
+                known.add(_title(city))
+
+    built_chains: set[str] = set()
     for path in sorted(src.glob("*.geojson")):
         spider = path.stem
         chain = SPIDERS.get(spider)
@@ -94,6 +128,7 @@ def main() -> int:
             continue
         data = json.loads(path.read_text())
         run = run or data.get("dataset_attributes", {}).get("spider:collection_time", "")[:10]
+        chain_count = 0
         for feature in data.get("features", []):
             geom = feature.get("geometry") or {}
             props = feature.get("properties") or {}
@@ -105,27 +140,49 @@ def main() -> int:
             # McDonald's lists its McCafé counters as separate places.
             if chain == "mcdonalds" and props.get("brand") != "McDonald's":
                 continue
+            # IKEA lists furniture store, bistro, food market, Smaland and restaurant at one point.
+            if chain == "ikea" and (props.get("amenity") != "fast_food" or "restaurant" not in (props.get("name") or "").lower()):
+                continue
             suburb = suburb_of(props, known)
-            branch = props.get("branch") or suburb
+            if chain == "ikea" and suburb == "Perth" and "innaloo" in (props.get("addr:street_address") or "").lower():
+                suburb = "Innaloo"
+            branch = props.get("branch") or suburb or (props.get("name") or "")
+            if chain == "ikea" and branch == "Perth" and suburb:
+                branch = suburb
             key = (chain, round(lat, 4), round(lon, 4))
             if key in seen:
                 continue
             seen.add(key)
             stores.append([chain, branch[:60], short_address(props), suburb, round(lat, 5), round(lon, 5)])
+            chain_count += 1
+        if chain_count > 0:
+            built_chains.add(chain)
 
     extras = []
-    if len(sys.argv) > 2:
-        for m in json.loads(Path(sys.argv[2]).read_text()):
+    if args.jesters_json:
+        for m in json.loads(Path(args.jesters_json).read_text()):
             lat, lon = float(m["lat"]), float(m["lng"])
             if in_perth(lat, lon):
                 addr = m["address"].replace("&amp;", "&")
                 sub = re.sub(r"\s+WA.*$", "", addr.split(",")[-2] if addr.count(",") >= 2 else addr).strip()
                 extras.append(["jesters", m["title"], re.sub(r",\s*[^,]*WA.*$", "", addr), sub, round(lat, 5), round(lon, 5)])
-    if len(sys.argv) > 3:
-        for name, addr, lat, lon in json.loads(Path(sys.argv[3]).read_text()):
+        if extras:
+            built_chains.add("jesters")
+    if args.nene_json:
+        nene_added = 0
+        for name, addr, lat, lon in json.loads(Path(args.nene_json).read_text()):
             if lat:
                 sub = re.sub(r"\s+WA.*$", "", addr.split(",")[-1]).strip()
                 extras.append(["nene", name, addr.split(",")[0], sub, round(float(lat), 5), round(float(lon), 5)])
+                nene_added += 1
+        if nene_added:
+            built_chains.add("nene")
+
+    if preserved:
+        for row in preserved:
+            if row[0] not in built_chains and in_perth(float(row[4]), float(row[5])):
+                stores.append(row)
+
     stores.extend(extras)
     stores.sort(key=lambda s: (s[0], s[3], s[1]))
 
@@ -135,6 +192,7 @@ def main() -> int:
         "Westminister": "Westminster", "Beaconsfield Wa": "Beaconsfield", "South Lakes": "South Lake",
         "Perth International Airport": "Perth Airport", "Byford City": "Byford",
         "Kwinana Town Centre": "Kwinana", "Hillarys Boat Harbour": "Hillarys", "Gnangara Rd": "",
+        "Perth Cbd": "Perth",
     }
     acc: dict[str, list[float]] = {}
     for s in stores:

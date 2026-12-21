@@ -284,6 +284,160 @@ export async function fetchShopOffers(token: string): Promise<ShopOffer[]> {
   return parseStores(await serpApi({ engine: 'google_immersive_product', page_token: token }));
 }
 
+const KMART_CONSTRUCTOR_URL = 'https://ac.cnstrc.com/search';
+const KMART_CONSTRUCTOR_KEY = 'key_GZTqlLr41FS2p7AY';
+
+function numericPrice(value: unknown): number | null {
+  if (typeof value === 'number' && Number.isFinite(value) && value > 0) {
+    return value;
+  }
+  return null;
+}
+
+/**
+ * Parse Kmart's public Constructor search payload into trackable `ShopHit` rows,
+ * filtering out Marketplace-only items and ranking Kmart-direct stock first.
+ */
+export function parseKmartConstructorResults(payload: unknown, max = 8): ShopHit[] {
+  const response = (payload as { response?: { results?: unknown[] } } | null | undefined)?.response;
+  const rawResults = Array.isArray(response?.results) ? response.results : [];
+  if (rawResults.length === 0 || max <= 0) return [];
+
+  const direct: ShopHit[] = [];
+  const indirect: ShopHit[] = [];
+  const seenUrls = new Set<string>();
+
+  for (const row of rawResults) {
+    const entry = row as {
+      value?: unknown;
+      data?: {
+        id?: unknown;
+        url?: unknown;
+        uri?: unknown;
+        price?: unknown;
+        Price?: unknown;
+        current_price?: unknown;
+        image_url?: unknown;
+        Seller?: unknown;
+      };
+    };
+    const name = typeof entry?.value === 'string' ? entry.value.trim() : '';
+    const data = entry?.data;
+    if (!name || !data) continue;
+
+    const rawSellers = Array.isArray(data.Seller)
+      ? data.Seller.map((s) => String(s).trim().toLowerCase()).filter(Boolean)
+      : typeof data.Seller === 'string' && data.Seller.trim()
+        ? [data.Seller.trim().toLowerCase()]
+        : [];
+    if (rawSellers.length > 0 && rawSellers.every((seller) => seller === 'marketplace')) {
+      continue;
+    }
+
+    const rawPath =
+      typeof data.url === 'string'
+        ? data.url.trim()
+        : typeof data.uri === 'string'
+          ? data.uri.trim()
+          : '';
+    if (!rawPath) continue;
+
+    const fullUrl = rawPath.startsWith('http://') || rawPath.startsWith('https://')
+      ? rawPath
+      : `https://www.kmart.com.au${rawPath.startsWith('/') ? rawPath : `/${rawPath}`}`;
+    const url = cleanHttpUrl(fullUrl.split('#')[0]);
+    if (!url || !isTrackableSearchUrl(url) || seenUrls.has(url)) continue;
+
+    const price = numericPrice(data.price) ?? numericPrice(data.Price) ?? numericPrice(data.current_price);
+    if (price === null) continue;
+
+    seenUrls.add(url);
+
+    const rawId = typeof data.id === 'string' && data.id.trim() ? data.id.trim() : url;
+    const safeId = rawId.replace(/[^a-zA-Z0-9_-]+/g, '-').slice(0, 64);
+    const imageUrl =
+      typeof data.image_url === 'string' && data.image_url.startsWith('https://')
+        ? data.image_url
+        : null;
+
+    const hit: ShopHit = {
+      id: `kmart:${safeId}`,
+      name,
+      price,
+      imageUrl,
+      shop: 'Kmart',
+      token: null,
+      supported: true,
+      url
+    };
+
+    if (rawSellers.includes('kmart')) {
+      direct.push(hit);
+    } else {
+      indirect.push(hit);
+    }
+  }
+
+  return [...direct, ...indirect].slice(0, max);
+}
+
+/**
+ * Fetch free live Kmart product hits via Constructor. Never throws — returns `[]`
+ * if Kmart fails or times out so search always remains responsive.
+ */
+export async function fetchKmartSearchHits(query: string, max = 8): Promise<ShopHit[]> {
+  const trimmed = query.trim();
+  if (!trimmed || max <= 0) return [];
+  const rawLimit = Math.min(Math.max(max * 2, 8), 16);
+  const url = `${KMART_CONSTRUCTOR_URL}/${encodeURIComponent(trimmed)}?key=${KMART_CONSTRUCTOR_KEY}&num_results_per_page=${rawLimit}&section=Products`;
+  try {
+    const response = await fetch(url, {
+      cache: 'no-store',
+      signal: AbortSignal.timeout(6000)
+    });
+    if (!response.ok) return [];
+    const json: unknown = await response.json();
+    return parseKmartConstructorResults(json, max);
+  } catch {
+    return [];
+  }
+}
+
+/**
+ * Merge two shop hit lists while deduplicating by cleaned URL or `(shop, name)`
+ * and preserving active-supported-first ranking (`primary` before `extra` on ties).
+ */
+export function mergeShopHits(
+  primary: readonly ShopHit[],
+  extra: readonly ShopHit[],
+  max = 12
+): ShopHit[] {
+  if (max <= 0) return [];
+  const seenUrls = new Set<string>();
+  const seenKeys = new Set<string>();
+  const combined: Array<{ hit: ShopHit; index: number }> = [];
+
+  for (const hit of [...primary, ...extra]) {
+    const cleanedUrl = hit.url ? cleanHttpUrl(hit.url) : null;
+    if (cleanedUrl && seenUrls.has(cleanedUrl)) continue;
+    const shopNameKey = `${hit.shop.trim().toLowerCase()}::${normalizeQuery(hit.name)}`;
+    if (seenKeys.has(shopNameKey)) continue;
+
+    if (cleanedUrl) seenUrls.add(cleanedUrl);
+    seenKeys.add(shopNameKey);
+    combined.push({ hit, index: combined.length });
+  }
+
+  return combined
+    .sort((a, b) => {
+      const tierDiff = shopHitSupportTier(b.hit) - shopHitSupportTier(a.hit);
+      if (tierDiff !== 0) return tierDiff;
+      return a.index - b.index;
+    })
+    .slice(0, max)
+    .map((entry) => entry.hit);
+}
+
 export async function readCache<T>(key: string): Promise<T | null> {
   const admin = createAdminSupabaseClient();
   const since = new Date(Date.now() - CACHE_HOURS * 3600 * 1000).toISOString();

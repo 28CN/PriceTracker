@@ -57,3 +57,5 @@
 ## Keeping this folder current
 
 When you finish work, update HANDOFF.md (state, todo), add new lessons to PITFALLS.md, and add a line to docs/CHANGELOG.md. Report the SHA you ended at.
+
+- [PLAN-2026-12-18.md](PLAN-2026-12-18.md): plan from 18 Dec (Bento sparse categories, deal sources, series/variant tracking, who does what).

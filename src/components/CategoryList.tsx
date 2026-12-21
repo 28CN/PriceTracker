@@ -3,6 +3,10 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
 
 import CategorySection from '@/components/CategorySection';
+import {
+  computeBentoCategoryLayouts,
+  type BentoCategoryLayout
+} from '@/lib/bentoCategoryGrid';
 import type { CategoryLayout } from '@/lib/categoryLayout';
 import {
   categoryTone,
@@ -194,8 +198,22 @@ export default function CategoryList({
     () => sortCategoryGroups(groups, pinned, otherOrder, sortMode, priceMetrics),
     [groups, pinned, otherOrder, sortMode, priceMetrics]
   );
-  const pinnedGroups = ordered.filter((group) => pinned.includes(group.category));
-  const otherGroups = ordered.filter((group) => !pinned.includes(group.category));
+  const pinnedGroups = useMemo(
+    () => ordered.filter((group) => pinned.includes(group.category)),
+    [ordered, pinned]
+  );
+  const otherGroups = useMemo(
+    () => ordered.filter((group) => !pinned.includes(group.category)),
+    [ordered, pinned]
+  );
+  const pinnedBentoLayouts = useMemo(
+    () => computeBentoCategoryLayouts(pinnedGroups.map((group) => group.products.length)),
+    [pinnedGroups]
+  );
+  const otherBentoLayouts = useMemo(
+    () => computeBentoCategoryLayouts(otherGroups.map((group) => group.products.length)),
+    [otherGroups]
+  );
   const useColumns = pinnedGroups.length > 0 && otherGroups.length > 0;
   zoneSizesRef.current = { pinned: pinnedGroups.length, other: otherGroups.length };
 
@@ -469,7 +487,7 @@ export default function CategoryList({
     };
   }
 
-  function renderGroup(group: CategoryGroup, zone: Zone) {
+  function renderGroup(group: CategoryGroup, zone: Zone, bentoLayout?: BentoCategoryLayout) {
     const isPinned = zone === 'pinned';
     const hasDeal = group.products.some(
       (product) =>
@@ -502,6 +520,7 @@ export default function CategoryList({
         onToggleSelect={onToggleSelect}
         sortMode={sortMode}
         priceMetrics={priceMetrics}
+        bentoLayout={bentoLayout}
         dragHandleProps={readOnly ? undefined : {
           onPointerDown: (event) => startPress(group.category, zone, event),
           onClickCapture: (event) => {
@@ -519,7 +538,10 @@ export default function CategoryList({
   const boardClass = `category-board${isReordering ? ' is-reordering' : ''}${
     singleColumnBoard ? ' is-single-column' : ''
   }`;
-  const stackClass = `category-stack${isReordering ? ' is-reordering' : ''}`;
+  const isFullWidthStack = singleColumnBoard || !useColumns;
+  const stackClass = `category-stack${isFullWidthStack ? ' is-full-width-stack' : ''}${
+    isReordering ? ' is-reordering' : ''
+  }`;
 
   const ghostLayer = ghost ? (
     <div
@@ -541,8 +563,8 @@ export default function CategoryList({
     return (
       <>
         <div className={stackClass} ref={singleStackRef}>
-          {pinnedGroups.map((group) => renderGroup(group, 'pinned'))}
-          {otherGroups.map((group) => renderGroup(group, 'other'))}
+          {pinnedGroups.map((group, index) => renderGroup(group, 'pinned', pinnedBentoLayouts[index]))}
+          {otherGroups.map((group, index) => renderGroup(group, 'other', otherBentoLayouts[index]))}
         </div>
         {ghostLayer}
       </>
@@ -555,13 +577,13 @@ export default function CategoryList({
         <div className="category-column">
           <p className="category-column-label">Pinned</p>
           <div className={stackClass} ref={pinnedStackRef}>
-            {pinnedGroups.map((group) => renderGroup(group, 'pinned'))}
+            {pinnedGroups.map((group, index) => renderGroup(group, 'pinned', pinnedBentoLayouts[index]))}
           </div>
         </div>
         <div className="category-column">
           <p className="category-column-label">Everything else</p>
           <div className={stackClass} ref={otherStackRef}>
-            {otherGroups.map((group) => renderGroup(group, 'other'))}
+            {otherGroups.map((group, index) => renderGroup(group, 'other', otherBentoLayouts[index]))}
           </div>
         </div>
       </div>

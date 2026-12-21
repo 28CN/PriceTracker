@@ -48,64 +48,49 @@ export default function ExtensionTokensSection({
   }
 
   return (
-    <div className="account-settings">
-      <section className="settings-section" id="connected-extensions">
-        <div className="partner-link-heading">
-          <h2 className="section-heading-icon">
-            <Puzzle size={18} aria-hidden="true" />
-            Connected browser extensions
-          </h2>
-          <InfoTip label="About connected browser extensions">
-            Each browser extension or userscript connected to your account has its own revocable key.
-          </InfoTip>
-        </div>
+    <section className="settings-section" id="connected-extensions">
+      <div className="partner-link-heading">
+        <h2 className="section-heading-icon">
+          <Puzzle size={18} aria-hidden="true" />
+          Connected browser extensions
+        </h2>
+        <InfoTip label="About connected browser extensions">
+          Each browser extension or userscript connected to your account has its own revocable key.
+        </InfoTip>
+      </div>
 
-        <ul style={{ listStyle: 'none', padding: 0, margin: 'var(--space-2) 0 0', display: 'grid', gap: 'var(--space-2)' }}>
-          {tokens.map((token) => {
-            const createdLabel = formatLastSeen(token.createdAt);
-            const usedLabel = formatLastSeen(token.lastUsedAt);
-            return (
-              <li
-                key={token.id}
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'space-between',
-                  gap: 'var(--space-3)',
-                  flexWrap: 'wrap',
-                  padding: 'var(--space-2) var(--space-3)',
-                  border: '1px solid var(--line)',
-                  borderRadius: 'var(--radius-sm)',
-                  background: 'var(--surface-1)'
-                }}
-              >
-                <div>
-                  <strong>{token.label}</strong>
-                  <div style={{ fontSize: 'var(--fs-xs)', color: 'var(--muted)' }}>
-                    {createdLabel ? `Connected ${createdLabel}` : null}
-                    {createdLabel && usedLabel ? ' · ' : null}
-                    {usedLabel ? `Last used ${usedLabel}` : 'Not used yet'}
-                  </div>
+      <ul className="ext-token-list">
+        {tokens.map((token) => {
+          const createdLabel = formatLastSeen(token.createdAt);
+          const usedLabel = formatLastSeen(token.lastUsedAt);
+          return (
+            <li key={token.id} className="ext-token-row">
+              <div>
+                <strong>{token.label}</strong>
+                <div className="ext-token-meta">
+                  {createdLabel ? `Connected ${createdLabel}` : null}
+                  {createdLabel && usedLabel ? ' · ' : null}
+                  {usedLabel ? `Last used ${usedLabel}` : 'Not used yet'}
                 </div>
-                <button
-                  type="button"
-                  className="button secondary"
-                  onClick={() => revoke(token.id)}
-                  disabled={revokingId !== null}
-                >
-                  {revokingId === token.id ? 'Disconnecting…' : 'Revoke'}
-                </button>
-              </li>
-            );
-          })}
-        </ul>
+              </div>
+              <button
+                type="button"
+                className="button secondary"
+                onClick={() => revoke(token.id)}
+                disabled={revokingId !== null}
+              >
+                {revokingId === token.id ? 'Disconnecting…' : 'Revoke'}
+              </button>
+            </li>
+          );
+        })}
+      </ul>
 
-        {error ? (
-          <div className="form-error" role="alert" style={{ marginTop: 'var(--space-2)' }}>
-            {error}
-          </div>
-        ) : null}
-      </section>
-    </div>
+      {error ? (
+        <div className="form-error ext-token-error" role="alert">
+          {error}
+        </div>
+      ) : null}
+    </section>
   );
 }

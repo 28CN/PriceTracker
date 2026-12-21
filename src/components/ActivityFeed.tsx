@@ -9,6 +9,7 @@ import Link from 'next/link';
 import type { ReactNode } from 'react';
 
 import DisplayMoney from '@/components/DisplayMoney';
+import PipArt from '@/components/PipArt';
 import ProductVisual from '@/components/ProductVisual';
 import RetailerLogo from '@/components/RetailerLogo';
 import {
@@ -222,8 +223,11 @@ export default function ActivityFeed({
       </nav>
 
       {groups.length === 0 ? (
-        <section className="watch-empty glass-surface">
-          <p>Nothing new in the last 30 days.</p>
+        <section className="watch-empty glass-surface empty-with-art spot-activity">
+          <div className="empty-art-copy">
+            <p>Nothing new in the last 30 days.</p>
+          </div>
+          <PipArt scene="pip-activity-caught-up" height={164} className="pip-art-spot" />
         </section>
       ) : (
         groups.map((group) => {

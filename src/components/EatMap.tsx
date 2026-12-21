@@ -2,11 +2,20 @@
 
 import 'maplibre-gl/dist/maplibre-gl.css';
 
-import type { Map as MapLibreMap, Marker as MapLibreMarker, Popup as MapLibrePopup } from 'maplibre-gl';
+import { LocateFixed, Maximize2, Minimize2, Minus, Plus, RefreshCw } from 'lucide-react';
+import * as maplibregl from 'maplibre-gl';
+import type {
+  ErrorEvent as MapLibreErrorEvent,
+  Map as MapLibreMap,
+  Marker as MapLibreMarker,
+  Popup as MapLibrePopup
+} from 'maplibre-gl';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { clusterPoints } from '@/lib/eat/cluster';
-import { formatKm, type LatLon } from '@/lib/eat/geo';
+import { directionsUrl, formatKm, type LatLon } from '@/lib/eat/geo';
+import { computeSmartBounds, WA_MAX_BOUNDS } from '@/lib/eat/mapBounds';
+import { loadOptimizedStyle } from '@/lib/eat/mapStyle';
 
 export type EatMapPoint = {
   chain: string;
@@ -25,12 +34,11 @@ type EatMapProps = {
   here: LatLon | null;
   points: EatMapPoint[];
   ariaLabel?: string;
+  visible?: boolean;
+  showDirections?: boolean;
+  onSelectChain?: (chainKey: string) => void;
 };
 
-type MapLibreModule = typeof import('maplibre-gl');
-
-const LIGHT_STYLE = 'https://tiles.openfreemap.org/styles/liberty';
-const DARK_STYLE = 'https://tiles.openfreemap.org/styles/fiord';
 const CLUSTER_RADIUS_PX = 44;
 const CLUSTER_MAX_ZOOM = 16;
 
@@ -70,7 +78,51 @@ function createPinMedia(point: EatMapPoint, imgClass: string, markClass: string)
   return wrap;
 }
 
-function buildPopupNode(point: EatMapPoint): HTMLDivElement {
+function appendPopupActions(
+  container: HTMLElement,
+  point: EatMapPoint,
+  showDirections: boolean,
+  onSelectChain?: (chainKey: string) => void,
+  onAfterSelect?: () => void
+) {
+  const hasDealsAction = Boolean(onSelectChain && point.deals > 0);
+  if (!showDirections && !hasDealsAction) return;
+
+  const actions = document.createElement('div');
+  actions.className = 'eat-map-popup-actions';
+
+  if (showDirections) {
+    const dir = document.createElement('a');
+    dir.className = 'eat-map-popup-btn';
+    dir.href = directionsUrl(point);
+    dir.target = '_blank';
+    dir.rel = 'noopener noreferrer';
+    dir.textContent = 'Directions';
+    actions.appendChild(dir);
+  }
+
+  if (hasDealsAction && onSelectChain) {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'eat-map-popup-btn is-primary';
+    btn.textContent = `Show deals (${point.deals})`;
+    btn.addEventListener('click', (event) => {
+      event.stopPropagation();
+      onSelectChain(point.chain);
+      onAfterSelect?.();
+    });
+    actions.appendChild(btn);
+  }
+
+  container.appendChild(actions);
+}
+
+function buildPopupNode(
+  point: EatMapPoint,
+  showDirections: boolean,
+  onSelectChain?: (chainKey: string) => void,
+  onClose?: () => void
+): HTMLDivElement {
   const wrap = document.createElement('div');
   wrap.className = 'eat-map-popup';
 
@@ -87,10 +139,16 @@ function buildPopupNode(point: EatMapPoint): HTMLDivElement {
   meta.textContent = parts.join(' · ');
   wrap.appendChild(meta);
 
+  appendPopupActions(wrap, point, showDirections, onSelectChain, onClose);
   return wrap;
 }
 
-function buildClusterPopupNode(items: EatMapPoint[]): HTMLDivElement {
+function buildClusterPopupNode(
+  items: EatMapPoint[],
+  showDirections: boolean,
+  onSelectChain?: (chainKey: string) => void,
+  onClose?: () => void
+): HTMLDivElement {
   const wrap = document.createElement('div');
   wrap.className = 'eat-map-popup eat-map-cluster-popup';
 
@@ -119,6 +177,8 @@ function buildClusterPopupNode(items: EatMapPoint[]): HTMLDivElement {
     meta.textContent = parts.join(' · ');
     text.appendChild(meta);
 
+    appendPopupActions(text, point, showDirections, onSelectChain, onClose);
+
     row.appendChild(text);
     list.appendChild(row);
   }
@@ -131,21 +191,35 @@ export default function EatMap({
   center,
   here,
   points,
-  ariaLabel = 'Nearby fast-food stores map'
+  ariaLabel = 'Nearby fast-food stores map',
+  visible = true,
+  showDirections = true,
+  onSelectChain
 }: EatMapProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<MapLibreMap | null>(null);
-  const libRef = useRef<MapLibreModule | null>(null);
   const storeMarkersRef = useRef<MapLibreMarker[]>([]);
   const hereMarkerRef = useRef<MapLibreMarker | null>(null);
   const clusterPopupRef = useRef<MapLibrePopup | null>(null);
   const clusterSigRef = useRef<string>('');
   const pointsRef = useRef<EatMapPoint[]>(points);
+  const hereRef = useRef<LatLon | null>(here);
+  const centerRef = useRef<LatLon>(center);
   const darkRef = useRef<boolean>(false);
-  const initialCenterRef = useRef<LatLon>(center);
+  const onSelectChainRef = useRef(onSelectChain);
+  const showDirectionsRef = useRef(showDirections);
+  const initialSyncedRef = useRef(false);
+
   const [ready, setReady] = useState(false);
+  const [mapState, setMapState] = useState<'loading' | 'ready' | 'error'>('loading');
+  const [expanded, setExpanded] = useState(false);
+  const [retryCount, setRetryCount] = useState(0);
 
   pointsRef.current = points;
+  hereRef.current = here;
+  centerRef.current = center;
+  onSelectChainRef.current = onSelectChain;
+  showDirectionsRef.current = showDirections;
 
   const clearStoreMarkers = useCallback(() => {
     clusterPopupRef.current?.remove();
@@ -158,8 +232,7 @@ export default function EatMap({
   const syncStoreMarkers = useCallback(
     (force: boolean) => {
       const map = mapRef.current;
-      const maplibregl = libRef.current;
-      if (!map || !maplibregl) return;
+      if (!map) return;
 
       const sorted = [...pointsRef.current].sort(
         (a, b) => b.deals - a.deals || a.km - b.km || a.chain.localeCompare(b.chain)
@@ -202,7 +275,10 @@ export default function EatMap({
             el.appendChild(countEl);
           }
 
-          const popup = new maplibregl.Popup({ offset: 22 }).setDOMContent(buildPopupNode(point));
+          const popup = new maplibregl.Popup({ offset: 22 });
+          popup.setDOMContent(
+            buildPopupNode(point, showDirectionsRef.current, onSelectChainRef.current, () => popup.remove())
+          );
           const marker = new maplibregl.Marker({ element: el })
             .setLngLat([point.lon, point.lat])
             .setPopup(popup)
@@ -262,10 +338,16 @@ export default function EatMap({
 
           if (map.getZoom() >= CLUSTER_MAX_ZOOM - 0.05 || tooClose) {
             clusterPopupRef.current?.remove();
-            clusterPopupRef.current = new maplibregl.Popup({ offset: 24 })
+            const clusterPopup = new maplibregl.Popup({ offset: 24 });
+            clusterPopup
               .setLngLat([avgLon, avgLat])
-              .setDOMContent(buildClusterPopupNode(items))
+              .setDOMContent(
+                buildClusterPopupNode(items, showDirectionsRef.current, onSelectChainRef.current, () =>
+                  clusterPopup.remove()
+                )
+              )
               .addTo(map);
+            clusterPopupRef.current = clusterPopup;
             return;
           }
 
@@ -286,34 +368,73 @@ export default function EatMap({
     const container = containerRef.current;
     if (!container) return;
 
+    setMapState('loading');
+    initialSyncedRef.current = false;
+
     const init = async () => {
-      const maplibregl = await import('maplibre-gl');
-      // MapLibre 6 finds its worker from import.meta.url at runtime, which the
-      // bundler cannot see. Point it at the emitted worker file instead.
-      maplibregl.setWorkerUrl(new URL('maplibre-gl/dist/maplibre-gl-worker.mjs', import.meta.url).toString());
-      if (cancelled || !containerRef.current) return;
+      try {
+        // MapLibre 6 finds its worker from import.meta.url at runtime, which the
+        // bundler cannot see. Point it at the emitted worker file instead.
+        maplibregl.setWorkerUrl(new URL('maplibre-gl/dist/maplibre-gl-worker.mjs', import.meta.url).toString());
 
-      const dark = isDarkTheme();
-      darkRef.current = dark;
+        const dark = isDarkTheme();
+        darkRef.current = dark;
+        const style = await loadOptimizedStyle(dark ? 'dark' : 'light');
+        if (cancelled || !containerRef.current) return;
 
-      const map = new maplibregl.Map({
-        container: containerRef.current,
-        style: dark ? DARK_STYLE : LIGHT_STYLE,
-        center: [initialCenterRef.current.lon, initialCenterRef.current.lat],
-        zoom: 12,
-        attributionControl: { compact: true }
-      });
+        const initialBounds = computeSmartBounds(pointsRef.current, hereRef.current);
+        const map = new maplibregl.Map({
+          container: containerRef.current,
+          style,
+          ...(initialBounds
+            ? { bounds: initialBounds, fitBoundsOptions: { padding: 40, maxZoom: 14 } }
+            : { center: [centerRef.current.lon, centerRef.current.lat], zoom: 12 }),
+          pixelRatio: Math.min(window.devicePixelRatio || 1, 2),
+          pitchWithRotate: false,
+          dragRotate: false,
+          touchPitch: false,
+          maxPitch: 0,
+          fadeDuration: 0,
+          renderWorldCopies: false,
+          maxTileCacheSize: 20,
+          minZoom: 8,
+          maxZoom: 17,
+          maxBounds: WA_MAX_BOUNDS,
+          attributionControl: { compact: true }
+        });
 
-      map.once('load', () => {
-        map.resize();
-        containerRef.current?.querySelector('.maplibregl-ctrl-attrib')?.classList.remove('maplibregl-compact-show');
-      });
-      resizeObserver = new ResizeObserver(() => map.resize());
-      resizeObserver.observe(containerRef.current);
+        let loaded = false;
+        map.once('load', () => {
+          loaded = true;
+          if (cancelled) return;
+          map.resize();
+          containerRef.current?.querySelector('.maplibregl-ctrl-attrib')?.classList.remove('maplibregl-compact-show');
+          setMapState('ready');
+        });
 
-      libRef.current = maplibregl;
-      mapRef.current = map;
-      setReady(true);
+        map.on('error', (event: MapLibreErrorEvent) => {
+          if (!loaded && !cancelled && event?.error) {
+            const msg = String((event.error as { message?: unknown })?.message ?? '').toLowerCase();
+            if (msg.includes('style') || msg.includes('webgl')) {
+              setMapState('error');
+            }
+          }
+        });
+
+        const canvas = map.getCanvas();
+        const onContextLost = () => {
+          if (!cancelled) setMapState('error');
+        };
+        canvas?.addEventListener('webglcontextlost', onContextLost);
+
+        resizeObserver = new ResizeObserver(() => map.resize());
+        resizeObserver.observe(containerRef.current);
+
+        mapRef.current = map;
+        setReady(true);
+      } catch {
+        if (!cancelled) setMapState('error');
+      }
     };
 
     void init();
@@ -326,10 +447,9 @@ export default function EatMap({
       hereMarkerRef.current = null;
       mapRef.current?.remove();
       mapRef.current = null;
-      libRef.current = null;
       setReady(false);
     };
-  }, [clearStoreMarkers]);
+  }, [clearStoreMarkers, retryCount]);
 
   useEffect(() => {
     if (!ready) return;
@@ -338,7 +458,11 @@ export default function EatMap({
       const nextDark = isDarkTheme();
       if (nextDark !== darkRef.current && mapRef.current) {
         darkRef.current = nextDark;
-        mapRef.current.setStyle(nextDark ? DARK_STYLE : LIGHT_STYLE);
+        void loadOptimizedStyle(nextDark ? 'dark' : 'light').then((style) => {
+          if (mapRef.current && darkRef.current === nextDark) {
+            mapRef.current.setStyle(style);
+          }
+        });
       }
     };
 
@@ -358,19 +482,26 @@ export default function EatMap({
     const map = mapRef.current;
     if (!ready || !map) return;
 
-    const onViewportChange = () => syncStoreMarkers(false);
-    map.on('moveend', onViewportChange);
-    map.on('zoomend', onViewportChange);
+    const onZoomEnd = () => syncStoreMarkers(false);
+    map.on('zoomend', onZoomEnd);
     return () => {
-      map.off('moveend', onViewportChange);
-      map.off('zoomend', onViewportChange);
+      map.off('zoomend', onZoomEnd);
     };
   }, [ready, syncStoreMarkers]);
 
   useEffect(() => {
     const map = mapRef.current;
-    const maplibregl = libRef.current;
-    if (!ready || !map || !maplibregl) return;
+    if (!ready || !map || !visible) return;
+    const frame = window.requestAnimationFrame(() => {
+      map.resize();
+      syncStoreMarkers(false);
+    });
+    return () => window.cancelAnimationFrame(frame);
+  }, [ready, visible, expanded, syncStoreMarkers]);
+
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!ready || !map) return;
 
     hereMarkerRef.current?.remove();
     hereMarkerRef.current = null;
@@ -385,13 +516,18 @@ export default function EatMap({
         .addTo(map);
     }
 
+    if (!initialSyncedRef.current) {
+      initialSyncedRef.current = true;
+      map.resize();
+      syncStoreMarkers(true);
+      return;
+    }
+
     map.resize();
-    if (points.length > 0) {
-      const bounds = new maplibregl.LngLatBounds();
-      for (const point of points) bounds.extend([point.lon, point.lat]);
-      if (here) bounds.extend([here.lon, here.lat]);
+    const smart = computeSmartBounds(points, here);
+    if (smart) {
       const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      map.fitBounds(bounds, { padding: 40, maxZoom: 14, duration: reduced ? 0 : 350 });
+      map.fitBounds(smart, { padding: 40, maxZoom: 14, duration: reduced ? 0 : 350 });
     } else {
       map.jumpTo({ center: [center.lon, center.lat], zoom: 12 });
     }
@@ -399,9 +535,100 @@ export default function EatMap({
     syncStoreMarkers(true);
   }, [ready, center, here, points, syncStoreMarkers]);
 
+  const handleZoom = (delta: number) => {
+    const map = mapRef.current;
+    if (!map) return;
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (delta > 0) map.zoomIn({ duration: reduced ? 0 : 200 });
+    else map.zoomOut({ duration: reduced ? 0 : 200 });
+  };
+
+  const handleResetView = () => {
+    const map = mapRef.current;
+    if (!map) return;
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const smart = computeSmartBounds(points, here);
+    if (smart) {
+      map.fitBounds(smart, { padding: 40, maxZoom: 14, duration: reduced ? 0 : 300 });
+    } else {
+      map.jumpTo({ center: [center.lon, center.lat], zoom: 12 });
+    }
+  };
+
+  if (mapState === 'error') {
+    const fallbackPoints = [...points].sort((a, b) => a.km - b.km).slice(0, 10);
+    return (
+      <div className="eat-map-wrap eat-map-fallback" role="region" aria-label={ariaLabel}>
+        <div className="eat-map-fallback-head">
+          <span>Map couldn&apos;t load on this device.</span>
+          <button
+            type="button"
+            className="eat-map-fallback-retry"
+            onClick={() => setRetryCount((c) => c + 1)}
+          >
+            <RefreshCw size={13} aria-hidden="true" />
+            Try map again
+          </button>
+        </div>
+        {fallbackPoints.length > 0 ? (
+          <ul className="eat-map-fallback-list">
+            {fallbackPoints.map((point) => (
+              <li key={`${point.chain}:${point.lat}:${point.lon}`} className="eat-map-fallback-item">
+                <div className="eat-map-fallback-info">
+                  <strong>{point.name}</strong>
+                  <span>
+                    {point.suburb ? `${point.suburb} · ` : ''}
+                    {formatKm(point.km)}
+                  </span>
+                </div>
+                {showDirections ? (
+                  <a
+                    className="eat-directions"
+                    href={directionsUrl(point)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    Directions
+                  </a>
+                ) : null}
+              </li>
+            ))}
+          </ul>
+        ) : null}
+      </div>
+    );
+  }
+
   return (
-    <div className="eat-map-wrap">
+    <div className={`eat-map-wrap${expanded ? ' is-expanded' : ''}`}>
       <div ref={containerRef} className="eat-map-canvas" role="region" aria-label={ariaLabel} />
+
+      {mapState === 'loading' ? (
+        <div className="eat-map-loading" role="status" aria-live="polite">
+          Loading map…
+        </div>
+      ) : null}
+
+      <div className="eat-map-controls" role="group" aria-label="Map controls">
+        <button type="button" className="eat-map-ctrl-btn" onClick={() => handleZoom(1)} aria-label="Zoom in">
+          <Plus size={16} aria-hidden="true" />
+        </button>
+        <button type="button" className="eat-map-ctrl-btn" onClick={() => handleZoom(-1)} aria-label="Zoom out">
+          <Minus size={16} aria-hidden="true" />
+        </button>
+        <button type="button" className="eat-map-ctrl-btn" onClick={handleResetView} aria-label="Reset map view">
+          <LocateFixed size={15} aria-hidden="true" />
+        </button>
+        <button
+          type="button"
+          className="eat-map-ctrl-btn eat-map-expand-btn"
+          onClick={() => setExpanded((value) => !value)}
+          aria-pressed={expanded}
+          aria-label={expanded ? 'Shrink map' : 'Expand map'}
+        >
+          {expanded ? <Minimize2 size={15} aria-hidden="true" /> : <Maximize2 size={15} aria-hidden="true" />}
+        </button>
+      </div>
     </div>
   );
 }

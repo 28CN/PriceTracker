@@ -10,13 +10,13 @@ import {
   validatePassword,
   validateUsername
 } from '@/lib/auth';
+import { validateEmailAddress } from '@/lib/authValidation';
 import { isEmailEnabled } from '@/lib/emailFeature';
 import { isPwnedPassword, PWNED_PASSWORD_MESSAGE } from '@/lib/pwned';
 import { absoluteUrl } from '@/lib/siteUrl';
 import { createAdminSupabaseClient } from '@/lib/supabase/admin';
 import { createServerSupabaseClient } from '@/lib/supabase/server';
 
-const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const COUNTRIES = new Set<CountryCode>(['AU', 'NZ', 'GB', 'US', 'CA', 'CN']);
 
 export async function POST(request: NextRequest) {
@@ -45,8 +45,9 @@ export async function POST(request: NextRequest) {
   if (await isPwnedPassword(password)) {
     return NextResponse.json({ error: PWNED_PASSWORD_MESSAGE }, { status: 400 });
   }
-  if (contactEmail && !EMAIL_PATTERN.test(contactEmail)) {
-    return NextResponse.json({ error: 'Enter a valid email address.' }, { status: 400 });
+  const contactEmailError = contactEmail ? validateEmailAddress(contactEmail) : null;
+  if (contactEmailError) {
+    return NextResponse.json({ error: contactEmailError }, { status: 400 });
   }
 
   let phoneE164: string | null = null;
@@ -70,12 +71,11 @@ export async function POST(request: NextRequest) {
   }
 
   const admin = createAdminSupabaseClient();
-  const { data: existing } = await admin
-    .from('profiles')
-    .select('id')
-    .eq('username', username)
-    .maybeSingle();
-  if (existing) {
+  const [{ data: existingUsername }, { data: existingSlug }] = await Promise.all([
+    admin.from('profiles').select('id').eq('username', username).maybeSingle(),
+    admin.from('profiles').select('id').eq('public_slug', username).maybeSingle()
+  ]);
+  if (existingUsername || existingSlug) {
     return NextResponse.json({ error: 'That username is not available.' }, { status: 409 });
   }
 

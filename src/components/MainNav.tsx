@@ -1,11 +1,13 @@
 'use client';
 
-import { BookOpen, Download, House, LayoutDashboard, PackagePlus, Scale, Tag, type LucideIcon } from 'lucide-react';
+import { BookOpen, CarFront, Download, House, LayoutDashboard, PackagePlus, Scale, Tag, type LucideIcon } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 
 import { navItemsFor, isNavItemActive, type NavItemKey } from '@/lib/navItems';
 import { useForYou } from '@/lib/useForYou';
+
+import { useExperimental } from './ExperimentalProvider';
 
 const ICONS: Record<NavItemKey, LucideIcon> = {
   home: House,
@@ -13,6 +15,7 @@ const ICONS: Record<NavItemKey, LucideIcon> = {
   add: PackagePlus,
   compare: Scale,
   deals: Tag,
+  hunt: CarFront,
   about: BookOpen,
   install: Download
 };
@@ -30,12 +33,16 @@ export default function MainNav({
   placement: 'top' | 'bottom';
 }) {
   const pathname = usePathname() || '/';
-  const items = navItemsFor(signedIn).filter((item) => placement === 'top' || item.onPhone !== false);
+  const { experimental } = useExperimental();
+  const items = navItemsFor(signedIn, {
+    showDiecastBoard: signedIn && experimental.diecastBoard
+  }).filter((item) => placement === 'top' || item.onPhone !== false);
   const forYou = useForYou(signedIn);
   const newDeals = forYou?.count ?? 0;
+  const fiveTabsClass = placement === 'bottom' && items.length >= 5 ? ' has-five-tabs' : '';
 
   return (
-    <nav className={`main-nav main-nav-${placement}`} aria-label="Main">
+    <nav className={`main-nav main-nav-${placement}${fiveTabsClass}`} aria-label="Main">
       <ul>
         {items.map((item) => {
           const Icon = ICONS[item.key];

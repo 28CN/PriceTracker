@@ -1,8 +1,7 @@
-import { Bell, CheckCircle2, Clock, Eye, Mail, Settings } from 'lucide-react';
+import type { Metadata } from 'next';
+import { Settings } from 'lucide-react';
 import AccountSettings, { type AccountSettingsData } from '@/components/AccountSettings';
-import AdminMfaPanel from '@/components/AdminMfaPanel';
-import CategoryPrivacyControls from '@/components/CategoryPrivacyControls';
-import ExtensionTokensSection, { type ExtensionTokenItem } from '@/components/ExtensionTokensSection';
+import type { ExtensionTokenItem } from '@/components/ExtensionTokensSection';
 import type { ShareLinkStatus } from '@/components/PartnerLinkSection';
 import { requireViewer } from '@/lib/auth';
 import { fetchCategories } from '@/lib/queries';
@@ -34,10 +33,21 @@ function describeLatestAlert(
 export const dynamic = 'force-dynamic';
 export const fetchCache = 'force-no-store';
 
-export default async function AccountPage() {
+export const metadata: Metadata = {
+  title: 'Account · PriceTracker',
+  robots: { index: false, follow: false }
+};
+
+export default async function AccountPage({
+  searchParams
+}: {
+  searchParams: Promise<{ security?: string }>;
+}) {
   const viewer = await requireViewer('/account');
   // Demo is read-only: no settings to change.
   if (viewer.isDemo) redirect('/');
+  const { security } = await searchParams;
+  const securityRequired = security === 'required';
   const supabase = await createServerSupabaseClient();
   const [
     { data: profile },
@@ -172,55 +182,25 @@ export default async function AccountPage() {
           </Link>
         ) : null}
       </header>
-      <div className="account-settings">
-        <section className="settings-section alert-status">
-          <h2 className="section-heading-icon">
-            <Bell size={18} aria-hidden="true" />
-            Goal price email
-          </h2>
-          <ul className="alert-status-list">
-            <li>
-              {privateAccount.contact_email_verified_at ? (
-                <CheckCircle2 size={15} className="alert-status-ok" aria-hidden="true" />
-              ) : (
-                <Mail size={15} aria-hidden="true" />
-              )}
-              <span>
-                Email: <strong>{privateAccount.contact_email_verified_at ? 'Verified' : 'Not verified'}</strong>
-              </span>
-            </li>
-            <li>
-              <Bell size={15} aria-hidden="true" />
-              <span>
-                Weekly goal alerts: <strong>{preferences.target_price_email ? 'On' : 'Off'}</strong>
-              </span>
-            </li>
-            <li>
-              <Clock size={15} aria-hidden="true" />
-              <span>{describeLatestAlert(latestAlert)}</span>
-            </li>
-          </ul>
-        </section>
-      </div>
+      {securityRequired ? (
+        <div className="security-required-banner" role="alert">
+          Please update your password before continuing.
+        </div>
+      ) : null}
       <AccountSettings
         initial={initial}
         initialShareLink={initialShareLink}
+        alertSummary={{
+          emailVerified: Boolean(privateAccount.contact_email_verified_at),
+          weeklyGoalAlertsOn: preferences.target_price_email === true,
+          latestAlertText: describeLatestAlert(latestAlert)
+        }}
+        categories={categories}
+        initialExtensionTokens={initialExtensionTokens}
+        isAdmin={viewer.isAdmin}
         isDemo={viewer.isDemo}
+        forceSecurityOpen={securityRequired}
       />
-      <ExtensionTokensSection initialTokens={initialExtensionTokens} />
-      {categories.length > 0 ? (
-        <div className="account-settings">
-          <section className="settings-section">
-            <span className="eyebrow">Public profile</span>
-            <h2 className="section-heading-icon">
-              <Eye size={18} aria-hidden="true" />
-              Category visibility
-            </h2>
-            <CategoryPrivacyControls categories={categories} />
-          </section>
-        </div>
-      ) : null}
-      {viewer.isAdmin ? <div className="account-settings admin-security-wrap"><AdminMfaPanel /></div> : null}
     </main>
   );
 }

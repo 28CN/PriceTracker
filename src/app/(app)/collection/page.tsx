@@ -28,6 +28,7 @@ import {
   type CollectionMark
 } from '@/lib/collection';
 import { formatLastSeen, formatMoney } from '@/lib/format';
+import PipArt from '@/components/PipArt';
 import { isLinkPaused } from '@/lib/pausedShops';
 import { productThumb } from '@/lib/productImage';
 import { fetchProducts } from '@/lib/queries';
@@ -252,12 +253,15 @@ export default async function CollectionPage() {
           </h1>
         </header>
 
-        <section className="watch-empty glass-surface">
-          <p>The example list cannot be changed. Create your own list to mark items Owned or Wanted.</p>
-          <div className="collection-empty-actions">
-            <Link className="button primary" href="/register">
-              Make my own list
-            </Link>
+        <section className="watch-empty glass-surface empty-with-art spot-collection">
+          <PipArt scene="pip-collector-car" height={184} className="pip-art-spot" />
+          <div className="empty-art-copy">
+            <p>The example list cannot be changed. Create your own list to mark items Owned or Wanted.</p>
+            <div className="collection-empty-actions">
+              <Link className="button primary" href="/register">
+                Make my own list
+              </Link>
+            </div>
           </div>
         </section>
       </main>
@@ -356,12 +360,15 @@ export default async function CollectionPage() {
           Could not load your collection. Try again.
         </div>
       ) : entries.length === 0 ? (
-        <section className="watch-empty glass-surface">
-          <p>Nothing marked yet. Open any item on your list and choose Owned or Wanted.</p>
-          <div className="collection-empty-actions">
-            <Link className="button primary" href="/">
-              Go to your list
-            </Link>
+        <section className="watch-empty glass-surface empty-with-art spot-collection">
+          <PipArt scene="pip-collector-car" height={184} className="pip-art-spot" />
+          <div className="empty-art-copy">
+            <p>Nothing marked yet. Open any item on your list and choose Owned or Wanted.</p>
+            <div className="collection-empty-actions">
+              <Link className="button primary" href="/">
+                Go to your list
+              </Link>
+            </div>
           </div>
         </section>
       ) : (

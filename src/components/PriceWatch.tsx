@@ -21,6 +21,7 @@ import type { ReactNode } from 'react';
 import { useCurrency } from '@/components/CurrencyProvider';
 import InfoTip from '@/components/InfoTip';
 import PausedPriceNote from '@/components/PausedPriceNote';
+import PipArt from '@/components/PipArt';
 import ProductVisual from '@/components/ProductVisual';
 import RetailerLogo from '@/components/RetailerLogo';
 import type { CatalogueHighlightsResult } from '@/lib/catalogueHighlights';
@@ -420,8 +421,11 @@ export default function PriceWatch({
       ) : null}
 
       {chips.length === 0 ? (
-        <section className="watch-empty glass-surface">
-          <p>Nothing to act on this week.</p>
+        <section className="watch-empty glass-surface empty-with-art spot-watch">
+          <PipArt scene="bob-wait-for-sale" height={150} className="pip-art-spot is-wide" />
+          <div className="empty-art-copy">
+            <p>Nothing to act on this week.</p>
+          </div>
         </section>
       ) : (
         <>

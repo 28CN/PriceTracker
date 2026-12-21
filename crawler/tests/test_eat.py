@@ -78,7 +78,9 @@ def test_chain_names_in_titles():
 
 def test_feed_keys_and_urls():
     keys = [f.shop for f in eat.FOOD_FEEDS]
-    assert len(keys) == len(set(keys)) and len(keys) <= 15
+    assert len(keys) == len(set(keys)) and len(keys) <= 30
+    assert "cat-dining" in keys
+    assert {"ubereats", "doordash", "menulog"}.issubset(set(keys))
     for feed in eat.FOOD_FEEDS:
         assert feed.url.startswith("https://www.ozbargain.com.au/") and feed.url.endswith("/feed")
         assert feed.chain is None or feed.chain in eat.CHAIN_KEYS
@@ -112,6 +114,68 @@ def test_merge_keeps_the_chain_feed_row():
     b = eat.parse_food_feed(SAMPLE, TAG, NOW)
     merged = eat.merge_food_rows(a + b)
     assert len(merged) == 4 and {r["chain"] for r in merged} == {"kfc"}
+
+
+def test_delivery_feed_coupon_and_ikea_filter():
+    ubereats_feed = eat.FoodFeed("ubereats", "https://www.ozbargain.com.au/deals/ubereats.com/feed", "ubereats")
+    cat_feed = eat.FoodFeed("cat-dining", "https://www.ozbargain.com.au/cat/dining-takeaway/feed", None)
+    long_title = "Save Big on Freshly Made Burgers and Loaded Fries Every Week " * 6
+    xml = f"""<?xml version="1.0" encoding="utf-8"?>
+<rss version="2.0" xmlns:ozb="https://www.ozbargain.com.au">
+<channel><title>Mix</title>
+<item>
+ <title>40% off Orders @ Uber Eats</title>
+ <link>https://www.ozbargain.com.au/node/3001</link>
+ <ozb:meta votes-pos="25" coupon="EATS40" url="https://www.ubereats.com/au" />
+ <pubDate>Thu, 26 Nov 2026 12:00:00 +0800</pubDate>
+</item>
+<item>
+ <title>BOGO Whopper @ Hungry Jack's via Uber Eats (Code: HJ2FOR1)</title>
+ <link>https://www.ozbargain.com.au/node/3002</link>
+ <ozb:meta votes-pos="50" coupon="HJ2FOR1" url="https://www.ubereats.com/au" />
+ <pubDate>Thu, 26 Nov 2026 13:00:00 +0800</pubDate>
+</item>
+<item>
+ <title>{long_title} @ Domino's</title>
+ <link>https://www.ozbargain.com.au/node/3003</link>
+ <ozb:meta votes-pos="18" coupon="PIZZA26" url="https://www.dominos.com.au/" />
+ <pubDate>Thu, 26 Nov 2026 14:00:00 +0800</pubDate>
+</item>
+<item>
+ <title>Billy Bookcase $79 @ IKEA</title>
+ <link>https://www.ozbargain.com.au/node/3004</link>
+ <category domain="https://www.ozbargain.com.au/cat/home-garden">Home &amp; Garden</category>
+ <ozb:meta votes-pos="40" url="https://www.ikea.com/au/en/" />
+ <pubDate>Thu, 26 Nov 2026 15:00:00 +0800</pubDate>
+</item>
+<item>
+ <title>Half Price Meatballs &amp; Mash @ IKEA Restaurant</title>
+ <link>https://www.ozbargain.com.au/node/3005</link>
+ <category domain="https://www.ozbargain.com.au/cat/dining-takeaway">Dining &amp; Takeaway</category>
+ <ozb:meta votes-pos="90" url="https://www.ikea.com/au/en/stores/restaurant/" />
+ <pubDate>Thu, 26 Nov 2026 16:00:00 +0800</pubDate>
+</item>
+</channel></rss>"""
+
+    from_delivery = eat.parse_food_feed(xml, ubereats_feed, NOW)
+    by_id = {r["node_id"]: r for r in from_delivery}
+    assert by_id[3001]["chain"] == "ubereats"
+    assert by_id[3001]["title"].endswith("(Code: EATS40)")
+    assert by_id[3002]["chain"] == "hungryjacks"
+    assert by_id[3002]["title"].count("HJ2FOR1") == 1
+    assert by_id[3003]["title"].endswith("(Code: PIZZA26)")
+    assert len(by_id[3003]["title"]) <= 300
+
+    from_cat = eat.parse_food_feed(xml, cat_feed, NOW)
+    cat_ids = {r["node_id"] for r in from_cat}
+    assert 3004 not in cat_ids
+    assert 3005 in cat_ids
+
+    merged = eat.merge_food_rows([
+        {"node_id": 4001, "chain": "ubereats", "title": "A"},
+        {"node_id": 4001, "chain": "kfc", "title": "A"},
+    ])
+    assert len(merged) == 1 and merged[0]["chain"] == "kfc"
 
 
 class _Response:

@@ -1,14 +1,14 @@
-# Handoff: current state (15 Dec 2026)
+# Handoff: current state (18 Dec 2026)
 
 ## Session Handoff (read this first!)
 
 | Field | Value |
 | --- | --- |
-| **Last driver** | `direct-agy` (15 Dec 2026) |
-| **Production (`main`)** | `12e0b3a` (released 15 Dec 2026) |
-| **Active branch** | `feat/crawler-opt-and-handoff-workflow` (branched from `develop`, ready to review/squash into `develop`) |
-| **Just completed** | 1) Pruned all 136 stale remote branches & enabled GitHub `delete_branch_on_merge=true`; 2) Optimized `crawler/main.py` + `scripts/crawl-background.ps1` (URL dedup, owner priority/filters, 20h freshness skip, 3-block shop circuit breaker, API-only browser skip, proxy-aware `browser_mode()`, heavy-asset bandwidth saver); 3) Built ready-to-import **Apify Free Tier Actor** (`.actor/actor.json`, `.actor/input_schema.json`, `.actor/Dockerfile`, `crawler/apify_runner.py`, `docs/APIFY-CRAWLER.md`) to fully detach blocked AU shops from the local PC using Apify's built-in AU residential proxy; 4) Added `ai-handoff/SYNC-WORKFLOW.md`, WA mascot lore (`DESIGN-HANDBOOK.md`), multi-cycle `ai-handoff/ASSET-ROADMAP.md`, and 13 staging WebP assets in `docs/media/asset-pack/`. |
-| **Next up** | 1) Merge PR #154 into `develop` (then release to `main`) so Apify can import `main` cleanly; 2) Owner links `28CN/PriceTracker` in Apify Console (`docs/APIFY-CRAWLER.md`), tests one run, schedules Mon/Thu, and unregisters the Windows scheduled task; 3) After image-gen quota resets (~19:40 AWST), generate remaining 8 Cycle 2 assets in `ASSET-ROADMAP.md`; 4) Tackle Todo #1 (grocery catalogue expansion). |
+| **Last driver** | `direct-agy` (21 Dec 2026, Account layout fixes & unified Experimental features menu) |
+| **Production (`main`)** | `17d00e9` (released 15 Dec 2026) |
+| **Active branch** | `feat/diecast-hunt-board` (branched from `develop` at `a43394e`) |
+| **Just completed** | Added opt-in experimental **Diecast Hunt Board** (`/hunt`), unified **Experimental features** controls behind `user_preferences` key `experimental` (zero DB migration: 4 switches — `diecastBoard`, `collection`, `atAShop`, `perthFuel` — all off by default, grouped into one collapsible `Experimental` submenu in `AccountMenu`, plus 5th `Hunt` nav tab when `diecastBoard` is ON), and reorganized `/account` into 4 scannable groups (**Preferences**, **Sharing & privacy**, **Profile & alerts**, **Security & data**) with sticky desktop / horizontal mobile quick-jump nav, unified pill switches, primary per-form Save buttons, inline `Category visibility` `InfoTip`, compact horizontal `Display currency` row, collapsed disabled email alerts, and cleaned-up extension token rows (PR #160 targeting `develop`). |
+| **Next up** | 1) Review/merge `feat/diecast-hunt-board` PR #160 into `develop`; 2) Owner turns on desired switches under **Experimental features** in `/account`; 3) Future Diecast updates follow `docs/DIECAST-BOARD.md`; 4) Batch release `develop` → `main` later. |
 
 Live site: https://pricetracker-au.vercel.app · See [SYNC-WORKFLOW.md](SYNC-WORKFLOW.md) before switching between Grok Bot and Direct Antigravity.
 
@@ -16,14 +16,14 @@ Live site: https://pricetracker-au.vercel.app · See [SYNC-WORKFLOW.md](SYNC-WOR
 
 - **Tracking list (Dashboard, /)**: collapsible categories; category **rename** and **move product to another category** (#133); sort by Default / Biggest drop / Lowest vs usual; summary strip and This week panel on desktop; detail panel on desktop now **stays in view while scrolling** (sticky, PRO-33); phone cards expand on tap with the pencil edit at bottom left (approved look); Goal price; stale prices muted with "Last seen <date>"; new products show **"New · first price check pending"** and stay out of /manage "Needs attention" for 24 h; **Delete product** archives the product (soft delete, PRO-33) so it can be tracked again later with its history.
 - **Shop links**: removing a shop link is a **soft delete** (tracked_links.removed_at, PRO-34). Re-adding the same URL restores the link and its price history.
-- **Add and search (/add, dashboard search)**: paste shop links (shop detected automatically); catalogue "From our shop list"; live "Search shops" via SerpApi; starter packs; Picked for you (picker New product / Add to existing, Not interested with in-place Undo, Show more); Follow a series with Track all; This week's specials. Since PRO-33, paused shops are marked or skipped in starter packs, /add specials, catalogue search and Deals chips; search ranks trackable shops first and offers direct search links to active supported shops plus "Paste a shop link"; pasting a product URL into search offers "Track this link".
+- **Add and search (/add, dashboard search)**: paste shop links (shop detected automatically); catalogue "From our shop list"; live "Search shops" via SerpApi with free live Kmart Constructor fallback/supplementation and zero-round-trip trackable hit resolution; starter packs (`15` packs including `Drinks & coffee`, `Baby care`, `Pet care`); Picked for you (domain affinity, category context, picker New product / Add to existing, Not interested with in-place Undo, Show more); Follow a series with Track all; This week's specials. Paused shops are marked or skipped across packs, specials, catalogue search, and Deals chips; search ranks trackable shops first and offers direct search links to active supported shops including The Reject Shop and Priceline plus "Paste a shop link".
 - **Compare (/compare)**: shop groups, Price vs Per unit, **Plan my trip** (approved). PRO-33 removed misleading "0/0 cheapest" and kept "No price yet" on one line.
 - **Deals (/deals)**: Shops we check / Online shopping / Eat tabs (approved layout). Deal cards use one calm colour in every theme (Bento deal cards are surface-1 white since PRO-30); deal titles clamp at **3 lines** so the price and shop stay visible; tiny Pip in the footer.
 - **Browser companion**: Chrome extension **v1.1.0** and a userscript (v1.1.0): remembered sign-in through scoped, revocable extension tokens (/extension/connect), floating shop panel with one-tap add and a mini price-history chart for tracked items, /privacy page, versioned download on /install, Android PWA share. Not yet published to the Chrome Web Store or Greasy Fork.
 - **Other pages**: Price watch, Activity, Collection, At a shop, Perth fuel, Partner link, public profiles, CSV export/import, Bought it, Restock, AUD / ~RMB toggle, 7 theme choices (Auto, Light, Dark, Pop, Paper, Console, Bento), account settings.
 - **Design**: Drop Tag icon; Pip the quokka mascot in six theme outfits; Pip scenes on the Guide, Install, 404 and empty Compare; left-facing Guide step art (PRO-30); account menu Pip.
 
-## Recently shipped (14 Dec 2026)
+## Recently shipped (14–17 Dec 2026)
 
 | Task | What | Commits on develop |
 | --- | --- | --- |
@@ -32,17 +32,16 @@ Live site: https://pricetracker-au.vercel.app · See [SYNC-WORKFLOW.md](SYNC-WOR
 | PRO-31 | Chrome extension v1.1.0 + token connect (/extension/connect), /privacy, zip and userscript; migration 202612140001_extension_tokens.sql (#147, #149) | 85958f0 |
 | PRO-32 / PRO-33 | Persona testing on prod with 4 accounts; findings fixed: product soft delete (202612140002_archived_products.sql), paused-shop handling, sticky detail panel, new-product state, Compare fixes, one-line mobile category headers, search ranking + direct shop search links (#150, #151) | 9f4f086 |
 | PRO-34 | Soft delete of shop links (202612140003_soft_delete_shop_links.sql); re-adding a removed URL restores link and history; verified the price_history row count was unchanged on prod (#152) | 18b17e2 |
+| Eat Map | OzBargain coupon extraction, 36 Perth dining/delivery channels & 13 recurring specials, integrated across all themes (#155) | 35f30cf |
+| Block 1 | Auth, username/slug/email/timezone hardening, UX polish, error boundaries, skip link, paused-shop warnings (#156) | a04166c |
+| Block 2 | Everyday grocery/drinks/baby/pet catalogue (`15` packs, `182` items, `152` active), bare `rejectshop.com.au` crawler, Kmart Constructor fallback/supplementation, Smart Picks domain affinity (`feat/grocery-catalogue-picks-upgrade`) | Pending PR |
 
 Note: #150 was squash-merged through GitHub and is credited to the wrong account name (see PITFALLS.md). History was not rewritten.
 
 ## Open todo (priority order)
 
-1. **Search redesign for everyday groceries (high).** Even after ranking trackable shops first, searches like "cola" or "bananas" can return zero supported-shop results, because Google Shopping AU is dominated by independents and marketplaces for staples. Proposal:
-   - **Option A (recommended first):** grow the curated catalogue (src/data/catalogue.json, ~100 items) to ~500–800 common Australian staples (drinks, fresh, dairy, snacks, pantry, baby, pharmacy) with verified **Coles, Chemist Warehouse, Kmart and Target** links beside the Woolworths/Big W ones. No API cost, instant local search, no bot risk; also improves starter packs and Picked for you for grocery users.
-   - **Option B (small follow-up):** when google_shopping returns fewer than 2 active supported-shop hits, run a site-restricted query (site:coles.com.au/product OR site:kmart.com.au/product OR site:target.com.au/p OR site:chemistwarehouse.com.au/buy) through SerpApi organic search, or public retailer search endpoints, cached in product_search_cache for 24–72 h.
-   - **Option C:** extension-assisted shop search: the direct shop search links lead to shop pages where the extension v1.1.0 floating Track panel works.
-   - Recommendation: A, then B.
-2. **"Picked for you" relevance for grocery users (high).** Snack, vegetarian and baby personas were shown dishwashing liquid, garden products, tools and car additives; only the toy collector got relevant picks. Likely helped by Option A.
+1. **Search redesign for everyday groceries — Done in Block 2 (optional follow-up remains).** Expanded `src/data/catalogue.json` to `15` packs / `182` items (`152` active) with Kmart, The Reject Shop, and Target links alongside `Drinks & coffee`, `Baby care`, and `Pet care`; added free live Kmart Constructor fallback/supplementation in `/api/search` and Reject Shop / Priceline direct shop links. Remaining future follow-up when run from a residential IP / Playwright session: enrich Coles and Chemist Warehouse links in `packs.json` where bot walls block datacentre fetches.
+2. **"Picked for you" relevance for grocery users — Done in Block 2.** `rulePicks` and `/api/catalogue/picks` now infer shopper domain affinity from product titles, `categories.name`, and tracked retailers so grocery/snack/vegetarian/baby/pet shoppers receive everyday picks instead of tools, car care, or toys.
 3. **Crawler reliability (medium).** PRO-23 Block B: investigate the cancelled crawl runs on 10 Dec, and Coles issues (Coles sits behind Imperva; see docs/COLES.md). Planned: per-shop retry/back-off, a per-shop health line in the workflow summary, a manual "I saw it at $X" entry for shops the cloud crawler cannot reach.
 4. **Pip art with a clearer left gaze (low).** The PRO-30 left-facing Guide art is mostly front-on; it needs a clearer gaze toward the heading. Regenerate, never mirror.
 5. **Extension follow-ups (low).** Show the tracked state before the user clicks; 1280x800 store screenshots; note in the overlay when the chart has only one price point. Real-site testing (see caveats).

@@ -124,3 +124,14 @@ def test_filter_links_only_and_proxy_override_ci_skip(monkeypatch):
     monkeypatch.setenv("CRAWL_PROXY", "http://proxy.example:8080")
     monkeypatch.setenv("CRAWL_SKIP_RETAILERS", "myer")
     assert _ids(main.filter_links_by_retailer(LINKS)) == ["1", "3"]
+
+
+def test_rejectshop_bare_domain_support():
+    assert main.host_is_known("www.rejectshop.com.au")
+    assert main.host_is_known("www.therejectshop.com.au")
+    assert main.infer_retailer_from_hostname("www.rejectshop.com.au") == "The Reject Shop"
+    selectors = main.build_dom_extractors(
+        "",
+        "https://www.rejectshop.com.au/p/pepsi-max-soft-drink-2l",
+    )
+    assert any("product-price" in sel for sel, _ in selectors)

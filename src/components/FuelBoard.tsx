@@ -11,11 +11,12 @@ import {
   TrendingUp
 } from 'lucide-react';
 import dynamic from 'next/dynamic';
-import { useEffect, useId, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 
 import type { EatMapPoint } from '@/components/EatMap';
 import EatSuburbBox from '@/components/EatSuburbBox';
 import { PERTH_CBD, directionsUrl, formatKm, type LatLon } from '@/lib/eat/geo';
+import { preconnectMapTiles, prefetchMapStyle } from '@/lib/eat/mapStyle';
 import {
   FUEL_TYPES,
   brandMark,
@@ -28,6 +29,7 @@ import {
   type RankedStation
 } from '@/lib/fuel';
 import { FUEL_STORAGE_KEY, parseFuelPreference, type FuelPreference } from '@/lib/fuelPreference';
+import PipArt from '@/components/PipArt';
 
 const EatMap = dynamic(() => import('@/components/EatMap'), {
   ssr: false,
@@ -162,9 +164,19 @@ export default function FuelBoard({
   const [isDesktop, setIsDesktop] = useState(false);
   const [mobileMapOpen, setMobileMapOpen] = useState(false);
   const [desktopMapInView, setDesktopMapInView] = useState(false);
+  const [mapEverOpened, setMapEverOpened] = useState(false);
+
+  const warmMap = useCallback(() => {
+    preconnectMapTiles();
+    const theme = document.documentElement.dataset.theme;
+    const dark = theme === 'dark' || (theme !== 'light' && window.matchMedia?.('(prefers-color-scheme: dark)').matches);
+    prefetchMapStyle(dark ? 'dark' : 'light');
+    void import('@/components/EatMap');
+  }, []);
 
   // Restore browser-saved preference for signed-out visitors only.
   useEffect(() => {
+    preconnectMapTiles();
     if (canSavePrefs || isDemo) return;
     try {
       const raw = localStorage.getItem(FUEL_STORAGE_KEY);
@@ -208,6 +220,13 @@ export default function FuelBoard({
     observer.observe(node);
     return () => observer.disconnect();
   }, [isDesktop, desktopMapInView]);
+
+  useEffect(() => {
+    if (isDesktop ? desktopMapInView : mobileMapOpen) {
+      setMapEverOpened(true);
+      warmMap();
+    }
+  }, [isDesktop, desktopMapInView, mobileMapOpen, warmMap]);
 
   useEffect(() => {
     return () => {
@@ -375,7 +394,12 @@ export default function FuelBoard({
             type="button"
             className="fuel-map-toggle"
             aria-expanded={mobileMapOpen}
-            onClick={() => setMobileMapOpen((open) => !open)}
+            onPointerEnter={warmMap}
+            onTouchStart={warmMap}
+            onClick={() => {
+              warmMap();
+              setMobileMapOpen((open) => !open);
+            }}
           >
             <MapIcon size={15} aria-hidden="true" />
             <span>Map</span>
@@ -494,9 +518,12 @@ export default function FuelBoard({
           </div>
 
           {activeStations.length === 0 ? (
-            <div className="fuel-empty glass-surface">
-              <strong>No prices yet</strong>
-              <span>FuelWatch prices update each morning and after 2:30 PM Perth time.</span>
+            <div className="fuel-empty glass-surface empty-with-art spot-fuel">
+              <div className="empty-art-copy">
+                <strong>No prices yet</strong>
+                <span>FuelWatch prices update each morning and after 2:30 PM Perth time.</span>
+              </div>
+              <PipArt scene="pip-fuel-watch" height={172} className="pip-art-spot" />
             </div>
           ) : (
             <ol className="fuel-station-list" aria-label={`Cheapest nearby stations ${activeDay}`}>
@@ -508,11 +535,12 @@ export default function FuelBoard({
         </div>
 
         <aside ref={mapSlotRef} className={`fuel-aside${mobileMapOpen ? ' is-open' : ''}`}>
-          {showMap ? (
+          {mapEverOpened ? (
             <EatMap
               center={{ lat: place.lat, lon: place.lon }}
               here={{ lat: place.lat, lon: place.lon }}
               points={mapPoints}
+              visible={showMap}
               ariaLabel="Nearby Perth fuel stations map"
             />
           ) : (

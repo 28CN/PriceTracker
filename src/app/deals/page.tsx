@@ -158,7 +158,11 @@ export default async function DealsPage({ searchParams }: { searchParams: Promis
     initialTab !== 'eat' && DEAL_SHOPS.some((shop) => shop.key === shopParam && shop.tab === initialTab)
       ? shopParam
       : null;
-  const eatCount = eatData.groups.everyone.length + eatData.groups.wa.length + eatData.groups.app.length;
+  const eatCount =
+    eatData.groups.everyone.length +
+    eatData.groups.wa.length +
+    eatData.groups.app.length +
+    eatData.groups.delivery.length;
 
   return (
     <DealsBoard

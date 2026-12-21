@@ -37,6 +37,70 @@ export function readCapsLock(event: {
     : false;
 }
 
+export const EMAIL_MAX_LENGTH = 254;
+export const EMAIL_INVALID_MESSAGE = 'Enter a valid email address.';
+
+export function validateEmailAddress(raw: string): string | null {
+  const email = raw.trim().toLowerCase();
+  if (!email || email.length > EMAIL_MAX_LENGTH || /\s/.test(email)) {
+    return EMAIL_INVALID_MESSAGE;
+  }
+  const parts = email.split('@');
+  if (parts.length !== 2) return EMAIL_INVALID_MESSAGE;
+  const [local, domain] = parts;
+  if (!local || local.length > 64 || local.startsWith('.') || local.endsWith('.') || local.includes('..')) {
+    return EMAIL_INVALID_MESSAGE;
+  }
+  if (!domain || !domain.includes('.') || domain.includes('..')) {
+    return EMAIL_INVALID_MESSAGE;
+  }
+  const labels = domain.split('.');
+  if (labels.some((label) => !label || label.startsWith('-') || label.endsWith('-') || !/^[a-z0-9-]+$/.test(label))) {
+    return EMAIL_INVALID_MESSAGE;
+  }
+  const tld = labels[labels.length - 1];
+  if (!/^[a-z][a-z0-9-]{1,23}$/.test(tld)) {
+    return EMAIL_INVALID_MESSAGE;
+  }
+  return null;
+}
+
+export function validateTimezone(raw: unknown): string {
+  if (typeof raw !== 'string') return 'Australia/Sydney';
+  const tz = raw.trim();
+  if (!tz || tz.length > 64) return 'Australia/Sydney';
+  try {
+    new Intl.DateTimeFormat('en-AU', { timeZone: tz });
+    return tz;
+  } catch {
+    return 'Australia/Sydney';
+  }
+}
+
+export type PasswordStrength = {
+  level: 'empty' | 'weak' | 'fair' | 'strong';
+  label: string;
+  score: 0 | 1 | 2 | 3;
+};
+
+export function evaluatePasswordStrength(password: string): PasswordStrength {
+  if (!password) {
+    return { level: 'empty', label: '', score: 0 };
+  }
+  if (password.length < PASSWORD_MIN_LENGTH || password.length > PASSWORD_MAX_LENGTH) {
+    return { level: 'weak', label: 'Use 8–72 characters', score: 1 };
+  }
+  let classes = 0;
+  if (/[a-z]/.test(password)) classes += 1;
+  if (/[A-Z]/.test(password)) classes += 1;
+  if (/\d/.test(password)) classes += 1;
+  if (/[^A-Za-z0-9]/.test(password)) classes += 1;
+  if (password.length >= 15 || (password.length >= 12 && classes >= 2)) {
+    return { level: 'strong', label: 'Strong password', score: 3 };
+  }
+  return { level: 'fair', label: 'Good — 12+ characters is stronger', score: 2 };
+}
+
 /** Where to go after signing in: same-site paths only, never another site. */
 export function safeNextPath(value: string | null | undefined): string {
   // eslint-disable-next-line no-control-regex
@@ -50,4 +114,13 @@ export function safeNextPath(value: string | null | undefined): string {
   } catch {
     return '/';
   }
+}
+
+export function buildAuthSwitchHref(
+  target: '/login' | '/register',
+  nextPath?: string | null
+): string {
+  if (!nextPath) return target;
+  const safe = safeNextPath(nextPath);
+  return safe && safe !== '/' ? `${target}?next=${encodeURIComponent(safe)}` : target;
 }

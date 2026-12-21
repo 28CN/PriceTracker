@@ -21,6 +21,12 @@ const AI_RATE_WINDOW_SECONDS = 3600;
 type RawProduct = {
   id: string;
   name: string;
+  category_id?: string | null;
+};
+
+type RawCategory = {
+  id: string;
+  name: string;
 };
 
 type RawLink = {
@@ -54,18 +60,31 @@ export async function GET(request: NextRequest) {
 
     const { supabase, userId } = auth;
 
-    const [{ data: rawProducts, error: productsError }, dismissedItemIds, archivedIds] = await Promise.all([
+    const [
+      { data: rawProducts, error: productsError },
+      { data: rawCategories, error: categoriesError },
+      dismissedItemIds,
+      archivedIds
+    ] = await Promise.all([
       supabase
         .from('products')
-        .select('id, name')
+        .select('id, name, category_id')
         .eq('owner_id', userId)
         .order('name', { ascending: true }),
+      supabase.from('categories').select('id, name').eq('owner_id', userId),
       loadDismissedPickIds(supabase, userId),
       loadArchivedProductIds(supabase, userId)
     ]);
 
     if (productsError) {
       return NextResponse.json({ error: 'Could not load your list.' }, { status: 500 });
+    }
+
+    const categoryNameById = new Map<string, string>();
+    if (!categoriesError && Array.isArray(rawCategories)) {
+      for (const row of rawCategories as RawCategory[]) {
+        if (row.id && row.name) categoryNameById.set(row.id, row.name);
+      }
     }
 
     const productRows = filterOutArchived((rawProducts ?? []) as RawProduct[], archivedIds);
@@ -103,6 +122,7 @@ export async function GET(request: NextRequest) {
     const products = productRows.map((product) => ({
       id: product.id,
       name: product.name,
+      categoryName: product.category_id ? (categoryNameById.get(product.category_id) ?? null) : null,
       urls: urlsByProduct.get(product.id) ?? [],
       retailers: retailersByProduct.get(product.id) ?? []
     }));

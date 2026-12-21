@@ -117,3 +117,15 @@
   font-size: var(--fs-sm);
   line-height: var(--lh-sm);
 }
+
+@media (max-width: 720px) {
+  .downloadLink {
+    min-height: 44px;
+  }
+
+  .copyBtn {
+    min-width: 44px;
+    min-height: 44px;
+    padding: 4px 10px;
+  }
+}

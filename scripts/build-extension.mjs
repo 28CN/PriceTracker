@@ -42,13 +42,21 @@ function listFiles(dir, base = '') {
 
 function rewriteSiteEverywhere(dir, targetSite) {
   const normalizedTarget = targetSite.replace(/\/+$/, '');
+  // Chrome MV3 match patterns forbid port numbers; strip any port for manifest.json.
+  let manifestSitePattern = `${normalizedTarget}/*`;
+  try {
+    const parsed = new URL(normalizedTarget);
+    manifestSitePattern = `${parsed.protocol}//${parsed.hostname}/*`;
+  } catch {
+    /* keep normalizedTarget */
+  }
   for (const rel of listFiles(dir)) {
     if (!rel.endsWith('.js') && !rel.endsWith('.json')) continue;
     const full = path.join(dir, rel);
     const original = readFileSync(full, 'utf8');
     let updated = original.replaceAll(`const SITE = '${DEFAULT_SITE}';`, `const SITE = '${normalizedTarget}';`);
     if (rel === 'manifest.json') {
-      updated = updated.replaceAll(`${DEFAULT_SITE}/*`, `${normalizedTarget}/*`);
+      updated = updated.replaceAll(`${DEFAULT_SITE}/*`, manifestSitePattern);
     }
     if (updated !== original) {
       writeFileSync(full, updated);

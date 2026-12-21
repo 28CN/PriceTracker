@@ -5,6 +5,7 @@ import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNod
 
 import { noteEatVisitAction } from '@/app/deals/actions';
 import InfoTip from '@/components/InfoTip';
+import PipArt from '@/components/PipArt';
 import { brandKey } from '@/lib/dealMatch';
 import { sparkPoints, type Spark } from '@/lib/sparkline';
 import RetailerLogo from '@/components/RetailerLogo';
@@ -446,9 +447,12 @@ export default function DealsBoard({
         {loadFailed ? (
           <p className="deals-empty">Deals could not load right now. Please try again soon.</p>
         ) : visible.length === 0 ? (
-          <p className="deals-empty">
-            {shop ? `No current deals at ${dealShop(shop)?.name ?? shop}.` : 'No current deals here yet.'}
-          </p>
+          <div className="deals-empty empty-with-art is-row spot-deals">
+            <p>
+              {shop ? `No current deals at ${dealShop(shop)?.name ?? shop}.` : 'No current deals here yet.'}
+            </p>
+            <PipArt scene="kip-deals-scout" height={112} className="pip-art-spot" />
+          </div>
         ) : (
           <ul className="deals-grid">
             {visible.map((deal) => {
