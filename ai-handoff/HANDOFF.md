@@ -4,11 +4,11 @@
 
 | Field | Value |
 | --- | --- |
-| **Last driver** | `direct-agy` (21 Dec 2026, Account layout fixes & unified Experimental features menu) |
-| **Production (`main`)** | `17d00e9` (released 15 Dec 2026) |
-| **Active branch** | `feat/diecast-hunt-board` (branched from `develop` at `a43394e`) |
-| **Just completed** | Added opt-in experimental **Diecast Hunt Board** (`/hunt`), unified **Experimental features** controls behind `user_preferences` key `experimental` (zero DB migration: 4 switches — `diecastBoard`, `collection`, `atAShop`, `perthFuel` — all off by default, grouped into one collapsible `Experimental` submenu in `AccountMenu`, plus 5th `Hunt` nav tab when `diecastBoard` is ON), and reorganized `/account` into 4 scannable groups (**Preferences**, **Sharing & privacy**, **Profile & alerts**, **Security & data**) with sticky desktop / horizontal mobile quick-jump nav, unified pill switches, primary per-form Save buttons, inline `Category visibility` `InfoTip`, compact horizontal `Display currency` row, collapsed disabled email alerts, and cleaned-up extension token rows (PR #160 targeting `develop`). |
-| **Next up** | 1) Review/merge `feat/diecast-hunt-board` PR #160 into `develop`; 2) Owner turns on desired switches under **Experimental features** in `/account`; 3) Future Diecast updates follow `docs/DIECAST-BOARD.md`; 4) Batch release `develop` → `main` later. |
+| **Last driver** | `direct-agy` (21 Dec 2026, released to production) |
+| **Production (`main`)** | released 21 Dec 2026 (includes PR #160 and Dec 16–21 develop batch) |
+| **Active branch** | `main` (clean) |
+| **Just completed** | Added opt-in experimental **Diecast Hunt Board** (`/hunt`), unified **Experimental features** controls behind `user_preferences` key `experimental` (zero DB migration: 4 switches — `diecastBoard`, `collection`, `atAShop`, `perthFuel` — all off by default, grouped into one collapsible `Experimental` submenu in `AccountMenu`, plus 5th `Hunt` nav tab when `diecastBoard` is ON), and reorganized `/account` into 4 scannable groups (**Preferences**, **Sharing & privacy**, **Profile & alerts**, **Security & data**) with sticky desktop / horizontal mobile quick-jump nav, unified pill switches, primary per-form Save buttons, inline `Category visibility` `InfoTip`, compact horizontal `Display currency` row, collapsed disabled email alerts, and cleaned-up extension token rows (PR #160 squashed into `develop` and released to `main`). |
+| **Next up** | 1) Owner turns on desired switches under **Account → Preferences → Experimental features** (e.g. Diecast hunt board); 2) Future Diecast updates follow `docs/DIECAST-BOARD.md`. |
 
 Live site: https://pricetracker-au.vercel.app · See [SYNC-WORKFLOW.md](SYNC-WORKFLOW.md) before switching between Grok Bot and Direct Antigravity.
 
