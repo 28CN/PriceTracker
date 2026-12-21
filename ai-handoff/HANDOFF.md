@@ -4,11 +4,11 @@
 
 | Field | Value |
 | --- | --- |
-| **Last driver** | `grok-bot` (18 Dec 2026, empty-state art placement revised) |
+| **Last driver** | `direct-agy` (21 Dec 2026, experimental Diecast Hunt Board) |
 | **Production (`main`)** | `17d00e9` (released 15 Dec 2026) |
-| **Active branch** | `develop` |
-| **Just completed** | Revised the five empty-state scenes so each has its own side-by-side composition instead of one centred stack: Activity Pip bottom-right corner (164 px), Collection Pip bottom-left corner (184 px), Bob along the bottom-left edge of Price watch (150 px), fuel Pip to the right of the text (172 px), Kip peeking from the bottom-right of the Deals empty strip (112 px). Phones use compact rows (68–112 px). Earlier asset review: 7 kept as reference, 11 deleted. Not released to `main`. |
-| **Next up** | 1) Owner looks at the new empty-state art (screenshots in the review) and says if any kept asset should be used or removed; 2) Ruoilin deleted the Antigravity asset Automation on 18 Dec, so no cron will generate more assets; see `PLAN-2026-12-18.md` for the next plan; 3) Batch release `develop` → `main` later; 4) Block 3 theme polish and crawler health. |
+| **Active branch** | `feat/diecast-hunt-board` (branched from `develop` at `a43394e`) |
+| **Just completed** | Added opt-in experimental **Diecast Hunt Board** (`/hunt`) behind `user_preferences` key `experimental` (`{ diecastBoard: boolean }`, zero DB migration): Account settings toggle, 5th desktop/mobile nav tab `Hunt` when ON, dense carded-photo grid for 2026–2027 Hot Wheels STH/TH, Matchbox Basics & Moving Parts Super Chase, Car Culture 0/5, Monster Trucks TH, Premium/Silver/Team Transport/2-Pack/Super Rigs/Track Fleet standouts, Tomica hype picks, `2025 leftovers` & `Archive` tabs, zoom modal, local optimized WebPs in `public/diecast/`, `scripts/diecast/fetch-images.mjs`, tests, and `docs/DIECAST-BOARD.md` (with Grok Bot handoff + Phase 2 CN pricing notes). |
+| **Next up** | 1) Review/merge `feat/diecast-hunt-board` PR into `develop`; 2) Owner turns on **Experimental features → Diecast hunt board** in `/account`; 3) Future updates follow `docs/DIECAST-BOARD.md`; 4) Batch release `develop` → `main` later. |
 
 Live site: https://pricetracker-au.vercel.app · See [SYNC-WORKFLOW.md](SYNC-WORKFLOW.md) before switching between Grok Bot and Direct Antigravity.
 
