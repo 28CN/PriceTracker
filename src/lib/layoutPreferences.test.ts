@@ -7,16 +7,18 @@ describe('parseLayoutPreferences', () => {
     expect(parseLayoutPreferences(null)).toEqual({
       theme: null,
       currency: null,
-      categoryLayout: null
+      categoryLayout: null,
+      experimental: { diecastBoard: false }
     });
     expect(parseLayoutPreferences([])).toEqual({
       theme: null,
       currency: null,
-      categoryLayout: null
+      categoryLayout: null,
+      experimental: { diecastBoard: false }
     });
   });
 
-  it('parses theme, currency and category layout from a single multi-key query result', () => {
+  it('parses theme, currency, category layout and experimental flags from a single multi-key query result', () => {
     const parsed = parseLayoutPreferences([
       { key: 'theme', value: 'paper' },
       { key: 'currency', value: { currency: 'RMB' } },
@@ -24,27 +26,31 @@ describe('parseLayoutPreferences', () => {
         key: 'category_layout',
         value: { pinned: ['Pantry', 123], otherOrder: ['Toys'] }
       },
+      { key: 'experimental', value: { diecastBoard: true } },
       { key: 'unrelated_key', value: 'ignored' }
     ]);
 
     expect(parsed).toEqual({
       theme: 'paper',
       currency: 'RMB',
-      categoryLayout: { pinned: ['Pantry'], otherOrder: ['Toys'] }
+      categoryLayout: { pinned: ['Pantry'], otherOrder: ['Toys'] },
+      experimental: { diecastBoard: true }
     });
   });
 
-  it('ignores invalid theme or currency values safely', () => {
+  it('ignores invalid theme, currency or experimental values safely', () => {
     const parsed = parseLayoutPreferences([
       { key: 'theme', value: 'not-a-theme' },
       { key: 'currency', value: 'USD' },
-      { key: 'category_layout', value: null }
+      { key: 'category_layout', value: null },
+      { key: 'experimental', value: { diecastBoard: 'nope' } }
     ]);
 
     expect(parsed).toEqual({
       theme: null,
       currency: null,
-      categoryLayout: null
+      categoryLayout: null,
+      experimental: { diecastBoard: false }
     });
   });
 });

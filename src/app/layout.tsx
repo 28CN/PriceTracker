@@ -4,8 +4,13 @@ import { headers } from 'next/headers';
 
 import AmbientBackground from '@/components/AmbientBackground';
 import CurrencyProvider from '@/components/CurrencyProvider';
+import ExperimentalProvider from '@/components/ExperimentalProvider';
 import TopBar from '@/components/TopBar';
 import { getViewer } from '@/lib/auth';
+import {
+  DEFAULT_EXPERIMENTAL_FEATURES,
+  type ExperimentalFeatures
+} from '@/lib/experimental';
 import {
   fetchLatestFxRate,
   type DisplayCurrency,
@@ -108,6 +113,7 @@ export const viewport: Viewport = {
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   let accountTheme: ThemeId | null = null;
   let accountCurrency: DisplayCurrency | null = null;
+  let accountExperimental: ExperimentalFeatures = { ...DEFAULT_EXPERIMENTAL_FEATURES };
   let fxRate: FxRate | null = null;
   let owner: string | null = null;
 
@@ -126,6 +132,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         owner = themeOwnerMarker(viewer.id);
         accountTheme = prefs.theme;
         accountCurrency = prefs.currency;
+        accountExperimental = prefs.experimental;
       }
     } else {
       fxRate = await fetchLatestFxRate(supabase);
@@ -150,16 +157,21 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           fxRate={fxRate}
           accountSync={Boolean(owner)}
         >
-          <div className="app-shell">
-            <a className="skip-link" href="#main-content">
-              Skip to content
-            </a>
-            <AmbientBackground />
-            <TopBar initialTheme={accountTheme} initialThemeSynced={Boolean(owner)} />
-            <div id="main-content" className="page" tabIndex={-1}>
-              {children}
+          <ExperimentalProvider
+            initialExperimental={accountExperimental}
+            accountSync={Boolean(owner)}
+          >
+            <div className="app-shell">
+              <a className="skip-link" href="#main-content">
+                Skip to content
+              </a>
+              <AmbientBackground />
+              <TopBar initialTheme={accountTheme} initialThemeSynced={Boolean(owner)} />
+              <div id="main-content" className="page" tabIndex={-1}>
+                {children}
+              </div>
             </div>
-          </div>
+          </ExperimentalProvider>
         </CurrencyProvider>
       </body>
     </html>

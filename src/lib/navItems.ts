@@ -1,4 +1,4 @@
-export type NavItemKey = 'home' | 'dashboard' | 'add' | 'compare' | 'deals' | 'about' | 'install';
+export type NavItemKey = 'home' | 'dashboard' | 'add' | 'compare' | 'deals' | 'hunt' | 'about' | 'install';
 
 export type NavItem = {
   key: NavItemKey;
@@ -11,7 +11,10 @@ export type NavItem = {
 };
 
 /** Only pages that exist. Visitors who are not signed in see Home, Deals, Guide and Install. */
-export function navItemsFor(signedIn: boolean): NavItem[] {
+export function navItemsFor(
+  signedIn: boolean,
+  options?: { showDiecastBoard?: boolean }
+): NavItem[] {
   if (!signedIn) {
     return [
       { key: 'home', href: '/', label: 'Home' },
@@ -20,15 +23,21 @@ export function navItemsFor(signedIn: boolean): NavItem[] {
       { key: 'install', href: '/install', label: 'Install' }
     ];
   }
-  return [
+  const items: NavItem[] = [
     { key: 'dashboard', href: '/', label: 'Dashboard' },
     { key: 'add', href: '/add', label: 'Add', alsoActiveOn: ['/manage'] },
     { key: 'compare', href: '/compare', label: 'Compare' },
-    { key: 'deals', href: '/deals', label: 'Deals' },
-    // More than four do not fit the phone bar; Guide and Install are in the account menu there.
+    { key: 'deals', href: '/deals', label: 'Deals' }
+  ];
+  if (options?.showDiecastBoard) {
+    items.push({ key: 'hunt', href: '/hunt', label: 'Hunt' });
+  }
+  // Guide and Install stay in the top bar and account menu on phones.
+  items.push(
     { key: 'about', href: '/about', label: 'Guide', onPhone: false },
     { key: 'install', href: '/install', label: 'Install', onPhone: false }
-  ];
+  );
+  return items;
 }
 
 function matches(base: string, pathname: string): boolean {

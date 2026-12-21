@@ -33,6 +33,7 @@ import { validatePublicSlug } from '@/lib/publicSlug';
 import { createBrowserSupabaseClient } from '@/lib/supabase/browser';
 import { EMAIL_DISABLED_MESSAGE, isEmailUiEnabled } from '@/lib/emailFeature';
 import CurrencyToggle from './CurrencyToggle';
+import ExperimentalFeaturesSection from './ExperimentalFeaturesSection';
 import InfoTip from './InfoTip';
 import ListCsvSection from './ListCsvSection';
 import PartnerLinkSection, { type ShareLinkStatus } from './PartnerLinkSection';
@@ -759,6 +760,8 @@ export default function AccountSettings({
           </div>
         </section>
       ) : null}
+
+      <ExperimentalFeaturesSection isDemo={isDemo} />
 
       <details
         className="account-other-options"
