@@ -4,14 +4,15 @@ An **experimental, personal-use** chase and collector reference board for Austra
 
 ## 1. Architecture (Zero DB Migration)
 
-- **Toggle storage:** Reuses the existing RLS-protected `public.user_preferences` table with `key = 'experimental'` and JSON value `{ "diecastBoard": true | false, "collection": ..., "atAShop": ..., "perthFuel": ... }`.
-- **Zero extra round trips:** `src/lib/layoutPreferences.ts` includes `experimental` in the existing batched `LAYOUT_PREFERENCE_KEYS` query shared by `RootLayout` and server pages.
-- **API:** `GET` / `PUT /api/preferences/experimental` (blocks signed-out and demo accounts, strictly validates boolean patches via `src/lib/experimental.ts`).
+- **Toggle & hidden-pick storage:** Reuses the existing RLS-protected `public.user_preferences` table:
+  - `key = 'experimental'` for `{ "diecastBoard": true | false, ... }` (zero extra round trips via `LAYOUT_PREFERENCE_KEYS`).
+  - `key = 'diecast_hidden'` for `{ "hiddenIds": string[] }` storing hidden **Hot Singles & Short-Packs** cards via `GET`/`PUT /api/preferences/diecast-hidden` (`src/lib/diecastHidden.ts`). Official Chase sections stay permanent.
+- **API:** `GET` / `PUT /api/preferences/experimental` and `GET` / `PUT /api/preferences/diecast-hidden` (both block signed-out and demo accounts).
 - **UI toggle:** Account settings → **Preferences → Experimental features → Diecast hunt board** (`src/components/ExperimentalFeaturesSection.tsx`).
 - **Navigation:** When turned ON, `Hunt` (`/hunt`) appears as the **5th main tab** in both desktop top nav (`.main-nav-top`) and phone bottom nav (`.main-nav-bottom.has-five-tabs`). All 4 experimental toggles also sit inside one collapsible **Experimental** submenu in `AccountMenu`.
 - **Bundle isolation:** `src/data/diecast-board.json` is imported **only** by the Server Component `src/app/(app)/hunt/page.tsx`.
-- **Images:** Stored locally in `public/diecast/<id>.webp` (max 800×800, WebP q80 via `sharp`, auto-trimmed with `safeTrim()` / `threshold: 25` so blister cards line up uniformly top-to-bottom). Displayed with `object-fit: contain` on a crisp white backdrop so card edges and corner codes stay readable in Light and Dark themes.
-- **Modal zoom:** Tapping/clicking the modal photo toggles 2× scrollable/pannable zoom, and **Open full image** links directly to the local WebP so mobile users can also native two-finger pinch-zoom to read fine print.
+- **Images & zero-token exposure audit:** Stored locally in `public/diecast/<id>.webp` (max 800×800, WebP q82 via `sharp`, auto-trimmed with `safeTrim()`). `scripts/diecast/fetch-images.mjs` supports `{ url, extract }` crops (used for the official Mattel `PANTONE 207` chase card crop) and calls `measureExposure()` from `scripts/diecast/audit-images.mjs` to catch underexposed/dim card photos programmatically with zero LLM tokens.
+- **Full-viewport Lightbox:** Clicking a card opens the detail modal; clicking the photo (or **View full image**) opens `src/components/ImageLightbox.tsx` in the native `<dialog>` top layer with click-to-zoom (`1×` ↔ `2.5×`), wheel zoom (`1×`–`4×`), mouse drag-to-pan, touch pinch-to-zoom, top-right `×`, keyboard shortcuts (`+`/`-`/`0`/`Escape`), and click-backdrop close.
 
 ## 2. Dataset Schema (`src/data/diecast-board.json`, v2)
 
@@ -31,33 +32,37 @@ Per-item fields:
 
 | Field | Required | Notes |
 | --- | --- | --- |
-| `id` | Yes | Unique slug, e.g. `hw-2027-a-sth`, `mbx-2026-pg-holden-vf`, `cc-2026-m8-0`. |
-| `section` | Yes | One of 7 sections: `hw_mainline_chases`, `mbx_chases`, `hw_car_culture_chases`, `hw_monster_trucks_th`, `hw_street_standouts`, `hw_rigs_novelty`, `other_brand_hype`. |
-| `brand` | Yes | `Hot Wheels`, `Matchbox`, `Tomica`, or `Other`. Shown prominently on **Other Brands** cards (omitted on HW/MBX cards). |
-| `line` | Yes | For Matchbox filtering, use exact format: `Basics`, `Power Grabs`, `Moving Parts`, or `Collectors`. |
+| `id` | Yes | Unique slug, e.g. `hw-2027-a-sth`, `hw-2027-b-civic-ek9`, `mbx-2026-pg-holden-vf`, `cc-2026-m8-0`. |
+| `section` | Yes | One of 8 sections (official Chases strictly separated from regulars): `hw_mainline_chases` (STH/TH only), `mbx_chases` (Super Chase Basics/Moving Parts only), `hw_car_culture_chases` (0/5 only), `hw_monster_trucks_th` (Redline TH only), `hw_hot_singles` (demand-driven HW & MBX non-chases; hideable), `hw_street_standouts`, `hw_rigs_novelty`, `other_brand_hype`. |
+| `brand` | Yes | `Hot Wheels`, `Matchbox`, `Tomica`, or `Other`. Shown prominently on **Other Brands** and Matchbox **Hot Singles** cards. |
+| `line` | Yes | For Matchbox Super Chase filtering, use exact format: `Basics` or `Moving Parts` (`Power Grabs` / `Collectors` standouts live in `hw_hot_singles`). |
 | `year` | Yes | Model release year (`>= 2025`). |
 | `caseOrMix` | Yes | e.g. `Case A`, `Mix 10 (Case L)`, `Pantone Mix 2`. |
 | `caseOrder` | Yes | Numeric sort order inside the year (A=1..Q=15; Mix 1=1..12). |
 | `toyCode` | Yes | Exact code printed on card/base (or `null` if unannounced preview). |
 | `seriesName` | Yes | Mini-collection or theme name (or `null`). |
-| `seriesNumber` | Yes | e.g. `38/250`, `0/5`, `#84/125`, `#5/5`, `Unnumbered (vs #1/5)` (or `null`). |
+| `seriesNumber` | Yes | e.g. `46/250`, `0/5`, `#84/125`, `#5/5`, `Unnumbered (vs #1/5)` (or `null`). |
 | `castingName` | Yes | **Exact English card name** printed on the package. |
 | `tier` | Yes | `STH`, `TH`, `Hot Single`, `Super Chase`, `Short Pack`, `Collectors`, `0/5`, `Redline TH`, `Spectraflame Chase`, `Metal Base`, `Team Transport`, `2-Pack`, `Hauler`, `Hype`. |
 | `auStatus` | Yes | `out` (released, sorted newest-first), `coming` (announced/unconfirmed future wave, sorted earliest-first at the end), or `archived` (moved to Archive tab). |
-| `image` | Yes | `/diecast/<id>.webp` or `null` (never hotlink external CDNs directly in the UI). |
+| `image` | Yes | `/diecast/<id>.webp` or `null` (shows clean `Photo pending` placeholder — never substitute a non-chase/wrong-variant card!). |
 | `imageKind` | Yes | `carded`, `loose`, or `none` (must be `none` when `image` is `null`). |
-| `spotTip` | Yes | Optional **modal-only** note (use `null` for standard chases so cards stay uncluttered; fill only when the photo differs from the chase variant or needs packaging context). |
+| `spotTip` | Yes | Optional **modal-only** note (use `null` for standard chases so cards stay uncluttered). |
 | `whyWorth` | Yes | Concise 1-line demand/ratio note shown on cards when non-null (required by tests for `Short Pack`, `Hype`, `Metal Base`, `Spectraflame Chase`, `Hauler`, `Hot Single`). |
 | `zhName` / `zhNote` | Optional | Preserved for future Chinese i18n (not rendered in English UI yet). |
 | `cnPriceRef` | Optional | Reserved Phase 2 field (`{ platform, priceCny, carded, confidence, checkedAt, sourceUrl? }`). |
 | `sources` | Yes | Non-empty array of cross-checked sources. |
 
+### Curation Rule for `Hot Singles & Short-Packs`
+
+**Never dump every Ferrari, Porsche, or GT-R into `hw_hot_singles`.** Only include a regular non-chase car when **real secondary-market resale premium or community buzz** justifies it (e.g. `2027 Case B #46/250 '99 Honda Civic Type R (EK9)` trading US$10–$14 on Die Carz + Reddit hype; `2027 Case B #48/250 Cadillac Formula 1 Team`; `Matchbox Power Grabs Holden VF Commodore SSV` 1/24 AU tray favorite). Users can click **Hide** on any Hot Single (with inline **Undo** and a **Hidden (N)** restore tray).
+
 ### Matchbox 4-Format Reference
 
-- **Basics**: hanging blister card (Super Chases marked `SC`).
-- **Power Grabs**: small paper box sold in 24-box display trays at Woolworths and Costco (check both Super Chases AND 1-per-tray short-packs like `#84/125 Holden VF Commodore SSV` yellow and Matchbox The Movie `2020 Nissan GT-R Nismo`).
-- **Moving Parts**: blister card with opening doors/hood (Super Chases marked `SC`).
-- **Collectors**: hanging blister card with the car on top and a mini collector paper box underneath (rubber tyres, upgraded tampo).
+- **Basics**: hanging blister card (`mbx_chases` for official Super Chases marked `SC`).
+- **Power Grabs**: small paper box sold in 24-box display trays at Woolworths and Costco (Basics SCs also ship inside these trays; non-chase 1-per-tray standouts live in `hw_hot_singles`).
+- **Moving Parts**: blister card with opening doors/hood (`mbx_chases` for official Super Chases marked `SC`).
+- **Collectors**: hanging blister card with the car on top and a mini collector paper box underneath (non-chase standouts live in `hw_hot_singles`).
 
 ## 3. Community & Leak Sources Directory
 
@@ -66,7 +71,7 @@ Check at least **2 independent sources** every 3–4 weeks so the board stays ah
 - **Fastest daily leaks & case ratios:**
   - [HWheadline](https://hwheadline.com/) — daily reveals, Silver Series (Pantone, Toyota, Audi) chase alerts, exact 10-car case breakdowns, Monster Trucks mixes. Open `storage.ghost.io` images.
   - [HotWheelsHub](https://hotwheelshub.com/2027-hot-wheels-list/) — collector-numbered `#/250` checklists with disputed-placement notes.
-  - [Die Carz](https://diecarz.com/) — searchable Hot Wheels & Matchbox case/mix catalogs, Moving Parts, Power Grabs, Collectors, open `c.diecarz.com` images.
+  - [Die Carz](https://diecarz.com/) — searchable Hot Wheels & Matchbox case/mix catalogs, resale trends for Hot Singles, Moving Parts, Power Grabs, Collectors, open `c.diecarz.com` images.
   - [Super Hunt Club](https://superhuntclub.com/2027-treasure-hunts) — STH/TH tracker by case letter.
   - [HWPriceGuide](https://hwpriceguide.com/) — clean carded images (`hwpriceguide.com/dist/images/cars/...`), Pantone chases, Track Fleet, and Mainline singles.
 - **Japan & Asia early-warning blogs:**
@@ -75,7 +80,7 @@ Check at least **2 independent sources** every 3–4 weeks so the board stays ah
   - Malaysia/SEA early factory listings (Shopee MY / Carousell) — often leak Monster Trucks THs and unreleased mainlines 3–6 weeks ahead of retail.
 - **Collector news, blogs & forums:**
   - [Lamley Group](https://lamleygroup.com/) & [T-Hunted](https://t-hunted.blogspot.com/) — factory previews and Matchbox/Hot Wheels case news.
-  - Reddit: `r/HotWheels` (sort New/Hot for "Australia" / "Kmart" / "Pantone chase" / "Monster Truck TH") and `r/matchbox` (Power Grabs 24-box tray ratios).
+  - Reddit: `r/HotWheels` (sort New/Hot for "Australia" / "Kmart" / "Pantone chase" / "Monster Truck TH" / viral singles) and `r/matchbox` (Power Grabs 24-box tray ratios).
   - [Orange Track Diecast](https://orangetrackdiecast.com/) — Silver Series, Car Culture, and Track Fleet checklists.
 - **YouTube case unboxers (watch for exact ratios & `#/250`):**
   - `Muazli Marzuki` (early Malaysian mainline case unboxings)
@@ -85,22 +90,24 @@ Check at least **2 independent sources** every 3–4 weeks so the board stays ah
   - AU Hot Wheels / Matchbox Facebook spotting groups (search Kmart / Target / Big W / Toymate / Woolworths case sightings) and collector Discord servers.
 - **Open retail image CDNs (verified HTTP 200, no Cloudflare bypass):**
   - `storage.ghost.io` (`hwheadline.com`), `hwpriceguide.com`, `c.diecarz.com`, `takaratomy.co.jp`, Shopify diecast shops (`wheelcollectors.com`, `villagediecast.com`, `carolinasdiecast.com`, `jcardiecast.com`, `saintfrostdiecast.com`).
-  - **Do NOT bypass Cloudflare/bot walls** (`hwtreasure.com`, `static.wikia.nocookie.net`, eBay HTML pages). Always visually inspect fetched WebPs (contact sheet via `sharp`) before committing!
+  - **Do NOT bypass Cloudflare/bot walls** (`hwtreasure.com`, `static.wikia.nocookie.net`, eBay HTML pages).
 
 ## 4. Periodic Update SOP
 
 1. Cross-check new releases against Section 3 sources.
 2. Update `src/data/diecast-board.json`:
-   - Set `"auStatus": "out"` for anything already hitting shelves (no guessing "maybe AU pegs").
-   - Set `"auStatus": "coming"` for announced/partial leaks (e.g. Case E–H STHs with no TH confirmed yet) — they automatically sort to the end of each section in ascending release order.
-   - Keep `spotTip: null` on standard chases; add concise `whyWorth` on short-packs, hidden Pantone chases, metal bases, iconic movies, or AU-local cars.
+   - Keep official chase sections (`hw_mainline_chases`, `mbx_chases`, `hw_car_culture_chases`, `hw_monster_trucks_th`) 100% pure chases.
+   - Put non-chase regulars into `hw_hot_singles` **only** if backed by real demand/resale data.
+   - Set `"auStatus": "out"` for anything already hitting shelves; `"coming"` for announced/partial leaks.
+   - For hidden chases (e.g. Pantone `207` vs regular `704`), always show the **chase** card photo — never the misleading regular card. Use `image: null` (`Photo pending`) if no accurate photo exists yet.
    - Update `updatedAt` (`YYYY-MM-DD`).
-3. Fetch & auto-trim new images:
-   - Add `{ "<id>": "https://..." }` to `scripts/diecast/image-sources.json` (open HTTP-200 URLs only).
-   - Run `node scripts/diecast/fetch-images.mjs` (automatically runs `safeTrim()` + resize to max 800×800 WebP q80).
-   - Visually inspect every newly fetched WebP before committing!
+3. Fetch, crop & audit images (zero LLM tokens for exposure checking):
+   - Add `{ "<id>": "https://..." }` or `{ "<id>": { "url": "https://...", "extract": { "left": ..., "top": ..., "width": ..., "height": ... } } }` to `scripts/diecast/image-sources.json`.
+   - Run `node scripts/diecast/fetch-images.mjs` followed by `node scripts/diecast/audit-images.mjs` (flags missing/orphan/dim/aspect-outlier WebPs programmatically).
+   - Visually inspect any newly fetched or flagged WebPs before committing!
 4. Annual archiving rollover (e.g. late 2027): set completed 2026 (or 2025) items to `"auStatus": "archived"`.
 5. Verify: `npx tsc --noEmit && npm run lint && npm test && npm run build`.
+6. Push verified work directly to `main`, then wait for Vercel Production deployment of the new SHA to reach `state: success` before replying.
 
 ## 5. Phase 2 Notes — China Marketplace Pricing (Deferred)
 
@@ -112,4 +119,4 @@ Held back until high-precision exact-SKU lookups are feasible:
 
 ## 6. Copy-Paste Handoff Prompt for Grok Bot / Other Agents
 
-> Read `docs/DIECAST-BOARD.md` and `ai-handoff/HANDOFF.md` (do not re-read the whole repo). Update `src/data/diecast-board.json` (v2) using the Section 3 sources directory (HWheadline, HotWheelsHub, Die Carz, HWPriceGuide, Reddit, YouTube unboxers, SEA leaks). Use `out` vs `coming`, keep `spotTip: null` on standard chases, include concise `whyWorth` on short-packs/Pantone chases/standouts, fetch open HTTP-200 images into `scripts/diecast/image-sources.json`, run `node scripts/diecast/fetch-images.mjs`, visually verify new WebPs, update `updatedAt`, run `npx tsc --noEmit && npm run lint && npm test && npm run build`, and push verified work directly to `main` (per owner's production release rule).
+> Read `docs/DIECAST-BOARD.md` and `ai-handoff/HANDOFF.md` (do not re-read the whole repo). Update `src/data/diecast-board.json` (v2) using the Section 3 sources directory (HWheadline, HotWheelsHub, Die Carz, HWPriceGuide, Reddit, YouTube unboxers, SEA leaks). Keep Chase sections pure; only add `hw_hot_singles` picks backed by real resale/buzz; never display a regular card for a hidden chase (use `{ url, extract }` crop or `image: null`). Run `node scripts/diecast/fetch-images.mjs` and `node scripts/diecast/audit-images.mjs`, visually verify new WebPs, update `updatedAt`, run `npx tsc --noEmit && npm run lint && npm test && npm run build`, push directly to `main`, and verify Vercel Production deployment succeeds.

@@ -5,10 +5,10 @@
 | Field | Value |
 | --- | --- |
 | **Last driver** | `direct-agy` (21 Dec 2026, released straight to `main`) |
-| **Production (`main`)** | released 21 Dec 2026 (Diecast Hunt Board V2 + PR #160) |
+| **Production (`main`)** | released 21 Dec 2026 (Diecast Hunt Board V3) |
 | **Active branch** | `main` (clean) |
-| **Just completed** | Upgraded **Diecast Hunt Board (`/hunt`) to V2** straight on `main` per Ruoilin's production feedback: simplified status to `Out` / `Coming` with newest-first chronological sort (`Coming` waves sorted earliest-first at the end), added Mainline quick-scan `#/250` collector number strip + `Hot Singles` (Ferrari/GT-R/Porsche), split `Silver & Street Picks` and `Rigs, Haulers & Novelty`, added Pantone hidden chases (`Corvette 7649`, `VW Scirocco GT 24 704→207`), 2027 `Sneakerhead` Monster Trucks TH note + `Back to the Future` MT, Matchbox 4-format filter (`Basics`, `Power Grabs` with Holden VF Commodore SSV & GT-R Movie, `Moving Parts`, `Collectors`), prominent `Other Brands` pill, auto-trimmed all 130 WebPs (max 800px), added 2× modal zoom + `Open full image`, and documented the curated community/leak sources directory in `docs/DIECAST-BOARD.md`. |
-| **Next up** | 1) Owner checks updated `https://pricetracker-au.vercel.app/hunt`; 2) Future 3–4 week Diecast updates follow `docs/DIECAST-BOARD.md` Section 3–4 and push verified work directly to `main`. |
+| **Just completed** | Upgraded **Diecast Hunt Board (`/hunt`) to V3** straight on `main`: pure Chase sections (`Mainline Chases`, `Matchbox Super Chase`, `0/5 Chase`, `Monster Trucks TH`) separated from new hideable **`Hot Singles & Short-Packs`** (`user_preferences.diecast_hidden`, Hide + inline Undo + Hidden restore tray), removed the Mainline `#/250` scan strip, pruned low-resale filler and added verified viral picks (`2027 Case B '99 Honda Civic Type R EK9`, `Cadillac F1 Team`), cropped the actual **`PANTONE 207`** Scirocco chase card + crisp single-card **Rover SD1 Vitesse SC**, fixed blank `Wave 1` fallback to `Photo pending`, added zero-token programmatic exposure auditing (`scripts/diecast/audit-images.mjs`), and replaced 220% scroll-zoom with full-viewport draggable/zoomable `ImageLightbox`. |
+| **Next up** | 1) Owner checks updated `https://pricetracker-au.vercel.app/hunt`; 2) Future 3–4 week Diecast updates follow `docs/DIECAST-BOARD.md` Sections 3–4 and push verified work directly to `main`. |
 
 Live site: https://pricetracker-au.vercel.app · See [SYNC-WORKFLOW.md](SYNC-WORKFLOW.md) before switching between Grok Bot and Direct Antigravity.
 
