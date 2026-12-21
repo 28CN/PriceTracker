@@ -23,11 +23,18 @@ if [ "${VERCEL_ENV:-}" != "production" ]; then
   esac
 fi
 
-if ! git rev-parse --verify -q HEAD^ >/dev/null 2>&1; then
-  echo "ignore-build: no parent commit to compare, building"; exit 1
+prev="${VERCEL_GIT_PREVIOUS_SHA:-}"
+if [ -n "$prev" ]; then
+  if ! git rev-parse --verify -q "$prev" >/dev/null 2>&1; then
+    echo "ignore-build: previous deployed commit $prev not in shallow history, building"; exit 1
+  fi
+  changed="$(git diff --name-only "$prev" HEAD 2>/dev/null)" || { echo "ignore-build: diff failed, building"; exit 1; }
+else
+  if ! git rev-parse --verify -q HEAD^ >/dev/null 2>&1; then
+    echo "ignore-build: no parent commit to compare, building"; exit 1
+  fi
+  changed="$(git diff --name-only HEAD^ HEAD 2>/dev/null)" || { echo "ignore-build: diff failed, building"; exit 1; }
 fi
-
-changed="$(git diff --name-only HEAD^ HEAD 2>/dev/null)" || { echo "ignore-build: diff failed, building"; exit 1; }
 [ -n "$changed" ] || { echo "ignore-build: no file changes, skipping"; exit 0; }
 
 while IFS= read -r f; do
