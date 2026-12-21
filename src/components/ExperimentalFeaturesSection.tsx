@@ -4,20 +4,39 @@ import { FlaskConical } from 'lucide-react';
 import Link from 'next/link';
 import { useState } from 'react';
 
+import {
+  EXPERIMENTAL_FEATURE_META,
+  type ExperimentalFeatureMeta
+} from '@/lib/experimental';
+
 import { useExperimental } from './ExperimentalProvider';
 import InfoTip from './InfoTip';
 
 export default function ExperimentalFeaturesSection({ isDemo = false }: { isDemo?: boolean }) {
-  const { experimental, saving, error, setDiecastBoard } = useExperimental();
+  const { experimental, saving, error, setFeature } = useExperimental();
   const [notice, setNotice] = useState<string | null>(null);
 
   if (isDemo) return null;
 
-  async function onToggle(checked: boolean) {
+  const enabledItems = EXPERIMENTAL_FEATURE_META.filter((item) => experimental[item.key]);
+
+  async function onToggle(item: ExperimentalFeatureMeta, checked: boolean) {
     setNotice(null);
-    const ok = await setDiecastBoard(checked);
+    const ok = await setFeature(item.key, checked);
     if (ok) {
-      setNotice(checked ? 'Hunt tab added to navigation.' : 'Hunt tab hidden.');
+      if (item.key === 'diecastBoard') {
+        setNotice(
+          checked
+            ? 'Hunt tab added to navigation and Experimental menu.'
+            : 'Diecast hunt board hidden.'
+        );
+      } else {
+        setNotice(
+          checked
+            ? `${item.label} added to Experimental menu.`
+            : `${item.label} hidden.`
+        );
+      }
     }
   }
 
@@ -29,21 +48,23 @@ export default function ExperimentalFeaturesSection({ isDemo = false }: { isDemo
           Experimental features
         </h2>
         <InfoTip label="About experimental features">
-          Optional personal tools. Hidden from everyone else by default.
+          Optional personal tools. Turn on what you use; they appear under Experimental in your account menu.
         </InfoTip>
       </div>
-      <label className="choice-row">
-        <span>
-          <strong>Diecast hunt board</strong>
-          <small>Show the Hunt tab for Hot Wheels, Matchbox and collector chases.</small>
-        </span>
-        <input
-          type="checkbox"
-          checked={experimental.diecastBoard}
-          disabled={saving}
-          onChange={(event) => void onToggle(event.currentTarget.checked)}
-        />
-      </label>
+      {EXPERIMENTAL_FEATURE_META.map((item) => (
+        <label key={item.key} className="choice-row">
+          <span>
+            <strong>{item.label}</strong>
+            <small>{item.description}</small>
+          </span>
+          <input
+            type="checkbox"
+            checked={experimental[item.key]}
+            disabled={saving}
+            onChange={(event) => void onToggle(item, event.currentTarget.checked)}
+          />
+        </label>
+      ))}
       {error ? (
         <p className="inline-note error" role="alert">
           {error}
@@ -53,11 +74,13 @@ export default function ExperimentalFeaturesSection({ isDemo = false }: { isDemo
           {notice}
         </p>
       ) : null}
-      {experimental.diecastBoard ? (
+      {enabledItems.length > 0 ? (
         <div className="partner-link-actions">
-          <Link className="button secondary" href="/hunt">
-            Open hunt board
-          </Link>
+          {enabledItems.map((item) => (
+            <Link key={item.key} className="button secondary" href={item.href}>
+              Open {item.menuLabel}
+            </Link>
+          ))}
         </div>
       ) : null}
     </section>

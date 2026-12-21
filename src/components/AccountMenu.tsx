@@ -3,19 +3,33 @@
 import {
   Bookmark,
   BookOpen,
+  CarFront,
+  ChevronDown,
   Clock,
   Download,
+  FlaskConical,
   Fuel,
   LogOut,
   Settings,
   Store,
   TrendingDown,
-  UserRound
+  UserRound,
+  type LucideIcon
 } from 'lucide-react';
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 
+import { EXPERIMENTAL_FEATURE_META, type ExperimentalFeatureKey } from '@/lib/experimental';
+
 import CurrencyToggle from './CurrencyToggle';
+import { useExperimental } from './ExperimentalProvider';
+
+const EXPERIMENTAL_ICONS: Record<ExperimentalFeatureKey, LucideIcon> = {
+  diecastBoard: CarFront,
+  collection: Bookmark,
+  atAShop: Store,
+  perthFuel: Fuel
+};
 
 export default function AccountMenu({
   username,
@@ -28,10 +42,18 @@ export default function AccountMenu({
   publicSlug: string | null;
   hideSettings?: boolean;
 }) {
+  const { experimental } = useExperimental();
   const [open, setOpen] = useState(false);
   const [pending, setPending] = useState(false);
   const wrapRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
+
+  const enabledExperimental = EXPERIMENTAL_FEATURE_META.filter(
+    (item) => experimental[item.key]
+  ).map((item) => ({
+    ...item,
+    Icon: EXPERIMENTAL_ICONS[item.key]
+  }));
 
   useEffect(() => {
     if (!open) return;
@@ -100,18 +122,35 @@ export default function AccountMenu({
             <Clock size={15} aria-hidden="true" />
             Activity
           </Link>
-          <Link href="/collection" onClick={() => setOpen(false)}>
-            <Bookmark size={15} aria-hidden="true" />
-            Collection
-          </Link>
-          <Link href="/today" onClick={() => setOpen(false)}>
-            <Store size={15} aria-hidden="true" />
-            At a shop
-          </Link>
-          <Link href="/fuel" onClick={() => setOpen(false)}>
-            <Fuel size={15} aria-hidden="true" />
-            Perth fuel
-          </Link>
+          {enabledExperimental.length > 0 ? (
+            <details className="account-menu-experimental">
+              <summary className="account-menu-experimental-toggle">
+                <span className="account-menu-experimental-label">
+                  <FlaskConical size={15} aria-hidden="true" />
+                  Experimental
+                </span>
+                <ChevronDown size={14} className="account-menu-chevron" aria-hidden="true" />
+              </summary>
+              <div className="account-menu-experimental-list">
+                {enabledExperimental.map((item) => (
+                  <Link key={item.key} href={item.href} onClick={() => setOpen(false)}>
+                    <item.Icon size={15} aria-hidden="true" />
+                    {item.menuLabel}
+                  </Link>
+                ))}
+                {hideSettings ? null : (
+                  <Link
+                    href="/account#experimental-features"
+                    className="account-menu-experimental-manage"
+                    onClick={() => setOpen(false)}
+                  >
+                    <Settings size={14} aria-hidden="true" />
+                    Manage switches
+                  </Link>
+                )}
+              </div>
+            </details>
+          ) : null}
           <hr className="account-menu-divider" />
           <CurrencyToggle variant="menu" />
           {hideSettings ? null : (

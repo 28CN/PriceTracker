@@ -4,11 +4,11 @@
 
 | Field | Value |
 | --- | --- |
-| **Last driver** | `direct-agy` (21 Dec 2026, experimental Diecast Hunt Board) |
+| **Last driver** | `direct-agy` (21 Dec 2026, Account layout fixes & unified Experimental features menu) |
 | **Production (`main`)** | `17d00e9` (released 15 Dec 2026) |
 | **Active branch** | `feat/diecast-hunt-board` (branched from `develop` at `a43394e`) |
-| **Just completed** | Added opt-in experimental **Diecast Hunt Board** (`/hunt`) behind `user_preferences` key `experimental` (`{ diecastBoard: boolean }`, zero DB migration): Account settings toggle, 5th desktop/mobile nav tab `Hunt` when ON, dense carded-photo grid for 2026–2027 Hot Wheels STH/TH, Matchbox Basics & Moving Parts Super Chase, Car Culture 0/5, Monster Trucks TH, Premium/Silver/Team Transport/2-Pack/Super Rigs/Track Fleet standouts, Tomica hype picks, `2025 leftovers` & `Archive` tabs, zoom modal, local optimized WebPs in `public/diecast/`, `scripts/diecast/fetch-images.mjs`, tests, and `docs/DIECAST-BOARD.md` (with Grok Bot handoff + Phase 2 CN pricing notes). |
-| **Next up** | 1) Review/merge `feat/diecast-hunt-board` PR into `develop`; 2) Owner turns on **Experimental features → Diecast hunt board** in `/account`; 3) Future updates follow `docs/DIECAST-BOARD.md`; 4) Batch release `develop` → `main` later. |
+| **Just completed** | Added opt-in experimental **Diecast Hunt Board** (`/hunt`) and unified **Experimental features** controls behind `user_preferences` key `experimental` (zero DB migration): 4 independent switches (`diecastBoard`, `collection`, `atAShop`, `perthFuel`, all off by default) in Account settings, one collapsible `Experimental` submenu in `AccountMenu` (with `Manage switches` link; `Price watch` and `Activity` stay at the top), and 5th desktop/mobile `Hunt` tab when `diecastBoard` is ON. Also fixed `/account` sibling `.account-settings` spacing (18px gap across all themes), stacked `.settings-section .eyebrow` above headings, aligned `Category visibility` `InfoTip` inline, removed the trailing divider border, and removed the redundant standalone `Collection` card on `/account`. |
+| **Next up** | 1) Review/merge `feat/diecast-hunt-board` PR #160 into `develop`; 2) Owner turns on desired switches under **Experimental features** in `/account`; 3) Future Diecast updates follow `docs/DIECAST-BOARD.md`; 4) Batch release `develop` → `main` later. |
 
 Live site: https://pricetracker-au.vercel.app · See [SYNC-WORKFLOW.md](SYNC-WORKFLOW.md) before switching between Grok Bot and Direct Antigravity.
 

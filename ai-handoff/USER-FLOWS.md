@@ -19,9 +19,7 @@ PriceTracker renders its primary navigation in the sticky top bar on wide screen
 ### Account menu (`src/components/AccountMenu.tsx`, signed in)
 - **Price watch** (`/watch`)
 - **Activity** (`/activity`)
-- **Collection** (`/collection`)
-- **At a shop** (`/today`)
-- **Perth fuel** (`/fuel`)
+- **Experimental** *(collapsible submenu shown only when at least one switch is on in `/account#experimental-features`)*: **Hunt board** (`/hunt`, also adds the `Hunt` tab to main navigation when on), **Collection** (`/collection`), **At a shop** (`/today`), **Perth fuel** (`/fuel`), plus **Manage switches** (`/account#experimental-features`)
 - **AUD / ~RMB** display currency toggle
 - **Account settings** (`/account`, hidden in sample list)
 - **Public profile** (`/[publicSlug]`, shown only if watchlist is public)
@@ -44,10 +42,11 @@ PriceTracker renders its primary navigation in the sticky top bar on wide screen
 | `/eat` | Public | Permanent redirect to `/deals?tab=eat`. |
 | `/watch` | Signed in | **Price watch** decision hub: Buy now (real sales, lowest ever), Wait for a sale + Sale calendar, Price lately (Low/Typical/High), Catalogue highlights, Smaller pack warnings, Bought it spend/savings, Restock reminders, and all tracked items. |
 | `/activity` | Signed in | Last 30 days of price drops, goals reached, new series finds, and back-in-stock events grouped by Perth day with kind filter chips. |
-| `/collection` | Signed in | Collector tracker (e.g. Hot Wheels / Matchbox): mark items **Owned** or **Wanted**, add case/wave notes with tap-to-fill suggestions, view cost per item and cost to complete. |
-| `/today` | Signed in | **At a shop** pocket checklist: filter by store you are standing in to see below-goal, buy-now, restock-due, and wanted items with quick **Bought** and **Owned** buttons. |
-| `/fuel` | Public (prefs saved when signed in) | **Perth fuel** (WA FuelWatch): check whether to fill up today or wait until tomorrow for your suburb & fuel type, with cheapest nearby stations and map. |
-| `/account` | Signed in (non-demo) | Display name & bio, public/private watchlist & category toggles, **Partner link** (private read-only share URL), CSV export/import, theme & AUD/~RMB preferences, password change, authenticator (admin), recovery/email settings (off while email is disabled), delete account. |
+| `/hunt` | Signed in (opt-in experimental) | **Diecast hunt board**: dense carded-photo shelf reference for 2026–2027 Hot Wheels STH/TH, Matchbox Super Chase, Car Culture 0/5, Monster Trucks TH, Premium/Silver/Rig standouts, Tomica picks, `2025 leftovers`, and `Archive`. Adds a `Hunt` tab to main nav when switched on. |
+| `/collection` | Signed in (opt-in experimental) | Collector tracker (e.g. Hot Wheels / Matchbox): mark items **Owned** or **Wanted**, add case/wave notes with tap-to-fill suggestions, view cost per item and cost to complete. |
+| `/today` | Signed in (opt-in experimental) | **At a shop** pocket checklist: filter by store you are standing in to see below-goal, buy-now, restock-due, and wanted items with quick **Bought** and **Owned** buttons. |
+| `/fuel` | Public (opt-in menu; prefs saved when signed in) | **Perth fuel** (WA FuelWatch): check whether to fill up today or wait until tomorrow for your suburb & fuel type, with cheapest nearby stations and map. |
+| `/account` | Signed in (non-demo) | Display name & bio, public/private watchlist & category toggles, **Partner link** (private read-only share URL), CSV export/import, theme & AUD/~RMB preferences, **Experimental features** switches (`Diecast hunt board`, `Collection`, `At a shop`, `Perth fuel`), password change, authenticator (admin), recovery/email settings (off while email is disabled), delete account. |
 | `/about` | Public | Plain-English **Guide** with jump links and Pip step illustrations. |
 | `/about/built` | Public | Short engineering case study ("How PriceTracker is built"). |
 | `/install` | Public | Install PWA (Computer, Android, iPhone/iPad) + **Track from any shop** (Chrome extension `.zip` download & setup + Android Share) + Questions. |

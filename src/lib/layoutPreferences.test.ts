@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
+import { DEFAULT_EXPERIMENTAL_FEATURES } from './experimental';
 import { parseLayoutPreferences } from './layoutPreferences';
 
 describe('parseLayoutPreferences', () => {
@@ -8,13 +9,13 @@ describe('parseLayoutPreferences', () => {
       theme: null,
       currency: null,
       categoryLayout: null,
-      experimental: { diecastBoard: false }
+      experimental: DEFAULT_EXPERIMENTAL_FEATURES
     });
     expect(parseLayoutPreferences([])).toEqual({
       theme: null,
       currency: null,
       categoryLayout: null,
-      experimental: { diecastBoard: false }
+      experimental: DEFAULT_EXPERIMENTAL_FEATURES
     });
   });
 
@@ -26,7 +27,7 @@ describe('parseLayoutPreferences', () => {
         key: 'category_layout',
         value: { pinned: ['Pantry', 123], otherOrder: ['Toys'] }
       },
-      { key: 'experimental', value: { diecastBoard: true } },
+      { key: 'experimental', value: { diecastBoard: true, collection: true } },
       { key: 'unrelated_key', value: 'ignored' }
     ]);
 
@@ -34,7 +35,11 @@ describe('parseLayoutPreferences', () => {
       theme: 'paper',
       currency: 'RMB',
       categoryLayout: { pinned: ['Pantry'], otherOrder: ['Toys'] },
-      experimental: { diecastBoard: true }
+      experimental: {
+        ...DEFAULT_EXPERIMENTAL_FEATURES,
+        diecastBoard: true,
+        collection: true
+      }
     });
   });
 
@@ -43,14 +48,14 @@ describe('parseLayoutPreferences', () => {
       { key: 'theme', value: 'not-a-theme' },
       { key: 'currency', value: 'USD' },
       { key: 'category_layout', value: null },
-      { key: 'experimental', value: { diecastBoard: 'nope' } }
+      { key: 'experimental', value: { diecastBoard: 'nope', atAShop: 1 } }
     ]);
 
     expect(parsed).toEqual({
       theme: null,
       currency: null,
       categoryLayout: null,
-      experimental: { diecastBoard: false }
+      experimental: DEFAULT_EXPERIMENTAL_FEATURES
     });
   });
 });
