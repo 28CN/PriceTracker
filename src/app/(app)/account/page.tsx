@@ -4,6 +4,7 @@ import AccountSettings, { type AccountSettingsData } from '@/components/AccountS
 import AdminMfaPanel from '@/components/AdminMfaPanel';
 import CategoryPrivacyControls from '@/components/CategoryPrivacyControls';
 import ExtensionTokensSection, { type ExtensionTokenItem } from '@/components/ExtensionTokensSection';
+import InfoTip from '@/components/InfoTip';
 import type { ShareLinkStatus } from '@/components/PartnerLinkSection';
 import { requireViewer } from '@/lib/auth';
 import { fetchCategories } from '@/lib/queries';
@@ -230,10 +231,15 @@ export default async function AccountPage({
         <div className="account-settings">
           <section className="settings-section">
             <span className="eyebrow">Public profile</span>
-            <h2 className="section-heading-icon">
-              <Eye size={18} aria-hidden="true" />
-              Category visibility
-            </h2>
+            <div className="partner-link-heading">
+              <h2 className="section-heading-icon">
+                <Eye size={18} aria-hidden="true" />
+                Category visibility
+              </h2>
+              <InfoTip label="About hidden categories">
+                On a public list, categories show unless you hide them. Products without a category always show.
+              </InfoTip>
+            </div>
             <CategoryPrivacyControls categories={categories} />
           </section>
         </div>

@@ -3,7 +3,6 @@
 import {
   AlertTriangle,
   Bell,
-  Bookmark,
   Camera,
   Check,
   CheckCircle2,
@@ -741,25 +740,6 @@ export default function AccountSettings({
       <CurrencyToggle variant="settings" />
       <PartnerLinkSection initial={initialShareLink} isDemo={isDemo} />
       <ListCsvSection isDemo={isDemo} />
-
-      {!isDemo ? (
-        <section className="settings-section" id="collection-link">
-          <div className="partner-link-heading">
-            <h2 className="section-heading-icon">
-              <Bookmark size={18} aria-hidden="true" />
-              Collection
-            </h2>
-            <InfoTip label="About Collection">
-              Mark items you own or want, note the case or wave, and see price per car.
-            </InfoTip>
-          </div>
-          <div className="partner-link-actions">
-            <Link className="button secondary" href="/collection">
-              Open collection
-            </Link>
-          </div>
-        </section>
-      ) : null}
 
       <ExperimentalFeaturesSection isDemo={isDemo} />
 

@@ -2545,6 +2545,95 @@ select:focus-visible {
   background: var(--surface-3);
 }
 
+.account-menu-experimental {
+  margin-top: 2px;
+}
+
+.account-menu-experimental-toggle {
+  display: flex;
+  width: 100%;
+  min-height: 40px;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text);
+  list-style: none;
+  font: inherit;
+  font-size: var(--fs-sm);
+  cursor: pointer;
+}
+
+.account-menu-experimental-toggle::-webkit-details-marker {
+  display: none;
+}
+
+.account-menu-experimental-toggle:hover {
+  background: var(--surface-3);
+}
+
+.account-menu-experimental-toggle:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: -2px;
+}
+
+.account-menu-experimental-label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.account-menu-chevron {
+  flex-shrink: 0;
+  color: var(--muted);
+  transition: transform 150ms ease;
+}
+
+.account-menu-experimental[open] .account-menu-chevron {
+  transform: rotate(180deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .account-menu-chevron {
+    transition: none;
+  }
+}
+
+.account-menu-experimental-list {
+  display: grid;
+  gap: 2px;
+  margin: 2px 0 var(--space-1) var(--space-3);
+  padding-left: var(--space-2);
+  border-left: 1px solid var(--line);
+}
+
+.account-menu-experimental-list > a {
+  display: flex;
+  width: 100%;
+  min-height: 36px;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-sm);
+  color: var(--text);
+  text-align: left;
+  text-decoration: none;
+  font: inherit;
+  font-size: var(--fs-sm);
+}
+
+.account-menu-experimental-list > a:hover {
+  background: var(--surface-3);
+}
+
+.account-menu-experimental-list > a.account-menu-experimental-manage {
+  color: var(--muted);
+  font-size: var(--fs-xs);
+}
+
 /* Authentication --------------------------------------------------------- */
 
 .auth-page {
@@ -2800,6 +2889,10 @@ select:focus-visible {
   max-width: 860px;
 }
 
+.account-settings + .account-settings {
+  margin-top: 18px;
+}
+
 .account-settings > form {
   display: grid;
   gap: 18px;
@@ -2815,6 +2908,11 @@ select:focus-visible {
 .settings-section h2 {
   margin: 6px 0 18px;
   font-size: 21px;
+}
+
+.settings-section .eyebrow {
+  display: flex;
+  width: fit-content;
 }
 
 .settings-section-heading {
@@ -3226,6 +3324,10 @@ select:focus-visible {
   gap: 12px;
   padding: 10px 0;
   border-bottom: 1px solid var(--line);
+}
+
+.category-privacy-row:last-child {
+  border-bottom: 0;
 }
 
 .category-privacy-row > span {
@@ -12859,6 +12961,7 @@ html[data-palette='pop'] a.eat-card-title:focus-visible {
 }
 
 html[data-palette='pop'] .account-menu-panel > a,
+html[data-palette='pop'] .account-menu-experimental-list > a,
 html[data-palette='pop'] a.watch-chip,
 html[data-palette='pop'] a.compare-group,
 html[data-palette='pop'] a.fuel-directions,
@@ -12869,6 +12972,7 @@ html[data-palette='pop'] a.eat-official-link {
 }
 
 html[data-palette='pop'] .account-menu-panel > a:hover,
+html[data-palette='pop'] .account-menu-experimental-list > a:hover,
 html[data-palette='pop'] a.watch-chip:hover,
 html[data-palette='pop'] a.compare-group:hover,
 html[data-palette='pop'] a.eat-app-chip:hover,
@@ -17727,6 +17831,8 @@ button.compare-view.is-active {
 
   .account-menu-panel > a,
   .account-menu-panel > button,
+  .account-menu-experimental-toggle,
+  .account-menu-experimental-list > a,
   .panel-footer-link,
   .tw-more,
   .watch-chip,
