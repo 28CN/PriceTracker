@@ -4,9 +4,7 @@ import { describe, expect, it } from 'vitest';
 
 import {
   countItemsByTab,
-  extractCollectorNumber,
   filterDiecastItems,
-  getQuickScanNumbers,
   groupBySection,
   SECTION_ORDER,
   sortDiecastItems,
@@ -87,7 +85,7 @@ const FIXTURE: DiecastItem[] = [
   },
   {
     id: 'hw-2027-a-single',
-    section: 'hw_mainline_chases',
+    section: 'hw_hot_singles',
     brand: 'Hot Wheels',
     line: 'Mainline',
     year: 2027,
@@ -207,7 +205,7 @@ const FIXTURE: DiecastItem[] = [
   },
   {
     id: 'mbx-2026-pg-holden',
-    section: 'mbx_chases',
+    section: 'hw_hot_singles',
     brand: 'Matchbox',
     line: 'Power Grabs',
     year: 2026,
@@ -266,7 +264,7 @@ describe('diecastBoard logic', () => {
     expect(filterDiecastItems(FIXTURE, { tab: 'archive' })).toEqual([]);
   });
 
-  it('supports search query, section filter, mainline tier filter and matchbox format filter', () => {
+  it('supports search query, section filter, mainline tier filter, matchbox format filter and hot singles brand filter', () => {
     expect(filterDiecastItems(FIXTURE, { tab: 'current', query: 'mb1498' }).map((i) => i.id)).toEqual([
       'mbx-2026-mix7'
     ]);
@@ -274,33 +272,31 @@ describe('diecastBoard logic', () => {
       filterDiecastItems(FIXTURE, {
         tab: 'current',
         section: 'hw_mainline_chases',
-        mainlineFilter: 'Hot Single'
+        mainlineFilter: 'STH'
       }).map((i) => i.id)
-    ).toEqual(['hw-2027-a-single']);
+    ).toEqual(['hw-2027-a-sth', 'hw-2026-q-sth', 'hw-2027-e-sth', 'hw-2027-f-sth']);
     expect(
       filterDiecastItems(FIXTURE, {
         tab: 'current',
         section: 'mbx_chases',
-        matchboxFilter: 'Power Grabs'
+        matchboxFilter: 'Basics'
+      }).map((i) => i.id)
+    ).toEqual(['mbx-2026-mix7']);
+    expect(
+      filterDiecastItems(FIXTURE, {
+        tab: 'current',
+        section: 'hw_hot_singles',
+        hotSinglesBrandFilter: 'Matchbox'
       }).map((i) => i.id)
     ).toEqual(['mbx-2026-pg-holden']);
   });
 
   it('groups items in strict section priority order', () => {
     const groups = groupBySection(FIXTURE);
-    expect(groups.map((g) => g.meta.id)).toEqual(['hw_mainline_chases', 'mbx_chases']);
-  });
-
-  it('extracts and sorts quick-scan collector numbers per year', () => {
-    expect(extractCollectorNumber('38/250')).toBe(38);
-    expect(extractCollectorNumber('#4/250')).toBe(4);
-    expect(extractCollectorNumber('0/5')).toBeNull();
-    expect(extractCollectorNumber(null)).toBeNull();
-
-    const groups = getQuickScanNumbers(filterDiecastItems(FIXTURE, { tab: 'current', section: 'hw_mainline_chases' }));
-    expect(groups.map((g) => ({ year: g.year, nums: g.entries.map((e) => e.num) }))).toEqual([
-      { year: 2027, nums: [33, 38, 118] },
-      { year: 2026, nums: [58, 249] }
+    expect(groups.map((g) => g.meta.id)).toEqual([
+      'hw_mainline_chases',
+      'mbx_chases',
+      'hw_hot_singles'
     ]);
   });
 });
@@ -331,6 +327,19 @@ describe('diecast-board.json dataset integrity', () => {
       expect(item.sources.length).toBeGreaterThan(0);
       expect(item.year).toBeGreaterThanOrEqual(2025);
     }
+  });
+
+  it('keeps official chase sections pure and places hot singles in hw_hot_singles', () => {
+    const mainline = data.items.filter((i) => i.section === 'hw_mainline_chases');
+    const mbx = data.items.filter((i) => i.section === 'mbx_chases');
+    const monster = data.items.filter((i) => i.section === 'hw_monster_trucks_th');
+    const singles = data.items.filter((i) => i.section === 'hw_hot_singles');
+
+    expect(mainline.every((i) => i.tier === 'STH' || i.tier === 'TH')).toBe(true);
+    expect(mbx.every((i) => i.tier === 'Super Chase' && (i.line === 'Basics' || i.line === 'Moving Parts'))).toBe(true);
+    expect(monster.every((i) => i.tier === 'Redline TH')).toBe(true);
+    expect(singles.some((i) => i.id === 'hw-2027-b-civic-ek9')).toBe(true);
+    expect(singles.some((i) => i.brand === 'Matchbox')).toBe(true);
   });
 
   it('resolves every non-null local image path to a non-empty file under public/diecast/', () => {

@@ -2562,7 +2562,7 @@
     },
     {
       "id": "hw-2027-a-porsche-gt3rs",
-      "section": "hw_mainline_chases",
+      "section": "hw_hot_singles",
       "brand": "Hot Wheels",
       "line": "Mainline",
       "year": 2027,
@@ -2587,7 +2587,7 @@
     },
     {
       "id": "hw-2027-a-ferrari-308",
-      "section": "hw_mainline_chases",
+      "section": "hw_hot_singles",
       "brand": "Hot Wheels",
       "line": "Mainline",
       "year": 2027,
@@ -2611,33 +2611,8 @@
       ]
     },
     {
-      "id": "hw-2027-b-ferrari-f2004",
-      "section": "hw_mainline_chases",
-      "brand": "Hot Wheels",
-      "line": "Mainline",
-      "year": 2027,
-      "caseOrMix": "Case B",
-      "caseOrder": 2,
-      "toyCode": null,
-      "seriesName": "Ferrari",
-      "seriesNumber": "34/250",
-      "castingName": "Ferrari F2004",
-      "tier": "Hot Single",
-      "auStatus": "out",
-      "image": "/diecast/hw-2027-b-ferrari-f2004.webp",
-      "imageKind": "carded",
-      "spotTip": null,
-      "whyWorth": "Classic F1 Ferrari mainline single.",
-      "cnPriceRef": null,
-      "sources": [
-        "HWPriceGuide",
-        "HotWheelsHub",
-        "Die Carz"
-      ]
-    },
-    {
       "id": "hw-2027-c-r34",
-      "section": "hw_mainline_chases",
+      "section": "hw_hot_singles",
       "brand": "Hot Wheels",
       "line": "Mainline",
       "year": 2027,
@@ -2660,153 +2635,8 @@
       ]
     },
     {
-      "id": "hw-2027-c-hakosuka",
-      "section": "hw_mainline_chases",
-      "brand": "Hot Wheels",
-      "line": "Mainline",
-      "year": 2027,
-      "caseOrMix": "Case C",
-      "caseOrder": 3,
-      "toyCode": "JNY39",
-      "seriesName": "Then and Now",
-      "seriesNumber": "71/250",
-      "castingName": "1971 Nissan Skyline H/T 2000 GT-R",
-      "tier": "Hot Single",
-      "auStatus": "out",
-      "image": "/diecast/hw-2027-c-hakosuka.webp",
-      "imageKind": "carded",
-      "spotTip": null,
-      "whyWorth": "Hakosuka GT-R mainline · strong JDM demand.",
-      "cnPriceRef": null,
-      "sources": [
-        "HWPriceGuide",
-        "HotWheelsHub",
-        "Die Carz"
-      ]
-    },
-    {
-      "id": "hw-2027-c-ferrari-hp",
-      "section": "hw_mainline_chases",
-      "brand": "Hot Wheels",
-      "line": "Mainline",
-      "year": 2027,
-      "caseOrMix": "Case C",
-      "caseOrder": 3,
-      "toyCode": "JNY61",
-      "seriesName": "Formula 1",
-      "seriesNumber": "72/250",
-      "castingName": "Scuderia Ferrari HP",
-      "tier": "Hot Single",
-      "auStatus": "out",
-      "image": "/diecast/hw-2027-c-ferrari-hp.webp",
-      "imageKind": "carded",
-      "spotTip": null,
-      "whyWorth": "Ferrari F1 mainline single.",
-      "cnPriceRef": null,
-      "sources": [
-        "HWPriceGuide",
-        "HotWheelsHub",
-        "Die Carz"
-      ]
-    },
-    {
-      "id": "hw-2027-e-ferrari-296",
-      "section": "hw_mainline_chases",
-      "brand": "Hot Wheels",
-      "line": "Mainline",
-      "year": 2027,
-      "caseOrMix": "Case E",
-      "caseOrder": 5,
-      "toyCode": "JNX46",
-      "seriesName": "Ferrari",
-      "seriesNumber": "113/250",
-      "castingName": "Ferrari 296 GTS",
-      "tier": "Hot Single",
-      "auStatus": "coming",
-      "image": "/diecast/hw-2027-e-ferrari-296.webp",
-      "imageKind": "loose",
-      "spotTip": "Early factory preview photo shown.",
-      "whyWorth": "Upcoming Ferrari mainline single.",
-      "cnPriceRef": null,
-      "sources": [
-        "HotWheelsHub"
-      ]
-    },
-    {
-      "id": "hw-2026-b-sf90",
-      "section": "hw_mainline_chases",
-      "brand": "Hot Wheels",
-      "line": "Mainline",
-      "year": 2026,
-      "caseOrMix": "Case B",
-      "caseOrder": 2,
-      "toyCode": null,
-      "seriesName": "Ferrari",
-      "seriesNumber": "41/250",
-      "castingName": "Ferrari SF90 Stradale",
-      "tier": "Hot Single",
-      "auStatus": "out",
-      "image": "/diecast/hw-2026-b-sf90.webp",
-      "imageKind": "carded",
-      "spotTip": null,
-      "whyWorth": "2026 Ferrari mainline · high demand.",
-      "cnPriceRef": null,
-      "sources": [
-        "HWPriceGuide",
-        "Die Carz"
-      ]
-    },
-    {
-      "id": "hw-2026-c-f40",
-      "section": "hw_mainline_chases",
-      "brand": "Hot Wheels",
-      "line": "Mainline",
-      "year": 2026,
-      "caseOrMix": "Case C",
-      "caseOrder": 3,
-      "toyCode": null,
-      "seriesName": "Ferrari",
-      "seriesNumber": "63/250",
-      "castingName": "Ferrari F40 Competizione",
-      "tier": "Hot Single",
-      "auStatus": "out",
-      "image": "/diecast/hw-2026-c-f40.webp",
-      "imageKind": "carded",
-      "spotTip": null,
-      "whyWorth": "Regular F40 counterpart to 2026 Case C STH.",
-      "cnPriceRef": null,
-      "sources": [
-        "HWPriceGuide",
-        "Die Carz"
-      ]
-    },
-    {
-      "id": "hw-2026-d-12cilindri",
-      "section": "hw_mainline_chases",
-      "brand": "Hot Wheels",
-      "line": "Mainline",
-      "year": 2026,
-      "caseOrMix": "Case D",
-      "caseOrder": 4,
-      "toyCode": null,
-      "seriesName": "Ferrari",
-      "seriesNumber": "94/250",
-      "castingName": "Ferrari 12Cilindri",
-      "tier": "Hot Single",
-      "auStatus": "out",
-      "image": "/diecast/hw-2026-d-12cilindri.webp",
-      "imageKind": "carded",
-      "spotTip": null,
-      "whyWorth": "2026 Ferrari mainline · fast peg mover.",
-      "cnPriceRef": null,
-      "sources": [
-        "HWPriceGuide",
-        "Die Carz"
-      ]
-    },
-    {
       "id": "mbx-2026-pg-holden-vf",
-      "section": "mbx_chases",
+      "section": "hw_hot_singles",
       "brand": "Matchbox",
       "line": "Power Grabs",
       "year": 2026,
@@ -2830,7 +2660,7 @@
     },
     {
       "id": "mbx-2026-pg-gtr-movie",
-      "section": "mbx_chases",
+      "section": "hw_hot_singles",
       "brand": "Matchbox",
       "line": "Power Grabs",
       "year": 2026,
@@ -2854,78 +2684,8 @@
       ]
     },
     {
-      "id": "mbx-2026-pg-porsche-rally",
-      "section": "mbx_chases",
-      "brand": "Matchbox",
-      "line": "Power Grabs",
-      "year": 2026,
-      "caseOrMix": "Mix 7 (Case H)",
-      "caseOrder": 7,
-      "toyCode": null,
-      "seriesName": "Power Grabs",
-      "seriesNumber": "#73/125",
-      "castingName": "1985 Porsche 911 Rally",
-      "tier": "Short Pack",
-      "auStatus": "out",
-      "image": "/diecast/mbx-2026-pg-porsche-rally.webp",
-      "imageKind": "carded",
-      "spotTip": "Small paper box · meteor grey metallic.",
-      "whyWorth": "Low count per 24-box tray · sought-after Porsche Rally.",
-      "cnPriceRef": null,
-      "sources": [
-        "Wheelcollectors"
-      ]
-    },
-    {
-      "id": "mbx-2026-pg-integra-sc",
-      "section": "mbx_chases",
-      "brand": "Matchbox",
-      "line": "Power Grabs",
-      "year": 2026,
-      "caseOrMix": "Mix 7",
-      "caseOrder": 7,
-      "toyCode": "MB1498",
-      "seriesName": "Super Chase",
-      "seriesNumber": "SC 3/4",
-      "castingName": "1997 Acura Integra Type R (Boxed)",
-      "tier": "Super Chase",
-      "auStatus": "out",
-      "image": "/diecast/mbx-2026-b-mix7.webp",
-      "imageKind": "carded",
-      "spotTip": "Power Grabs small-box version (same yellow casting as blister card shown).",
-      "whyWorth": "Boxed Power Grabs release of Mix 7 Super Chase.",
-      "cnPriceRef": null,
-      "sources": [
-        "Die Carz",
-        "Wheelcollectors"
-      ]
-    },
-    {
-      "id": "mbx-2026-pg-mustang-sc",
-      "section": "mbx_chases",
-      "brand": "Matchbox",
-      "line": "Power Grabs",
-      "year": 2026,
-      "caseOrMix": "Mix 11",
-      "caseOrder": 11,
-      "toyCode": "MB1596",
-      "seriesName": "Super Chase",
-      "seriesNumber": "SC 4/4",
-      "castingName": "1968 Ford Mustang Fastback (Boxed)",
-      "tier": "Super Chase",
-      "auStatus": "out",
-      "image": "/diecast/mbx-2026-b-mix11.webp",
-      "imageKind": "carded",
-      "spotTip": "Power Grabs small-box version (same black casting as blister card shown).",
-      "whyWorth": "Boxed Power Grabs release of Mix 11 Super Chase.",
-      "cnPriceRef": null,
-      "sources": [
-        "Die Carz"
-      ]
-    },
-    {
       "id": "mbx-2026-col-slantnose",
-      "section": "mbx_chases",
+      "section": "hw_hot_singles",
       "brand": "Matchbox",
       "line": "Collectors",
       "year": 2026,
@@ -2950,7 +2710,7 @@
     },
     {
       "id": "mbx-2026-col-356a",
-      "section": "mbx_chases",
+      "section": "hw_hot_singles",
       "brand": "Matchbox",
       "line": "Collectors",
       "year": 2026,
@@ -2966,29 +2726,6 @@
       "imageKind": "carded",
       "spotTip": "Blister card with car on top + mini collector paper box underneath.",
       "whyWorth": "Blister + mini box · classic Porsche with rubber tyres.",
-      "cnPriceRef": null,
-      "sources": [
-        "Die Carz"
-      ]
-    },
-    {
-      "id": "mbx-2026-col-sterrato",
-      "section": "mbx_chases",
-      "brand": "Matchbox",
-      "line": "Collectors",
-      "year": 2026,
-      "caseOrMix": "Mix 2",
-      "caseOrder": 2,
-      "toyCode": null,
-      "seriesName": "Matchbox Collectors",
-      "seriesNumber": "#05/20",
-      "castingName": "Lamborghini Huracán Sterrato",
-      "tier": "Collectors",
-      "auStatus": "out",
-      "image": "/diecast/mbx-2026-col-sterrato.webp",
-      "imageKind": "carded",
-      "spotTip": "Blister card with car on top + mini collector paper box underneath.",
-      "whyWorth": "Blister + mini box · rubber tyres & upgraded tampo.",
       "cnPriceRef": null,
       "sources": [
         "Die Carz"
@@ -3019,7 +2756,7 @@
     },
     {
       "id": "mt-2026-bttf",
-      "section": "hw_monster_trucks_th",
+      "section": "hw_rigs_novelty",
       "brand": "Hot Wheels",
       "line": "Monster Trucks",
       "year": 2026,
@@ -3049,7 +2786,7 @@
       "year": 2027,
       "caseOrMix": "Pantone Mix 2",
       "caseOrder": 2,
-      "toyCode": null,
+      "toyCode": "JKY47-F",
       "seriesName": "Pantone Series",
       "seriesNumber": "Unnumbered (vs #1/5)",
       "castingName": "Volkswagen Scirocco GT 24",
@@ -3057,12 +2794,12 @@
       "auStatus": "coming",
       "image": "/diecast/ss-2027-pantone2-scirocco.webp",
       "imageKind": "carded",
-      "spotTip": "Regular #1/5 Pantone 704 card shown — hunt unnumbered Spectraflame Pantone 207 chase.",
+      "spotTip": "Unnumbered Pantone 207 Spectraflame chase card shown (regular #1/5 is Pantone 704).",
       "whyWorth": "Hidden Pantone 207 Spectraflame chase (regular #1/5 is 704).",
       "cnPriceRef": null,
       "sources": [
         "HWheadline",
-        "HWPriceGuide"
+        "Hot Wheels Labo"
       ]
     },
     {
@@ -3229,6 +2966,55 @@
       "sources": [
         "Jcar Diecast",
         "eBay"
+      ]
+    },
+    {
+      "id": "hw-2027-b-civic-ek9",
+      "section": "hw_hot_singles",
+      "brand": "Hot Wheels",
+      "line": "Mainline",
+      "year": 2027,
+      "caseOrMix": "Case B",
+      "caseOrder": 2,
+      "toyCode": "JNY20",
+      "seriesName": "Then and Now",
+      "seriesNumber": "46/250",
+      "castingName": "'99 Honda Civic Type R (EK9)",
+      "tier": "Hot Single",
+      "auStatus": "out",
+      "image": "/diecast/hw-2027-b-civic-ek9.webp",
+      "imageKind": "carded",
+      "spotTip": null,
+      "whyWorth": "Viral 2027 Case B JDM pick (~US$10–$14 resale on Die Carz / Reddit buzz).",
+      "cnPriceRef": null,
+      "sources": [
+        "HWPriceGuide",
+        "Die Carz",
+        "r/HotWheels"
+      ]
+    },
+    {
+      "id": "hw-2027-b-cadillac-f1",
+      "section": "hw_hot_singles",
+      "brand": "Hot Wheels",
+      "line": "Mainline",
+      "year": 2027,
+      "caseOrMix": "Case B",
+      "caseOrder": 2,
+      "toyCode": "JNX43",
+      "seriesName": "Formula 1",
+      "seriesNumber": "48/250",
+      "castingName": "Cadillac Formula 1 Team",
+      "tier": "Hot Single",
+      "auStatus": "out",
+      "image": "/diecast/hw-2027-b-cadillac-f1.webp",
+      "imageKind": "carded",
+      "spotTip": null,
+      "whyWorth": "Licensed 2027 F1 team casting trading ~US$11–$12 on secondary market.",
+      "cnPriceRef": null,
+      "sources": [
+        "HWPriceGuide",
+        "Die Carz"
       ]
     }
   ]

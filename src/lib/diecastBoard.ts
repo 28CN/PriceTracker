@@ -3,6 +3,7 @@ export type DiecastSectionId =
   | 'mbx_chases'
   | 'hw_car_culture_chases'
   | 'hw_monster_trucks_th'
+  | 'hw_hot_singles'
   | 'hw_street_standouts'
   | 'hw_rigs_novelty'
   | 'other_brand_hype';
@@ -28,14 +29,11 @@ export type ChaseTier =
 
 export type BoardTab = 'current' | 'leftovers_2025' | 'archive';
 
-export type MainlineSubFilter = 'all' | 'STH' | 'TH' | 'Hot Single';
+export type MainlineSubFilter = 'all' | 'STH' | 'TH';
 
-export type MatchboxFormatFilter =
-  | 'all'
-  | 'Basics'
-  | 'Power Grabs'
-  | 'Moving Parts'
-  | 'Collectors';
+export type MatchboxFormatFilter = 'all' | 'Basics' | 'Moving Parts';
+
+export type HotSinglesBrandFilter = 'all' | 'Hot Wheels' | 'Matchbox';
 
 /** Reserved for Phase 2 China marketplace pricing (Taobao / Pinduoduo / Xianyu). */
 export type CnPriceRef = {
@@ -101,23 +99,27 @@ export const SECTION_ORDER: readonly DiecastSectionId[] = [
   'mbx_chases',
   'hw_car_culture_chases',
   'hw_monster_trucks_th',
+  'hw_hot_singles',
   'hw_street_standouts',
   'hw_rigs_novelty',
   'other_brand_hype'
 ] as const;
 
+/** Sections where non-chase picks can be hidden and restored per user. */
+export const HIDEABLE_SECTIONS: ReadonlySet<DiecastSectionId> = new Set(['hw_hot_singles']);
+
 export const SECTION_META: Record<DiecastSectionId, SectionMeta> = {
   hw_mainline_chases: {
     id: 'hw_mainline_chases',
-    title: 'Hot Wheels Mainline',
-    shortLabel: 'Mainline',
-    tip: 'Scan the top-right collector numbers (#/250) on pegs first. STH cars have Spectraflame paint, Real Riders and a gold flame on the card; regular THs carry a silver flame.'
+    title: 'Hot Wheels Mainline Chases',
+    shortLabel: 'Mainline Chases',
+    tip: 'Official STH and TH chases only. STH cars have Spectraflame paint, Real Riders and a gold flame on the card; regular THs carry a silver flame.'
   },
   mbx_chases: {
     id: 'mbx_chases',
-    title: 'Matchbox',
-    shortLabel: 'Matchbox',
-    tip: 'Basics (blister), Power Grabs (small 24-box paper trays at Woolworths/Costco), Moving Parts (SC chase) and Collectors (blister with car on top + mini collector box underneath).'
+    title: 'Matchbox Super Chase',
+    shortLabel: 'Matchbox Chase',
+    tip: 'Official Super Chase releases only (Basics and Moving Parts). Basics Super Chases also ship inside Woolworths/Costco Power Grabs paper trays.'
   },
   hw_car_culture_chases: {
     id: 'hw_car_culture_chases',
@@ -127,21 +129,27 @@ export const SECTION_META: Record<DiecastSectionId, SectionMeta> = {
   },
   hw_monster_trucks_th: {
     id: 'hw_monster_trucks_th',
-    title: 'Monster Trucks',
-    shortLabel: 'Monster Trucks',
-    tip: 'Redline TH trucks have a redline rim ring on the giant tyres and a flame-inside-tyre emblem. Iconic movie castings also carry strong resale even when unnumbered.'
+    title: 'Monster Trucks TH',
+    shortLabel: 'Monster TH',
+    tip: 'Official Redline TH Monster Trucks only: look for a redline rim ring on the giant tyres and a flame-inside-tyre emblem.'
+  },
+  hw_hot_singles: {
+    id: 'hw_hot_singles',
+    title: 'Hot Singles & Short-Packs',
+    shortLabel: 'Hot Singles',
+    tip: 'Community-hyped mainline singles and short-packed Matchbox regulars (selected by real demand and resale, not every Ferrari or Porsche). Hide any pick you want to skip.'
   },
   hw_street_standouts: {
     id: 'hw_street_standouts',
     title: 'Silver & Street Picks',
     shortLabel: 'Silver & Street',
-    tip: 'Hidden Pantone Spectraflame chases, metal-base Silver Series chases, short-packed 1/10-case cars, Car Culture standouts, 2-Packs and Team Transport sets.'
+    tip: 'Hidden Pantone Spectraflame chases, metal-base Silver Series chases, Car Culture standouts, 2-Packs and Team Transport sets.'
   },
   hw_rigs_novelty: {
     id: 'hw_rigs_novelty',
     title: 'Rigs, Haulers & Novelty',
     shortLabel: 'Rigs & Haulers',
-    tip: 'Super Rigs and Track Fleet haulers that carry collector premiums due to 1-per-case ratios, licensed trucks or standout novelty castings.'
+    tip: 'Super Rigs, Track Fleet haulers and iconic movie Monster Trucks that carry collector premiums due to 1-per-case ratios or standout themes.'
   },
   other_brand_hype: {
     id: 'other_brand_hype',
@@ -234,11 +242,13 @@ export function filterDiecastItems(
     section?: DiecastSectionId | null;
     mainlineFilter?: MainlineSubFilter;
     matchboxFilter?: MatchboxFormatFilter;
+    hotSinglesBrandFilter?: HotSinglesBrandFilter;
   }
 ): DiecastItem[] {
   const normalizedQuery = (options.query ?? '').trim().toLowerCase();
   const mainlineFilter = options.mainlineFilter ?? 'all';
   const matchboxFilter = options.matchboxFilter ?? 'all';
+  const hotSinglesBrandFilter = options.hotSinglesBrandFilter ?? 'all';
 
   const filtered = items.filter((item) => {
     if (!matchesBoardTab(item, options.tab)) return false;
@@ -254,6 +264,13 @@ export function filterDiecastItems(
       item.section === 'mbx_chases' &&
       matchboxFilter !== 'all' &&
       item.line !== matchboxFilter
+    ) {
+      return false;
+    }
+    if (
+      item.section === 'hw_hot_singles' &&
+      hotSinglesBrandFilter !== 'all' &&
+      item.brand !== hotSinglesBrandFilter
     ) {
       return false;
     }
@@ -299,43 +316,4 @@ export function countItemsByTab(items: readonly DiecastItem[]): Record<BoardTab,
     if (matchesBoardTab(item, 'archive')) counts.archive += 1;
   }
   return counts;
-}
-
-export function extractCollectorNumber(seriesNumber: string | null): number | null {
-  if (!seriesNumber) return null;
-  const match = seriesNumber.match(/^#?(\d{1,3})\/250$/);
-  if (!match) return null;
-  const num = Number.parseInt(match[1], 10);
-  return Number.isFinite(num) ? num : null;
-}
-
-export type QuickScanYearGroup = {
-  year: number;
-  entries: Array<{
-    num: number;
-    label: string;
-    item: DiecastItem;
-  }>;
-};
-
-export function getQuickScanNumbers(items: readonly DiecastItem[]): QuickScanYearGroup[] {
-  const byYear = new Map<number, Array<{ num: number; label: string; item: DiecastItem }>>();
-
-  for (const item of items) {
-    const num = extractCollectorNumber(item.seriesNumber);
-    if (num === null) continue;
-    const list = byYear.get(item.year) ?? [];
-    list.push({ num, label: String(num), item });
-    byYear.set(item.year, list);
-  }
-
-  return [...byYear.entries()]
-    .sort((a, b) => b[0] - a[0])
-    .map(([year, entries]) => ({
-      year,
-      entries: entries.sort((a, b) => {
-        if (a.num !== b.num) return a.num - b.num;
-        return TIER_SORT_RANK[b.item.tier] - TIER_SORT_RANK[a.item.tier];
-      })
-    }));
 }
