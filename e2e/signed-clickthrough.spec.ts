@@ -302,10 +302,8 @@ for (const vp of VIEWPORTS) {
     });
 
     test(`#101 at a shop and #103 perth fuel · ${vp.width}`, async ({ page }) => {
-      await visit(page, '/');
-      await flow(at('#101 /today', ' open from the account menu'), async () => {
-        await page.getByRole('button', { name: 'Open account menu' }).click();
-        await page.getByRole('link', { name: 'At a shop' }).click();
+      await flow(at('#101 /today', ' open directly'), async () => {
+        await visit(page, '/today');
         await expect(page).toHaveURL(/\/today/);
         await expect(page.getByRole('heading', { level: 1, name: /At a shop/ })).toBeVisible();
         await ready(page);
@@ -330,9 +328,8 @@ for (const vp of VIEWPORTS) {
         if ((await stale.count()) > 0) await expect(stale.first()).toBeVisible();
         await expectNoSideScroll(page);
       });
-      await flow(at('#103 /fuel', ' open from the account menu'), async () => {
-        await page.getByRole('button', { name: 'Open account menu' }).click();
-        await page.getByRole('link', { name: 'Perth fuel' }).click();
+      await flow(at('#103 /fuel', ' open directly'), async () => {
+        await visit(page, '/fuel');
         await expect(page).toHaveURL(/\/fuel/);
         await expect(page.getByRole('heading', { level: 1, name: /Perth fuel/ })).toBeVisible();
         await ready(page);

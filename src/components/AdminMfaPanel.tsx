@@ -86,7 +86,6 @@ export default function AdminMfaPanel() {
 
   return (
     <section className="settings-section admin-mfa">
-      <span className="eyebrow"><ShieldCheck size={14} aria-hidden="true" /> Administrator security</span>
       <h2 className="section-heading-icon">
         <ShieldCheck size={18} aria-hidden="true" />
         Authenticator app

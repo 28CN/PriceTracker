@@ -1,6 +1,5 @@
 'use client';
 
-import InfoTip from './InfoTip';
 import { Eye, EyeOff } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useId, useState } from 'react';
@@ -38,9 +37,6 @@ export default function CategoryPrivacyControls({
 
   return (
     <div className="category-privacy-compact">
-      <InfoTip label="About hidden categories">
-        On a public list, categories show unless you hide them. Products without a category always show.
-      </InfoTip>
       <div className="category-privacy-list">
         {categories.map((category) => {
           const labelId = `${baseId}-${category.id}`;

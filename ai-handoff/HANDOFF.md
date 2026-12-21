@@ -4,11 +4,11 @@
 
 | Field | Value |
 | --- | --- |
-| **Last driver** | `grok-bot` (18 Dec 2026, empty-state art placement revised) |
-| **Production (`main`)** | `17d00e9` (released 15 Dec 2026) |
-| **Active branch** | `develop` |
-| **Just completed** | Revised the five empty-state scenes so each has its own side-by-side composition instead of one centred stack: Activity Pip bottom-right corner (164 px), Collection Pip bottom-left corner (184 px), Bob along the bottom-left edge of Price watch (150 px), fuel Pip to the right of the text (172 px), Kip peeking from the bottom-right of the Deals empty strip (112 px). Phones use compact rows (68–112 px). Earlier asset review: 7 kept as reference, 11 deleted. Not released to `main`. |
-| **Next up** | 1) Owner looks at the new empty-state art (screenshots in the review) and says if any kept asset should be used or removed; 2) Ruoilin deleted the Antigravity asset Automation on 18 Dec, so no cron will generate more assets; see `PLAN-2026-12-18.md` for the next plan; 3) Batch release `develop` → `main` later; 4) Block 3 theme polish and crawler health. |
+| **Last driver** | `direct-agy` (21 Dec 2026, released to production) |
+| **Production (`main`)** | released 21 Dec 2026 (includes PR #160 and Dec 16–21 develop batch) |
+| **Active branch** | `main` (clean) |
+| **Just completed** | Added opt-in experimental **Diecast Hunt Board** (`/hunt`), unified **Experimental features** controls behind `user_preferences` key `experimental` (zero DB migration: 4 switches — `diecastBoard`, `collection`, `atAShop`, `perthFuel` — all off by default, grouped into one collapsible `Experimental` submenu in `AccountMenu`, plus 5th `Hunt` nav tab when `diecastBoard` is ON), and reorganized `/account` into 4 scannable groups (**Preferences**, **Sharing & privacy**, **Profile & alerts**, **Security & data**) with sticky desktop / horizontal mobile quick-jump nav, unified pill switches, primary per-form Save buttons, inline `Category visibility` `InfoTip`, compact horizontal `Display currency` row, collapsed disabled email alerts, and cleaned-up extension token rows (PR #160 squashed into `develop` and released to `main`). |
+| **Next up** | 1) Owner turns on desired switches under **Account → Preferences → Experimental features** (e.g. Diecast hunt board); 2) Future Diecast updates follow `docs/DIECAST-BOARD.md`. |
 
 Live site: https://pricetracker-au.vercel.app · See [SYNC-WORKFLOW.md](SYNC-WORKFLOW.md) before switching between Grok Bot and Direct Antigravity.
 
