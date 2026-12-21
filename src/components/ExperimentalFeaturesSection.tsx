@@ -2,7 +2,7 @@
 
 import { FlaskConical } from 'lucide-react';
 import Link from 'next/link';
-import { useState } from 'react';
+import { useId, useState } from 'react';
 
 import { useExperimental } from './ExperimentalProvider';
 import InfoTip from './InfoTip';
@@ -10,6 +10,7 @@ import InfoTip from './InfoTip';
 export default function ExperimentalFeaturesSection({ isDemo = false }: { isDemo?: boolean }) {
   const { experimental, saving, error, setDiecastBoard } = useExperimental();
   const [notice, setNotice] = useState<string | null>(null);
+  const switchLabelId = useId();
 
   if (isDemo) return null;
 
@@ -32,18 +33,23 @@ export default function ExperimentalFeaturesSection({ isDemo = false }: { isDemo
           Optional personal tools. Hidden from everyone else by default.
         </InfoTip>
       </div>
-      <label className="choice-row">
-        <span>
+      <div className="choice-row">
+        <span id={switchLabelId}>
           <strong>Diecast hunt board</strong>
           <small>Show the Hunt tab for Hot Wheels, Matchbox and collector chases.</small>
         </span>
-        <input
-          type="checkbox"
-          checked={experimental.diecastBoard}
+        <button
+          type="button"
+          role="switch"
+          className={`toggle-switch${experimental.diecastBoard ? ' is-on' : ''}`}
+          aria-labelledby={switchLabelId}
+          aria-checked={experimental.diecastBoard}
           disabled={saving}
-          onChange={(event) => void onToggle(event.currentTarget.checked)}
-        />
-      </label>
+          onClick={() => void onToggle(!experimental.diecastBoard)}
+        >
+          <span className="toggle-knob" aria-hidden="true" />
+        </button>
+      </div>
       {error ? (
         <p className="inline-note error" role="alert">
           {error}
