@@ -6,7 +6,7 @@ const ROOT = process.cwd();
 const SOURCES_PATH = path.resolve(ROOT, 'scripts/diecast/image-sources.json');
 const OUT_DIR = path.resolve(ROOT, 'public/diecast');
 const FORCE = process.argv.includes('--force');
-const MAX_DIM = 480;
+const MAX_DIM = 800;
 const CONCURRENCY = 4;
 
 async function isNonEmptyFile(filePath) {
@@ -16,6 +16,31 @@ async function isNonEmptyFile(filePath) {
   } catch {
     return false;
   }
+}
+
+export async function safeTrim(input) {
+  const rotated = sharp(input).rotate();
+  const meta = await rotated.metadata();
+  try {
+    const trimmedBuf = await sharp(input)
+      .rotate()
+      .trim({ threshold: 25 })
+      .toBuffer();
+    const tMeta = await sharp(trimmedBuf).metadata();
+    if (
+      tMeta.width &&
+      tMeta.height &&
+      meta.width &&
+      meta.height &&
+      tMeta.width >= meta.width * 0.35 &&
+      tMeta.height >= meta.height * 0.35
+    ) {
+      return trimmedBuf;
+    }
+  } catch {
+    // Keep untrimmed buffer if trim fails or detects uniform image.
+  }
+  return sharp(input).rotate().toBuffer();
 }
 
 async function fetchAndConvert(id, url) {
@@ -46,15 +71,15 @@ async function fetchAndConvert(id, url) {
     throw new Error(`Image too small (${input.length} bytes) for ${url}`);
   }
 
-  const output = await sharp(input)
-    .rotate()
+  const trimmed = await safeTrim(input);
+  const output = await sharp(trimmed)
     .resize({
       width: MAX_DIM,
       height: MAX_DIM,
       fit: 'inside',
       withoutEnlargement: true
     })
-    .webp({ quality: 78 })
+    .webp({ quality: 80 })
     .toBuffer();
 
   if (output.length < 1024) {
@@ -103,7 +128,9 @@ async function main() {
   }
 }
 
-main().catch((err) => {
-  console.error(err);
-  process.exit(1);
-});
+if (import.meta.url === `file://${process.argv[1]}`) {
+  main().catch((err) => {
+    console.error(err);
+    process.exit(1);
+  });
+}
