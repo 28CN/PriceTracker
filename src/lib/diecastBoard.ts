@@ -3,26 +3,39 @@ export type DiecastSectionId =
   | 'mbx_chases'
   | 'hw_car_culture_chases'
   | 'hw_monster_trucks_th'
-  | 'hw_premium_standouts'
+  | 'hw_street_standouts'
+  | 'hw_rigs_novelty'
   | 'other_brand_hype';
 
-export type AuAvailability = 'au_hot' | 'au_recent' | 'au_upcoming' | 'au_older' | 'archived';
+export type ReleaseStatus = 'out' | 'coming' | 'archived';
+export type AuAvailability = ReleaseStatus;
 
 export type ChaseTier =
   | 'STH'
   | 'TH'
+  | 'Hot Single'
   | 'Super Chase'
+  | 'Short Pack'
+  | 'Collectors'
   | '0/5'
   | 'Redline TH'
+  | 'Spectraflame Chase'
   | 'Metal Base'
   | 'Team Transport'
   | '2-Pack'
   | 'Hauler'
   | 'Hype';
 
-export type BoardTab = 'active' | 'all_current' | 'leftovers_2025' | 'archive';
+export type BoardTab = 'current' | 'leftovers_2025' | 'archive';
 
-export type MainlineSubFilter = 'all' | 'STH' | 'TH';
+export type MainlineSubFilter = 'all' | 'STH' | 'TH' | 'Hot Single';
+
+export type MatchboxFormatFilter =
+  | 'all'
+  | 'Basics'
+  | 'Power Grabs'
+  | 'Moving Parts'
+  | 'Collectors';
 
 /** Reserved for Phase 2 China marketplace pricing (Taobao / Pinduoduo / Xianyu). */
 export type CnPriceRef = {
@@ -48,7 +61,7 @@ export type DiecastItem = {
   line: string;
   year: number;
   caseOrMix: string;
-  /** Numeric order within a year (e.g. Case A=1..Q=15, Mix 1=1..8) for deterministic sorting. */
+  /** Numeric order within a year (e.g. Case A=1..Q=15, Mix 1=1..12) for deterministic sorting. */
   caseOrder: number;
   toyCode: string | null;
   seriesName: string | null;
@@ -58,7 +71,7 @@ export type DiecastItem = {
   auStatus: AuAvailability;
   image: string | null;
   imageKind: 'carded' | 'loose' | 'none';
-  spotTip: string;
+  spotTip: string | null;
   whyWorth: string | null;
   /** Stored for future Chinese i18n; intentionally not rendered in English UI yet. */
   zhName?: string;
@@ -88,7 +101,8 @@ export const SECTION_ORDER: readonly DiecastSectionId[] = [
   'mbx_chases',
   'hw_car_culture_chases',
   'hw_monster_trucks_th',
-  'hw_premium_standouts',
+  'hw_street_standouts',
+  'hw_rigs_novelty',
   'other_brand_hype'
 ] as const;
 
@@ -97,13 +111,13 @@ export const SECTION_META: Record<DiecastSectionId, SectionMeta> = {
     id: 'hw_mainline_chases',
     title: 'Hot Wheels Mainline',
     shortLabel: 'Mainline',
-    tip: 'Super Treasure Hunts (STH) have Spectraflame paint, Real Rider rubber tyres and a gold flame on the card behind the car. Regular THs carry a silver flame symbol.'
+    tip: 'Scan the top-right collector numbers (#/250) on pegs first. STH cars have Spectraflame paint, Real Riders and a gold flame on the card; regular THs carry a silver flame.'
   },
   mbx_chases: {
     id: 'mbx_chases',
-    title: 'Matchbox Super Chase',
+    title: 'Matchbox',
     shortLabel: 'Matchbox',
-    tip: 'Look for the SC badge on the blister card and car, two-piece rubber tyres and upgraded tampo prints across both Basics and Moving Parts mixes.'
+    tip: 'Basics (blister), Power Grabs (small 24-box paper trays at Woolworths/Costco), Moving Parts (SC chase) and Collectors (blister with car on top + mini collector box underneath).'
   },
   hw_car_culture_chases: {
     id: 'hw_car_culture_chases',
@@ -113,59 +127,70 @@ export const SECTION_META: Record<DiecastSectionId, SectionMeta> = {
   },
   hw_monster_trucks_th: {
     id: 'hw_monster_trucks_th',
-    title: 'Monster Trucks TH',
+    title: 'Monster Trucks',
     shortLabel: 'Monster Trucks',
-    tip: 'Treasure Hunt Monster Trucks carry a redline rim ring on the giant tyres and a flame-inside-knobby-tyre emblem on the truck.'
+    tip: 'Redline TH trucks have a redline rim ring on the giant tyres and a flame-inside-tyre emblem. Iconic movie castings also carry strong resale even when unnumbered.'
   },
-  hw_premium_standouts: {
-    id: 'hw_premium_standouts',
-    title: 'Premium, Silver & Rigs',
-    shortLabel: 'Premium & Rigs',
-    tip: 'Short-packed castings, metal-base Silver Series chases, Team Transport, 2-Packs, Super Rigs and Track Fleet pieces with strong collector demand.'
+  hw_street_standouts: {
+    id: 'hw_street_standouts',
+    title: 'Silver & Street Picks',
+    shortLabel: 'Silver & Street',
+    tip: 'Hidden Pantone Spectraflame chases, metal-base Silver Series chases, short-packed 1/10-case cars, Car Culture standouts, 2-Packs and Team Transport sets.'
+  },
+  hw_rigs_novelty: {
+    id: 'hw_rigs_novelty',
+    title: 'Rigs, Haulers & Novelty',
+    shortLabel: 'Rigs & Haulers',
+    tip: 'Super Rigs and Track Fleet haulers that carry collector premiums due to 1-per-case ratios, licensed trucks or standout novelty castings.'
   },
   other_brand_hype: {
     id: 'other_brand_hype',
-    title: 'Other Brands (Hype Only)',
-    shortLabel: 'Other',
-    tip: 'Selective high-demand releases from Tomica and other pegs. Low-margin regulars are intentionally omitted.'
+    title: 'Other Brands',
+    shortLabel: 'Other Brands',
+    tip: 'Selective high-demand releases from Tomica and other pegs. Brand name is shown on each card; low-margin regulars are omitted.'
   }
 };
 
 export const AU_STATUS_WEIGHT: Record<AuAvailability, number> = {
-  au_hot: 100,
-  au_recent: 80,
-  au_upcoming: 60,
-  au_older: 40,
+  out: 100,
+  coming: 50,
   archived: 0
 };
 
 export const AU_STATUS_LABEL: Record<AuAvailability, string> = {
-  au_hot: 'AU pegs',
-  au_recent: 'Recent AU',
-  au_upcoming: 'Upcoming',
-  au_older: 'Older wave',
+  out: 'Out',
+  coming: 'Coming',
   archived: 'Archived'
 };
 
 const TIER_SORT_RANK: Record<ChaseTier, number> = {
-  STH: 10,
-  '0/5': 9,
-  'Super Chase': 8,
-  'Redline TH': 7,
-  'Metal Base': 6,
-  '2-Pack': 5,
-  'Team Transport': 4,
-  Hauler: 3,
-  Hype: 2,
-  TH: 1
+  STH: 14,
+  '0/5': 13,
+  'Super Chase': 12,
+  'Spectraflame Chase': 11,
+  'Redline TH': 10,
+  'Metal Base': 9,
+  'Short Pack': 8,
+  Collectors: 7,
+  '2-Pack': 6,
+  'Team Transport': 5,
+  Hauler: 4,
+  Hype: 3,
+  TH: 2,
+  'Hot Single': 1
 };
 
 export function sortDiecastItems(items: readonly DiecastItem[]): DiecastItem[] {
   return [...items].sort((a, b) => {
     const statusDiff = AU_STATUS_WEIGHT[b.auStatus] - AU_STATUS_WEIGHT[a.auStatus];
     if (statusDiff !== 0) return statusDiff;
-    if (b.year !== a.year) return b.year - a.year;
-    if (b.caseOrder !== a.caseOrder) return b.caseOrder - a.caseOrder;
+    if (a.auStatus === 'coming') {
+      if (a.year !== b.year) return a.year - b.year;
+      if (a.caseOrder !== b.caseOrder) return a.caseOrder - b.caseOrder;
+    } else {
+      if (b.year !== a.year) return b.year - a.year;
+      if (b.caseOrder !== a.caseOrder) return b.caseOrder - a.caseOrder;
+    }
     const tierDiff = TIER_SORT_RANK[b.tier] - TIER_SORT_RANK[a.tier];
     if (tierDiff !== 0) return tierDiff;
     return a.castingName.localeCompare(b.castingName);
@@ -183,7 +208,7 @@ function matchesQuery(item: DiecastItem, normalizedQuery: string): boolean {
     item.line,
     item.brand,
     item.tier,
-    item.spotTip,
+    item.spotTip ?? '',
     item.whyWorth ?? '',
     String(item.year)
   ];
@@ -192,9 +217,7 @@ function matchesQuery(item: DiecastItem, normalizedQuery: string): boolean {
 
 export function matchesBoardTab(item: DiecastItem, tab: BoardTab): boolean {
   switch (tab) {
-    case 'active':
-      return item.year >= 2026 && item.auStatus !== 'archived' && item.auStatus !== 'au_older';
-    case 'all_current':
+    case 'current':
       return item.year >= 2026 && item.auStatus !== 'archived';
     case 'leftovers_2025':
       return item.year === 2025 && item.auStatus !== 'archived';
@@ -210,10 +233,12 @@ export function filterDiecastItems(
     query?: string;
     section?: DiecastSectionId | null;
     mainlineFilter?: MainlineSubFilter;
+    matchboxFilter?: MatchboxFormatFilter;
   }
 ): DiecastItem[] {
   const normalizedQuery = (options.query ?? '').trim().toLowerCase();
   const mainlineFilter = options.mainlineFilter ?? 'all';
+  const matchboxFilter = options.matchboxFilter ?? 'all';
 
   const filtered = items.filter((item) => {
     if (!matchesBoardTab(item, options.tab)) return false;
@@ -222,6 +247,13 @@ export function filterDiecastItems(
       item.section === 'hw_mainline_chases' &&
       mainlineFilter !== 'all' &&
       item.tier !== mainlineFilter
+    ) {
+      return false;
+    }
+    if (
+      item.section === 'mbx_chases' &&
+      matchboxFilter !== 'all' &&
+      item.line !== matchboxFilter
     ) {
       return false;
     }
@@ -257,16 +289,53 @@ export function groupBySection(items: readonly DiecastItem[]): DiecastSectionGro
 
 export function countItemsByTab(items: readonly DiecastItem[]): Record<BoardTab, number> {
   const counts: Record<BoardTab, number> = {
-    active: 0,
-    all_current: 0,
+    current: 0,
     leftovers_2025: 0,
     archive: 0
   };
   for (const item of items) {
-    if (matchesBoardTab(item, 'active')) counts.active += 1;
-    if (matchesBoardTab(item, 'all_current')) counts.all_current += 1;
+    if (matchesBoardTab(item, 'current')) counts.current += 1;
     if (matchesBoardTab(item, 'leftovers_2025')) counts.leftovers_2025 += 1;
     if (matchesBoardTab(item, 'archive')) counts.archive += 1;
   }
   return counts;
+}
+
+export function extractCollectorNumber(seriesNumber: string | null): number | null {
+  if (!seriesNumber) return null;
+  const match = seriesNumber.match(/^#?(\d{1,3})\/250$/);
+  if (!match) return null;
+  const num = Number.parseInt(match[1], 10);
+  return Number.isFinite(num) ? num : null;
+}
+
+export type QuickScanYearGroup = {
+  year: number;
+  entries: Array<{
+    num: number;
+    label: string;
+    item: DiecastItem;
+  }>;
+};
+
+export function getQuickScanNumbers(items: readonly DiecastItem[]): QuickScanYearGroup[] {
+  const byYear = new Map<number, Array<{ num: number; label: string; item: DiecastItem }>>();
+
+  for (const item of items) {
+    const num = extractCollectorNumber(item.seriesNumber);
+    if (num === null) continue;
+    const list = byYear.get(item.year) ?? [];
+    list.push({ num, label: String(num), item });
+    byYear.set(item.year, list);
+  }
+
+  return [...byYear.entries()]
+    .sort((a, b) => b[0] - a[0])
+    .map(([year, entries]) => ({
+      year,
+      entries: entries.sort((a, b) => {
+        if (a.num !== b.num) return a.num - b.num;
+        return TIER_SORT_RANK[b.item.tier] - TIER_SORT_RANK[a.item.tier];
+      })
+    }));
 }

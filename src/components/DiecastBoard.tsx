@@ -1,6 +1,14 @@
 'use client';
 
-import { CarFront, ChevronDown, Search, X } from 'lucide-react';
+import {
+  CarFront,
+  ChevronDown,
+  ExternalLink,
+  Search,
+  X,
+  ZoomIn,
+  ZoomOut
+} from 'lucide-react';
 import Link from 'next/link';
 import { useEffect, useMemo, useRef, useState } from 'react';
 
@@ -8,6 +16,7 @@ import {
   AU_STATUS_LABEL,
   countItemsByTab,
   filterDiecastItems,
+  getQuickScanNumbers,
   groupBySection,
   SECTION_META,
   SECTION_ORDER,
@@ -15,16 +24,31 @@ import {
   type DiecastBoardData,
   type DiecastItem,
   type DiecastSectionId,
-  type MainlineSubFilter
+  type MainlineSubFilter,
+  type MatchboxFormatFilter
 } from '@/lib/diecastBoard';
 
 import InfoTip from './InfoTip';
 
 const TAB_DEFS: ReadonlyArray<{ id: BoardTab; label: string }> = [
-  { id: 'active', label: 'Active AU pegs' },
-  { id: 'all_current', label: 'All 2026–27' },
+  { id: 'current', label: '2026–27' },
   { id: 'leftovers_2025', label: '2025 leftovers' },
   { id: 'archive', label: 'Archive' }
+];
+
+const MAINLINE_FILTERS: ReadonlyArray<{ id: MainlineSubFilter; label: string }> = [
+  { id: 'all', label: 'All' },
+  { id: 'STH', label: 'STH' },
+  { id: 'TH', label: 'TH' },
+  { id: 'Hot Single', label: 'Hot Singles' }
+];
+
+const MATCHBOX_FILTERS: ReadonlyArray<{ id: MatchboxFormatFilter; label: string }> = [
+  { id: 'all', label: 'All' },
+  { id: 'Basics', label: 'Basics' },
+  { id: 'Power Grabs', label: 'Power Grabs' },
+  { id: 'Moving Parts', label: 'Moving Parts' },
+  { id: 'Collectors', label: 'Collectors' }
 ];
 
 function tierBadgeClass(tier: DiecastItem['tier']): string {
@@ -33,6 +57,7 @@ function tierBadgeClass(tier: DiecastItem['tier']): string {
     case '0/5':
       return 'dh-tier is-super';
     case 'Super Chase':
+    case 'Spectraflame Chase':
     case 'Redline TH':
       return 'dh-tier is-chase';
     case 'Metal Base':
@@ -40,36 +65,71 @@ function tierBadgeClass(tier: DiecastItem['tier']): string {
     case '2-Pack':
     case 'Team Transport':
     case 'Hauler':
+    case 'Collectors':
       return 'dh-tier is-premium';
     case 'Hype':
+    case 'Short Pack':
       return 'dh-tier is-hype';
+    case 'Hot Single':
+      return 'dh-tier is-single';
     case 'TH':
     default:
       return 'dh-tier is-th';
   }
 }
 
+function scanPillClass(tier: DiecastItem['tier']): string {
+  if (tier === 'STH') return 'dh-scan-num is-super';
+  if (tier === 'TH') return 'dh-scan-num is-th';
+  return 'dh-scan-num is-single';
+}
+
 function statusClass(status: DiecastItem['auStatus']): string {
   switch (status) {
-    case 'au_hot':
-      return 'dh-status is-hot';
-    case 'au_recent':
-      return 'dh-status is-recent';
-    case 'au_upcoming':
-      return 'dh-status is-upcoming';
-    case 'au_older':
+    case 'out':
+      return 'dh-status is-out';
+    case 'coming':
+      return 'dh-status is-coming';
     case 'archived':
     default:
       return 'dh-status is-older';
   }
 }
 
+function cardMetaLabel(item: DiecastItem): string {
+  if (item.section === 'hw_mainline_chases') {
+    const parts: string[] = [];
+    if (item.seriesNumber) parts.push(`#${item.seriesNumber}`);
+    if (item.toyCode) parts.push(item.toyCode);
+    return parts.join(' · ') || item.line;
+  }
+  if (item.section === 'hw_car_culture_chases') {
+    return item.toyCode || item.seriesName || item.line;
+  }
+  if (item.section === 'mbx_chases') {
+    const parts: string[] = [item.line];
+    if (item.seriesNumber && item.seriesNumber !== item.line) {
+      parts.push(item.seriesNumber);
+    }
+    return parts.join(' · ');
+  }
+  if (item.section === 'other_brand_hype') {
+    return item.seriesNumber || item.toyCode || item.caseOrMix;
+  }
+  if (item.seriesNumber && item.seriesNumber !== item.line) {
+    return item.seriesNumber;
+  }
+  return item.toyCode || item.line;
+}
+
 function DiecastThumb({
   item,
-  size = 'card'
+  size = 'card',
+  zoomed = false
 }: {
   item: DiecastItem;
   size?: 'card' | 'modal';
+  zoomed?: boolean;
 }) {
   const [failed, setFailed] = useState(false);
 
@@ -91,7 +151,7 @@ function DiecastThumb({
     <img
       src={item.image}
       alt={item.imageKind === 'carded' ? `${item.castingName} carded package` : item.castingName}
-      className={`dh-photo-img${size === 'modal' ? ' is-modal' : ''}`}
+      className={`dh-photo-img${size === 'modal' ? ' is-modal' : ''}${zoomed ? ' is-zoomed' : ''}`}
       loading={size === 'modal' ? 'eager' : 'lazy'}
       decoding="async"
       onError={() => setFailed(true)}
@@ -106,11 +166,13 @@ export default function DiecastBoard({
   data: DiecastBoardData;
   isPinnedInNav: boolean;
 }) {
-  const [tab, setTab] = useState<BoardTab>('active');
+  const [tab, setTab] = useState<BoardTab>('current');
   const [query, setQuery] = useState('');
   const [sectionFilter, setSectionFilter] = useState<DiecastSectionId | null>(null);
   const [mainlineFilter, setMainlineFilter] = useState<MainlineSubFilter>('all');
+  const [matchboxFilter, setMatchboxFilter] = useState<MatchboxFormatFilter>('all');
   const [selected, setSelected] = useState<DiecastItem | null>(null);
+  const [zoomed, setZoomed] = useState(false);
 
   const dialogRef = useRef<HTMLDialogElement>(null);
   const lastTriggerRef = useRef<HTMLButtonElement | null>(null);
@@ -123,9 +185,10 @@ export default function DiecastBoard({
         tab,
         query,
         section: sectionFilter,
-        mainlineFilter
+        mainlineFilter,
+        matchboxFilter
       }),
-    [data.items, tab, query, sectionFilter, mainlineFilter]
+    [data.items, tab, query, sectionFilter, mainlineFilter, matchboxFilter]
   );
 
   const groups = useMemo(() => groupBySection(filteredItems), [filteredItems]);
@@ -140,6 +203,7 @@ export default function DiecastBoard({
     const dialog = dialogRef.current;
     if (!dialog) return;
     if (selected) {
+      setZoomed(false);
       if (!dialog.open) dialog.showModal();
     } else if (dialog.open) {
       dialog.close();
@@ -153,6 +217,7 @@ export default function DiecastBoard({
 
   function closeDetail() {
     setSelected(null);
+    setZoomed(false);
     lastTriggerRef.current?.focus();
   }
 
@@ -160,6 +225,7 @@ export default function DiecastBoard({
     setQuery('');
     setSectionFilter(null);
     setMainlineFilter('all');
+    setMatchboxFilter('all');
   }
 
   return (
@@ -171,8 +237,8 @@ export default function DiecastBoard({
               <CarFront size={20} strokeWidth={1.9} />
             </span>
             <h1>Diecast hunt</h1>
-            <InfoTip label="About AU shelf order">
-              {data.auFocusNote} Tap any card to zoom in and check the toy code and spotting tip.
+            <InfoTip label="About shelf order">
+              {data.auFocusNote} Tap any card or collector number to inspect the photo and code.
             </InfoTip>
           </div>
           <span className="dh-updated">Updated {data.updatedAt}</span>
@@ -216,7 +282,7 @@ export default function DiecastBoard({
               type="search"
               value={query}
               onChange={(event) => setQuery(event.currentTarget.value)}
-              placeholder="Filter car, case or toy code…"
+              placeholder="Filter car, case, number or code…"
               autoComplete="off"
             />
             {query ? (
@@ -260,7 +326,7 @@ export default function DiecastBoard({
         ) : null}
       </div>
 
-      {data.cardCornerGuides.length > 0 && (tab === 'active' || tab === 'all_current' || tab === 'leftovers_2025') ? (
+      {data.cardCornerGuides.length > 0 && (tab === 'current' || tab === 'leftovers_2025') ? (
         <details className="dh-corner-guide">
           <summary>
             <span>Mainline card corner &amp; case code guide</span>
@@ -305,71 +371,128 @@ export default function DiecastBoard({
         </section>
       ) : (
         <div className="dh-sections">
-          {groups.map(({ meta, items }) => (
-            <section key={meta.id} id={meta.id} className="dh-section" aria-labelledby={`heading-${meta.id}`}>
-              <div className="dh-section-head">
-                <div className="dh-section-title">
-                  <h2 id={`heading-${meta.id}`}>{meta.title}</h2>
-                  <span className="dh-section-count">{items.length}</span>
-                  <InfoTip label={`About ${meta.title}`}>{meta.tip}</InfoTip>
+          {groups.map(({ meta, items }) => {
+            const scanGroups =
+              meta.id === 'hw_mainline_chases' ? getQuickScanNumbers(items) : [];
+
+            return (
+              <section key={meta.id} id={meta.id} className="dh-section" aria-labelledby={`heading-${meta.id}`}>
+                <div className="dh-section-head">
+                  <div className="dh-section-title">
+                    <h2 id={`heading-${meta.id}`}>{meta.title}</h2>
+                    <span className="dh-section-count">{items.length}</span>
+                    <InfoTip label={`About ${meta.title}`}>{meta.tip}</InfoTip>
+                  </div>
+                  {meta.id === 'hw_mainline_chases' ? (
+                    <div className="dh-segmented" role="group" aria-label="Mainline chase tier">
+                      {MAINLINE_FILTERS.map((choice) => {
+                        const active = mainlineFilter === choice.id;
+                        return (
+                          <button
+                            key={choice.id}
+                            type="button"
+                            className={`dh-seg-btn${active ? ' is-active' : ''}`}
+                            aria-pressed={active}
+                            onClick={() => setMainlineFilter(choice.id)}
+                          >
+                            {choice.label}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  ) : null}
+                  {meta.id === 'mbx_chases' ? (
+                    <div className="dh-segmented" role="group" aria-label="Matchbox format">
+                      {MATCHBOX_FILTERS.map((choice) => {
+                        const active = matchboxFilter === choice.id;
+                        return (
+                          <button
+                            key={choice.id}
+                            type="button"
+                            className={`dh-seg-btn${active ? ' is-active' : ''}`}
+                            aria-pressed={active}
+                            onClick={() => setMatchboxFilter(choice.id)}
+                          >
+                            {choice.label}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  ) : null}
                 </div>
-                {meta.id === 'hw_mainline_chases' ? (
-                  <div className="dh-segmented" role="group" aria-label="Mainline chase tier">
-                    {(['all', 'STH', 'TH'] as const).map((choice) => {
-                      const active = mainlineFilter === choice;
-                      return (
-                        <button
-                          key={choice}
-                          type="button"
-                          className={`dh-seg-btn${active ? ' is-active' : ''}`}
-                          aria-pressed={active}
-                          onClick={() => setMainlineFilter(choice)}
-                        >
-                          {choice === 'all' ? 'All' : choice}
-                        </button>
-                      );
-                    })}
+
+                {scanGroups.length > 0 ? (
+                  <div className="dh-scan-strip" aria-label="Quick scan collector numbers">
+                    {scanGroups.map((group) => (
+                      <div key={group.year} className="dh-scan-row">
+                        <span className="dh-scan-year">{group.year}</span>
+                        <div className="dh-scan-nums">
+                          {group.entries.map(({ num, item }) => (
+                            <button
+                              key={`${group.year}-${item.id}`}
+                              type="button"
+                              className={scanPillClass(item.tier)}
+                              onClick={(event) => openDetail(item, event.currentTarget)}
+                              title={`#${num}/250 ${item.castingName} (${item.tier})`}
+                              aria-label={`#${num} of 250, ${item.castingName}, ${item.tier}`}
+                            >
+                              {num}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                    ))}
                   </div>
                 ) : null}
-              </div>
 
-              <div className="dh-grid">
-                {items.map((item) => (
-                  <button
-                    key={item.id}
-                    type="button"
-                    className={`dh-card${item.auStatus === 'au_hot' ? ' is-hot' : ''}`}
-                    onClick={(event) => openDetail(item, event.currentTarget)}
-                    aria-label={`${item.castingName}, ${item.year} ${item.caseOrMix}, ${item.tier}${item.toyCode ? `, code ${item.toyCode}` : ''}`}
-                  >
-                    <div className="dh-card-top">
-                      <span className="dh-case-pill">
-                        {item.year} {item.caseOrMix}
-                      </span>
-                      <span className={tierBadgeClass(item.tier)}>{item.tier}</span>
-                    </div>
+                <div className="dh-grid">
+                  {items.map((item) => {
+                    const isOtherBrand = item.section === 'other_brand_hype';
+                    return (
+                      <button
+                        key={item.id}
+                        type="button"
+                        className={`dh-card${item.auStatus === 'coming' ? ' is-coming' : ''}`}
+                        onClick={(event) => openDetail(item, event.currentTarget)}
+                        aria-label={`${item.castingName}, ${item.year} ${item.caseOrMix}, ${item.tier}${item.toyCode ? `, code ${item.toyCode}` : ''}`}
+                      >
+                        <div className="dh-card-top">
+                          {isOtherBrand ? (
+                            <>
+                              <span className="dh-brand-pill">{item.brand}</span>
+                              <span className="dh-case-pill">{item.year}</span>
+                            </>
+                          ) : (
+                            <>
+                              <span className="dh-case-pill">
+                                {item.year} {item.caseOrMix}
+                              </span>
+                              <span className={tierBadgeClass(item.tier)}>{item.tier}</span>
+                            </>
+                          )}
+                        </div>
 
-                    <div className="dh-photo-box">
-                      <DiecastThumb item={item} size="card" />
-                    </div>
+                        <div className="dh-photo-box">
+                          <DiecastThumb item={item} size="card" />
+                        </div>
 
-                    <div className="dh-card-body">
-                      <strong className="dh-casting">{item.castingName}</strong>
-                      <div className="dh-meta-row">
-                        <span className="dh-code">
-                          {item.toyCode || item.seriesNumber || item.line}
-                        </span>
-                        <span className={statusClass(item.auStatus)}>
-                          {AU_STATUS_LABEL[item.auStatus]}
-                        </span>
-                      </div>
-                      <span className="dh-spot-tip">{item.spotTip}</span>
-                    </div>
-                  </button>
-                ))}
-              </div>
-            </section>
-          ))}
+                        <div className="dh-card-body">
+                          <strong className="dh-casting">{item.castingName}</strong>
+                          <div className="dh-meta-row">
+                            <span className="dh-code">{cardMetaLabel(item)}</span>
+                            <span className={statusClass(item.auStatus)}>
+                              {AU_STATUS_LABEL[item.auStatus]}
+                            </span>
+                          </div>
+                          {item.whyWorth ? <span className="dh-why">{item.whyWorth}</span> : null}
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
+              </section>
+            );
+          })}
         </div>
       )}
 
@@ -409,9 +532,45 @@ export default function DiecastBoard({
               </button>
             </div>
 
-            <div className="dh-dialog-photo">
-              <DiecastThumb item={selected} size="modal" />
+            <div
+              className={`dh-dialog-photo${zoomed ? ' is-zoomed' : ''}${selected.image ? ' is-interactive' : ''}`}
+              onClick={() => {
+                if (selected.image) setZoomed((prev) => !prev);
+              }}
+              role={selected.image ? 'button' : undefined}
+              tabIndex={selected.image ? 0 : undefined}
+              aria-label={selected.image ? (zoomed ? 'Reset photo zoom' : 'Zoom in on photo') : undefined}
+              onKeyDown={(event) => {
+                if (selected.image && (event.key === 'Enter' || event.key === ' ')) {
+                  event.preventDefault();
+                  setZoomed((prev) => !prev);
+                }
+              }}
+            >
+              <DiecastThumb item={selected} size="modal" zoomed={zoomed} />
             </div>
+
+            {selected.image ? (
+              <div className="dh-dialog-photo-actions">
+                <button
+                  type="button"
+                  className="dh-zoom-btn"
+                  onClick={() => setZoomed((prev) => !prev)}
+                >
+                  {zoomed ? <ZoomOut size={15} aria-hidden="true" /> : <ZoomIn size={15} aria-hidden="true" />}
+                  <span>{zoomed ? 'Reset zoom' : 'Zoom in'}</span>
+                </button>
+                <a
+                  href={selected.image}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="dh-zoom-btn"
+                >
+                  <ExternalLink size={15} aria-hidden="true" />
+                  <span>Open full image</span>
+                </a>
+              </div>
+            ) : null}
 
             <h2 id="dh-dialog-title" className="dh-dialog-title">
               {selected.castingName}
@@ -424,11 +583,11 @@ export default function DiecastBoard({
                   {selected.brand} · {selected.line}
                 </dd>
               </div>
-              {selected.seriesName ? (
+              {selected.seriesName || selected.seriesNumber ? (
                 <div>
                   <dt>Series</dt>
                   <dd>
-                    {selected.seriesName}
+                    {selected.seriesName ?? selected.line}
                     {selected.seriesNumber ? ` (${selected.seriesNumber})` : ''}
                   </dd>
                 </div>
@@ -439,10 +598,12 @@ export default function DiecastBoard({
                   <dd className="dh-mono">{selected.toyCode}</dd>
                 </div>
               ) : null}
-              <div>
-                <dt>How to spot</dt>
-                <dd>{selected.spotTip}</dd>
-              </div>
+              {selected.spotTip ? (
+                <div>
+                  <dt>Note</dt>
+                  <dd>{selected.spotTip}</dd>
+                </div>
+              ) : null}
               {selected.whyWorth ? (
                 <div>
                   <dt>Why watch</dt>

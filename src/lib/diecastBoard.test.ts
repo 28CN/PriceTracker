@@ -4,7 +4,9 @@ import { describe, expect, it } from 'vitest';
 
 import {
   countItemsByTab,
+  extractCollectorNumber,
   filterDiecastItems,
+  getQuickScanNumbers,
   groupBySection,
   SECTION_ORDER,
   sortDiecastItems,
@@ -16,24 +18,30 @@ import {
 } from './diecastBoard';
 
 const VALID_SECTIONS = new Set<DiecastSectionId>(SECTION_ORDER);
-const VALID_AU_STATUS = new Set<AuAvailability>([
-  'au_hot',
-  'au_recent',
-  'au_upcoming',
-  'au_older',
-  'archived'
-]);
+const VALID_AU_STATUS = new Set<AuAvailability>(['out', 'coming', 'archived']);
 const VALID_TIERS = new Set<ChaseTier>([
   'STH',
   'TH',
+  'Hot Single',
   'Super Chase',
+  'Short Pack',
+  'Collectors',
   '0/5',
   'Redline TH',
+  'Spectraflame Chase',
   'Metal Base',
   'Team Transport',
   '2-Pack',
   'Hauler',
   'Hype'
+]);
+const TIERS_REQUIRING_WHY = new Set<ChaseTier>([
+  'Short Pack',
+  'Hype',
+  'Metal Base',
+  'Spectraflame Chase',
+  'Hauler',
+  'Hot Single'
 ]);
 
 const FIXTURE: DiecastItem[] = [
@@ -50,10 +58,10 @@ const FIXTURE: DiecastItem[] = [
     seriesNumber: '58/250',
     castingName: 'Electro Silhouette',
     tier: 'TH',
-    auStatus: 'au_older',
+    auStatus: 'out',
     image: null,
     imageKind: 'none',
-    spotTip: 'Silver flame emblem.',
+    spotTip: null,
     whyWorth: null,
     sources: ['HWTreasure']
   },
@@ -70,12 +78,32 @@ const FIXTURE: DiecastItem[] = [
     seriesNumber: '249/250',
     castingName: "'67 Pontiac Firebird 400",
     tier: 'STH',
-    auStatus: 'au_hot',
+    auStatus: 'out',
     image: null,
     imageKind: 'none',
-    spotTip: 'Spectraflame paint and Real Riders.',
+    spotTip: null,
     whyWorth: null,
     sources: ['HWTreasure']
+  },
+  {
+    id: 'hw-2027-a-single',
+    section: 'hw_mainline_chases',
+    brand: 'Hot Wheels',
+    line: 'Mainline',
+    year: 2027,
+    caseOrMix: 'Case A',
+    caseOrder: 1,
+    toyCode: 'JNX35',
+    seriesName: 'Ferrari',
+    seriesNumber: '33/250',
+    castingName: 'Ferrari 308 GTS',
+    tier: 'Hot Single',
+    auStatus: 'out',
+    image: null,
+    imageKind: 'none',
+    spotTip: null,
+    whyWorth: 'Ferrari mainline single.',
+    sources: ['Die Carz']
   },
   {
     id: 'hw-2027-a-sth',
@@ -90,32 +118,52 @@ const FIXTURE: DiecastItem[] = [
     seriesNumber: '38/250',
     castingName: "'64 Lincoln Continental",
     tier: 'STH',
-    auStatus: 'au_hot',
+    auStatus: 'out',
     image: null,
     imageKind: 'none',
-    spotTip: 'Spectraflame purple, whitewall Real Riders.',
+    spotTip: null,
     whyWorth: null,
-    sources: ['HWTreasure']
+    sources: ['HWheadline']
   },
   {
-    id: 'hw-2027-c-sth',
+    id: 'hw-2027-f-sth',
     section: 'hw_mainline_chases',
     brand: 'Hot Wheels',
     line: 'Mainline',
     year: 2027,
-    caseOrMix: 'Case C',
-    caseOrder: 3,
-    toyCode: 'JPD25',
-    seriesName: 'Throwback Cruisers',
-    seriesNumber: '59/250',
-    castingName: 'Aston Martin DB5 Safari Edition',
+    caseOrMix: 'Case F',
+    caseOrder: 6,
+    toyCode: 'JPD34',
+    seriesName: null,
+    seriesNumber: null,
+    castingName: 'Ferrari 12Cilindri',
     tier: 'STH',
-    auStatus: 'au_upcoming',
+    auStatus: 'coming',
     image: null,
     imageKind: 'none',
-    spotTip: 'Upcoming preview.',
+    spotTip: null,
     whyWorth: null,
-    sources: ['HWTreasure']
+    sources: ['HWheadline']
+  },
+  {
+    id: 'hw-2027-e-sth',
+    section: 'hw_mainline_chases',
+    brand: 'Hot Wheels',
+    line: 'Mainline',
+    year: 2027,
+    caseOrMix: 'Case E',
+    caseOrder: 5,
+    toyCode: 'JPD29',
+    seriesName: 'Factory Fresh',
+    seriesNumber: '118/250',
+    castingName: "'88 Mitsubishi Starion",
+    tier: 'STH',
+    auStatus: 'coming',
+    image: null,
+    imageKind: 'none',
+    spotTip: null,
+    whyWorth: 'Case E TH unconfirmed.',
+    sources: ['HWheadline']
   },
   {
     id: 'hw-2025-p-sth',
@@ -130,10 +178,10 @@ const FIXTURE: DiecastItem[] = [
     seriesNumber: '245/250',
     castingName: 'BMW M3 Wagon',
     tier: 'STH',
-    auStatus: 'au_older',
+    auStatus: 'out',
     image: null,
     imageKind: 'none',
-    spotTip: 'Spectraflame red wagon.',
+    spotTip: null,
     whyWorth: null,
     sources: ['HWTreasure']
   },
@@ -150,41 +198,67 @@ const FIXTURE: DiecastItem[] = [
     seriesNumber: '3/4',
     castingName: '1997 Acura Integra Type R',
     tier: 'Super Chase',
-    auStatus: 'au_hot',
+    auStatus: 'out',
     image: null,
     imageKind: 'none',
-    spotTip: 'Yellow with SC badge and rubber tyres.',
+    spotTip: null,
     whyWorth: null,
     sources: ['Matchbox Wiki']
+  },
+  {
+    id: 'mbx-2026-pg-holden',
+    section: 'mbx_chases',
+    brand: 'Matchbox',
+    line: 'Power Grabs',
+    year: 2026,
+    caseOrMix: 'Mix 10',
+    caseOrder: 10,
+    toyCode: 'JHR13',
+    seriesName: 'Power Grabs',
+    seriesNumber: '#84/125',
+    castingName: 'Holden VF Commodore SSV',
+    tier: 'Short Pack',
+    auStatus: 'out',
+    image: null,
+    imageKind: 'none',
+    spotTip: null,
+    whyWorth: '1 per 24-box tray.',
+    sources: ['eBay']
   }
 ];
 
 describe('diecastBoard logic', () => {
-  it('sorts AU hot newest cases ahead of upcoming and older waves', () => {
+  it('sorts released items newest-first and coming items earliest-first at the end', () => {
     const sorted = sortDiecastItems(FIXTURE);
     expect(sorted.map((i) => i.id)).toEqual([
       'hw-2027-a-sth',
+      'hw-2027-a-single',
       'hw-2026-q-sth',
+      'mbx-2026-pg-holden',
       'mbx-2026-mix7',
-      'hw-2027-c-sth',
       'hw-2026-c-th',
-      'hw-2025-p-sth'
+      'hw-2025-p-sth',
+      'hw-2027-e-sth',
+      'hw-2027-f-sth'
     ]);
   });
 
-  it('filters across all four tabs accurately', () => {
+  it('filters across all three tabs accurately', () => {
     expect(countItemsByTab(FIXTURE)).toEqual({
-      active: 4,
-      all_current: 5,
+      current: 8,
       leftovers_2025: 1,
       archive: 0
     });
 
-    expect(filterDiecastItems(FIXTURE, { tab: 'active' }).map((i) => i.id)).toEqual([
+    expect(filterDiecastItems(FIXTURE, { tab: 'current' }).map((i) => i.id)).toEqual([
       'hw-2027-a-sth',
+      'hw-2027-a-single',
       'hw-2026-q-sth',
+      'mbx-2026-pg-holden',
       'mbx-2026-mix7',
-      'hw-2027-c-sth'
+      'hw-2026-c-th',
+      'hw-2027-e-sth',
+      'hw-2027-f-sth'
     ]);
     expect(filterDiecastItems(FIXTURE, { tab: 'leftovers_2025' }).map((i) => i.id)).toEqual([
       'hw-2025-p-sth'
@@ -192,20 +266,42 @@ describe('diecastBoard logic', () => {
     expect(filterDiecastItems(FIXTURE, { tab: 'archive' })).toEqual([]);
   });
 
-  it('supports search query, section filter and mainline STH/TH filter', () => {
-    expect(filterDiecastItems(FIXTURE, { tab: 'active', query: 'mb1498' }).map((i) => i.id)).toEqual([
+  it('supports search query, section filter, mainline tier filter and matchbox format filter', () => {
+    expect(filterDiecastItems(FIXTURE, { tab: 'current', query: 'mb1498' }).map((i) => i.id)).toEqual([
       'mbx-2026-mix7'
     ]);
     expect(
-      filterDiecastItems(FIXTURE, { tab: 'all_current', section: 'hw_mainline_chases', mainlineFilter: 'TH' }).map(
-        (i) => i.id
-      )
-    ).toEqual(['hw-2026-c-th']);
+      filterDiecastItems(FIXTURE, {
+        tab: 'current',
+        section: 'hw_mainline_chases',
+        mainlineFilter: 'Hot Single'
+      }).map((i) => i.id)
+    ).toEqual(['hw-2027-a-single']);
+    expect(
+      filterDiecastItems(FIXTURE, {
+        tab: 'current',
+        section: 'mbx_chases',
+        matchboxFilter: 'Power Grabs'
+      }).map((i) => i.id)
+    ).toEqual(['mbx-2026-pg-holden']);
   });
 
   it('groups items in strict section priority order', () => {
     const groups = groupBySection(FIXTURE);
     expect(groups.map((g) => g.meta.id)).toEqual(['hw_mainline_chases', 'mbx_chases']);
+  });
+
+  it('extracts and sorts quick-scan collector numbers per year', () => {
+    expect(extractCollectorNumber('38/250')).toBe(38);
+    expect(extractCollectorNumber('#4/250')).toBe(4);
+    expect(extractCollectorNumber('0/5')).toBeNull();
+    expect(extractCollectorNumber(null)).toBeNull();
+
+    const groups = getQuickScanNumbers(filterDiecastItems(FIXTURE, { tab: 'current', section: 'hw_mainline_chases' }));
+    expect(groups.map((g) => ({ year: g.year, nums: g.entries.map((e) => e.num) }))).toEqual([
+      { year: 2027, nums: [33, 38, 118] },
+      { year: 2026, nums: [58, 249] }
+    ]);
   });
 });
 
@@ -215,9 +311,9 @@ describe('diecast-board.json dataset integrity', () => {
   const data = JSON.parse(raw) as DiecastBoardData;
 
   it('has valid metadata, unique IDs, required fields and valid enums', () => {
-    expect(data.version).toBeGreaterThanOrEqual(1);
+    expect(data.version).toBeGreaterThanOrEqual(2);
     expect(data.updatedAt).toMatch(/^\d{4}-\d{2}-\d{2}$/);
-    expect(data.items.length).toBeGreaterThan(40);
+    expect(data.items.length).toBeGreaterThan(70);
     expect(data.cardCornerGuides.length).toBeGreaterThanOrEqual(3);
 
     const seen = new Set<string>();
@@ -228,7 +324,10 @@ describe('diecast-board.json dataset integrity', () => {
       expect(VALID_AU_STATUS.has(item.auStatus), `invalid auStatus on ${item.id}`).toBe(true);
       expect(VALID_TIERS.has(item.tier), `invalid tier on ${item.id}`).toBe(true);
       expect(item.castingName.trim().length).toBeGreaterThan(0);
-      expect(item.spotTip.trim().length).toBeGreaterThan(0);
+      expect(item.spotTip === null || item.spotTip.trim().length > 0, `blank spotTip on ${item.id}`).toBe(true);
+      if (TIERS_REQUIRING_WHY.has(item.tier)) {
+        expect(Boolean(item.whyWorth && item.whyWorth.trim().length > 0), `missing whyWorth on ${item.id}`).toBe(true);
+      }
       expect(item.sources.length).toBeGreaterThan(0);
       expect(item.year).toBeGreaterThanOrEqual(2025);
     }
