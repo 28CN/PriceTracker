@@ -4,11 +4,11 @@
 
 | Field | Value |
 | --- | --- |
-| **Last driver** | `direct-agy` (21 Dec 2026, released to production) |
-| **Production (`main`)** | released 21 Dec 2026 (includes PR #160 and Dec 16–21 develop batch) |
+| **Last driver** | `direct-agy` (21 Dec 2026, released straight to `main`) |
+| **Production (`main`)** | released 21 Dec 2026 (Diecast Hunt Board V2 + PR #160) |
 | **Active branch** | `main` (clean) |
-| **Just completed** | Added opt-in experimental **Diecast Hunt Board** (`/hunt`), unified **Experimental features** controls behind `user_preferences` key `experimental` (zero DB migration: 4 switches — `diecastBoard`, `collection`, `atAShop`, `perthFuel` — all off by default, grouped into one collapsible `Experimental` submenu in `AccountMenu`, plus 5th `Hunt` nav tab when `diecastBoard` is ON), and reorganized `/account` into 4 scannable groups (**Preferences**, **Sharing & privacy**, **Profile & alerts**, **Security & data**) with sticky desktop / horizontal mobile quick-jump nav, unified pill switches, primary per-form Save buttons, inline `Category visibility` `InfoTip`, compact horizontal `Display currency` row, collapsed disabled email alerts, and cleaned-up extension token rows (PR #160 squashed into `develop` and released to `main`). |
-| **Next up** | 1) Owner turns on desired switches under **Account → Preferences → Experimental features** (e.g. Diecast hunt board); 2) Future Diecast updates follow `docs/DIECAST-BOARD.md`. |
+| **Just completed** | Upgraded **Diecast Hunt Board (`/hunt`) to V2** straight on `main` per Ruoilin's production feedback: simplified status to `Out` / `Coming` with newest-first chronological sort (`Coming` waves sorted earliest-first at the end), added Mainline quick-scan `#/250` collector number strip + `Hot Singles` (Ferrari/GT-R/Porsche), split `Silver & Street Picks` and `Rigs, Haulers & Novelty`, added Pantone hidden chases (`Corvette 7649`, `VW Scirocco GT 24 704→207`), 2027 `Sneakerhead` Monster Trucks TH note + `Back to the Future` MT, Matchbox 4-format filter (`Basics`, `Power Grabs` with Holden VF Commodore SSV & GT-R Movie, `Moving Parts`, `Collectors`), prominent `Other Brands` pill, auto-trimmed all 130 WebPs (max 800px), added 2× modal zoom + `Open full image`, and documented the curated community/leak sources directory in `docs/DIECAST-BOARD.md`. |
+| **Next up** | 1) Owner checks updated `https://pricetracker-au.vercel.app/hunt`; 2) Future 3–4 week Diecast updates follow `docs/DIECAST-BOARD.md` Section 3–4 and push verified work directly to `main`. |
 
 Live site: https://pricetracker-au.vercel.app · See [SYNC-WORKFLOW.md](SYNC-WORKFLOW.md) before switching between Grok Bot and Direct Antigravity.
 
