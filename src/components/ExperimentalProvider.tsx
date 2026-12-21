@@ -1,21 +1,30 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
-import { createContext, useCallback, useContext, useMemo, useState } from 'react';
+import { createContext, useCallback, useContext, useMemo, useRef, useState } from 'react';
 
-import type { ExperimentalFeatures } from '@/lib/experimental';
+import {
+  DEFAULT_EXPERIMENTAL_FEATURES,
+  parseExperimentalPreferences,
+  type ExperimentalFeatureKey,
+  type ExperimentalFeatures
+} from '@/lib/experimental';
 
 type ExperimentalContextValue = {
   experimental: ExperimentalFeatures;
   saving: boolean;
+  savingKey: ExperimentalFeatureKey | null;
   error: string | null;
+  setFeature: (key: ExperimentalFeatureKey, enabled: boolean) => Promise<boolean>;
   setDiecastBoard: (enabled: boolean) => Promise<boolean>;
 };
 
 const DEFAULT_VALUE: ExperimentalContextValue = {
-  experimental: { diecastBoard: false },
+  experimental: { ...DEFAULT_EXPERIMENTAL_FEATURES },
   saving: false,
+  savingKey: null,
   error: null,
+  setFeature: async () => false,
   setDiecastBoard: async () => false
 };
 
@@ -36,49 +45,58 @@ export default function ExperimentalProvider({
 }) {
   const router = useRouter();
   const [experimental, setExperimental] = useState<ExperimentalFeatures>(initialExperimental);
-  const [saving, setSaving] = useState(false);
+  const [savingKey, setSavingKey] = useState<ExperimentalFeatureKey | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const stateRef = useRef<ExperimentalFeatures>(initialExperimental);
+  stateRef.current = experimental;
 
-  const setDiecastBoard = useCallback(
-    async (enabled: boolean): Promise<boolean> => {
+  const setFeature = useCallback(
+    async (key: ExperimentalFeatureKey, enabled: boolean): Promise<boolean> => {
       if (!accountSync) return false;
-      const previous = experimental;
-      setExperimental((current) => ({ ...current, diecastBoard: enabled }));
-      setSaving(true);
+      const previousValue = stateRef.current[key];
+      setExperimental((current) => ({ ...current, [key]: enabled }));
+      setSavingKey(key);
       setError(null);
       try {
         const res = await fetch('/api/preferences/experimental', {
           method: 'PUT',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ diecastBoard: enabled })
+          body: JSON.stringify({ [key]: enabled })
         });
         if (!res.ok) {
-          setExperimental(previous);
+          setExperimental((current) => ({ ...current, [key]: previousValue }));
           setError('Could not save that setting. Please try again.');
           return false;
         }
         const payload = (await res.json().catch(() => null)) as {
-          experimental?: ExperimentalFeatures;
+          experimental?: unknown;
         } | null;
-        if (payload?.experimental && typeof payload.experimental.diecastBoard === 'boolean') {
-          setExperimental(payload.experimental);
+        if (payload?.experimental) {
+          setExperimental(parseExperimentalPreferences(payload.experimental));
         }
         router.refresh();
         return true;
       } catch {
-        setExperimental(previous);
+        setExperimental((current) => ({ ...current, [key]: previousValue }));
         setError('Could not save that setting. Please try again.');
         return false;
       } finally {
-        setSaving(false);
+        setSavingKey((current) => (current === key ? null : current));
       }
     },
-    [accountSync, experimental, router]
+    [accountSync, router]
   );
 
+  const setDiecastBoard = useCallback(
+    (enabled: boolean) => setFeature('diecastBoard', enabled),
+    [setFeature]
+  );
+
+  const saving = savingKey !== null;
+
   const value = useMemo<ExperimentalContextValue>(
-    () => ({ experimental, saving, error, setDiecastBoard }),
-    [experimental, saving, error, setDiecastBoard]
+    () => ({ experimental, saving, savingKey, error, setFeature, setDiecastBoard }),
+    [experimental, saving, savingKey, error, setFeature, setDiecastBoard]
   );
 
   return (

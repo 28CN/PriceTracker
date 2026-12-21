@@ -4,21 +4,40 @@ import { FlaskConical } from 'lucide-react';
 import Link from 'next/link';
 import { useId, useState } from 'react';
 
+import {
+  EXPERIMENTAL_FEATURE_META,
+  type ExperimentalFeatureMeta
+} from '@/lib/experimental';
+
 import { useExperimental } from './ExperimentalProvider';
 import InfoTip from './InfoTip';
 
 export default function ExperimentalFeaturesSection({ isDemo = false }: { isDemo?: boolean }) {
-  const { experimental, saving, error, setDiecastBoard } = useExperimental();
+  const { experimental, saving, error, setFeature } = useExperimental();
   const [notice, setNotice] = useState<string | null>(null);
-  const switchLabelId = useId();
+  const baseId = useId();
 
   if (isDemo) return null;
 
-  async function onToggle(checked: boolean) {
+  const enabledItems = EXPERIMENTAL_FEATURE_META.filter((item) => experimental[item.key]);
+
+  async function onToggle(item: ExperimentalFeatureMeta, checked: boolean) {
     setNotice(null);
-    const ok = await setDiecastBoard(checked);
+    const ok = await setFeature(item.key, checked);
     if (ok) {
-      setNotice(checked ? 'Hunt tab added to navigation.' : 'Hunt tab hidden.');
+      if (item.key === 'diecastBoard') {
+        setNotice(
+          checked
+            ? 'Hunt tab added to navigation and Experimental menu.'
+            : 'Diecast hunt board hidden.'
+        );
+      } else {
+        setNotice(
+          checked
+            ? `${item.label} added to Experimental menu.`
+            : `${item.label} hidden.`
+        );
+      }
     }
   }
 
@@ -30,26 +49,31 @@ export default function ExperimentalFeaturesSection({ isDemo = false }: { isDemo
           Experimental features
         </h2>
         <InfoTip label="About experimental features">
-          Optional personal tools. Hidden from everyone else by default.
+          Optional personal tools. Turn on what you use; they appear under Experimental in your account menu.
         </InfoTip>
       </div>
-      <div className="choice-row">
-        <span id={switchLabelId}>
-          <strong>Diecast hunt board</strong>
-          <small>Show the Hunt tab for Hot Wheels, Matchbox and collector chases.</small>
-        </span>
-        <button
-          type="button"
-          role="switch"
-          className={`toggle-switch${experimental.diecastBoard ? ' is-on' : ''}`}
-          aria-labelledby={switchLabelId}
-          aria-checked={experimental.diecastBoard}
-          disabled={saving}
-          onClick={() => void onToggle(!experimental.diecastBoard)}
-        >
-          <span className="toggle-knob" aria-hidden="true" />
-        </button>
-      </div>
+      {EXPERIMENTAL_FEATURE_META.map((item) => {
+        const labelId = `${baseId}-${item.key}`;
+        return (
+          <div key={item.key} className="choice-row">
+            <span id={labelId}>
+              <strong>{item.label}</strong>
+              <small>{item.description}</small>
+            </span>
+            <button
+              type="button"
+              role="switch"
+              className={`toggle-switch${experimental[item.key] ? ' is-on' : ''}`}
+              aria-labelledby={labelId}
+              aria-checked={experimental[item.key]}
+              disabled={saving}
+              onClick={() => void onToggle(item, !experimental[item.key])}
+            >
+              <span className="toggle-knob" aria-hidden="true" />
+            </button>
+          </div>
+        );
+      })}
       {error ? (
         <p className="inline-note error" role="alert">
           {error}
@@ -59,11 +83,13 @@ export default function ExperimentalFeaturesSection({ isDemo = false }: { isDemo
           {notice}
         </p>
       ) : null}
-      {experimental.diecastBoard ? (
+      {enabledItems.length > 0 ? (
         <div className="partner-link-actions">
-          <Link className="button secondary" href="/hunt">
-            Open hunt board
-          </Link>
+          {enabledItems.map((item) => (
+            <Link key={item.key} className="button secondary" href={item.href}>
+              Open {item.menuLabel}
+            </Link>
+          ))}
         </div>
       ) : null}
     </section>

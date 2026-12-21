@@ -3,7 +3,6 @@
 import {
   AlertTriangle,
   Bell,
-  Bookmark,
   Camera,
   Check,
   CheckCircle2,
@@ -609,27 +608,7 @@ export default function AccountSettings({
             Preferences
           </h2>
 
-          <div className="account-tools-grid">
-            <CurrencyToggle variant="settings" />
-            {!isDemo ? (
-              <section className="settings-section account-tool-card" id="collection-link">
-                <div className="partner-link-heading">
-                  <h2 className="section-heading-icon">
-                    <Bookmark size={18} aria-hidden="true" />
-                    Collection
-                  </h2>
-                  <InfoTip label="About Collection">
-                    Mark items you own or want, note the case or wave, and see price per car.
-                  </InfoTip>
-                </div>
-                <div className="partner-link-actions account-tool-action">
-                  <Link className="button secondary" href="/collection">
-                    Open collection
-                  </Link>
-                </div>
-              </section>
-            ) : null}
-          </div>
+          <CurrencyToggle variant="settings" />
 
           <ExperimentalFeaturesSection isDemo={isDemo} />
           <ListCsvSection isDemo={isDemo} />
@@ -756,10 +735,17 @@ export default function AccountSettings({
               <>
                 <hr className="settings-divider" />
                 <div className="settings-subsection">
-                  <h3 className="settings-subheading">
-                    <Eye size={16} aria-hidden="true" />
-                    Category visibility
-                  </h3>
+                  <div className="settings-subheading-row">
+                    <div className="settings-subheading-with-tip">
+                      <h3 className="settings-subheading">
+                        <Eye size={16} aria-hidden="true" />
+                        Category visibility
+                      </h3>
+                      <InfoTip label="About hidden categories">
+                        On a public list, categories show unless you hide them. Products without a category always show.
+                      </InfoTip>
+                    </div>
+                  </div>
                   <CategoryPrivacyControls categories={categories} />
                 </div>
               </>
