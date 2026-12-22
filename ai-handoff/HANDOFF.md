@@ -5,10 +5,10 @@
 | Field | Value |
 | --- | --- |
 | **Last driver** | `direct-agy` (21 Dec 2026, released straight to `main`) |
-| **Production (`main`)** | released 22 Dec 2026 (Diecast Hunt Board V4 — Xianyu CN pricing) |
+| **Production (`main`)** | released 22 Dec 2026 (Diecast Hunt Board V4.1 — 55 Xianyu CN prices) |
 | **Active branch** | `main` (clean) |
-| **Just completed** | Upgraded **Diecast Hunt Board (`/hunt`) to V4** straight on `main`: integrated noise-filtered **Xianyu (闲鱼)** China market pricing (`cnPriceRef` via `unitbytes/goofish-xianyu-search-scraper`, `src/lib/diecastCnPrice.ts`, `scripts/diecast/cn-price-queries.json`, `scripts/diecast/fetch-cn-prices.mjs` with `--cache`/`--from-cache`). Published **27** verified prices (`12 high`, `12 medium`, `3 low` modal-only) across STH, 0/5, Pantone 7649, Super Rigs, Track Fleet, Hot Singles, Matchbox Power Grabs & Tomica; cards show `CN ~¥...`, modals show P25–P75 range, sample count & 1-tap `Check Xianyu` links. |
-| **Next up** | 1) Owner checks updated `https://pricetracker-au.vercel.app/hunt`; 2) Next Apify monthly reset (or remaining $1.82 credit) can fetch Matchbox SC / remaining Silver & Street rules in `cn-price-queries.json`. |
+| **Just completed** | Expanded **Diecast Hunt Board (`/hunt`) Xianyu CN pricing to V4.1** straight on `main`: **55** verified prices (`37 high`, `12 medium`, `6 low` modal-only) now covering Mainline **TH (`普宝`)**, **STH**, **0/5**, **Car Culture**, **Silver Series Metal Base**, **Team Transport** (e.g. sealed Rexy ¥325 vs Cayenne ¥68), **Super Rigs / Track Fleet**, **Matchbox Power Grabs & Collectors**, and **Tomica**. Added `--ids=` on-demand flag + stricter proxy/split-set/lookalike filtering (`CN_NOISE_RE`). Remaining Apify credit preserved (`$1.13 / $5.00`) for AU retailer crawlers. |
+| **Next up** | 1) Owner checks updated `https://pricetracker-au.vercel.app/hunt`; 2) Future updates use `--ids=` for only newly spotted cars to conserve Apify free credit. |
 
 Live site: https://pricetracker-au.vercel.app · See [SYNC-WORKFLOW.md](SYNC-WORKFLOW.md) before switching between Grok Bot and Direct Antigravity.
 
