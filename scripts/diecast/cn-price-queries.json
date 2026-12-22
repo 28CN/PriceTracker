@@ -428,43 +428,43 @@
   },
   {
     "id": "mt-2026-helichopper",
-    "query": "风火轮 怪兽卡车 直升机 寻宝",
+    "query": "风火轮 大脚车 直升机 寻宝",
     "requiredPatterns": [
       "Helichopper|直升机",
       "寻宝|TH|红线|隐藏"
     ],
-    "minPriceCny": 40,
-    "maxPriceCny": 600
+    "minPriceCny": 30,
+    "maxPriceCny": 500
   },
   {
     "id": "mt-2026-gotta-go",
-    "query": "风火轮 怪兽卡车 马桶 寻宝",
+    "query": "风火轮 大脚车 马桶 寻宝",
     "requiredPatterns": [
       "Gotta\\s*Go|马桶",
       "寻宝|TH|红线|隐藏"
     ],
-    "minPriceCny": 40,
-    "maxPriceCny": 600
+    "minPriceCny": 30,
+    "maxPriceCny": 500
   },
   {
     "id": "mt-2026-duck-n-roll",
-    "query": "风火轮 怪兽卡车 鸭子 寻宝",
+    "query": "风火轮 大脚车 鸭子 寻宝",
     "requiredPatterns": [
       "Duck|鸭",
       "寻宝|TH|红线|隐藏"
     ],
-    "minPriceCny": 40,
-    "maxPriceCny": 600
+    "minPriceCny": 30,
+    "maxPriceCny": 500
   },
   {
     "id": "mt-2026-will-trash-it-all",
-    "query": "风火轮 怪兽卡车 垃圾车 寻宝",
+    "query": "风火轮 大脚车 垃圾车 寻宝",
     "requiredPatterns": [
       "Trash|垃圾",
       "寻宝|TH|红线|隐藏"
     ],
-    "minPriceCny": 40,
-    "maxPriceCny": 600
+    "minPriceCny": 30,
+    "maxPriceCny": 500
   },
   {
     "id": "hw-2027-b-civic-ek9",
@@ -561,7 +561,7 @@
       "火柴盒|Matchbox",
       "911|Slant|斜鼻|平头"
     ],
-    "minPriceCny": 30,
+    "minPriceCny": 15,
     "maxPriceCny": 250
   },
   {
@@ -574,18 +574,21 @@
     "forbiddenPatterns": [
       "超级寻宝|超宝|SC|Super\\s*Chase"
     ],
-    "minPriceCny": 30,
+    "minPriceCny": 15,
     "maxPriceCny": 250
   },
   {
     "id": "tt-2026-rexy",
-    "query": "风火轮 团队运输 Rexy 暴龙",
+    "query": "风火轮 绿恐龙 运输车",
     "requiredPatterns": [
-      "Rexy|暴龙|恐龙|绿色恐龙",
+      "恐龙|Rexy|暴龙",
       "运输|拖车|TT|Team"
     ],
-    "minPriceCny": 80,
-    "maxPriceCny": 800
+    "minPriceCny": 200,
+    "maxPriceCny": 600,
+    "forbiddenPatterns": [
+      "原箱|一箱|单车"
+    ]
   },
   {
     "id": "tt-2026-cayenne-944",
@@ -593,37 +596,39 @@
     "requiredPatterns": [
       "944|卡宴|Cayenne"
     ],
-    "minPriceCny": 70,
-    "maxPriceCny": 600
+    "minPriceCny": 40,
+    "maxPriceCny": 500
   },
   {
     "id": "tt-2026-civic-fd2",
-    "query": "风火轮 团队运输 思域 FD2",
+    "query": "风火轮 运输车 本田思域",
     "requiredPatterns": [
-      "FD2|07.*思域|思域.*运输|Civic.*Hauler|Kousoku"
+      "思域|Civic",
+      "运输|拖车|TT|Team"
     ],
-    "minPriceCny": 70,
-    "maxPriceCny": 600
+    "minPriceCny": 40,
+    "maxPriceCny": 500
   },
   {
     "id": "tt-2026-300slr",
-    "query": "风火轮 团队运输 300 SLR",
+    "query": "风火轮 运输车 奔驰 300SLR",
     "requiredPatterns": [
-      "300\\s*SLR|SLR"
+      "300\\s*SLR|SLR",
+      "运输|拖车|TT|Team"
     ],
-    "minPriceCny": 70,
-    "maxPriceCny": 600
+    "minPriceCny": 40,
+    "maxPriceCny": 500
   },
   {
     "id": "2pk-2027-ferrari",
-    "query": "风火轮 双车 法拉利 GTO 250",
+    "query": "风火轮 法拉利 250GTO 双车",
     "requiredPatterns": [
       "法拉利|Ferrari",
       "250\\s*GTO|GTO",
       "双车|2\\s*Pack|对车|两车"
     ],
-    "minPriceCny": 60,
-    "maxPriceCny": 600
+    "minPriceCny": 50,
+    "maxPriceCny": 500
   },
   {
     "id": "cc-2026-testarossa",
@@ -634,7 +639,7 @@
     "forbiddenPatterns": [
       "0\\/5|0号|隐藏|追逐"
     ],
-    "minPriceCny": 30,
+    "minPriceCny": 20,
     "maxPriceCny": 300
   },
   {
@@ -646,7 +651,7 @@
     "forbiddenPatterns": [
       "0\\/5|0号|隐藏|追逐|双车|运输"
     ],
-    "minPriceCny": 30,
+    "minPriceCny": 20,
     "maxPriceCny": 300
   },
   {
@@ -658,7 +663,7 @@
     "forbiddenPatterns": [
       "0\\/5|0号|隐藏|追逐"
     ],
-    "minPriceCny": 30,
+    "minPriceCny": 20,
     "maxPriceCny": 300
   },
   {
@@ -671,7 +676,7 @@
     "forbiddenPatterns": [
       "0\\/5|0号|隐藏|追逐"
     ],
-    "minPriceCny": 30,
+    "minPriceCny": 20,
     "maxPriceCny": 300
   },
   {
@@ -693,8 +698,8 @@
       "潘通|Pantone",
       "934"
     ],
-    "minPriceCny": 25,
-    "maxPriceCny": 300
+    "minPriceCny": 12,
+    "maxPriceCny": 250
   },
   {
     "id": "ss-2026-pantone-bronco",
@@ -703,8 +708,8 @@
       "潘通|Pantone",
       "Bronco|烈马|布朗科"
     ],
-    "minPriceCny": 25,
-    "maxPriceCny": 300
+    "minPriceCny": 12,
+    "maxPriceCny": 250
   },
   {
     "id": "ss-2026-pantone3-corvette",
@@ -723,8 +728,8 @@
       "潘通|Pantone",
       "Skyline|天际线|Van|面包|旅行"
     ],
-    "minPriceCny": 25,
-    "maxPriceCny": 300
+    "minPriceCny": 12,
+    "maxPriceCny": 250
   },
   {
     "id": "ss-2026-audi-quattro",
@@ -735,7 +740,7 @@
     "forbiddenPatterns": [
       "STH|超宝|汽车文化|0\\/5"
     ],
-    "minPriceCny": 20,
+    "minPriceCny": 12,
     "maxPriceCny": 200
   },
   {
@@ -755,7 +760,7 @@
       "蝙蝠|Batmobile|Tumbler",
       "拖车|Super\\s*Rigs|superrigs|运输"
     ],
-    "minPriceCny": 40,
+    "minPriceCny": 20,
     "maxPriceCny": 500
   },
   {
@@ -764,7 +769,7 @@
     "requiredPatterns": [
       "Silverado|索罗德|雪佛兰"
     ],
-    "minPriceCny": 30,
+    "minPriceCny": 20,
     "maxPriceCny": 350
   },
   {
@@ -774,8 +779,11 @@
       "911|保时捷|Porsche",
       "Track\\s*Fleet|小拖|拖车|Off-?Road|越野"
     ],
-    "minPriceCny": 30,
-    "maxPriceCny": 350
+    "minPriceCny": 20,
+    "maxPriceCny": 350,
+    "forbiddenPatterns": [
+      "奔驰"
+    ]
   },
   {
     "id": "tf-2026-ultra-magnus",
@@ -788,12 +796,12 @@
   },
   {
     "id": "mt-2026-bttf",
-    "query": "风火轮 怪兽卡车 回到未来",
+    "query": "风火轮 大脚车 回到未来",
     "requiredPatterns": [
       "回到未来|Back\\s*to\\s*the\\s*Future|DeLorean|德罗宁|时光机"
     ],
-    "minPriceCny": 40,
-    "maxPriceCny": 400
+    "minPriceCny": 25,
+    "maxPriceCny": 350
   },
   {
     "id": "tom-2026-f80",
@@ -812,7 +820,254 @@
       "MOTUL|GT-?R|GTR",
       "多美卡|Tomica|TOMICA"
     ],
-    "minPriceCny": 40,
+    "minPriceCny": 15,
     "maxPriceCny": 400
+  },
+  {
+    "id": "hw-2027-a-th",
+    "query": "风火轮 El Segundo 普宝",
+    "requiredPatterns": [
+      "El\\s*Segundo|Segundo",
+      "普宝|寻宝|TH"
+    ],
+    "forbiddenPatterns": [
+      "超宝|STH|超级寻宝"
+    ],
+    "minPriceCny": 8,
+    "maxPriceCny": 220
+  },
+  {
+    "id": "hw-2027-b-th",
+    "query": "风火轮 High Tail Chaser 普宝",
+    "requiredPatterns": [
+      "High[-\\s]*Tail|Chaser",
+      "普宝|寻宝|TH"
+    ],
+    "forbiddenPatterns": [
+      "超宝|STH|超级寻宝"
+    ],
+    "minPriceCny": 8,
+    "maxPriceCny": 220
+  },
+  {
+    "id": "hw-2027-c-th",
+    "query": "风火轮 GT Hunter 普宝",
+    "requiredPatterns": [
+      "GT\\s*Hunter|Hunter",
+      "普宝|寻宝|TH"
+    ],
+    "forbiddenPatterns": [
+      "超宝|STH|超级寻宝"
+    ],
+    "minPriceCny": 8,
+    "maxPriceCny": 220
+  },
+  {
+    "id": "hw-2027-d-th",
+    "query": "风火轮 72 Chevy LUV 普宝",
+    "requiredPatterns": [
+      "LUV|Chevy|雪佛兰",
+      "普宝|寻宝|TH"
+    ],
+    "forbiddenPatterns": [
+      "超宝|STH|超级寻宝"
+    ],
+    "minPriceCny": 8,
+    "maxPriceCny": 220
+  },
+  {
+    "id": "hw-2026-a-th",
+    "query": "风火轮 87 别克 GNX 普宝",
+    "requiredPatterns": [
+      "GNX|别克|Buick|Regal",
+      "普宝|寻宝|TH"
+    ],
+    "forbiddenPatterns": [
+      "超宝|STH|超级寻宝"
+    ],
+    "minPriceCny": 8,
+    "maxPriceCny": 220
+  },
+  {
+    "id": "hw-2026-b-th",
+    "query": "风火轮 道奇 蝰蛇 Viper 普宝",
+    "requiredPatterns": [
+      "Viper|蝰蛇|毒蛇",
+      "普宝|寻宝|TH"
+    ],
+    "forbiddenPatterns": [
+      "超宝|STH|超级寻宝"
+    ],
+    "minPriceCny": 8,
+    "maxPriceCny": 220
+  },
+  {
+    "id": "hw-2026-c-th",
+    "query": "风火轮 Electro Silhouette 普宝",
+    "requiredPatterns": [
+      "Electro|Silhouette",
+      "普宝|寻宝|TH"
+    ],
+    "forbiddenPatterns": [
+      "超宝|STH|超级寻宝"
+    ],
+    "minPriceCny": 8,
+    "maxPriceCny": 220
+  },
+  {
+    "id": "hw-2026-d-th",
+    "query": "风火轮 Hot Wheengs 普宝",
+    "requiredPatterns": [
+      "Wheengs|鸡翅|热翅",
+      "普宝|寻宝|TH"
+    ],
+    "forbiddenPatterns": [
+      "超宝|STH|超级寻宝"
+    ],
+    "minPriceCny": 8,
+    "maxPriceCny": 220
+  },
+  {
+    "id": "hw-2026-e-th",
+    "query": "风火轮 路障 锥桶 Cone Shaker 普宝",
+    "requiredPatterns": [
+      "Cone\\s*Shaker|雪糕筒|路障|锥桶",
+      "普宝|寻宝|TH"
+    ],
+    "forbiddenPatterns": [
+      "超宝|STH|超级寻宝"
+    ],
+    "minPriceCny": 8,
+    "maxPriceCny": 220
+  },
+  {
+    "id": "hw-2026-f-th",
+    "query": "风火轮 2016 福特 GT Race 普宝",
+    "requiredPatterns": [
+      "Ford\\s*GT|福特\\s*GT",
+      "普宝|寻宝|TH"
+    ],
+    "forbiddenPatterns": [
+      "超宝|STH|超级寻宝"
+    ],
+    "minPriceCny": 8,
+    "maxPriceCny": 220
+  },
+  {
+    "id": "hw-2026-g-th",
+    "query": "风火轮 2 Jet Z 普宝",
+    "requiredPatterns": [
+      "2\\s*Jet\\s*Z|Jet\\s*Z",
+      "普宝|寻宝|TH"
+    ],
+    "forbiddenPatterns": [
+      "超宝|STH|超级寻宝"
+    ],
+    "minPriceCny": 8,
+    "maxPriceCny": 220
+  },
+  {
+    "id": "hw-2026-h-th",
+    "query": "风火轮 垃圾车 Total Disposal 普宝",
+    "requiredPatterns": [
+      "Total\\s*Disposal|垃圾车",
+      "普宝|寻宝|TH"
+    ],
+    "forbiddenPatterns": [
+      "超宝|STH|超级寻宝"
+    ],
+    "minPriceCny": 8,
+    "maxPriceCny": 220
+  },
+  {
+    "id": "hw-2026-j-th",
+    "query": "风火轮 Amaru GTC 普宝",
+    "requiredPatterns": [
+      "Amaru|GTC",
+      "普宝|寻宝|TH"
+    ],
+    "forbiddenPatterns": [
+      "超宝|STH|超级寻宝"
+    ],
+    "minPriceCny": 8,
+    "maxPriceCny": 220
+  },
+  {
+    "id": "hw-2026-k-th",
+    "query": "风火轮 Sweet Driver 普宝",
+    "requiredPatterns": [
+      "Sweet\\s*Driver|甜点|冰淇淋",
+      "普宝|寻宝|TH"
+    ],
+    "forbiddenPatterns": [
+      "超宝|STH|超级寻宝"
+    ],
+    "minPriceCny": 8,
+    "maxPriceCny": 220
+  },
+  {
+    "id": "hw-2026-l-th",
+    "query": "风火轮 Mad Manga 普宝",
+    "requiredPatterns": [
+      "Mad\\s*Manga|暴走族|暴走",
+      "普宝|寻宝|TH"
+    ],
+    "forbiddenPatterns": [
+      "超宝|STH|超级寻宝"
+    ],
+    "minPriceCny": 8,
+    "maxPriceCny": 220
+  },
+  {
+    "id": "hw-2026-m-th",
+    "query": "风火轮 Model A 31 普宝",
+    "requiredPatterns": [
+      "Model\\s*A|福特\\s*31|31",
+      "普宝|寻宝|TH"
+    ],
+    "forbiddenPatterns": [
+      "超宝|STH|超级寻宝"
+    ],
+    "minPriceCny": 8,
+    "maxPriceCny": 220
+  },
+  {
+    "id": "hw-2026-n-th",
+    "query": "风火轮 Fast Fish 普宝",
+    "requiredPatterns": [
+      "Fast\\s*Fish|快鱼",
+      "普宝|寻宝|TH"
+    ],
+    "forbiddenPatterns": [
+      "超宝|STH|超级寻宝"
+    ],
+    "minPriceCny": 8,
+    "maxPriceCny": 220
+  },
+  {
+    "id": "hw-2026-p-th",
+    "query": "风火轮 天际线 2000GT-X 普宝",
+    "requiredPatterns": [
+      "2000GT|2000\\s*GT|Skyline|天际线",
+      "普宝|寻宝|TH"
+    ],
+    "forbiddenPatterns": [
+      "超宝|STH|超级寻宝"
+    ],
+    "minPriceCny": 8,
+    "maxPriceCny": 220
+  },
+  {
+    "id": "hw-2026-q-th",
+    "query": "风火轮 Gazella GT 普宝",
+    "requiredPatterns": [
+      "Gazella|瞪羚",
+      "普宝|寻宝|TH"
+    ],
+    "forbiddenPatterns": [
+      "超宝|STH|超级寻宝"
+    ],
+    "minPriceCny": 8,
+    "maxPriceCny": 220
   }
 ]

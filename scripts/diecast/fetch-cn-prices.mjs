@@ -96,11 +96,20 @@ async function runApifyBatch(token, keywords, batchIndex) {
 async function main() {
   const fromCacheDir = getArgValue('--from-cache=');
   const cacheDir = getArgValue('--cache=') || '/tmp/diecast-cn-cache';
+  const idsArg = getArgValue('--ids=');
+  const targetIds = idsArg
+    ? new Set(idsArg.split(',').map((s) => s.trim()).filter(Boolean))
+    : null;
   const dryRun = process.argv.includes('--dry-run');
   const checkedAt = new Date().toISOString().slice(0, 10);
 
-  const rules = JSON.parse(await readFile(QUERIES_PATH, 'utf8'));
+  const allRules = JSON.parse(await readFile(QUERIES_PATH, 'utf8'));
+  const rules = targetIds ? allRules.filter((r) => targetIds.has(r.id)) : allRules;
   const board = JSON.parse(await readFile(BOARD_PATH, 'utf8'));
+
+  if (targetIds && rules.length === 0) {
+    throw new Error(`No rules matched --ids=${idsArg}`);
+  }
 
   let allRows = [];
   let totalCostUsd = 0;
@@ -160,11 +169,18 @@ async function main() {
   let medCount = 0;
   let lowCount = 0;
   let nullCount = 0;
+  let keptCount = 0;
 
   console.log('\n=== XIANYU PRICE AUDIT ===');
   for (const item of board.items) {
     const rule = ruleMap.get(item.id);
     if (!rule) continue;
+
+    // On partial --ids runs or caches missing this keyword, keep existing verified value untouched.
+    if (!byKeyword.has(rule.query) && (targetIds || fromCacheDir) && item.cnPriceRef) {
+      keptCount += 1;
+      continue;
+    }
 
     const listings = byKeyword.get(rule.query) ?? [];
     const { ref, valid } = estimateCnPrice(listings, rule, checkedAt);
@@ -191,7 +207,7 @@ async function main() {
   }
 
   console.log(
-    `\nSummary: high=${highCount}, medium=${medCount}, low=${lowCount}, none=${nullCount} (total ruled=${rules.length})`
+    `\nSummary: high=${highCount}, medium=${medCount}, low=${lowCount}, none=${nullCount}, kept=${keptCount} (rules run=${rules.length})`
   );
 
   if (!dryRun) {

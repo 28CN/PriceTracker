@@ -268,7 +268,18 @@
         "HWPriceGuide",
         "DieCarz"
       ],
-      "cnPriceRef": null
+      "cnPriceRef": {
+        "platform": "xianyu",
+        "priceCny": 20,
+        "lowCny": 16,
+        "highCny": 31,
+        "sampleCount": 9,
+        "carded": true,
+        "confidence": "high",
+        "checkedAt": "2026-12-22",
+        "query": "风火轮 El Segundo 普宝",
+        "sourceUrl": "https://www.goofish.com/search?q=%E9%A3%8E%E7%81%AB%E8%BD%AE%20El%20Segundo%20%E6%99%AE%E5%AE%9D"
+      }
     },
     {
       "id": "hw-2027-b-th",
@@ -293,7 +304,18 @@
         "HWPriceGuide",
         "DieCarz"
       ],
-      "cnPriceRef": null
+      "cnPriceRef": {
+        "platform": "xianyu",
+        "priceCny": 20,
+        "lowCny": 18,
+        "highCny": 23,
+        "sampleCount": 9,
+        "carded": true,
+        "confidence": "high",
+        "checkedAt": "2026-12-22",
+        "query": "风火轮 High Tail Chaser 普宝",
+        "sourceUrl": "https://www.goofish.com/search?q=%E9%A3%8E%E7%81%AB%E8%BD%AE%20High%20Tail%20Chaser%20%E6%99%AE%E5%AE%9D"
+      }
     },
     {
       "id": "hw-2027-c-th",
@@ -318,7 +340,18 @@
         "HWPriceGuide",
         "DieCarz"
       ],
-      "cnPriceRef": null
+      "cnPriceRef": {
+        "platform": "xianyu",
+        "priceCny": 24,
+        "lowCny": 24,
+        "highCny": 26,
+        "sampleCount": 5,
+        "carded": true,
+        "confidence": "high",
+        "checkedAt": "2026-12-22",
+        "query": "风火轮 GT Hunter 普宝",
+        "sourceUrl": "https://www.goofish.com/search?q=%E9%A3%8E%E7%81%AB%E8%BD%AE%20GT%20Hunter%20%E6%99%AE%E5%AE%9D"
+      }
     },
     {
       "id": "hw-2027-d-th",
@@ -872,7 +905,18 @@
         "HWTreasure",
         "HWPriceGuide"
       ],
-      "cnPriceRef": null
+      "cnPriceRef": {
+        "platform": "xianyu",
+        "priceCny": 45,
+        "lowCny": 35,
+        "highCny": 48,
+        "sampleCount": 7,
+        "carded": true,
+        "confidence": "high",
+        "checkedAt": "2026-12-22",
+        "query": "风火轮 道奇 蝰蛇 Viper 普宝",
+        "sourceUrl": "https://www.goofish.com/search?q=%E9%A3%8E%E7%81%AB%E8%BD%AE%20%E9%81%93%E5%A5%87%20%E8%9D%B0%E8%9B%87%20Viper%20%E6%99%AE%E5%AE%9D"
+      }
     },
     {
       "id": "hw-2026-c-th",
@@ -896,7 +940,18 @@
         "HWTreasure",
         "HWPriceGuide"
       ],
-      "cnPriceRef": null
+      "cnPriceRef": {
+        "platform": "xianyu",
+        "priceCny": 17,
+        "lowCny": 16,
+        "highCny": 18,
+        "sampleCount": 6,
+        "carded": true,
+        "confidence": "high",
+        "checkedAt": "2026-12-22",
+        "query": "风火轮 Electro Silhouette 普宝",
+        "sourceUrl": "https://www.goofish.com/search?q=%E9%A3%8E%E7%81%AB%E8%BD%AE%20Electro%20Silhouette%20%E6%99%AE%E5%AE%9D"
+      }
     },
     {
       "id": "hw-2026-d-th",
@@ -920,7 +975,18 @@
         "HWTreasure",
         "HWPriceGuide"
       ],
-      "cnPriceRef": null
+      "cnPriceRef": {
+        "platform": "xianyu",
+        "priceCny": 17,
+        "lowCny": 14,
+        "highCny": 20,
+        "sampleCount": 6,
+        "carded": true,
+        "confidence": "high",
+        "checkedAt": "2026-12-22",
+        "query": "风火轮 Hot Wheengs 普宝",
+        "sourceUrl": "https://www.goofish.com/search?q=%E9%A3%8E%E7%81%AB%E8%BD%AE%20Hot%20Wheengs%20%E6%99%AE%E5%AE%9D"
+      }
     },
     {
       "id": "hw-2026-e-th",
@@ -968,7 +1034,18 @@
         "HWTreasure",
         "HWPriceGuide"
       ],
-      "cnPriceRef": null
+      "cnPriceRef": {
+        "platform": "xianyu",
+        "priceCny": 35,
+        "lowCny": 35,
+        "highCny": 35,
+        "sampleCount": 7,
+        "carded": true,
+        "confidence": "high",
+        "checkedAt": "2026-12-22",
+        "query": "风火轮 2016 福特 GT Race 普宝",
+        "sourceUrl": "https://www.goofish.com/search?q=%E9%A3%8E%E7%81%AB%E8%BD%AE%202016%20%E7%A6%8F%E7%89%B9%20GT%20Race%20%E6%99%AE%E5%AE%9D"
+      }
     },
     {
       "id": "hw-2026-g-th",
@@ -992,7 +1069,18 @@
         "HWTreasure",
         "HWPriceGuide"
       ],
-      "cnPriceRef": null
+      "cnPriceRef": {
+        "platform": "xianyu",
+        "priceCny": 20,
+        "lowCny": 20,
+        "highCny": 21,
+        "sampleCount": 6,
+        "carded": true,
+        "confidence": "high",
+        "checkedAt": "2026-12-22",
+        "query": "风火轮 2 Jet Z 普宝",
+        "sourceUrl": "https://www.goofish.com/search?q=%E9%A3%8E%E7%81%AB%E8%BD%AE%202%20Jet%20Z%20%E6%99%AE%E5%AE%9D"
+      }
     },
     {
       "id": "hw-2026-h-th",
@@ -1016,7 +1104,18 @@
         "HWTreasure",
         "HWPriceGuide"
       ],
-      "cnPriceRef": null
+      "cnPriceRef": {
+        "platform": "xianyu",
+        "priceCny": 31,
+        "lowCny": 30,
+        "highCny": 33,
+        "sampleCount": 8,
+        "carded": true,
+        "confidence": "high",
+        "checkedAt": "2026-12-22",
+        "query": "风火轮 垃圾车 Total Disposal 普宝",
+        "sourceUrl": "https://www.goofish.com/search?q=%E9%A3%8E%E7%81%AB%E8%BD%AE%20%E5%9E%83%E5%9C%BE%E8%BD%A6%20Total%20Disposal%20%E6%99%AE%E5%AE%9D"
+      }
     },
     {
       "id": "hw-2026-j-th",
@@ -1040,7 +1139,18 @@
         "HWTreasure",
         "HWPriceGuide"
       ],
-      "cnPriceRef": null
+      "cnPriceRef": {
+        "platform": "xianyu",
+        "priceCny": 24,
+        "lowCny": 18,
+        "highCny": 25,
+        "sampleCount": 5,
+        "carded": true,
+        "confidence": "high",
+        "checkedAt": "2026-12-22",
+        "query": "风火轮 Amaru GTC 普宝",
+        "sourceUrl": "https://www.goofish.com/search?q=%E9%A3%8E%E7%81%AB%E8%BD%AE%20Amaru%20GTC%20%E6%99%AE%E5%AE%9D"
+      }
     },
     {
       "id": "hw-2026-k-th",
@@ -1088,7 +1198,18 @@
         "HWTreasure",
         "HWPriceGuide"
       ],
-      "cnPriceRef": null
+      "cnPriceRef": {
+        "platform": "xianyu",
+        "priceCny": 30,
+        "lowCny": 27,
+        "highCny": 44,
+        "sampleCount": 9,
+        "carded": true,
+        "confidence": "high",
+        "checkedAt": "2026-12-22",
+        "query": "风火轮 Mad Manga 普宝",
+        "sourceUrl": "https://www.goofish.com/search?q=%E9%A3%8E%E7%81%AB%E8%BD%AE%20Mad%20Manga%20%E6%99%AE%E5%AE%9D"
+      }
     },
     {
       "id": "hw-2026-m-th",
@@ -1112,7 +1233,18 @@
         "HWTreasure",
         "HWPriceGuide"
       ],
-      "cnPriceRef": null
+      "cnPriceRef": {
+        "platform": "xianyu",
+        "priceCny": 25,
+        "lowCny": 24,
+        "highCny": 28,
+        "sampleCount": 10,
+        "carded": true,
+        "confidence": "high",
+        "checkedAt": "2026-12-22",
+        "query": "风火轮 Model A 31 普宝",
+        "sourceUrl": "https://www.goofish.com/search?q=%E9%A3%8E%E7%81%AB%E8%BD%AE%20Model%20A%2031%20%E6%99%AE%E5%AE%9D"
+      }
     },
     {
       "id": "hw-2026-n-th",
@@ -1136,7 +1268,18 @@
         "HWTreasure",
         "HWPriceGuide"
       ],
-      "cnPriceRef": null
+      "cnPriceRef": {
+        "platform": "xianyu",
+        "priceCny": 26,
+        "lowCny": 25,
+        "highCny": 47,
+        "sampleCount": 6,
+        "carded": true,
+        "confidence": "high",
+        "checkedAt": "2026-12-22",
+        "query": "风火轮 Fast Fish 普宝",
+        "sourceUrl": "https://www.goofish.com/search?q=%E9%A3%8E%E7%81%AB%E8%BD%AE%20Fast%20Fish%20%E6%99%AE%E5%AE%9D"
+      }
     },
     {
       "id": "hw-2026-p-th",
@@ -1184,7 +1327,18 @@
         "HWTreasure",
         "HWPriceGuide"
       ],
-      "cnPriceRef": null
+      "cnPriceRef": {
+        "platform": "xianyu",
+        "priceCny": 21,
+        "lowCny": 20,
+        "highCny": 22,
+        "sampleCount": 8,
+        "carded": true,
+        "confidence": "high",
+        "checkedAt": "2026-12-22",
+        "query": "风火轮 Gazella GT 普宝",
+        "sourceUrl": "https://www.goofish.com/search?q=%E9%A3%8E%E7%81%AB%E8%BD%AE%20Gazella%20GT%20%E6%99%AE%E5%AE%9D"
+      }
     },
     {
       "id": "hw-2025-g-sth",
@@ -2298,7 +2452,18 @@
         "HWPriceGuide"
       ],
       "zhName": "绿恐龙保时捷 Rexy 拖车",
-      "cnPriceRef": null
+      "cnPriceRef": {
+        "platform": "xianyu",
+        "priceCny": 325,
+        "lowCny": 312,
+        "highCny": 337,
+        "sampleCount": 2,
+        "carded": true,
+        "confidence": "low",
+        "checkedAt": "2026-12-22",
+        "query": "风火轮 绿恐龙 运输车",
+        "sourceUrl": "https://www.goofish.com/search?q=%E9%A3%8E%E7%81%AB%E8%BD%AE%20%E7%BB%BF%E6%81%90%E9%BE%99%20%E8%BF%90%E8%BE%93%E8%BD%A6"
+      }
     },
     {
       "id": "tt-2026-cayenne-944",
@@ -2322,7 +2487,18 @@
         "Hot Wheels Wiki",
         "HWPriceGuide"
       ],
-      "cnPriceRef": null
+      "cnPriceRef": {
+        "platform": "xianyu",
+        "priceCny": 68,
+        "lowCny": 67,
+        "highCny": 69,
+        "sampleCount": 3,
+        "carded": true,
+        "confidence": "medium",
+        "checkedAt": "2026-12-22",
+        "query": "风火轮 团队运输 卡宴 944",
+        "sourceUrl": "https://www.goofish.com/search?q=%E9%A3%8E%E7%81%AB%E8%BD%AE%20%E5%9B%A2%E9%98%9F%E8%BF%90%E8%BE%93%20%E5%8D%A1%E5%AE%B4%20944"
+      }
     },
     {
       "id": "tt-2026-civic-fd2",
@@ -2346,7 +2522,18 @@
         "Hot Wheels Wiki",
         "HWPriceGuide"
       ],
-      "cnPriceRef": null
+      "cnPriceRef": {
+        "platform": "xianyu",
+        "priceCny": 64,
+        "lowCny": 60,
+        "highCny": 80,
+        "sampleCount": 5,
+        "carded": true,
+        "confidence": "high",
+        "checkedAt": "2026-12-22",
+        "query": "风火轮 运输车 本田思域",
+        "sourceUrl": "https://www.goofish.com/search?q=%E9%A3%8E%E7%81%AB%E8%BD%AE%20%E8%BF%90%E8%BE%93%E8%BD%A6%20%E6%9C%AC%E7%94%B0%E6%80%9D%E5%9F%9F"
+      }
     },
     {
       "id": "tt-2026-300slr",
@@ -2370,7 +2557,18 @@
         "Hot Wheels Wiki",
         "HWPriceGuide"
       ],
-      "cnPriceRef": null
+      "cnPriceRef": {
+        "platform": "xianyu",
+        "priceCny": 91,
+        "lowCny": 89,
+        "highCny": 96,
+        "sampleCount": 6,
+        "carded": true,
+        "confidence": "high",
+        "checkedAt": "2026-12-22",
+        "query": "风火轮 运输车 奔驰 300SLR",
+        "sourceUrl": "https://www.goofish.com/search?q=%E9%A3%8E%E7%81%AB%E8%BD%AE%20%E8%BF%90%E8%BE%93%E8%BD%A6%20%E5%A5%94%E9%A9%B0%20300SLR"
+      }
     },
     {
       "id": "2pk-2027-ferrari",
@@ -2419,7 +2617,18 @@
         "Hot Wheels Wiki",
         "HWPriceGuide"
       ],
-      "cnPriceRef": null
+      "cnPriceRef": {
+        "platform": "xianyu",
+        "priceCny": 44,
+        "lowCny": 42,
+        "highCny": 50,
+        "sampleCount": 7,
+        "carded": true,
+        "confidence": "high",
+        "checkedAt": "2026-12-22",
+        "query": "风火轮 汽车文化 法拉利 Testarossa",
+        "sourceUrl": "https://www.goofish.com/search?q=%E9%A3%8E%E7%81%AB%E8%BD%AE%20%E6%B1%BD%E8%BD%A6%E6%96%87%E5%8C%96%20%E6%B3%95%E6%8B%89%E5%88%A9%20Testarossa"
+      }
     },
     {
       "id": "cc-2026-250gto",
@@ -2467,7 +2676,18 @@
         "Hot Wheels Wiki",
         "HWPriceGuide"
       ],
-      "cnPriceRef": null
+      "cnPriceRef": {
+        "platform": "xianyu",
+        "priceCny": 40,
+        "lowCny": 36,
+        "highCny": 45,
+        "sampleCount": 7,
+        "carded": true,
+        "confidence": "high",
+        "checkedAt": "2026-12-22",
+        "query": "风火轮 汽车文化 保时捷 917K",
+        "sourceUrl": "https://www.goofish.com/search?q=%E9%A3%8E%E7%81%AB%E8%BD%AE%20%E6%B1%BD%E8%BD%A6%E6%96%87%E5%8C%96%20%E4%BF%9D%E6%97%B6%E6%8D%B7%20917K"
+      }
     },
     {
       "id": "cc-2026-kaido-r32",
@@ -2550,7 +2770,18 @@
         "Hot Wheels Wiki",
         "HWPriceGuide"
       ],
-      "cnPriceRef": null
+      "cnPriceRef": {
+        "platform": "xianyu",
+        "priceCny": 128,
+        "lowCny": 121,
+        "highCny": 131,
+        "sampleCount": 4,
+        "carded": true,
+        "confidence": "medium",
+        "checkedAt": "2026-12-22",
+        "query": "风火轮 潘通 保时捷 934",
+        "sourceUrl": "https://www.goofish.com/search?q=%E9%A3%8E%E7%81%AB%E8%BD%AE%20%E6%BD%98%E9%80%9A%20%E4%BF%9D%E6%97%B6%E6%8D%B7%20934"
+      }
     },
     {
       "id": "ss-2026-pantone-bronco",
@@ -2574,7 +2805,18 @@
         "Hot Wheels Wiki",
         "HWPriceGuide"
       ],
-      "cnPriceRef": null
+      "cnPriceRef": {
+        "platform": "xianyu",
+        "priceCny": 35,
+        "lowCny": 33,
+        "highCny": 39,
+        "sampleCount": 9,
+        "carded": true,
+        "confidence": "high",
+        "checkedAt": "2026-12-22",
+        "query": "风火轮 潘通 福特 Bronco",
+        "sourceUrl": "https://www.goofish.com/search?q=%E9%A3%8E%E7%81%AB%E8%BD%AE%20%E6%BD%98%E9%80%9A%20%E7%A6%8F%E7%89%B9%20Bronco"
+      }
     },
     {
       "id": "sr-2026-scrubba-duck",
@@ -2601,10 +2843,10 @@
       "zhName": "黄鸭子浴盆大拖车",
       "cnPriceRef": {
         "platform": "xianyu",
-        "priceCny": 135,
-        "lowCny": 128,
+        "priceCny": 138,
+        "lowCny": 130,
         "highCny": 150,
-        "sampleCount": 17,
+        "sampleCount": 16,
         "carded": true,
         "confidence": "high",
         "checkedAt": "2026-12-22",
@@ -2635,7 +2877,18 @@
         "HWPriceGuide"
       ],
       "zhName": "蝙蝠侠大拖车",
-      "cnPriceRef": null
+      "cnPriceRef": {
+        "platform": "xianyu",
+        "priceCny": 120,
+        "lowCny": 115,
+        "highCny": 125,
+        "sampleCount": 2,
+        "carded": true,
+        "confidence": "low",
+        "checkedAt": "2026-12-22",
+        "query": "风火轮 蝙蝠车 拖车 Super Rigs",
+        "sourceUrl": "https://www.goofish.com/search?q=%E9%A3%8E%E7%81%AB%E8%BD%AE%20%E8%9D%99%E8%9D%A0%E8%BD%A6%20%E6%8B%96%E8%BD%A6%20Super%20Rigs"
+      }
     },
     {
       "id": "tf-2025-optimus",
@@ -2686,12 +2939,12 @@
       "zhName": "多美卡 34号 法拉利 F80 初回特别版",
       "cnPriceRef": {
         "platform": "xianyu",
-        "priceCny": 49,
-        "lowCny": 43,
-        "highCny": 54,
-        "sampleCount": 4,
+        "priceCny": 40,
+        "lowCny": 38,
+        "highCny": 43,
+        "sampleCount": 2,
         "carded": true,
-        "confidence": "medium",
+        "confidence": "low",
         "checkedAt": "2026-12-22",
         "query": "多美卡 法拉利 F80 初回",
         "sourceUrl": "https://www.goofish.com/search?q=%E5%A4%9A%E7%BE%8E%E5%8D%A1%20%E6%B3%95%E6%8B%89%E5%88%A9%20F80%20%E5%88%9D%E5%9B%9E"
@@ -2787,18 +3040,7 @@
       "imageKind": "carded",
       "spotTip": null,
       "whyWorth": "Top-demanded Porsche 2027 Case A single.",
-      "cnPriceRef": {
-        "platform": "xianyu",
-        "priceCny": 37,
-        "lowCny": 32,
-        "highCny": 39,
-        "sampleCount": 4,
-        "carded": true,
-        "confidence": "medium",
-        "checkedAt": "2026-12-22",
-        "query": "风火轮 2027 保时捷 GT3 RS",
-        "sourceUrl": "https://www.goofish.com/search?q=%E9%A3%8E%E7%81%AB%E8%BD%AE%202027%20%E4%BF%9D%E6%97%B6%E6%8D%B7%20GT3%20RS"
-      },
+      "cnPriceRef": null,
       "sources": [
         "HWPriceGuide",
         "HotWheelsHub",
@@ -2929,7 +3171,18 @@
       "imageKind": "carded",
       "spotTip": "Small paper box · gun metallic paint.",
       "whyWorth": "Short-packed Power Grabs box · dark metallic GT-R.",
-      "cnPriceRef": null,
+      "cnPriceRef": {
+        "platform": "xianyu",
+        "priceCny": 40,
+        "lowCny": 39,
+        "highCny": 46,
+        "sampleCount": 9,
+        "carded": true,
+        "confidence": "high",
+        "checkedAt": "2026-12-22",
+        "query": "火柴盒 电影 GTR R35",
+        "sourceUrl": "https://www.goofish.com/search?q=%E7%81%AB%E6%9F%B4%E7%9B%92%20%E7%94%B5%E5%BD%B1%20GTR%20R35"
+      },
       "sources": [
         "Die Carz",
         "Wheelcollectors",
@@ -2954,7 +3207,18 @@
       "imageKind": "carded",
       "spotTip": "Blister card with car on top + mini collector paper box underneath.",
       "whyWorth": "Blister + mini box · new casting with rubber tyres.",
-      "cnPriceRef": null,
+      "cnPriceRef": {
+        "platform": "xianyu",
+        "priceCny": 67,
+        "lowCny": 57,
+        "highCny": 75,
+        "sampleCount": 6,
+        "carded": true,
+        "confidence": "high",
+        "checkedAt": "2026-12-22",
+        "query": "火柴盒 收藏家 保时捷 911 斜鼻",
+        "sourceUrl": "https://www.goofish.com/search?q=%E7%81%AB%E6%9F%B4%E7%9B%92%20%E6%94%B6%E8%97%8F%E5%AE%B6%20%E4%BF%9D%E6%97%B6%E6%8D%B7%20911%20%E6%96%9C%E9%BC%BB"
+      },
       "sources": [
         "Wheelcollectors",
         "Village Diecast",
@@ -2979,7 +3243,18 @@
       "imageKind": "carded",
       "spotTip": "Blister card with car on top + mini collector paper box underneath.",
       "whyWorth": "Blister + mini box · classic Porsche with rubber tyres.",
-      "cnPriceRef": null,
+      "cnPriceRef": {
+        "platform": "xianyu",
+        "priceCny": 62,
+        "lowCny": 59,
+        "highCny": 64,
+        "sampleCount": 6,
+        "carded": true,
+        "confidence": "high",
+        "checkedAt": "2026-12-22",
+        "query": "火柴盒 收藏家 保时捷 356A",
+        "sourceUrl": "https://www.goofish.com/search?q=%E7%81%AB%E6%9F%B4%E7%9B%92%20%E6%94%B6%E8%97%8F%E5%AE%B6%20%E4%BF%9D%E6%97%B6%E6%8D%B7%20356A"
+      },
       "sources": [
         "Die Carz"
       ]
@@ -3108,7 +3383,18 @@
       "imageKind": "carded",
       "spotTip": null,
       "whyWorth": "Metal base chase in Pantone Mix 3 · JDM van demand.",
-      "cnPriceRef": null,
+      "cnPriceRef": {
+        "platform": "xianyu",
+        "priceCny": 45,
+        "lowCny": 40,
+        "highCny": 45,
+        "sampleCount": 7,
+        "carded": true,
+        "confidence": "high",
+        "checkedAt": "2026-12-22",
+        "query": "风火轮 潘通 天际线 面包车",
+        "sourceUrl": "https://www.goofish.com/search?q=%E9%A3%8E%E7%81%AB%E8%BD%AE%20%E6%BD%98%E9%80%9A%20%E5%A4%A9%E9%99%85%E7%BA%BF%20%E9%9D%A2%E5%8C%85%E8%BD%A6"
+      },
       "sources": [
         "HWheadline",
         "HWPriceGuide"
@@ -3132,7 +3418,18 @@
       "imageKind": "carded",
       "spotTip": null,
       "whyWorth": "Metal base · short-packed 1 per 10-car case.",
-      "cnPriceRef": null,
+      "cnPriceRef": {
+        "platform": "xianyu",
+        "priceCny": 35,
+        "lowCny": 26,
+        "highCny": 44,
+        "sampleCount": 8,
+        "carded": true,
+        "confidence": "high",
+        "checkedAt": "2026-12-22",
+        "query": "风火轮 银标 奥迪 Quattro",
+        "sourceUrl": "https://www.goofish.com/search?q=%E9%A3%8E%E7%81%AB%E8%BD%AE%20%E9%93%B6%E6%A0%87%20%E5%A5%A5%E8%BF%AA%20Quattro"
+      },
       "sources": [
         "HWheadline",
         "Jcar Diecast"
@@ -3203,7 +3500,18 @@
       "imageKind": "carded",
       "spotTip": null,
       "whyWorth": "1 per 6-truck case · licensed Porsche flatbed rig.",
-      "cnPriceRef": null,
+      "cnPriceRef": {
+        "platform": "xianyu",
+        "priceCny": 43,
+        "lowCny": 40,
+        "highCny": 48,
+        "sampleCount": 6,
+        "carded": true,
+        "confidence": "high",
+        "checkedAt": "2026-12-22",
+        "query": "风火轮 Track Fleet 保时捷 911",
+        "sourceUrl": "https://www.goofish.com/search?q=%E9%A3%8E%E7%81%AB%E8%BD%AE%20Track%20Fleet%20%E4%BF%9D%E6%97%B6%E6%8D%B7%20911"
+      },
       "sources": [
         "HWPriceGuide"
       ]

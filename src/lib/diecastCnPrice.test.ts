@@ -26,6 +26,7 @@ describe('diecastCnPrice', () => {
         { title: '风火轮 法拉利 F40 超宝 定金', priceCny: 200 },
         { title: '风火轮 法拉利 F40 超宝 自改 铁底胶胎', priceCny: 240 },
         { title: '风火轮 法拉利 F40 超宝 已拆封', priceCny: 600 },
+        { title: '风火轮 法拉利 F40 超宝 煤炉代购', priceCny: 1800 },
         { title: '风火轮 法拉利 F40 普卡 全新未拆封', priceCny: 25 },
         { title: 'Hot Wheels 风火轮 法拉利 F40 超宝 美版未拆封', priceCny: 1019 },
         { title: 'Hot Wheels 风火轮 法拉利 F40 超宝 全新未拆封', priceCny: 1010 },
@@ -48,7 +49,7 @@ describe('diecastCnPrice', () => {
       confidence: 'high',
       checkedAt: '2026-12-22'
     });
-    expect(res.rejected.noise).toBe(5);
+    expect(res.rejected.noise).toBe(6);
     expect(res.rejected.auction).toBe(1);
     expect(res.rejected.missingPattern).toBe(1);
   });
