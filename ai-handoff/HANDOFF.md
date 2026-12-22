@@ -5,10 +5,10 @@
 | Field | Value |
 | --- | --- |
 | **Last driver** | `direct-agy` (21 Dec 2026, released straight to `main`) |
-| **Production (`main`)** | released 21 Dec 2026 (Diecast Hunt Board V3) |
+| **Production (`main`)** | released 22 Dec 2026 (Diecast Hunt Board V4 — Xianyu CN pricing) |
 | **Active branch** | `main` (clean) |
-| **Just completed** | Upgraded **Diecast Hunt Board (`/hunt`) to V3** straight on `main`: pure Chase sections (`Mainline Chases`, `Matchbox Super Chase`, `0/5 Chase`, `Monster Trucks TH`) separated from new hideable **`Hot Singles & Short-Packs`** (`user_preferences.diecast_hidden`, Hide + inline Undo + Hidden restore tray), removed the Mainline `#/250` scan strip, pruned low-resale filler and added verified viral picks (`2027 Case B '99 Honda Civic Type R EK9`, `Cadillac F1 Team`), cropped the actual **`PANTONE 207`** Scirocco chase card + crisp single-card **Rover SD1 Vitesse SC**, fixed blank `Wave 1` fallback to `Photo pending`, added zero-token programmatic exposure auditing (`scripts/diecast/audit-images.mjs`), and replaced 220% scroll-zoom with full-viewport draggable/zoomable `ImageLightbox`. |
-| **Next up** | 1) Owner checks updated `https://pricetracker-au.vercel.app/hunt`; 2) Future 3–4 week Diecast updates follow `docs/DIECAST-BOARD.md` Sections 3–4 and push verified work directly to `main`. |
+| **Just completed** | Upgraded **Diecast Hunt Board (`/hunt`) to V4** straight on `main`: integrated noise-filtered **Xianyu (闲鱼)** China market pricing (`cnPriceRef` via `unitbytes/goofish-xianyu-search-scraper`, `src/lib/diecastCnPrice.ts`, `scripts/diecast/cn-price-queries.json`, `scripts/diecast/fetch-cn-prices.mjs` with `--cache`/`--from-cache`). Published **27** verified prices (`12 high`, `12 medium`, `3 low` modal-only) across STH, 0/5, Pantone 7649, Super Rigs, Track Fleet, Hot Singles, Matchbox Power Grabs & Tomica; cards show `CN ~¥...`, modals show P25–P75 range, sample count & 1-tap `Check Xianyu` links. |
+| **Next up** | 1) Owner checks updated `https://pricetracker-au.vercel.app/hunt`; 2) Next Apify monthly reset (or remaining $1.82 credit) can fetch Matchbox SC / remaining Silver & Street rules in `cn-price-queries.json`. |
 
 Live site: https://pricetracker-au.vercel.app · See [SYNC-WORKFLOW.md](SYNC-WORKFLOW.md) before switching between Grok Bot and Direct Antigravity.
 

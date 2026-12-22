@@ -109,14 +109,30 @@ Check at least **2 independent sources** every 3–4 weeks so the board stays ah
 5. Verify: `npx tsc --noEmit && npm run lint && npm test && npm run build`.
 6. Push verified work directly to `main`, then wait for Vercel Production deployment of the new SHA to reach `state: success` before replying.
 
-## 5. Phase 2 Notes — China Marketplace Pricing (Deferred)
+## 5. China Market Pricing (`cnPriceRef` via Xianyu)
 
-Held back until high-precision exact-SKU lookups are feasible:
+Live reference prices are sourced from **Xianyu (闲鱼)** via Apify actor `unitbytes/goofish-xianyu-search-scraper` (`detailLevel: "summary"`, zero login, zero `$0.07` backup-search fee, flat US\$0.005 start + \$0.002/item — well inside Apify's free US\$5/month allowance):
 
-- Taobao, Pinduoduo, and Xianyu gate anonymous scraping behind login walls and CAPTCHAs (never bypass them).
-- Comparison-plugin APIs generally require an exact item ID/URL rather than fuzzy casting names, and listings mix loose/carded, short/long card, lots, and deposits.
-- Recommended approach: start with curated manual `cnPriceRef` entries on the top ~20–30 high-margin chases, plus optional outbound exact-code search links.
+- **Why Xianyu over Taobao / Pinduoduo:**
+  - Taobao keyword search results are predominantly multi-SKU bundles where list price reflects the cheapest car in the listing (misleading for chases), and costs ~10× more per run.
+  - Current Apify Pinduoduo actors only read `pifa.pinduoduo.com` (wholesale) or homepage recommendation feeds, not retail keyword search.
+  - Xianyu is 1-listing-per-car with collector titles, carded condition, want counts, and real asking prices.
+- **Files:**
+  - `src/lib/diecastCnPrice.ts` — pure noise filter (`CN_NOISE_RE` excluding deposits, loose cars, empty cards, protectors, auctions, multi-car bundles), deduplication, 10% tail trimming on samples `>= 6`, median + P25–P75 range, and strict confidence grading:
+    - `high`: `>= 5` valid carded listings with tight spread (`high <= max(low * 2.2, low + 40)`) — shown on card & modal.
+    - `medium`: `>= 3` valid carded listings — shown on card & modal.
+    - `low`: `2` listings within 30% of each other — **modal only**, never on outer cards.
+    - Otherwise `null` (shows a 1-tap `Check Xianyu` link instead of guessing).
+  - `scripts/diecast/cn-price-queries.json` — curated Chinese collector search queries, strict `requiredPatterns` / `forbiddenPatterns`, and `[minPriceCny, maxPriceCny]` bounds for priority `2026–2027` released non-TH cars.
+  - `scripts/diecast/fetch-cn-prices.mjs` — batched updater with hard per-batch spend cap (`$0.30`), local raw cache (`--cache=<dir>`), and free replay (`--from-cache=<dir>`):
+    ```bash
+    # Fetch fresh Xianyu data (uses $APIFY_TOKEN, saves raw JSON outside git)
+    node --experimental-strip-types scripts/diecast/fetch-cn-prices.mjs --cache=/tmp/diecast-cn-cache
+
+    # Tune regex rules in cn-price-queries.json and re-filter at $0.00 cost
+    node --experimental-strip-types scripts/diecast/fetch-cn-prices.mjs --from-cache=/tmp/diecast-cn-cache
+    ```
 
 ## 6. Copy-Paste Handoff Prompt for Grok Bot / Other Agents
 
-> Read `docs/DIECAST-BOARD.md` and `ai-handoff/HANDOFF.md` (do not re-read the whole repo). Update `src/data/diecast-board.json` (v2) using the Section 3 sources directory (HWheadline, HotWheelsHub, Die Carz, HWPriceGuide, Reddit, YouTube unboxers, SEA leaks). Keep Chase sections pure; only add `hw_hot_singles` picks backed by real resale/buzz; never display a regular card for a hidden chase (use `{ url, extract }` crop or `image: null`). Run `node scripts/diecast/fetch-images.mjs` and `node scripts/diecast/audit-images.mjs`, visually verify new WebPs, update `updatedAt`, run `npx tsc --noEmit && npm run lint && npm test && npm run build`, push directly to `main`, and verify Vercel Production deployment succeeds.
+> Read `docs/DIECAST-BOARD.md` and `ai-handoff/HANDOFF.md` (do not re-read the whole repo). Update `src/data/diecast-board.json` (v2) using the Section 3 sources directory (HWheadline, HotWheelsHub, Die Carz, HWPriceGuide, Reddit, YouTube unboxers, SEA leaks). Keep Chase sections pure; only add `hw_hot_singles` picks backed by real resale/buzz; never display a regular card for a hidden chase (use `{ url, extract }` crop or `image: null`). Run `node scripts/diecast/fetch-images.mjs` and `node scripts/diecast/audit-images.mjs`, visually verify new WebPs, optionally refresh `cnPriceRef` via `node --experimental-strip-types scripts/diecast/fetch-cn-prices.mjs --cache=/tmp/diecast-cn-cache` (audit printed titles closely!), update `updatedAt`, run `npx tsc --noEmit && npm run lint && npm test && npm run build`, push directly to `main`, and verify Vercel Production deployment succeeds.
