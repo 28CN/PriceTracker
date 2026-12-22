@@ -354,4 +354,18 @@ describe('diecast-board.json dataset integrity', () => {
       expect(statSync(diskPath).size, `empty image file for ${item.id}`).toBeGreaterThan(1024);
     }
   });
+
+  it('validates every non-null cnPriceRef entry', () => {
+    for (const item of data.items) {
+      const ref = item.cnPriceRef;
+      if (!ref) continue;
+      expect(['xianyu', 'taobao', 'pinduoduo']).toContain(ref.platform);
+      expect(Number.isInteger(ref.priceCny) && ref.priceCny > 0, `invalid priceCny on ${item.id}`).toBe(true);
+      expect(['high', 'medium', 'low']).toContain(ref.confidence);
+      expect(ref.checkedAt).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+      if (ref.lowCny != null && ref.highCny != null) {
+        expect(ref.lowCny <= ref.priceCny && ref.priceCny <= ref.highCny, `bad range on ${item.id}`).toBe(true);
+      }
+    }
+  });
 });

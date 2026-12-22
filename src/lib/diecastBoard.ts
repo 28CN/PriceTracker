@@ -35,13 +35,20 @@ export type MatchboxFormatFilter = 'all' | 'Basics' | 'Moving Parts';
 
 export type HotSinglesBrandFilter = 'all' | 'Hot Wheels' | 'Matchbox';
 
-/** Reserved for Phase 2 China marketplace pricing (Taobao / Pinduoduo / Xianyu). */
+/** Verified China marketplace reference pricing (Xianyu primary). */
 export type CnPriceRef = {
   platform: 'taobao' | 'pinduoduo' | 'xianyu';
+  /** Median CNY price of filtered valid carded listings. */
   priceCny: number;
+  /** Interquartile range (P25–P75) in CNY when sampleCount >= 3. */
+  lowCny?: number | null;
+  highCny?: number | null;
+  /** Number of valid carded listings passing strict noise & casting filters. */
+  sampleCount?: number;
   carded: boolean;
   confidence: 'high' | 'medium' | 'low';
   checkedAt: string;
+  query?: string;
   sourceUrl?: string;
 };
 
