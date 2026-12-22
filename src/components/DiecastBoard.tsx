@@ -3,6 +3,7 @@
 import {
   CarFront,
   ChevronDown,
+  ExternalLink,
   Eye,
   EyeOff,
   Maximize2,
@@ -29,6 +30,11 @@ import {
   type MainlineSubFilter,
   type MatchboxFormatFilter
 } from '@/lib/diecastBoard';
+import {
+  buildFallbackCnQuery,
+  buildXianyuSearchUrl,
+  formatCnPrice
+} from '@/lib/diecastCnPrice';
 import { toggleDiecastHiddenId } from '@/lib/diecastHidden';
 
 import ImageLightbox from './ImageLightbox';
@@ -362,6 +368,25 @@ export default function DiecastBoard({
             <span className="dh-code">{cardMetaLabel(item)}</span>
             <span className={statusClass(item.auStatus)}>{AU_STATUS_LABEL[item.auStatus]}</span>
           </div>
+          {item.cnPriceRef &&
+          (item.cnPriceRef.confidence === 'high' || item.cnPriceRef.confidence === 'medium') ? (
+            <div className="dh-cn-row">
+              <span
+                className="dh-cn-pill"
+                title={`Xianyu carded median${
+                  item.cnPriceRef.lowCny != null && item.cnPriceRef.highCny != null
+                    ? `: ${formatCnPrice(item.cnPriceRef.lowCny)}–${formatCnPrice(item.cnPriceRef.highCny)}`
+                    : ''
+                }${
+                  item.cnPriceRef.sampleCount
+                    ? ` (${item.cnPriceRef.sampleCount} listings, ${item.cnPriceRef.checkedAt})`
+                    : ''
+                }`}
+              >
+                CN ~{formatCnPrice(item.cnPriceRef.priceCny)}
+              </span>
+            </div>
+          ) : null}
           {item.whyWorth ? <span className="dh-why">{item.whyWorth}</span> : null}
         </div>
       </button>
@@ -771,6 +796,19 @@ export default function DiecastBoard({
                   <span>View full image</span>
                 </button>
               ) : null}
+              {!selected.cnPriceRef ? (
+                <a
+                  href={buildXianyuSearchUrl(
+                    buildFallbackCnQuery(selected.brand, selected.castingName)
+                  )}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="dh-zoom-btn"
+                >
+                  <ExternalLink size={14} aria-hidden="true" />
+                  <span>Check Xianyu</span>
+                </a>
+              ) : null}
               {selectedIsHideable ? (
                 <button
                   type="button"
@@ -798,6 +836,50 @@ export default function DiecastBoard({
                   {selected.brand} · {selected.line}
                 </dd>
               </div>
+              {selected.cnPriceRef ? (
+                <div>
+                  <dt>CN market</dt>
+                  <dd className="dh-cn-modal">
+                    <div className="dh-cn-modal-line">
+                      <strong>~{formatCnPrice(selected.cnPriceRef.priceCny)}</strong>
+                      {selected.cnPriceRef.lowCny != null &&
+                      selected.cnPriceRef.highCny != null &&
+                      selected.cnPriceRef.lowCny !== selected.cnPriceRef.highCny ? (
+                        <span className="dh-cn-range">
+                          ({formatCnPrice(selected.cnPriceRef.lowCny)}–
+                          {formatCnPrice(selected.cnPriceRef.highCny)})
+                        </span>
+                      ) : null}
+                      {selected.cnPriceRef.confidence === 'low' ? (
+                        <span className="dh-cn-low">Low confidence</span>
+                      ) : null}
+                    </div>
+                    <div className="dh-cn-meta">
+                      <span>
+                        Xianyu
+                        {selected.cnPriceRef.sampleCount
+                          ? ` · ${selected.cnPriceRef.sampleCount} carded`
+                          : ''}
+                        {` · ${selected.cnPriceRef.checkedAt}`}
+                      </span>
+                      <a
+                        href={
+                          selected.cnPriceRef.sourceUrl ??
+                          buildXianyuSearchUrl(
+                            selected.cnPriceRef.query ??
+                              buildFallbackCnQuery(selected.brand, selected.castingName)
+                          )
+                        }
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="dh-cn-link"
+                      >
+                        Check Xianyu <ExternalLink size={12} aria-hidden="true" />
+                      </a>
+                    </div>
+                  </dd>
+                </div>
+              ) : null}
               {selected.seriesName || selected.seriesNumber ? (
                 <div>
                   <dt>Series</dt>

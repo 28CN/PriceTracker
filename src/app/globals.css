@@ -19871,6 +19871,78 @@ html[data-palette='pop'] .dh-chip.is-active {
   overflow: hidden;
 }
 
+.dh-cn-row {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+
+.dh-cn-pill {
+  display: inline-flex;
+  align-items: center;
+  min-height: 20px;
+  padding: 0 6px;
+  border-radius: 6px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1.1;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.dh-cn-modal {
+  display: grid;
+  gap: 4px;
+}
+
+.dh-cn-modal-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px;
+  font-variant-numeric: tabular-nums;
+}
+
+.dh-cn-range {
+  color: var(--muted);
+  font-size: var(--fs-xs);
+}
+
+.dh-cn-low {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 6px;
+  border-radius: 6px;
+  background: var(--warn-soft);
+  color: var(--warn);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.dh-cn-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  color: var(--muted);
+  font-size: var(--fs-xs);
+}
+
+.dh-cn-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  color: var(--brand);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.dh-cn-link:hover {
+  text-decoration: underline;
+}
+
 .dh-empty {
   display: grid;
   justify-items: center;
