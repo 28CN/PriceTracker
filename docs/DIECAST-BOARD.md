@@ -133,12 +133,15 @@ Live reference prices are sourced from **Xianyu (闲鱼)** via Apify actor `unit
     node --experimental-strip-types scripts/diecast/fetch-cn-prices.mjs --from-cache=/tmp/diecast-cn-cache
     ```
 
-## 6. Automated AU Release Watcher (V2 — Zero-Spam + Auto-Promote)
+## 6. Automated AU Release Watcher (V2.1 — Zero-Spam + Free Google News AU Search + Auto-Promote)
 
 An ultra-low-token GitHub Actions watcher (`.github/workflows/watch-diecast-au.yml`) runs **Mon/Wed/Fri at 00:00 UTC (08:00 AWST Perth)** and reads `auStatus: "coming"` waves (plus newest released waves for first-time Perth arrival) from `src/data/diecast-board.json`.
 
+- **Free search + Free Tier AI (no billing required):**
+  - Fetches **4 collector RSS feeds** (`HWheadline`, `T-Hunted`, `HotWheels-Labo`, `Orange Track Diecast`, log-only context) plus **4 Google News AU RSS search queries** (`hl=en-AU&gl=AU`, targeting `r/HotWheels`, `r/matchbox`, and YouTube AU retail sightings).
+  - Gemini 3.x `google_search` grounding is paid-tier-only on AI Studio, so by default `watch-au-releases.mjs` runs **Free Tier classification-only** (`gemini-3.8-flash` → `gemini-3.5-flash-lite` → `gemini-3.5-flash` → `gemini-3.1-flash-lite`, `responseMimeType: 'application/json'`), skipping the API call completely when there are 0 AU candidates. Set repo variable `GEMINI_ENABLE_SEARCH_GROUNDING=true` only if you attach a billed Gemini project.
 - **Zero-spam rule:**
-  - Global RSS leaks (`HWheadline`, `T-Hunted`, `HotWheels-Labo`, `Orange Track Diecast`) are **log-only context** in the Actions Step Summary and **never** trigger emails on their own.
+  - Global RSS leaks are **log-only context** in the Actions Step Summary and **never** trigger emails on their own.
   - Emails fire **only** on high-confidence **Australian retail sightings** of high-value waves: official Chases (STH/TH, Super Chase, 0/5, Redline TH, Pantone chase), Metal Base / Ferrari / Porsche / GT-R / Civic Type R / Holden standouts, viral haulers, **Hot Wheels Superstar Speeders**, **RacerVerse**, **Pop Culture**, and globally famous movie/anime/cartoon collabs (e.g. SpongeBob, *IT* `SS Georgie` paper boat, Disney/Mickey, Marvel, Transformers, Back to the Future).
   - Deduplication is **per wave and stage** (`east_coast` vs `perth`) inside the repo-tracked `scripts/diecast/au-watcher-state.json`. Quiet runs produce **0 emails and 0 commits**.
 - **Option B auto-promotion (`contents: write`):**
@@ -147,7 +150,7 @@ An ultra-low-token GitHub Actions watcher (`.github/workflows/watch-diecast-au.y
 - **Files:**
   - `scripts/diecast/watcherCore.mjs` (+ `watcherCore.test.ts`), `scripts/diecast/watch-au-releases.mjs`, `scripts/diecast/au-watcher-state.json`.
 - **GitHub Actions secrets** (Settings → Secrets and variables → Actions):
-  - `GEMINI_API_KEY` — free Google AI Studio key (do **not** attach billing to stay on $0 free tier); enables live Google Search grounding + AU/US filtering. Optional variable `GEMINI_MODEL` overrides the fallback chain (`gemini-3.8-flash` → `gemini-3.5-flash-lite` → `gemini-2.5-flash`).
+  - `GEMINI_API_KEY` — free Google AI Studio key (no billing needed). Optional variables: `GEMINI_MODEL`, `GEMINI_ENABLE_SEARCH_GROUNDING`.
   - `RESEND_API_KEY` + `DIECAST_ALERT_EMAIL` — self-only alerts using `onboarding@resend.dev` (no custom domain required when `DIECAST_ALERT_EMAIL` matches the Resend account email).
   - `REDDIT_CLIENT_ID` + `REDDIT_CLIENT_SECRET` (+ optional `REDDIT_USERNAME`) — optional; skip if Reddit returns `Max clients have been reached`.
 - **Local dry-run / manual test:**

@@ -5,10 +5,10 @@
 | Field | Value |
 | --- | --- |
 | **Last driver** | `direct-agy` (23 Dec 2026, released straight to `main`) |
-| **Production (`main`)** | released 23 Dec 2026 (Diecast AU Release Watcher V2 — zero-spam + auto-promote) |
+| **Production (`main`)** | released 23 Dec 2026 (Diecast AU Release Watcher V2.1 — free Google News AU search + Free Tier Gemini) |
 | **Active branch** | `main` (clean) |
-| **Just completed** | Upgraded **Diecast AU Release Watcher to V2** (`.github/workflows/watch-diecast-au.yml`, Mon/Wed/Fri 08:00 AWST): zero-spam AU-only high-value wave gating (global RSS leaks never email), repo-tracked wave-level baseline (`scripts/diecast/au-watcher-state.json`, 0 commits on quiet runs), coverage for **Superstar Speeders**, **RacerVerse**, **Pop Culture** & movie/anime collabs (SpongeBob, *IT* `SS Georgie` paper boat), **Option B** auto-promotion of matched `coming` → `out` waves straight to `main` with JSON validation, and copyable Antigravity follow-up prompts inside alert emails. Live `/hunt` remains at V4.1 (`b7c139e`, 55 Xianyu CN prices). |
-| **Next up** | 1) Owner adds `RESEND_API_KEY` + `DIECAST_ALERT_EMAIL` (`GEMINI_API_KEY` already set; Reddit optional/skip) and triggers one manual `workflow_dispatch` test with `send_test_email: true`; 2) Future uncurated waves arrive via email with a copyable Antigravity prompt. |
+| **Just completed** | Upgraded **Diecast AU Release Watcher to V2.1** (`.github/workflows/watch-diecast-au.yml`, Mon/Wed/Fri 08:00 AWST): decoupled live search from Gemini (free Google News AU RSS for `r/HotWheels`, `r/matchbox`, YouTube + 4 collector RSS) so unbilled Free Tier `GEMINI_API_KEY` runs at `$0` for strict JSON classification without `google_search` 429s; Resend email verified live (`id=01a2a20f-f1f3-77ca-b849-4a67b773ebd3`). Live `/hunt` remains at V4.1 (`b7c139e`, 55 Xianyu CN prices). |
+| **Next up** | Watcher runs automatically Mon/Wed/Fri 08:00 AWST (0 emails/commits on quiet runs); uncurated AU high-value waves arrive via email with a copyable Antigravity follow-up prompt. |
 
 Live site: https://pricetracker-au.vercel.app · See [SYNC-WORKFLOW.md](SYNC-WORKFLOW.md) before switching between Grok Bot and Direct Antigravity.
 
