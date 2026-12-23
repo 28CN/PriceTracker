@@ -277,7 +277,16 @@ async function runGeminiVerification(watchlist, candidates, auCandidates, todayI
   const apiKey = (process.env.GEMINI_API_KEY || '').trim();
   if (!apiKey) {
     console.log('[gemini] skipped (GEMINI_API_KEY not set)');
-    return { ok: false, status: 'skipped (not configured)', auSightings: [], usage: null, searchQueries: 0 };
+    return {
+      ok: false,
+      status: 'skipped (not configured)',
+      auSightings: [],
+      checkedSummaryZh: '',
+      recentAuProof: [],
+      usage: null,
+      searchQueries: 0,
+      groundingChunksCount: 0
+    };
   }
 
   const groundingEnabled = process.env.GEMINI_ENABLE_SEARCH_GROUNDING === 'true';
@@ -285,20 +294,29 @@ async function runGeminiVerification(watchlist, candidates, auCandidates, todayI
   // Free Tier mode: skip calling Gemini entirely when there are no AU candidates to classify (saves quota!).
   if (!groundingEnabled && auCandidates.length === 0) {
     console.log('[gemini] skipped (0 AU candidates — 0 tokens)');
-    return { ok: true, status: 'skipped (0 AU candidates — 0 tokens)', auSightings: [], usage: null, searchQueries: 0 };
+    return {
+      ok: true,
+      status: 'skipped (0 AU candidates — 0 tokens)',
+      auSightings: [],
+      checkedSummaryZh: '',
+      recentAuProof: [],
+      usage: null,
+      searchQueries: 0,
+      groundingChunksCount: 0
+    };
   }
 
   const customModel = (process.env.GEMINI_MODEL || '').trim();
   const models = customModel ? [customModel] : DEFAULT_GEMINI_MODELS;
-  const prompt = buildGeminiPrompt(watchlist, groundingEnabled ? candidates : auCandidates, todayIso, alertedWaves, groundingEnabled);
+  const prompt = buildGeminiPrompt(watchlist, auCandidates, todayIso, alertedWaves, groundingEnabled);
 
   const requestBody = groundingEnabled
     ? {
         contents: [{ role: 'user', parts: [{ text: prompt }] }],
         tools: [{ google_search: {} }],
         generationConfig: {
-          temperature: 0.15,
-          maxOutputTokens: 1400
+          maxOutputTokens: 4096,
+          thinkingConfig: { thinkingLevel: 'LOW' }
         }
       }
     : {
@@ -330,7 +348,7 @@ async function runGeminiVerification(watchlist, candidates, auCandidates, todayI
           },
           body: JSON.stringify(requestBody)
         },
-        30_000
+        45_000
       );
 
       if (!res.ok) {
@@ -340,27 +358,44 @@ async function runGeminiVerification(watchlist, candidates, auCandidates, todayI
         // Never retry on 429/500/402 to guarantee zero runaway spend.
         if (res.status === 404) continue;
         billedAttempts += 1;
-        return { ok: false, status: `error (HTTP ${res.status})`, auSightings: [], usage: null, searchQueries: 0 };
+        return {
+          ok: false,
+          status: `error (HTTP ${res.status})`,
+          auSightings: [],
+          checkedSummaryZh: '',
+          recentAuProof: [],
+          usage: null,
+          searchQueries: 0,
+          groundingChunksCount: 0
+        };
       }
 
       billedAttempts += 1;
       const data = await res.json();
       const cand = data?.candidates?.[0];
+      const finishReason = cand?.finishReason || 'UNKNOWN';
       const parts = Array.isArray(cand?.content?.parts) ? cand.content.parts : [];
       const text = parts.map((p) => p?.text || '').join('\n').trim();
-      const groundingChunks = cand?.groundingMetadata?.groundingChunks || [];
-      const webSearchQueries = Array.isArray(cand?.groundingMetadata?.webSearchQueries)
-        ? cand.groundingMetadata.webSearchQueries
+      const groundingMeta = cand?.groundingMetadata && typeof cand.groundingMetadata === 'object'
+        ? cand.groundingMetadata
+        : {};
+      const groundingKeys = Object.keys(groundingMeta);
+      const groundingChunks = Array.isArray(groundingMeta.groundingChunks) ? groundingMeta.groundingChunks : [];
+      const webSearchQueries = Array.isArray(groundingMeta.webSearchQueries)
+        ? groundingMeta.webSearchQueries
         : [];
       const usage = estimateGeminiCostUsd(model, data?.usageMetadata);
       const parsed = parseGeminiResponse(text, groundingChunks);
 
       console.log(
-        `[gemini] ${model} (${groundingEnabled ? 'grounded' : 'free-tier filter'}): ${parsed.auSightings.length} confirmed AU high-value wave(s)`
+        `[gemini] ${model} (${groundingEnabled ? 'grounded' : 'free-tier filter'}): ${parsed.auSightings.length} confirmed AU high-value wave(s) | finishReason=${finishReason}`
       );
       console.log(
-        `[gemini] usage in=${usage.inputTokens} out=${usage.outputTokens} thoughts=${usage.thoughtTokens} total=${usage.totalTokens} est_token_usd=$${usage.estTokenUsd.toFixed(6)} search_queries=${webSearchQueries.length}`
+        `[gemini] usage in=${usage.inputTokens} out=${usage.outputTokens} thoughts=${usage.thoughtTokens} total=${usage.totalTokens} est_token_usd=$${usage.estTokenUsd.toFixed(6)} search_queries=${webSearchQueries.length} groundingChunks=${groundingChunks.length} groundingKeys=${JSON.stringify(groundingKeys)}`
       );
+      if (groundingEnabled && webSearchQueries.length === 0 && groundingChunks.length === 0) {
+        console.warn('[gemini] WARNING: grounded call returned 0 search_queries and 0 groundingChunks');
+      }
       if (webSearchQueries.length > 0) {
         console.log(`[gemini] queries: ${JSON.stringify(webSearchQueries)}`);
       }
@@ -368,6 +403,7 @@ async function runGeminiVerification(watchlist, candidates, auCandidates, todayI
         console.log(`[gemini] summary: ${parsed.checkedSummaryZh}`);
       }
       if (dryRun) {
+        console.log(`[gemini] dry-run recentAuProof: ${JSON.stringify(parsed.recentAuProof).slice(0, 500)}`);
         console.log(`[gemini] dry-run parsed: ${JSON.stringify(parsed.auSightings).slice(0, 500)}`);
       }
 
@@ -376,17 +412,37 @@ async function runGeminiVerification(watchlist, candidates, auCandidates, todayI
         status: `ok (${model}${groundingEnabled ? ', grounded' : ', free-tier'})`,
         auSightings: parsed.auSightings,
         checkedSummaryZh: parsed.checkedSummaryZh,
+        recentAuProof: parsed.recentAuProof,
         usage,
-        searchQueries: webSearchQueries.length
+        searchQueries: webSearchQueries.length,
+        groundingChunksCount: groundingChunks.length
       };
     } catch (err) {
       billedAttempts += 1;
       console.warn(`[gemini] ${model}: ${err?.message || err}`);
-      return { ok: false, status: 'error (request failed)', auSightings: [], checkedSummaryZh: '', usage: null, searchQueries: 0 };
+      return {
+        ok: false,
+        status: 'error (request failed)',
+        auSightings: [],
+        checkedSummaryZh: '',
+        recentAuProof: [],
+        usage: null,
+        searchQueries: 0,
+        groundingChunksCount: 0
+      };
     }
   }
 
-  return { ok: false, status: 'error (all models failed)', auSightings: [], checkedSummaryZh: '', usage: null, searchQueries: 0 };
+  return {
+    ok: false,
+    status: 'error (all models failed)',
+    auSightings: [],
+    checkedSummaryZh: '',
+    recentAuProof: [],
+    usage: null,
+    searchQueries: 0,
+    groundingChunksCount: 0
+  };
 }
 
 function fallbackFromRuleCandidates(candidates) {
@@ -575,6 +631,8 @@ async function main() {
     geminiStatus: geminiRes.status,
     geminiUsage: geminiRes.usage,
     geminiSearchQueries: geminiRes.searchQueries,
+    geminiGroundingChunks: geminiRes.groundingChunksCount,
+    geminiRecentAuProof: geminiRes.recentAuProof,
     geminiSummaryZh: geminiRes.checkedSummaryZh
   };
 

@@ -366,15 +366,28 @@ describe('diecast AU watcher core V2', () => {
     const groundedPrompt = buildGeminiPrompt(wl, [], '2026-12-23', {}, true);
     expect(groundedPrompt).toContain('MANDATORY LIVE WEB SEARCH');
     expect(groundedPrompt).toContain('checkedSummaryZh');
+    expect(groundedPrompt).toContain('recentAuProof');
+    expect(groundedPrompt).not.toContain('Candidate items');
 
     const fenced =
-      '```json\n{"checkedSummaryZh":"本次已检索澳洲 Reddit 与资讯站，暂无新增确认批次。","auSightings":[{"waveKey":"hw-mainline-2027-e","matchedBoardWaveKey":"Hot Wheels|Mainline|2027|Case E","region":"perth","wave":"2027 Case E","valueReason":"Mainline STH/TH","stores":["Kmart"],"summaryZh":"珀斯已看到","sourceTitle":"Post","sourceUrl":"https://reddit.com/r/HotWheels/1","publishedDate":"2026-12-22","confidence":"high"}]}\n```';
+      '```json\n{"checkedSummaryZh":"本次已检索澳洲 Reddit 与资讯站，暂无新增确认批次。","recentAuProof":[{"title":"Found 2027 Case C at Kmart Melbourne","url":"https://reddit.com/r/HotWheels/proof1","date":"2026-12-20"},{"title":"Bad URL","url":"javascript:alert(1)","date":"2026-12-20"},{"title":"","url":"https://reddit.com/r/HotWheels/empty"}],"auSightings":[{"waveKey":"hw-mainline-2027-e","matchedBoardWaveKey":"Hot Wheels|Mainline|2027|Case E","region":"perth","wave":"2027 Case E","valueReason":"Mainline STH/TH","stores":["Kmart"],"summaryZh":"珀斯已看到","sourceTitle":"Post","sourceUrl":"https://reddit.com/r/HotWheels/1","publishedDate":"2026-12-22","confidence":"high"}]}\n```';
     const parsed = parseGeminiResponse(fenced, [{ web: { uri: 'https://reddit.com/r/HotWheels/1' } }]);
     expect(parsed.auSightings).toHaveLength(1);
     expect(parsed.checkedSummaryZh).toContain('暂无新增确认批次');
+    expect(parsed.recentAuProof).toEqual([
+      {
+        title: 'Found 2027 Case C at Kmart Melbourne',
+        url: 'https://reddit.com/r/HotWheels/proof1',
+        date: '2026-12-20'
+      }
+    ]);
     expect(parsed.auSightings[0].matchedBoardWaveKey).toBe('Hot Wheels|Mainline|2027|Case E');
     expect(parsed.auSightings[0].grounded).toBe(true);
-    expect(parseGeminiResponse('invalid')).toEqual({ auSightings: [], checkedSummaryZh: '' });
+    expect(parseGeminiResponse('invalid')).toEqual({
+      auSightings: [],
+      checkedSummaryZh: '',
+      recentAuProof: []
+    });
   });
 
   it('renders V2 email with auto-promoted section, uncurated section, HTML escaping, and copyable Antigravity prompt', () => {

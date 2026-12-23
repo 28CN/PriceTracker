@@ -556,6 +556,7 @@ export function buildGeminiPrompt(watchlist, candidates, todayIso, alertedWaves 
     .map(([k, v]) => `${k}(${(v?.stages || []).join(',')})`)
     .join(', ');
 
+  const hasCandidates = (candidates || []).length > 0;
   const candidateLines = (candidates || [])
     .slice(0, 20)
     .map((c, idx) => {
@@ -566,14 +567,28 @@ export function buildGeminiPrompt(watchlist, candidates, todayIso, alertedWaves 
 
   const taskNote = groundingEnabled
     ? [
-        'MANDATORY LIVE WEB SEARCH: Before deciding, you MUST call the Google Search tool right now. Do NOT answer from memory or the RSS list alone.',
-        'Run searches covering these 4 AU retail areas (last 10-14 days):',
+        'MANDATORY LIVE WEB SEARCH: Before deciding, you MUST call the Google Search tool right now. Do NOT answer from memory alone.',
+        'Run searches covering these 4 AU retail areas (last 14 days):',
         '  1) site:reddit.com/r/HotWheels (Kmart OR "Big W" OR Melbourne OR Perth OR Australia) 2027 case',
         '  2) "Hot Wheels" (Superstar Speeders OR RacerVerse OR "Pop Culture" OR Pantone OR "SS Georgie") (Australia OR Kmart OR "Big W" OR Toymate)',
         '  3) site:reddit.com/r/matchbox (Australia OR Kmart OR "Big W" OR Woolworths OR Coles OR Perth) 2026 OR 2027',
-        '  4) "Hot Wheels" Australia Kmart OR "Big W" OR Toyworld "2027" peg hunt OR found'
+        '  4) "Hot Wheels" Australia Kmart OR "Big W" OR Toyworld "2027" peg hunt OR found',
+        'To prove your live search worked, ALWAYS return 1-3 real recent Australian retail/shelf-hunt posts in "recentAuProof" (even if they are already-out waves like 2027 B/C/D case). Do NOT put already-out East Coast waves into "auSightings".'
       ].join('\n')
     : 'Evaluate ONLY the candidate items listed below. NEVER invent URLs — copy sourceUrl VERBATIM from a candidate item above.';
+
+  const candidateBlock =
+    !groundingEnabled || hasCandidates
+      ? [
+          '',
+          'Candidate items (global RSS leaks MUST NOT be reported unless confirmed on AU retail shelves):',
+          candidateLines || '(none)'
+        ]
+      : [];
+
+  const jsonShape = groundingEnabled
+    ? '{"checkedSummaryZh":"用1句简短中文总结本次联网搜到的澳洲最新货架实况（即使auSightings为空也要写）","recentAuProof":[{"title":"exact post or video title found via Google Search","url":"https://...","date":"YYYY-MM-DD"}],"auSightings":[{"waveKey":"hw-mainline-2027-e","matchedBoardWaveKey":"Hot Wheels|Mainline|2027|Case E","region":"perth"|"east_coast"|"au_general","wave":"2027 Case E","valueReason":"Mainline STH/TH","stores":["Kmart"],"summaryZh":"简短中文说明","sourceTitle":"exact title","sourceUrl":"https://...","publishedDate":"YYYY-MM-DD","confidence":"high"|"medium"}]}'
+    : '{"checkedSummaryZh":"用1句简短中文总结本次筛选结果","auSightings":[{"waveKey":"hw-mainline-2027-e","matchedBoardWaveKey":"Hot Wheels|Mainline|2027|Case E","region":"perth"|"east_coast"|"au_general","wave":"2027 Case E","valueReason":"Mainline STH/TH","stores":["Kmart"],"summaryZh":"简短中文说明","sourceTitle":"exact title","sourceUrl":"https://...","publishedDate":"YYYY-MM-DD","confidence":"high"|"medium"}]}';
 
   return [
     `Today is ${todayIso}. You are a strict zero-spam Australian retail shelf watcher for Hot Wheels, Matchbox, and Tomica.`,
@@ -588,9 +603,7 @@ export function buildGeminiPrompt(watchlist, candidates, todayIso, alertedWaves 
     outSummary || '(none)',
     '',
     `Already-alerted wave keys (skip duplicate stages): ${alertedKeys || '(none)'}`,
-    '',
-    'Candidate items (global RSS leaks MUST NOT be reported unless confirmed on AU retail shelves):',
-    candidateLines || '(none)',
+    ...candidateBlock,
     '',
     'STRICT HIGH-VALUE AU-ONLY INCLUDE RULES:',
     '1. Confirmed Australian retail sightings (last 10-14 days, Reddit / YouTube / forums) of:',
@@ -604,12 +617,12 @@ export function buildGeminiPrompt(watchlist, candidates, todayIso, alertedWaves 
     '   - Posts that do not clearly name a specific new wave/case/high-value casting found on AU shelves (e.g. vague "Kmart For The Win" with no case/car detail).',
     '',
     'Return ONLY valid JSON (always include checkedSummaryZh even when auSightings is empty):',
-    '{"checkedSummaryZh":"用1句简短中文总结本次联网搜到的澳洲最新货架实况（即使auSightings为空也要写）","auSightings":[{"waveKey":"hw-mainline-2027-e","matchedBoardWaveKey":"Hot Wheels|Mainline|2027|Case E","region":"perth"|"east_coast"|"au_general","wave":"2027 Case E","valueReason":"Mainline STH/TH","stores":["Kmart"],"summaryZh":"简短中文说明","sourceTitle":"exact title","sourceUrl":"https://...","publishedDate":"YYYY-MM-DD","confidence":"high"|"medium"}]}'
+    jsonShape
   ].join('\n');
 }
 
 export function parseGeminiResponse(rawText, groundingChunks = []) {
-  const empty = { auSightings: [], checkedSummaryZh: '' };
+  const empty = { auSightings: [], checkedSummaryZh: '', recentAuProof: [] };
   const text = String(rawText || '').trim();
   if (!text) return empty;
 
@@ -672,7 +685,22 @@ export function parseGeminiResponse(rawText, groundingChunks = []) {
   const checkedSummaryZh =
     typeof parsed.checkedSummaryZh === 'string' ? parsed.checkedSummaryZh.trim().slice(0, 240) : '';
 
-  return { auSightings, checkedSummaryZh };
+  const recentAuProof = (Array.isArray(parsed.recentAuProof) ? parsed.recentAuProof : [])
+    .map((x) => {
+      if (!x || typeof x !== 'object') return null;
+      const title = String(x.title || '').trim().slice(0, 140);
+      const url = normalizeUrl(x.url || '');
+      if (!title || !url) return null;
+      return {
+        title,
+        url,
+        date: String(x.date || '').trim().slice(0, 10)
+      };
+    })
+    .filter(Boolean)
+    .slice(0, 5);
+
+  return { auSightings, checkedSummaryZh, recentAuProof };
 }
 
 /**
@@ -1067,12 +1095,20 @@ export function renderStepSummary({
   if (stats.geminiUsage) {
     const u = stats.geminiUsage;
     const queryCount = Number(stats.geminiSearchQueries ?? 0);
+    const chunkCount = Number(stats.geminiGroundingChunks ?? 0);
     lines.push(
-      `- Gemini usage: **in=${u.inputTokens}, out=${u.outputTokens}, thoughts=${u.thoughtTokens}** | Search queries: **${queryCount}** | Est. token cost: **~\$${u.estTokenUsd.toFixed(6)} USD**`
+      `- Gemini usage: **in=${u.inputTokens}, out=${u.outputTokens}, thoughts=${u.thoughtTokens}** | Search queries: **${queryCount}** (grounding chunks: **${chunkCount}**) | Est. token cost: **~\$${u.estTokenUsd.toFixed(6)} USD**`
     );
   }
   if (stats.geminiSummaryZh) {
     lines.push(`- Gemini search note: ${stats.geminiSummaryZh}`);
+  }
+  if (Array.isArray(stats.geminiRecentAuProof) && stats.geminiRecentAuProof.length > 0) {
+    const proofLinks = stats.geminiRecentAuProof
+      .slice(0, 3)
+      .map((p) => `[${p.title}](${p.url})${p.date ? ` (${p.date})` : ''}`)
+      .join(' · ');
+    lines.push(`- Live AU search proof: ${proofLinks}`);
   }
   lines.push('');
 
