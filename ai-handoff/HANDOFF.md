@@ -4,11 +4,11 @@
 
 | Field | Value |
 | --- | --- |
-| **Last driver** | `direct-agy` (21 Dec 2026, released straight to `main`) |
-| **Production (`main`)** | released 22 Dec 2026 (Diecast Hunt Board V4.1 — 55 Xianyu CN prices) |
+| **Last driver** | `direct-agy` (23 Dec 2026, released straight to `main`) |
+| **Production (`main`)** | released 23 Dec 2026 (Diecast AU Release Watcher — CI workflow & scripts) |
 | **Active branch** | `main` (clean) |
-| **Just completed** | Expanded **Diecast Hunt Board (`/hunt`) Xianyu CN pricing to V4.1** straight on `main`: **55** verified prices (`37 high`, `12 medium`, `6 low` modal-only) now covering Mainline **TH (`普宝`)**, **STH**, **0/5**, **Car Culture**, **Silver Series Metal Base**, **Team Transport** (e.g. sealed Rexy ¥325 vs Cayenne ¥68), **Super Rigs / Track Fleet**, **Matchbox Power Grabs & Collectors**, and **Tomica**. Added `--ids=` on-demand flag + stricter proxy/split-set/lookalike filtering (`CN_NOISE_RE`). Remaining Apify credit preserved (`$1.13 / $5.00`) for AU retailer crawlers. |
-| **Next up** | 1) Owner checks updated `https://pricetracker-au.vercel.app/hunt`; 2) Future updates use `--ids=` for only newly spotted cars to conserve Apify free credit. |
+| **Just completed** | Added automated **Diecast AU Release Watcher** (`.github/workflows/watch-diecast-au.yml`, Mon/Wed/Fri 08:00 AWST): zero-dep Node 22 runner (`scripts/diecast/watch-au-releases.mjs`), pure classifier/parser (`watcherCore.mjs` + unit tests), 4 verified RSS feeds, optional Reddit OAuth2, optional free-tier Gemini Google Search Grounding (Perth vs East Coast, rejects US Target/Walmart), `actions/cache` dedupe, and self-only Resend alerts (`onboarding@resend.dev`). Live `/hunt` remains at V4.1 (`b7c139e`, 55 Xianyu CN prices). |
+| **Next up** | 1) Owner adds optional GitHub Actions secrets (`GEMINI_API_KEY`, `RESEND_API_KEY`, `DIECAST_ALERT_EMAIL`, optional `REDDIT_CLIENT_ID`/`REDDIT_CLIENT_SECRET`/`REDDIT_USERNAME`) and runs one manual `workflow_dispatch` test; 2) Move waves from `coming` → `out` when AU alerts arrive. |
 
 Live site: https://pricetracker-au.vercel.app · See [SYNC-WORKFLOW.md](SYNC-WORKFLOW.md) before switching between Grok Bot and Direct Antigravity.
 

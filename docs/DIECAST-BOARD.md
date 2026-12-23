@@ -133,6 +133,23 @@ Live reference prices are sourced from **Xianyu (闲鱼)** via Apify actor `unit
     node --experimental-strip-types scripts/diecast/fetch-cn-prices.mjs --from-cache=/tmp/diecast-cn-cache
     ```
 
-## 6. Copy-Paste Handoff Prompt for Grok Bot / Other Agents
+## 6. Automated AU Release Watcher
+
+An ultra-low-token GitHub Actions watcher (`.github/workflows/watch-diecast-au.yml`) runs **Mon/Wed/Fri at 00:00 UTC (08:00 AWST Perth)** and automatically reads `auStatus: "coming"` waves (plus newest released waves for Perth arrival) from `src/data/diecast-board.json`.
+
+- **Files:**
+  - `scripts/diecast/watcherCore.mjs` (+ `watcherCore.test.ts`) — zero-dependency RSS 2.0/Atom parser, watchlist builder, AU vs US classifier (separates Perth/WA from East Coast MEL/SYD/BNE/ADL and rejects US-only stores/ambiguous Target posts), deduplication, compact Gemini prompt/parser, and HTML-escaped Resend alert renderer.
+  - `scripts/diecast/watch-au-releases.mjs` — polls 4 verified RSS feeds (`HWheadline`, `T-Hunted`, `HotWheels-Labo`, `Orange Track Diecast`), optional Reddit OAuth2 (`r/HotWheels`, `r/matchbox`), and optional Gemini API Search Grounding (`x-goog-api-key` header, free tier eligible without billing). Persists `.diecast-watcher-state.json` via `actions/cache` so duplicates never re-alert.
+- **GitHub Actions secrets** (Settings → Secrets and variables → Actions; all optional, features gracefully skip if absent):
+  - `GEMINI_API_KEY` — free Google AI Studio key (do **not** attach billing to stay on $0 free tier); enables live Google Search grounding + AU/US noise filtering. Optional variable `GEMINI_MODEL` overrides the fallback chain (`gemini-3.8-flash` → `gemini-3.5-flash-lite` → `gemini-2.5-flash`).
+  - `RESEND_API_KEY` + `DIECAST_ALERT_EMAIL` — sends self-only alerts using `onboarding@resend.dev` (no custom domain required as long as `DIECAST_ALERT_EMAIL` matches the Resend account email).
+  - `REDDIT_CLIENT_ID` + `REDDIT_CLIENT_SECRET` (+ optional `REDDIT_USERNAME`) — enables official `oauth.reddit.com` polling of `r/HotWheels` and `r/matchbox` (no subreddit subscriptions needed).
+- **Local dry-run / manual test:**
+  ```bash
+  node scripts/diecast/watch-au-releases.mjs --dry-run
+  ```
+  Or trigger **Actions → Watch Diecast AU releases → Run workflow** with `send_test_email: true`.
+
+## 7. Copy-Paste Handoff Prompt for Grok Bot / Other Agents
 
 > Read `docs/DIECAST-BOARD.md` and `ai-handoff/HANDOFF.md` (do not re-read the whole repo). Update `src/data/diecast-board.json` (v2) using the Section 3 sources directory (HWheadline, HotWheelsHub, Die Carz, HWPriceGuide, Reddit, YouTube unboxers, SEA leaks). Keep Chase sections pure; only add `hw_hot_singles` picks backed by real resale/buzz; never display a regular card for a hidden chase (use `{ url, extract }` crop or `image: null`). Run `node scripts/diecast/fetch-images.mjs` and `node scripts/diecast/audit-images.mjs`, visually verify new WebPs, optionally refresh `cnPriceRef` via `node --experimental-strip-types scripts/diecast/fetch-cn-prices.mjs --cache=/tmp/diecast-cn-cache` (audit printed titles closely!), update `updatedAt`, run `npx tsc --noEmit && npm run lint && npm test && npm run build`, push directly to `main`, and verify Vercel Production deployment succeeds.
