@@ -1,4 +1,4 @@
-// Pure helper functions for the Diecast AU Release Watcher.
+// Pure helper functions for the Diecast AU Release Watcher (V2).
 // Zero external dependencies; safe to run on Node 22+ and import from Vitest.
 
 const AU_UNAMBIGUOUS_RETAILERS = [
@@ -31,12 +31,19 @@ const EAST_COAST_RE =
 
 const AU_GENERAL_RE = /\b(?:australia|australian|aussie|aus|oz)\b/i;
 
-const DIECAST_BRAND_RE = /\b(?:hot\s*wheels|hotwheels|matchbox|tomica|diecast|sth|super\s*treasure|treasure\s*hunt|super\s*chase|pantone|car\s*culture|silver\s*series|team\s*transport|moving\s*parts|power\s*grabs|monster\s*trucks?)\b/i;
+const DIECAST_BRAND_RE =
+  /\b(?:hot\s*wheels|hotwheels|matchbox|tomica|diecast|sth|super\s*treasure|treasure\s*hunt|super\s*chase|pantone|car\s*culture|silver\s*series|team\s*transport|moving\s*parts|power\s*grabs|monster\s*trucks?|superstar\s*speeders|racer\s*verse|pop\s*culture)\b/i;
+
+const HIGH_VALUE_RE =
+  /\b(?:sth|super\s*t-?hunt|super\s*treasure|treasure\s*hunt|super\s*chase|0\/5|redline\s*th|pantone|metal\s*base|ferrari|porsche|skyline|gt-?r|civic\s*type\s*r|holden|scrubba\s*dub|batmobile|transformers|superstar\s*speeders|racer\s*verse|pop\s*culture|spongebob|ss\s*georgie|paper\s*boat|disney|mickey|marvel|spider-?man|back\s*to\s*the\s*future|mario|fast\s*(?:&|and)\s*furious|initial\s*d|evangelion|ghibli|pok[eé]mon|one\s*piece|dragon\s*ball|g\.?i\.?\s*joe|it\s*chapter\s*one)\b/i;
 
 const GLOBAL_LEAK_RE =
-  /\b(?:202[67]\s*(?:case|mix|wave)|case\s*[d-q]|mix\s*[1-9]|pantone|super\s*(?:t-?hunt|treasure\s*hunt|chase)|sth|silver\s*series|car\s*culture|monster\s*trucks?\s*(?:th|treasure)|moving\s*parts|power\s*grabs|team\s*transport|boulevard)\b/i;
+  /\b(?:202[67]\s*(?:case|mix|wave)|case\s*[d-q]|mix\s*[1-9]|pantone|super\s*(?:t-?hunt|treasure\s*hunt|chase)|sth|silver\s*series|car\s*culture|monster\s*trucks?\s*(?:th|treasure)|moving\s*parts|power\s*grabs|team\s*transport|boulevard|superstar\s*speeders|racer\s*verse|pop\s*culture|ss\s*georgie)\b/i;
 
 const RSS_SPECULATION_RE = /\b(?:wish\s*list|wishlist|dream\s*case|poll|voting|vote|オブ・ザ・イヤー|投票)\b/i;
+
+const VALID_AU_STATUSES = new Set(['out', 'coming', 'archived']);
+const VALID_REGIONS = new Set(['perth', 'east_coast', 'au_general']);
 
 const HTML_ENTITIES = {
   amp: '&',
@@ -98,79 +105,44 @@ export function normalizeUrl(raw) {
   }
 }
 
-export function buildWatchlist(boardJson) {
-  const items = Array.isArray(boardJson?.items) ? boardJson.items : [];
-  const comingMap = new Map();
-  const outByGroup = new Map();
+export function normalizeWaveKey(rawWave) {
+  const s = String(rawWave || '')
+    .replace(/\|/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+  if (!s) return '';
 
-  for (const item of items) {
-    if (!item || typeof item !== 'object') continue;
-    const brand = String(item.brand || '').trim();
-    const line = String(item.line || '').trim();
-    const year = Number(item.year) || 0;
-    const caseOrMix = String(item.caseOrMix || '').trim();
-    const castingName = String(item.castingName || '').trim();
-    const key = `${brand}|${line}|${year}|${caseOrMix}`;
-    if (!caseOrMix || !year) continue;
-
-    if (item.auStatus === 'coming') {
-      if (!comingMap.has(key)) {
-        comingMap.set(key, {
-          key,
-          brand,
-          line,
-          year,
-          caseOrMix,
-          caseOrder: Number(item.caseOrder) || 0,
-          castings: [],
-          keywords: buildWaveKeywords(year, caseOrMix, line, castingName)
-        });
-      }
-      const entry = comingMap.get(key);
-      if (castingName && !entry.castings.includes(castingName)) {
-        entry.castings.push(castingName);
-        for (const kw of buildWaveKeywords(year, caseOrMix, line, castingName)) {
-          if (!entry.keywords.includes(kw)) entry.keywords.push(kw);
-        }
-      }
-    } else if (item.auStatus === 'out') {
-      const groupKey = `${brand}|${line}`;
-      if (!outByGroup.has(groupKey)) outByGroup.set(groupKey, []);
-      outByGroup.get(groupKey).push({
-        key,
-        brand,
-        line,
-        year,
-        caseOrMix,
-        caseOrder: Number(item.caseOrder) || 0
-      });
-    }
+  // Canonical Hot Wheels Mainline case key (e.g. "2027 Case E", "Hot Wheels Mainline 2027 Case E")
+  const hwCase = s.match(/(?:^|\b)(202[5-9])\s+(?:hot\s*wheels\s+)?(?:mainline\s+)?case\s+([a-z])\b/i);
+  if (hwCase) {
+    return `hw-mainline-${hwCase[1]}-${hwCase[2].toLowerCase()}`;
+  }
+  const hwCaseRev = s.match(/(?:^|\b)(202[5-9])\s+([a-z])\s+case\b/i);
+  if (hwCaseRev) {
+    return `hw-mainline-${hwCaseRev[1]}-${hwCaseRev[2].toLowerCase()}`;
   }
 
-  const comingWaves = [...comingMap.values()].sort(
-    (a, b) => a.year - b.year || a.caseOrder - b.caseOrder || a.brand.localeCompare(b.brand)
-  );
-
-  const recentOutWaves = [];
-  for (const [groupKey, list] of outByGroup.entries()) {
-    const uniq = new Map();
-    for (const w of list) uniq.set(w.key, w);
-    const sorted = [...uniq.values()].sort(
-      (a, b) => b.year - a.year || b.caseOrder - a.caseOrder
-    );
-    const take = groupKey === 'Hot Wheels|Mainline' ? 2 : 1;
-    if (
-      groupKey === 'Hot Wheels|Mainline' ||
-      groupKey === 'Hot Wheels|Car Culture' ||
-      groupKey === 'Hot Wheels|Silver Series' ||
-      groupKey === 'Matchbox|Moving Parts' ||
-      groupKey === 'Matchbox|Basics'
-    ) {
-      for (const w of sorted.slice(0, take)) recentOutWaves.push(w);
-    }
+  // Canonical Car Culture mix key (e.g. "2027 Car Culture Mix A" or "2027 Car Culture Mix 1")
+  const ccMix = s.match(/(202[5-9])[\s\w-]*car\s*culture[\s\w-]*mix\s+([a-z0-9]+)/i);
+  if (ccMix) {
+    return `hw-car-culture-${ccMix[1]}-mix-${ccMix[2].toLowerCase()}`;
   }
 
-  return { comingWaves, recentOutWaves };
+  // Canonical Silver Series Pantone mix key
+  const pantoneMix = s.match(/(202[5-9])?[\s\w-]*pantone[\s\w-]*mix\s+([a-z0-9]+)/i);
+  if (pantoneMix) {
+    const yr = pantoneMix[1] || '2027';
+    return `hw-pantone-${yr}-mix-${pantoneMix[2].toLowerCase()}`;
+  }
+
+  // Fallback kebab-case slug
+  return s
+    .toLowerCase()
+    .replace(/\bhot\s*wheels\b/g, 'hw')
+    .replace(/\bmatchbox\b/g, 'mbx')
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 72);
 }
 
 function buildWaveKeywords(year, caseOrMix, line, castingName) {
@@ -194,6 +166,89 @@ function buildWaveKeywords(year, caseOrMix, line, castingName) {
   return kws;
 }
 
+export function buildWatchlist(boardJson) {
+  const items = Array.isArray(boardJson?.items) ? boardJson.items : [];
+  const comingMap = new Map();
+  const outByGroup = new Map();
+  const outWaveKeys = new Set();
+
+  for (const item of items) {
+    if (!item || typeof item !== 'object') continue;
+    const brand = String(item.brand || '').trim();
+    const line = String(item.line || '').trim();
+    const year = Number(item.year) || 0;
+    const caseOrMix = String(item.caseOrMix || '').trim();
+    const castingName = String(item.castingName || '').trim();
+    if (!caseOrMix || !year) continue;
+
+    const boardWaveKey = `${brand}|${line}|${year}|${caseOrMix}`;
+    const waveKey = normalizeWaveKey(`${year} ${brand} ${line} ${caseOrMix}`);
+
+    if (item.auStatus === 'coming') {
+      if (!comingMap.has(boardWaveKey)) {
+        comingMap.set(boardWaveKey, {
+          key: boardWaveKey,
+          boardWaveKey,
+          waveKey,
+          brand,
+          line,
+          year,
+          caseOrMix,
+          caseOrder: Number(item.caseOrder) || 0,
+          castings: [],
+          keywords: buildWaveKeywords(year, caseOrMix, line, castingName)
+        });
+      }
+      const entry = comingMap.get(boardWaveKey);
+      if (castingName && !entry.castings.includes(castingName)) {
+        entry.castings.push(castingName);
+        for (const kw of buildWaveKeywords(year, caseOrMix, line, castingName)) {
+          if (!entry.keywords.includes(kw)) entry.keywords.push(kw);
+        }
+      }
+    } else if (item.auStatus === 'out') {
+      if (waveKey) outWaveKeys.add(waveKey);
+      const groupKey = `${brand}|${line}`;
+      if (!outByGroup.has(groupKey)) outByGroup.set(groupKey, []);
+      outByGroup.get(groupKey).push({
+        key: boardWaveKey,
+        boardWaveKey,
+        waveKey,
+        brand,
+        line,
+        year,
+        caseOrMix,
+        caseOrder: Number(item.caseOrder) || 0
+      });
+    }
+  }
+
+  const comingWaves = [...comingMap.values()].sort(
+    (a, b) => a.year - b.year || a.caseOrder - b.caseOrder || a.brand.localeCompare(b.brand)
+  );
+
+  const recentOutWaves = [];
+  for (const [groupKey, list] of outByGroup.entries()) {
+    const uniq = new Map();
+    for (const w of list) uniq.set(w.boardWaveKey, w);
+    const sorted = [...uniq.values()].sort(
+      (a, b) => b.year - a.year || b.caseOrder - a.caseOrder
+    );
+    const take = groupKey === 'Hot Wheels|Mainline' ? 2 : 1;
+    if (
+      groupKey === 'Hot Wheels|Mainline' ||
+      groupKey === 'Hot Wheels|Car Culture' ||
+      groupKey === 'Hot Wheels|Silver Series' ||
+      groupKey === 'Matchbox|Moving Parts' ||
+      groupKey === 'Matchbox|Basics'
+    ) {
+      for (const w of sorted.slice(0, take)) recentOutWaves.push(w);
+    }
+  }
+
+  return { comingWaves, recentOutWaves, outWaveKeys };
+}
+
 function extractTag(block, tagName) {
   const re = new RegExp(`<${tagName}(?:\\s[^>]*)?>([\\s\\S]*?)</${tagName}>`, 'i');
   const m = block.match(re);
@@ -211,7 +266,6 @@ export function parseRssFeed(xmlText, sourceName) {
   const xml = String(xmlText || '');
   const items = [];
 
-  // RSS 2.0 <item>
   const rssMatches = xml.match(/<item(?:\s[^>]*)?>[\s\S]*?<\/item>/gi) || [];
   if (rssMatches.length > 0) {
     for (const block of rssMatches) {
@@ -235,7 +289,6 @@ export function parseRssFeed(xmlText, sourceName) {
     return items;
   }
 
-  // Atom <entry>
   const atomMatches = xml.match(/<entry(?:\s[^>]*)?>[\s\S]*?<\/entry>/gi) || [];
   for (const block of atomMatches) {
     const title = stripTagsAndCdata(extractTag(block, 'title'));
@@ -261,6 +314,7 @@ export function parseRssFeed(xmlText, sourceName) {
 function matchWaves(text, watchlist) {
   const lower = text.toLowerCase();
   const matched = [];
+  const matchedBoardKeys = [];
   const allWaves = [...(watchlist?.comingWaves || []), ...(watchlist?.recentOutWaves || [])];
   for (const w of allWaves) {
     const caseMatch = w.caseOrMix.match(/^Case\s+([A-Z])$/i);
@@ -269,6 +323,7 @@ function matchWaves(text, watchlist) {
       const re = new RegExp(`\\b(?:${w.year}\\s*${letter}\\s*case|${w.year}\\s*case\\s*${letter}|${String(w.year).slice(2)}${letter})\\b`, 'i');
       if (re.test(text)) {
         matched.push(`${w.year} ${w.line} ${w.caseOrMix}`.trim());
+        if (w.boardWaveKey) matchedBoardKeys.push(w.boardWaveKey);
         continue;
       }
     }
@@ -276,6 +331,7 @@ function matchWaves(text, watchlist) {
       const mixNum = (w.caseOrMix.match(/(\d+)/) || [])[1];
       if (!mixNum || new RegExp(`pantone[\\s\\w-]{0,16}mix\\s*${mixNum}|mix\\s*${mixNum}[\\s\\w-]{0,16}pantone`, 'i').test(text)) {
         matched.push(`${w.year} ${w.caseOrMix}`);
+        if (w.boardWaveKey) matchedBoardKeys.push(w.boardWaveKey);
         continue;
       }
     }
@@ -283,11 +339,15 @@ function matchWaves(text, watchlist) {
       const clean = c.replace(/['"]/g, '').toLowerCase().trim();
       if (clean.length >= 10 && lower.includes(clean)) {
         matched.push(`${w.year} ${w.line} ${w.caseOrMix} (${c})`.trim());
+        if (w.boardWaveKey) matchedBoardKeys.push(w.boardWaveKey);
         break;
       }
     }
   }
-  return [...new Set(matched)];
+  return {
+    matchedWaves: [...new Set(matched)],
+    matchedBoardKeys: [...new Set(matchedBoardKeys)]
+  };
 }
 
 export function classifySignal(post, watchlist) {
@@ -309,7 +369,8 @@ export function classifySignal(post, watchlist) {
     /r\/(?:hotwheels|matchbox)/i.test(String(post?.source || ''));
 
   const hasStrongAuSignal = unambiguousStores.length > 0 || hasPerthCity || hasEastCoast || hasAuGeneral;
-  const matchedWaves = matchWaves(text, watchlist);
+  const { matchedWaves, matchedBoardKeys } = matchWaves(text, watchlist);
+  const isHighValue = matchedWaves.length > 0 || HIGH_VALUE_RE.test(text);
 
   if (!hasDiecastContext) {
     return {
@@ -318,12 +379,13 @@ export function classifySignal(post, watchlist) {
       region: 'global',
       stores: [],
       matchedWaves,
+      matchedBoardKeys,
+      isHighValue: false,
       score: 0,
       reason: 'no diecast context'
     };
   }
 
-  // Reject clear US-only retail posts unless an unambiguous AU retailer/city is also present.
   if (hasUsOnly && !hasStrongAuSignal) {
     return {
       keep: false,
@@ -331,12 +393,13 @@ export function classifySignal(post, watchlist) {
       region: 'global',
       stores: [],
       matchedWaves,
+      matchedBoardKeys,
+      isHighValue,
       score: 0,
       reason: 'US-only store/state signal'
     };
   }
 
-  // Reject ambiguous "Target" / "Costco" with no AU indicator.
   if (!hasStrongAuSignal && !hasWaToken && ambiguousStores.length > 0 && !isRss) {
     return {
       keep: false,
@@ -344,6 +407,8 @@ export function classifySignal(post, watchlist) {
       region: 'global',
       stores: [],
       matchedWaves,
+      matchedBoardKeys,
+      isHighValue,
       score: 0,
       reason: 'ambiguous store without AU location'
     };
@@ -355,17 +420,21 @@ export function classifySignal(post, watchlist) {
     let score = region === 'perth' ? 100 : region === 'east_coast' ? 85 : 65;
     if (stores.length > 0) score += 10;
     if (matchedWaves.length > 0) score += 20;
+    if (isHighValue) score += 10;
     return {
       keep: true,
       kind: 'au_sighting',
       region,
       stores,
       matchedWaves,
+      matchedBoardKeys,
+      isHighValue,
       score,
       reason: `AU sighting (${region})`
     };
   }
 
+  // Global RSS leaks are retained only for Gemini context and Actions Step Summary — NEVER emailed alone.
   if (isRss && !RSS_SPECULATION_RE.test(text) && (matchedWaves.length > 0 || GLOBAL_LEAK_RE.test(text))) {
     return {
       keep: true,
@@ -373,8 +442,10 @@ export function classifySignal(post, watchlist) {
       region: 'global',
       stores: [],
       matchedWaves,
+      matchedBoardKeys,
+      isHighValue,
       score: matchedWaves.length > 0 ? 55 : 40,
-      reason: 'global wave leak'
+      reason: 'global wave leak (log only)'
     };
   }
 
@@ -384,6 +455,8 @@ export function classifySignal(post, watchlist) {
     region: 'global',
     stores: [],
     matchedWaves,
+    matchedBoardKeys,
+    isHighValue,
     score: 0,
     reason: 'not AU sighting or relevant leak'
   };
@@ -428,49 +501,69 @@ export function pruneSeenState(seenMap, maxAgeDays = 60, nowMs = Date.now()) {
   return out;
 }
 
-export function buildGeminiPrompt(watchlist, candidates, todayIso) {
+/**
+ * @param {any} watchlist
+ * @param {Array<any>} candidates
+ * @param {string} todayIso
+ * @param {Record<string, any>} [alertedWaves]
+ */
+export function buildGeminiPrompt(watchlist, candidates, todayIso, alertedWaves = {}) {
   const comingSummary = (watchlist?.comingWaves || [])
-    .slice(0, 14)
-    .map((w) => `- ${w.year} ${w.brand} ${w.line} ${w.caseOrMix}: ${(w.castings || []).slice(0, 3).join(', ')}`)
+    .slice(0, 16)
+    .map((w) => `- key="${w.boardWaveKey}" | ${w.year} ${w.brand} ${w.line} ${w.caseOrMix}: ${(w.castings || []).slice(0, 3).join(', ')}`)
     .join('\n');
 
   const outSummary = (watchlist?.recentOutWaves || [])
     .slice(0, 6)
-    .map((w) => `- ${w.year} ${w.brand} ${w.line} ${w.caseOrMix}`)
+    .map((w) => `- ${w.waveKey} | ${w.year} ${w.brand} ${w.line} ${w.caseOrMix}`)
     .join('\n');
+
+  const alertedKeys = Object.entries(alertedWaves || {})
+    .slice(-30)
+    .map(([k, v]) => `${k}(${(v?.stages || []).join(',')})`)
+    .join(', ');
 
   const candidateLines = (candidates || [])
     .slice(0, 20)
     .map((c, idx) => {
-      const tag = c.classification?.kind === 'au_sighting' ? `[${c.classification.region}]` : '[leak]';
+      const tag = c.classification?.kind === 'au_sighting' ? `[${c.classification.region}]` : '[rss-context]';
       return `${idx + 1}. ${tag} (${c.source}${c.publishedAt ? `, ${c.publishedAt.slice(0, 10)}` : ''}) ${c.title} | ${c.url}`;
     })
     .join('\n');
 
   return [
-    `Today is ${todayIso}. You are monitoring Australian retail peg sightings for Hot Wheels, Matchbox, and Tomica diecast waves.`,
-    'Target AU stores: Kmart AU, Big W, Target AU, The Reject Shop, Coles, Woolworths, Toyworld / Mr Toys, Toymate, Costco AU.',
-    'Target AU regions: Perth/WA (highest priority), Melbourne/VIC, Sydney/NSW, Brisbane/QLD, Adelaide/SA.',
+    `Today is ${todayIso}. You are a strict zero-spam Australian retail shelf watcher for Hot Wheels, Matchbox, and Tomica.`,
+    'AU stores: Kmart AU, Big W, Target AU, The Reject Shop, Coles, Woolworths, Toyworld / Mr Toys, Toymate, Costco AU.',
+    'AU regions: Perth/WA (highest priority), Melbourne/VIC, Sydney/NSW, Brisbane/QLD, Adelaide/SA.',
     '',
-    'Coming waves to watch:',
+    'Coming waves currently tracked on our site (set matchedBoardWaveKey ONLY to an EXACT key below when confirmed on AU pegs; otherwise null):',
     comingSummary || '(none)',
     '',
-    'Recently released waves (still watch for Perth arrival):',
+    'Waves ALREADY marked Out on our site (ONLY report these if newly spotted in Perth/WA; ignore East Coast repeats):',
     outSummary || '(none)',
     '',
-    'Candidate items from RSS/Reddit (verify and deduplicate):',
+    `Already-alerted wave keys (skip duplicate stages): ${alertedKeys || '(none)'}`,
+    '',
+    'Candidate items (for verification / context only; global RSS leaks MUST NOT be reported unless confirmed on AU retail shelves):',
     candidateLines || '(none)',
     '',
-    'Tasks:',
-    '1. Use Google Search to check recent (last 10-14 days) Australian collector sightings on Reddit, YouTube, or public forums for the coming waves above (or Perth arrival of recent waves).',
-    '2. Verify the candidate items above. STRICTLY DROP US-only Target/Walmart/Dollar Tree sightings, "when does it release?" questions, wishlists, and non-AU posts.',
-    '3. Return ONLY valid JSON matching this schema (empty arrays if nothing confirmed):',
-    '{"auSightings":[{"region":"perth"|"east_coast"|"au_general","wave":"2027 Case D","stores":["Kmart"],"summaryZh":"简短中文说明","sourceTitle":"exact title","sourceUrl":"https://...","publishedDate":"YYYY-MM-DD","confidence":"high"|"medium"}],"newLeaks":[{"wave":"2027 Case E","summaryZh":"简短中文说明","sourceTitle":"exact title","sourceUrl":"https://...","publishedDate":"YYYY-MM-DD"}]}'
+    'STRICT HIGH-VALUE AU-ONLY INCLUDE RULES:',
+    '1. Confirmed Australian retail sightings (last 10-14 days, Reddit / YouTube / forums) of:',
+    '   - Official Chases: Mainline STH/TH cases, Matchbox Super Chase, Car Culture 0/5, Monster Trucks Redline TH, Silver Series hidden chases (e.g. Pantone).',
+    '   - Silver Series / Car Culture / Team Transport / 2-Pack featuring Metal Base, Ferrari, Porsche, GT-R/Skyline, Civic Type R, Holden, or viral Super Rigs / Track Fleet haulers.',
+    '   - Hot Wheels Superstar Speeders, RacerVerse, Pop Culture, and globally famous movie/anime/cartoon collabs (e.g. SpongeBob, Disney/Mickey, Marvel, IT "SS Georgie" paper boat, Transformers, Back to the Future, iconic anime/movie releases).',
+    '2. STRICTLY DROP:',
+    '   - Ordinary Silver/Culture mixes with no chase, no metal base standout, and no major brand/IP (e.g. generic Sonic/Batman fillers).',
+    '   - Global-only leaks or overseas pre-orders NOT yet spotted on Australian shelves.',
+    '   - US-only Target/Walmart/Dollar Tree sightings, "when does it release?" questions, and wishlists.',
+    '',
+    'Return ONLY valid JSON (return empty array if nothing high-value is confirmed on AU shelves):',
+    '{"auSightings":[{"waveKey":"hw-mainline-2027-e","matchedBoardWaveKey":"Hot Wheels|Mainline|2027|Case E","region":"perth"|"east_coast"|"au_general","wave":"2027 Case E","valueReason":"Mainline STH/TH","stores":["Kmart"],"summaryZh":"简短中文说明","sourceTitle":"exact title","sourceUrl":"https://...","publishedDate":"YYYY-MM-DD","confidence":"high"|"medium"}]}'
   ].join('\n');
 }
 
 export function parseGeminiResponse(rawText, groundingChunks = []) {
-  const empty = { auSightings: [], newLeaks: [] };
+  const empty = { auSightings: [] };
   const text = String(rawText || '').trim();
   if (!text) return empty;
 
@@ -494,7 +587,6 @@ export function parseGeminiResponse(rawText, groundingChunks = []) {
   }
   if (!parsed || typeof parsed !== 'object') return empty;
 
-  const validRegions = new Set(['perth', 'east_coast', 'au_general']);
   const groundingUrls = new Set(
     (Array.isArray(groundingChunks) ? groundingChunks : [])
       .map((c) => normalizeUrl(c?.web?.uri || c?.uri || ''))
@@ -504,16 +596,26 @@ export function parseGeminiResponse(rawText, groundingChunks = []) {
   const auSightings = (Array.isArray(parsed.auSightings) ? parsed.auSightings : [])
     .filter((x) => x && typeof x === 'object' && String(x.wave || '').trim() && String(x.summaryZh || '').trim())
     .map((x) => {
-      const region = validRegions.has(x.region) ? x.region : 'au_general';
+      const wave = String(x.wave).trim().slice(0, 80);
+      const region = VALID_REGIONS.has(x.region) ? x.region : 'au_general';
       const sourceUrl = normalizeUrl(x.sourceUrl || '');
+      const rawKey = String(x.waveKey || '').trim();
+      const waveKey = rawKey ? normalizeWaveKey(rawKey) : normalizeWaveKey(wave);
+      const matchedBoardWaveKey =
+        typeof x.matchedBoardWaveKey === 'string' && x.matchedBoardWaveKey.trim()
+          ? x.matchedBoardWaveKey.trim()
+          : null;
       return {
+        waveKey,
+        matchedBoardWaveKey,
         region,
-        wave: String(x.wave).trim().slice(0, 80),
+        wave,
+        valueReason: String(x.valueReason || '').trim().slice(0, 120),
         stores: Array.isArray(x.stores)
           ? x.stores.map((s) => String(s).trim()).filter(Boolean).slice(0, 5)
           : [],
         summaryZh: String(x.summaryZh).trim().slice(0, 220),
-        sourceTitle: String(x.sourceTitle || x.wave).trim().slice(0, 140),
+        sourceTitle: String(x.sourceTitle || wave).trim().slice(0, 140),
         sourceUrl,
         publishedDate: String(x.publishedDate || '').slice(0, 10),
         confidence: x.confidence === 'high' ? 'high' : 'medium',
@@ -521,17 +623,162 @@ export function parseGeminiResponse(rawText, groundingChunks = []) {
       };
     });
 
-  const newLeaks = (Array.isArray(parsed.newLeaks) ? parsed.newLeaks : [])
-    .filter((x) => x && typeof x === 'object' && String(x.wave || '').trim() && String(x.summaryZh || '').trim())
-    .map((x) => ({
-      wave: String(x.wave).trim().slice(0, 80),
-      summaryZh: String(x.summaryZh).trim().slice(0, 220),
-      sourceTitle: String(x.sourceTitle || x.wave).trim().slice(0, 140),
-      sourceUrl: normalizeUrl(x.sourceUrl || ''),
-      publishedDate: String(x.publishedDate || '').slice(0, 10)
-    }));
+  return { auSightings };
+}
 
-  return { auSightings, newLeaks };
+/**
+ * Wave-level zero-spam gate: keeps only high-confidence AU sightings with valid URLs,
+ * dedupes against repo-tracked alertedWaves, and suppresses East Coast repeats for waves
+ * already marked "out" in diecast-board.json.
+ * @param {Array<Record<string, any>>} auSightings
+ * @param {Record<string, any>} alertedWaves
+ * @param {{ outWaveKeys?: Set<string> }} watchlist
+ */
+export function filterAlertableSightings(auSightings, alertedWaves = {}, watchlist = {}) {
+  const outKeys = watchlist?.outWaveKeys instanceof Set ? watchlist.outWaveKeys : new Set();
+  const batchSeen = new Set();
+  const kept = [];
+
+  for (const s of auSightings || []) {
+    if (!s || typeof s !== 'object') continue;
+    if (!VALID_REGIONS.has(s.region)) continue;
+    if (s.confidence !== 'high') continue;
+    const sourceUrl = normalizeUrl(s.sourceUrl || '');
+    if (!sourceUrl) continue;
+
+    const waveKey = s.waveKey ? normalizeWaveKey(s.waveKey) : normalizeWaveKey(s.wave);
+    if (!waveKey) continue;
+
+    const stage = s.region === 'perth' ? 'perth' : 'east_coast';
+    const existingStages = Array.isArray(alertedWaves?.[waveKey]?.stages)
+      ? alertedWaves[waveKey].stages
+      : [];
+
+    if (existingStages.includes(stage)) continue;
+    if (stage === 'east_coast' && existingStages.length > 0) continue;
+    if (outKeys.has(waveKey) && stage !== 'perth') continue;
+
+    const batchKey = `${waveKey}|${stage}`;
+    if (batchSeen.has(batchKey)) continue;
+    batchSeen.add(batchKey);
+
+    kept.push({ ...s, waveKey, sourceUrl, stage });
+  }
+
+  return kept;
+}
+
+/**
+ * Option B auto-promotion: flips matched "coming" items to "out" in a cloned board object.
+ * Never invents new items or modifies already-out/archived items.
+ * @param {Record<string, any>} boardJson
+ * @param {Array<Record<string, any>>} alertableSightings
+ * @param {string} todayIso
+ * @returns {{ nextBoard: Record<string, any>, promotedItems: Array<{ id: string, boardWaveKey: string, castingName: string }>, promotedWaveKeys: string[], changed: boolean }}
+ */
+export function applyComingPromotions(boardJson, alertableSightings, todayIso) {
+  const validComingKeys = new Set(buildWatchlist(boardJson).comingWaves.map((w) => w.boardWaveKey));
+  const promoteKeys = new Set();
+
+  for (const s of alertableSightings || []) {
+    if (
+      s &&
+      s.confidence === 'high' &&
+      normalizeUrl(s.sourceUrl || '') &&
+      typeof s.matchedBoardWaveKey === 'string' &&
+      validComingKeys.has(s.matchedBoardWaveKey)
+    ) {
+      promoteKeys.add(s.matchedBoardWaveKey);
+    }
+  }
+
+  if (promoteKeys.size === 0) {
+    return {
+      nextBoard: boardJson,
+      promotedItems: [],
+      promotedWaveKeys: [],
+      changed: false
+    };
+  }
+
+  const nextBoard = structuredClone(boardJson);
+  const promotedItems = [];
+
+  for (const item of nextBoard.items || []) {
+    const key = `${String(item.brand || '').trim()}|${String(item.line || '').trim()}|${Number(item.year) || 0}|${String(item.caseOrMix || '').trim()}`;
+    if (item.auStatus === 'coming' && promoteKeys.has(key)) {
+      item.auStatus = 'out';
+      promotedItems.push({
+        id: item.id,
+        boardWaveKey: key,
+        castingName: item.castingName
+      });
+    }
+  }
+
+  if (promotedItems.length > 0) {
+    nextBoard.updatedAt = todayIso;
+  }
+
+  return {
+    nextBoard,
+    promotedItems,
+    promotedWaveKeys: [...new Set(promotedItems.map((x) => x.boardWaveKey))],
+    changed: promotedItems.length > 0
+  };
+}
+
+export function validateBoardJson(boardJson, expectedItemCount) {
+  if (!boardJson || typeof boardJson !== 'object') {
+    throw new Error('Board JSON must be an object.');
+  }
+  if (boardJson.version !== 2) {
+    throw new Error(`Unexpected board version: ${boardJson.version}`);
+  }
+  if (!Array.isArray(boardJson.items)) {
+    throw new Error('Board JSON items must be an array.');
+  }
+  if (typeof expectedItemCount === 'number' && boardJson.items.length !== expectedItemCount) {
+    throw new Error(`Board item count changed unexpectedly: ${boardJson.items.length} !== ${expectedItemCount}`);
+  }
+  for (const item of boardJson.items) {
+    if (!VALID_AU_STATUSES.has(item?.auStatus)) {
+      throw new Error(`Invalid auStatus for ${item?.id}: ${item?.auStatus}`);
+    }
+  }
+  return true;
+}
+
+/**
+ * @param {Record<string, any>} [alertedWaves]
+ * @param {Array<Record<string, any>>} [sightings]
+ * @param {string} [nowIso]
+ * @returns {Record<string, { wave: string, firstSeenAt: string, lastSeenAt: string, stages: string[], lastSourceUrl: string }>}
+ */
+export function recordAlertedWaves(alertedWaves = {}, sightings = [], nowIso = new Date().toISOString()) {
+  const next = structuredClone(alertedWaves || {});
+  for (const s of sightings || []) {
+    const waveKey = s.waveKey ? normalizeWaveKey(s.waveKey) : normalizeWaveKey(s.wave);
+    if (!waveKey) continue;
+    const stage = s.stage || (s.region === 'perth' ? 'perth' : 'east_coast');
+    const prev = next[waveKey] || {
+      wave: s.wave,
+      firstSeenAt: nowIso,
+      lastSeenAt: nowIso,
+      stages: [],
+      lastSourceUrl: s.sourceUrl || ''
+    };
+    const stages = Array.isArray(prev.stages) ? [...prev.stages] : [];
+    if (!stages.includes(stage)) stages.push(stage);
+    next[waveKey] = {
+      wave: s.wave || prev.wave,
+      firstSeenAt: prev.firstSeenAt || nowIso,
+      lastSeenAt: nowIso,
+      stages,
+      lastSourceUrl: s.sourceUrl || prev.lastSourceUrl || ''
+    };
+  }
+  return next;
 }
 
 function regionLabel(region) {
@@ -541,108 +788,158 @@ function regionLabel(region) {
 }
 
 /**
+ * Generates a concise copy-paste Chinese instruction for Antigravity to follow up.
+ * @param {Array<Record<string, any>>} uncuratedSightings
+ * @param {Array<Record<string, any>>} promotedSightings
+ */
+export function buildAntigravityPrompt(uncuratedSightings = [], promotedSightings = []) {
+  const lines = [];
+  if (uncuratedSightings.length > 0) {
+    const desc = uncuratedSightings
+      .map((s) => {
+        const where = [s.stores?.join('/'), s.region === 'perth' ? 'Perth' : s.region === 'east_coast' ? '东岸' : 'AU']
+          .filter(Boolean)
+          .join(' ');
+        return `${s.wave}（${where}${s.sourceUrl ? `，${s.sourceUrl}` : ''}）`;
+      })
+      .join('、');
+    lines.push(`澳洲已上架新批次：${desc}。请核实后补进 Diecast 看板（配准确卡片图、做曝光审计），并用 --ids 查闲鱼价后直接推 main。`);
+  }
+  if (promotedSightings.length > 0) {
+    const waves = [...new Set(promotedSightings.map((s) => s.wave))].join('、');
+    lines.push(`GitHub Actions 已自动将 ${waves} 标为 Out，请顺手用 --ids 补查它们的闲鱼参考价。`);
+  }
+  return lines.join('\n');
+}
+
+/**
  * @param {{
  *   dateIso: string,
- *   auSightings: Array<Record<string, any>>,
- *   newLeaks: Array<Record<string, any>>,
+ *   promotedSightings?: Array<Record<string, any>>,
+ *   uncuratedSightings?: Array<Record<string, any>>,
  *   sourcesUsed?: string[],
- *   isTest?: boolean
+ *   isTest?: boolean,
+ *   comingCount?: number
  * }} params
  */
-export function renderAlertEmail({ dateIso, auSightings, newLeaks, sourcesUsed = [], isTest = false }) {
-  const auCount = (auSightings || []).length;
-  const leakCount = (newLeaks || []).length;
+export function renderAlertEmail({
+  dateIso,
+  promotedSightings = [],
+  uncuratedSightings = [],
+  sourcesUsed = [],
+  isTest = false,
+  comingCount = 0
+}) {
+  const all = [...promotedSightings, ...uncuratedSightings];
+  const hasPerth = all.some((x) => x.region === 'perth');
+  const promotedCount = promotedSightings.length;
+  const uncuratedCount = uncuratedSightings.length;
 
   let subject;
-  if (isTest && auCount === 0 && leakCount === 0) {
-    subject = `[小车监控测试] ${dateIso} 链路正常（暂无新澳洲批次线索）`;
-  } else if (auSightings.some((x) => x.region === 'perth')) {
-    subject = `[珀斯现身!] ${auSightings.filter((x) => x.region === 'perth')[0].wave} 等 ${auCount} 条小车线索`;
-  } else if (auCount > 0) {
-    subject = `[澳洲小车上架] ${auSightings[0].wave} 等 ${auCount} 条新线索`;
+  if (isTest && all.length === 0) {
+    subject = `[小车监控测试] ${dateIso} 零骚扰模式已就绪（当前盯防 ${comingCount} 批）`;
+  } else if (hasPerth) {
+    const first = all.find((x) => x.region === 'perth');
+    subject = `[珀斯现身!] ${first.wave} 等 ${all.length} 条高价值小车批次`;
+  } else if (promotedCount > 0 && uncuratedCount > 0) {
+    subject = `[澳洲小车已自动上线] ${promotedSightings[0].wave} + ${uncuratedCount} 批新线索`;
+  } else if (promotedCount > 0) {
+    subject = `[已自动标为Out] ${promotedSightings[0].wave} 等 ${promotedCount} 批澳洲上架`;
   } else {
-    subject = `[小车情报] ${leakCount} 条新批次/配比更新 (${dateIso})`;
+    subject = `[澳洲高价值新批次] ${uncuratedSightings[0].wave} 等 ${uncuratedCount} 条`;
   }
+
+  const copyPrompt = buildAntigravityPrompt(uncuratedSightings, promotedSightings);
 
   const textLines = [
     `Diecast AU Release Watcher — ${dateIso}`,
-    `看板地址: https://pricetracker-au.vercel.app/hunt`,
+    '看板地址: https://pricetracker-au.vercel.app/hunt',
     sourcesUsed.length > 0 ? `本次已检查信源: ${sourcesUsed.join(', ')}` : '',
     ''
   ].filter((l, i, arr) => l !== '' || arr[i - 1] !== '');
 
-  if (isTest && auCount === 0 && leakCount === 0) {
-    textLines.push('这是一封测试/状态邮件：定时任务和 Resend 发信链路已打通，本次未发现新的澳洲上架线索。');
+  if (isTest && all.length === 0) {
+    textLines.push(
+      `这是一封手动测试邮件：零骚扰模式已生效。平时只有检测到澳洲货架实锤的高价值新批次（或已收录批次首次到珀斯）才会发信；平时完全静默。当前正在盯防 ${comingCount} 批 coming 车款。`
+    );
   }
 
-  if (auCount > 0) {
-    textLines.push('=== 澳洲货架线索 ===');
-    for (const s of auSightings) {
+  if (promotedCount > 0) {
+    textLines.push('=== ✅ 已自动更新上线到 /hunt（Coming → Out） ===');
+    for (const s of promotedSightings) {
       const storePart = s.stores?.length ? ` @ ${s.stores.join(', ')}` : '';
       textLines.push(`${regionLabel(s.region)} ${s.wave}${storePart}`);
       textLines.push(`  ${s.summaryZh}`);
+      if (s.valueReason) textLines.push(`  看点: ${s.valueReason}`);
       if (s.sourceUrl) textLines.push(`  来源: ${s.sourceTitle} -> ${s.sourceUrl}`);
       textLines.push('');
     }
   }
 
-  if (leakCount > 0) {
-    textLines.push('=== 海外新批次情报 ===');
-    for (const l of newLeaks) {
-      textLines.push(`【海外新批次情报】 ${l.wave}`);
-      textLines.push(`  ${l.summaryZh}`);
-      if (l.sourceUrl) textLines.push(`  来源: ${l.sourceTitle} -> ${l.sourceUrl}`);
+  if (uncuratedCount > 0) {
+    textLines.push('=== 🆕 发现未收录的高价值澳洲新批次（建议更新看板） ===');
+    for (const s of uncuratedSightings) {
+      const storePart = s.stores?.length ? ` @ ${s.stores.join(', ')}` : '';
+      textLines.push(`${regionLabel(s.region)} ${s.wave}${storePart}`);
+      textLines.push(`  ${s.summaryZh}`);
+      if (s.valueReason) textLines.push(`  看点: ${s.valueReason}`);
+      if (s.sourceUrl) textLines.push(`  来源: ${s.sourceTitle} -> ${s.sourceUrl}`);
       textLines.push('');
     }
   }
 
+  if (copyPrompt) {
+    textLines.push('=== 📋 一键复制给 Antigravity 的更新指令 ===');
+    textLines.push(copyPrompt);
+  }
+
+  const renderCard = (s) => {
+    const badge = escapeHtml(regionLabel(s.region));
+    const badgeColor = s.region === 'perth' ? '#b91c1c' : s.region === 'east_coast' ? '#1d4ed8' : '#475569';
+    const stores = s.stores?.length ? ` · ${escapeHtml(s.stores.join(', '))}` : '';
+    const date = s.publishedDate ? ` <span style="color:#64748b;font-size:12px;">(${escapeHtml(s.publishedDate)})</span>` : '';
+    const reason = s.valueReason
+      ? `<div style="margin-top:3px;font-size:12px;color:#475569;">看点：${escapeHtml(s.valueReason)}</div>`
+      : '';
+    const link = s.sourceUrl
+      ? `<div style="margin-top:4px;font-size:12px;"><a href="${escapeHtml(s.sourceUrl)}" style="color:#2563eb;">${escapeHtml(s.sourceTitle || s.sourceUrl)}</a></div>`
+      : '';
+    return `<li style="margin:10px 0;padding:10px 12px;border:1px solid #e2e8f0;border-radius:8px;list-style:none;">
+      <div><strong style="color:${badgeColor};">${badge}</strong> <strong>${escapeHtml(s.wave)}</strong>${stores}${date}</div>
+      <div style="margin-top:4px;color:#1e293b;">${escapeHtml(s.summaryZh)}</div>
+      ${reason}
+      ${link}
+    </li>`;
+  };
+
   const htmlSections = [];
-  if (isTest && auCount === 0 && leakCount === 0) {
+  if (isTest && all.length === 0) {
     htmlSections.push(
-      '<p style="margin:12px 0;color:#334155;">这是一封测试/状态邮件：定时任务和 Resend 发信链路已打通，本次未发现新的澳洲上架线索。</p>'
+      `<p style="margin:12px 0;padding:10px 12px;background:#f1f5f9;border-radius:8px;color:#334155;">这是一封手动测试邮件：<strong>零骚扰模式已生效</strong>。平时只有检测到澳洲货架实锤的高价值新批次（或已收录批次首次现身珀斯）才会发信；平时完全静默。当前正在盯防 <strong>${comingCount}</strong> 批 <code>coming</code> 车款。</p>`
     );
   }
-
-  if (auCount > 0) {
-    const rows = auSightings
-      .map((s) => {
-        const badge = escapeHtml(regionLabel(s.region));
-        const badgeColor = s.region === 'perth' ? '#b91c1c' : s.region === 'east_coast' ? '#1d4ed8' : '#475569';
-        const stores = s.stores?.length ? ` · ${escapeHtml(s.stores.join(', '))}` : '';
-        const date = s.publishedDate ? ` <span style="color:#64748b;font-size:12px;">(${escapeHtml(s.publishedDate)})</span>` : '';
-        const link = s.sourceUrl
-          ? `<div style="margin-top:4px;font-size:12px;"><a href="${escapeHtml(s.sourceUrl)}" style="color:#2563eb;">${escapeHtml(s.sourceTitle || s.sourceUrl)}</a></div>`
-          : '';
-        return `<li style="margin:10px 0;padding:10px 12px;border:1px solid #e2e8f0;border-radius:8px;list-style:none;">
-          <div><strong style="color:${badgeColor};">${badge}</strong> <strong>${escapeHtml(s.wave)}</strong>${stores}${date}</div>
-          <div style="margin-top:4px;color:#1e293b;">${escapeHtml(s.summaryZh)}</div>
-          ${link}
-        </li>`;
-      })
-      .join('');
-    htmlSections.push(`<h3 style="margin:16px 0 8px;font-size:15px;">澳洲货架线索 (${auCount})</h3><ul style="padding:0;margin:0;">${rows}</ul>`);
+  if (promotedCount > 0) {
+    htmlSections.push(
+      `<h3 style="margin:16px 0 8px;font-size:15px;color:#15803d;">✅ 已自动更新上线到 /hunt（Coming → Out，${promotedCount}）</h3><ul style="padding:0;margin:0;">${promotedSightings.map(renderCard).join('')}</ul>`
+    );
   }
-
-  if (leakCount > 0) {
-    const rows = newLeaks
-      .map((l) => {
-        const date = l.publishedDate ? ` <span style="color:#64748b;font-size:12px;">(${escapeHtml(l.publishedDate)})</span>` : '';
-        const link = l.sourceUrl
-          ? `<div style="margin-top:4px;font-size:12px;"><a href="${escapeHtml(l.sourceUrl)}" style="color:#2563eb;">${escapeHtml(l.sourceTitle || l.sourceUrl)}</a></div>`
-          : '';
-        return `<li style="margin:8px 0;padding:8px 12px;border:1px solid #e2e8f0;border-radius:8px;list-style:none;">
-          <div><strong style="color:#475569;">【海外新批次情报】</strong> <strong>${escapeHtml(l.wave)}</strong>${date}</div>
-          <div style="margin-top:4px;color:#1e293b;">${escapeHtml(l.summaryZh)}</div>
-          ${link}
-        </li>`;
-      })
-      .join('');
-    htmlSections.push(`<h3 style="margin:16px 0 8px;font-size:15px;">海外新批次情报 (${leakCount})</h3><ul style="padding:0;margin:0;">${rows}</ul>`);
+  if (uncuratedCount > 0) {
+    htmlSections.push(
+      `<h3 style="margin:16px 0 8px;font-size:15px;">🆕 发现未收录的高价值澳洲新批次（${uncuratedCount}）</h3><ul style="padding:0;margin:0;">${uncuratedSightings.map(renderCard).join('')}</ul>`
+    );
+  }
+  if (copyPrompt) {
+    htmlSections.push(
+      `<div style="margin:18px 0 4px;padding:12px;background:#f8fafc;border:1px solid #cbd5e1;border-radius:8px;">
+        <div style="font-size:13px;font-weight:600;margin-bottom:6px;color:#0f172a;">📋 一键复制给 Antigravity 的更新指令</div>
+        <div style="font-size:13px;white-space:pre-line;color:#334155;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;">${escapeHtml(copyPrompt)}</div>
+      </div>`
+    );
   }
 
   const html = `<!doctype html>
 <html lang="zh-CN"><body style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;max-width:640px;margin:0 auto;padding:16px;color:#0f172a;line-height:1.5;">
-  <h2 style="margin:0 0 6px;font-size:18px;">澳洲小车批次监控 · ${escapeHtml(dateIso)}</h2>
+  <h2 style="margin:0 0 6px;font-size:18px;">澳洲小车高价值批次提醒 · ${escapeHtml(dateIso)}</h2>
   <p style="margin:0 0 12px;font-size:13px;color:#64748b;">
     <a href="https://pricetracker-au.vercel.app/hunt" style="color:#2563eb;">打开 Diecast Hunt Board (/hunt)</a>
     ${sourcesUsed.length > 0 ? ` · 本次信源: ${escapeHtml(sourcesUsed.join(', '))}` : ''}
@@ -657,30 +954,56 @@ export function renderAlertEmail({ dateIso, auSightings, newLeaks, sourcesUsed =
   };
 }
 
-export function renderStepSummary({ dateIso, auSightings, newLeaks, stats, emailStatus }) {
+/**
+ * @param {{
+ *   dateIso: string,
+ *   promotedSightings?: Array<Record<string, any>>,
+ *   uncuratedSightings?: Array<Record<string, any>>,
+ *   rssLeaksLogOnly?: Array<Record<string, any>>,
+ *   stats: Record<string, any>,
+ *   emailStatus: string
+ * }} params
+ */
+export function renderStepSummary({
+  dateIso,
+  promotedSightings = [],
+  uncuratedSightings = [],
+  rssLeaksLogOnly = [],
+  stats,
+  emailStatus
+}) {
   const lines = [
-    `### Diecast AU Release Watcher (${dateIso})`,
+    `### Diecast AU Release Watcher V2 (${dateIso})`,
     '',
-    `- Coming waves watched: **${stats.comingWaves}** (plus **${stats.recentOutWaves}** recent released waves)`,
-    `- RSS fetched: **${stats.rssFetched}** | Reddit fetched: **${stats.redditFetched}** | Candidates after filter: **${stats.candidates}**`,
+    `- Coming waves watched: **${stats.comingWaves}** (plus **${stats.recentOutWaves}** recent released waves for Perth arrival)`,
+    `- RSS fetched: **${stats.rssFetched}** | Reddit fetched: **${stats.redditFetched}** | Raw candidates: **${stats.candidates}**`,
     `- Reddit OAuth: \`${stats.redditStatus}\` | Gemini Search: \`${stats.geminiStatus}\` | Email: \`${emailStatus}\``,
-    `- Final new signals: **${auSightings.length}** AU sightings, **${newLeaks.length}** global leaks`,
+    `- Auto-promoted (\`coming\` → \`out\`): **${promotedSightings.length}** | New uncurated AU high-value waves: **${uncuratedSightings.length}**`,
     ''
   ];
 
-  if (auSightings.length > 0) {
-    lines.push('#### AU Sightings', '');
-    for (const s of auSightings) {
+  if (promotedSightings.length > 0) {
+    lines.push('#### Auto-promoted on `/hunt` (`coming` → `out`)', '');
+    for (const s of promotedSightings) {
       const store = s.stores?.length ? ` (${s.stores.join(', ')})` : '';
       lines.push(`- ${regionLabel(s.region)} **${s.wave}**${store}: ${s.summaryZh}${s.sourceUrl ? ` ([link](${s.sourceUrl}))` : ''}`);
     }
     lines.push('');
   }
 
-  if (newLeaks.length > 0) {
-    lines.push('#### New Leaks', '');
-    for (const l of newLeaks) {
-      lines.push(`- **${l.wave}**: ${l.summaryZh}${l.sourceUrl ? ` ([link](${l.sourceUrl}))` : ''}`);
+  if (uncuratedSightings.length > 0) {
+    lines.push('#### Uncurated High-Value AU Sightings', '');
+    for (const s of uncuratedSightings) {
+      const store = s.stores?.length ? ` (${s.stores.join(', ')})` : '';
+      lines.push(`- ${regionLabel(s.region)} **${s.wave}**${store}: ${s.summaryZh}${s.sourceUrl ? ` ([link](${s.sourceUrl}))` : ''}`);
+    }
+    lines.push('');
+  }
+
+  if (rssLeaksLogOnly.length > 0) {
+    lines.push(`#### Global RSS Context (log only — never triggers email, ${rssLeaksLogOnly.length} shown)`, '');
+    for (const l of rssLeaksLogOnly.slice(0, 8)) {
+      lines.push(`- ${l.title}${l.url ? ` ([link](${l.url}))` : ''}`);
     }
     lines.push('');
   }

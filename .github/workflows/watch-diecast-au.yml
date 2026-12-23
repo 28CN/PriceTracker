@@ -1,9 +1,10 @@
 name: Watch Diecast AU releases
 
-# Ultra-low-token watcher for Hot Wheels / Matchbox / Tomica AU shelf sightings.
+# Zero-spam AU-only watcher for Hot Wheels / Matchbox / Tomica high-value waves.
 # Runs Mon/Wed/Fri at 00:00 UTC (08:00 AWST Perth).
-# Works with RSS alone; Reddit OAuth2, Gemini Search Grounding, and Resend email
-# activate automatically once their GitHub Actions secrets are configured.
+# - Silent (0 emails, 0 commits) when no new high-value AU retail sightings exist.
+# - Auto-promotes matched "coming" waves straight to "out" on main (Option B).
+# - Commits scripts/diecast/au-watcher-state.json only when new alertable waves fire.
 on:
   schedule:
     - cron: '0 0 * * 1,3,5'
@@ -13,13 +14,17 @@ on:
         description: 'Send a test/status email even if no new AU sightings are found'
         type: boolean
         default: false
+      dry_run:
+        description: 'Dry run only (never send email or commit changes)'
+        type: boolean
+        default: false
 
 concurrency:
   group: watch-diecast-au
   cancel-in-progress: false
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   watch:
@@ -27,16 +32,11 @@ jobs:
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: main
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Restore seen-posts state
-        uses: actions/cache/restore@v4
-        with:
-          path: .diecast-watcher-state.json
-          key: diecast-watcher-state-${{ github.run_id }}
-          restore-keys: |
-            diecast-watcher-state-
       - name: Check RSS, Reddit OAuth, and Gemini Search
         env:
           REDDIT_CLIENT_ID: ${{ secrets.REDDIT_CLIENT_ID }}
@@ -47,14 +47,35 @@ jobs:
           RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
           DIECAST_ALERT_EMAIL: ${{ secrets.DIECAST_ALERT_EMAIL }}
         run: |
+          FLAGS=""
           if [ "${{ inputs.send_test_email }}" = "true" ]; then
-            node scripts/diecast/watch-au-releases.mjs --send-test
-          else
-            node scripts/diecast/watch-au-releases.mjs
+            FLAGS="$FLAGS --send-test"
           fi
-      - name: Save seen-posts state
-        if: always() && hashFiles('.diecast-watcher-state.json') != ''
-        uses: actions/cache/save@v4
-        with:
-          path: .diecast-watcher-state.json
-          key: diecast-watcher-state-${{ github.run_id }}
+          if [ "${{ inputs.dry_run }}" = "true" ]; then
+            FLAGS="$FLAGS --dry-run"
+          fi
+          node scripts/diecast/watch-au-releases.mjs $FLAGS
+      - name: Commit auto-promoted waves or watcher state
+        if: inputs.dry_run != true
+        run: |
+          CHANGED="$(git status --porcelain src/data/diecast-board.json scripts/diecast/au-watcher-state.json)"
+          if [ -z "$CHANGED" ]; then
+            echo "No board or state changes to commit (quiet run)."
+            exit 0
+          fi
+          BOARD_CHANGED="$(git status --porcelain src/data/diecast-board.json)"
+          git config user.name "Ruoilin Li"
+          git config user.email "noreply@users.noreply.github.com"
+          if [ -n "$BOARD_CHANGED" ]; then
+            git add src/data/diecast-board.json
+          fi
+          if [ -n "$(git status --porcelain scripts/diecast/au-watcher-state.json)" ]; then
+            git add scripts/diecast/au-watcher-state.json
+          fi
+          if [ -n "$BOARD_CHANGED" ]; then
+            git commit -m "Auto-mark AU released diecast waves as out"
+          else
+            git commit -m "Update diecast AU watcher baseline state"
+          fi
+          git pull --ff-only origin main
+          git push origin main

@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Automated Diecast AU Release Watcher.
+// Automated Diecast AU Release Watcher (V2 — Zero-Spam + Option B Auto-Promote).
 // Pure Node 22 ESM (zero npm dependencies). Safe to run on GitHub Actions or locally.
 //
 // Usage:
@@ -10,21 +10,27 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import {
+  applyComingPromotions,
   buildGeminiPrompt,
   buildWatchlist,
   classifySignal,
   dedupeKeyForItem,
+  filterAlertableSightings,
   filterNewItems,
+  normalizeWaveKey,
   parseGeminiResponse,
   parseRssFeed,
   pruneSeenState,
+  recordAlertedWaves,
   renderAlertEmail,
-  renderStepSummary
+  renderStepSummary,
+  validateBoardJson
 } from './watcherCore.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = path.resolve(__dirname, '../..');
 const BOARD_PATH = path.join(REPO_ROOT, 'src/data/diecast-board.json');
+const DEFAULT_STATE_PATH = path.join(__dirname, 'au-watcher-state.json');
 
 const RSS_FEEDS = [
   { name: 'HWheadline', url: 'https://hwheadline.com/rss/' },
@@ -39,7 +45,7 @@ const FETCH_TIMEOUT_MS = 10_000;
 function parseArgs(argv) {
   let dryRun = false;
   let sendTest = false;
-  let statePath = path.join(REPO_ROOT, '.diecast-watcher-state.json');
+  let statePath = DEFAULT_STATE_PATH;
 
   for (let i = 0; i < argv.length; i += 1) {
     const arg = argv[i];
@@ -59,13 +65,18 @@ function loadState(statePath) {
   try {
     const raw = fs.readFileSync(statePath, 'utf8');
     const parsed = JSON.parse(raw);
-    if (parsed && typeof parsed === 'object' && parsed.seen && typeof parsed.seen === 'object') {
-      return { seen: parsed.seen, lastRunAt: parsed.lastRunAt || null };
+    if (parsed && typeof parsed === 'object') {
+      return {
+        version: 1,
+        updatedAt: parsed.updatedAt || null,
+        alertedWaves: parsed.alertedWaves && typeof parsed.alertedWaves === 'object' ? parsed.alertedWaves : {},
+        seenUrls: parsed.seenUrls && typeof parsed.seenUrls === 'object' ? parsed.seenUrls : {}
+      };
     }
   } catch {
-    // Missing or invalid state file starts fresh.
+    // Missing or unreadable state starts clean.
   }
-  return { seen: {}, lastRunAt: null };
+  return { version: 1, updatedAt: null, alertedWaves: {}, seenUrls: {} };
 }
 
 function saveState(statePath, state) {
@@ -91,7 +102,7 @@ async function fetchWithTimeout(url, options = {}, timeoutMs = FETCH_TIMEOUT_MS)
 async function fetchRssSources() {
   const items = [];
   const okSources = [];
-  const ua = 'PriceTrackerAU-DiecastWatcher/1.0 (+https://github.com/28CN/PriceTracker)';
+  const ua = 'PriceTrackerAU-DiecastWatcher/2.0 (+https://github.com/28CN/PriceTracker)';
 
   for (const feed of RSS_FEEDS) {
     try {
@@ -121,7 +132,7 @@ async function fetchRedditSources() {
   }
 
   const username = (process.env.REDDIT_USERNAME || 'pricetracker_au').trim().replace(/^\/?u\//i, '');
-  const userAgent = `script:pricetracker-au-diecast-watcher:v1.0 (by /u/${username})`;
+  const userAgent = `script:pricetracker-au-diecast-watcher:v2.0 (by /u/${username})`;
   const basic = Buffer.from(`${clientId}:${clientSecret}`).toString('base64');
 
   let token = '';
@@ -210,16 +221,16 @@ async function fetchRedditSources() {
   };
 }
 
-async function runGeminiVerification(watchlist, candidates, todayIso) {
+async function runGeminiVerification(watchlist, candidates, todayIso, alertedWaves) {
   const apiKey = (process.env.GEMINI_API_KEY || '').trim();
   if (!apiKey) {
     console.log('[gemini] skipped (GEMINI_API_KEY not set)');
-    return { ok: false, status: 'skipped (not configured)', auSightings: [], newLeaks: [] };
+    return { ok: false, status: 'skipped (not configured)', auSightings: [] };
   }
 
   const customModel = (process.env.GEMINI_MODEL || '').trim();
   const models = customModel ? [customModel] : DEFAULT_GEMINI_MODELS;
-  const prompt = buildGeminiPrompt(watchlist, candidates, todayIso);
+  const prompt = buildGeminiPrompt(watchlist, candidates, todayIso, alertedWaves);
 
   for (const model of models) {
     const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
@@ -236,7 +247,7 @@ async function runGeminiVerification(watchlist, candidates, todayIso) {
             contents: [{ role: 'user', parts: [{ text: prompt }] }],
             tools: [{ google_search: {} }],
             generationConfig: {
-              temperature: 0.2,
+              temperature: 0.15,
               maxOutputTokens: 1400
             }
           })
@@ -257,53 +268,44 @@ async function runGeminiVerification(watchlist, candidates, todayIso) {
       const groundingChunks = cand?.groundingMetadata?.groundingChunks || [];
       const parsed = parseGeminiResponse(text, groundingChunks);
 
-      console.log(
-        `[gemini] ${model}: ${parsed.auSightings.length} AU sightings, ${parsed.newLeaks.length} leaks`
-      );
+      console.log(`[gemini] ${model}: ${parsed.auSightings.length} AU high-value candidates`);
       return {
         ok: true,
         status: `ok (${model})`,
-        auSightings: parsed.auSightings,
-        newLeaks: parsed.newLeaks
+        auSightings: parsed.auSightings
       };
     } catch (err) {
       console.warn(`[gemini] ${model}: ${err?.message || err}`);
     }
   }
 
-  return { ok: false, status: 'error (all models failed)', auSightings: [], newLeaks: [] };
+  return { ok: false, status: 'error (all models failed)', auSightings: [] };
 }
 
 function fallbackFromRuleCandidates(candidates) {
+  // Zero-spam fallback: ONLY high-value AU retail sightings qualify when Gemini is unavailable.
+  // Global RSS leaks are NEVER emailed on their own.
   const auSightings = [];
-  const newLeaks = [];
-
   for (const c of candidates) {
     const cls = c.classification;
+    if (cls.kind !== 'au_sighting' || !cls.isHighValue) continue;
     const waveLabel = cls.matchedWaves?.[0] || c.title.slice(0, 60);
     const pubDate = c.publishedAt ? c.publishedAt.slice(0, 10) : '';
-    if (cls.kind === 'au_sighting') {
-      auSightings.push({
-        region: cls.region,
-        wave: waveLabel,
-        stores: cls.stores || [],
-        summaryZh: c.title,
-        sourceTitle: c.source,
-        sourceUrl: c.url,
-        publishedDate: pubDate,
-        confidence: cls.matchedWaves?.length ? 'high' : 'medium'
-      });
-    } else if (cls.kind === 'new_leak') {
-      newLeaks.push({
-        wave: waveLabel,
-        summaryZh: c.title,
-        sourceTitle: c.source,
-        sourceUrl: c.url,
-        publishedDate: pubDate
-      });
-    }
+    auSightings.push({
+      waveKey: normalizeWaveKey(waveLabel),
+      matchedBoardWaveKey: cls.matchedBoardKeys?.[0] || null,
+      region: cls.region,
+      wave: waveLabel,
+      valueReason: cls.matchedWaves?.length ? 'Matched watched wave' : 'High-value keyword hit',
+      stores: cls.stores || [],
+      summaryZh: c.title,
+      sourceTitle: c.source,
+      sourceUrl: c.url,
+      publishedDate: pubDate,
+      confidence: cls.matchedWaves?.length ? 'high' : 'medium'
+    });
   }
-  return { auSightings, newLeaks };
+  return { auSightings };
 }
 
 async function sendResendEmail({ subject, html, text }) {
@@ -352,43 +354,52 @@ async function main() {
   );
 
   const state = loadState(statePath);
-  const prunedSeen = pruneSeenState(state.seen, 60);
+  const prunedSeenUrls = pruneSeenState(state.seenUrls, 60);
 
   const [rssRes, redditRes] = await Promise.all([fetchRssSources(), fetchRedditSources()]);
   const allPosts = [...rssRes.items, ...redditRes.items];
-  const freshPosts = filterNewItems(allPosts, prunedSeen, 14);
+  const freshPosts = filterNewItems(allPosts, prunedSeenUrls, 14);
 
   const candidates = freshPosts
     .map((post) => ({ ...post, classification: classifySignal(post, watchlist) }))
     .filter((post) => post.classification.keep)
     .sort((a, b) => b.classification.score - a.classification.score);
 
+  const rssLeaksLogOnly = candidates.filter((c) => c.classification.kind === 'new_leak');
   console.log(
-    `[filter] total=${allPosts.length}, unseen_recent=${freshPosts.length}, candidates=${candidates.length}`
+    `[filter] total=${allPosts.length}, unseen_recent=${freshPosts.length}, candidates=${candidates.length} (global_rss_log_only=${rssLeaksLogOnly.length})`
   );
 
   const sourcesUsed = [...rssRes.okSources];
   if (redditRes.status.startsWith('ok')) sourcesUsed.push('Reddit OAuth');
 
-  const geminiRes = await runGeminiVerification(watchlist, candidates, todayIso);
+  const geminiRes = await runGeminiVerification(watchlist, candidates, todayIso, state.alertedWaves);
   if (geminiRes.ok) sourcesUsed.push('Gemini Google Search');
 
-  let { auSightings, newLeaks } = geminiRes.ok
-    ? { auSightings: geminiRes.auSightings, newLeaks: geminiRes.newLeaks }
-    : fallbackFromRuleCandidates(candidates);
+  const rawAuSightings = geminiRes.ok
+    ? geminiRes.auSightings
+    : fallbackFromRuleCandidates(candidates).auSightings;
 
-  // Deduplicate final signals against seen state (crucial for Gemini web-grounded URLs).
-  auSightings = auSightings.filter((s) => !(dedupeKeyForItem(s) in prunedSeen));
-  newLeaks = newLeaks.filter((l) => !(dedupeKeyForItem(l) in prunedSeen));
+  const alertableSightings = filterAlertableSightings(rawAuSightings, state.alertedWaves, watchlist);
 
-  let emailStatus = 'skipped (no new signals)';
-  if (auSightings.length > 0 || newLeaks.length > 0 || sendTest) {
+  const promoted = applyComingPromotions(board, alertableSightings, todayIso);
+  const promotedKeySet = new Set(promoted.promotedWaveKeys);
+  const promotedSightings = alertableSightings.filter(
+    (s) => s.matchedBoardWaveKey && promotedKeySet.has(s.matchedBoardWaveKey)
+  );
+  const uncuratedSightings = alertableSightings.filter(
+    (s) => !s.matchedBoardWaveKey || !promotedKeySet.has(s.matchedBoardWaveKey)
+  );
+
+  let emailStatus = 'skipped (no new AU high-value waves)';
+  if (alertableSightings.length > 0 || sendTest) {
     const emailPayload = renderAlertEmail({
       dateIso: todayIso,
-      auSightings,
-      newLeaks,
+      promotedSightings,
+      uncuratedSightings,
       sourcesUsed,
-      isTest: sendTest
+      isTest: sendTest,
+      comingCount: watchlist.comingWaves.length
     });
     if (dryRun) {
       emailStatus = `dry-run (would send: "${emailPayload.subject}")`;
@@ -396,21 +407,32 @@ async function main() {
     } else {
       emailStatus = await sendResendEmail(emailPayload);
     }
+  } else {
+    console.log(`[email] ${emailStatus}`);
   }
 
-  // Persist seen keys only when not in dry-run mode.
-  if (!dryRun) {
-    const nextSeen = { ...prunedSeen };
-    for (const c of candidates) {
-      nextSeen[dedupeKeyForItem(c)] = nowIso;
+  // Zero-noise repo rule: only write board/state files when real new AU high-value waves were found.
+  if (!dryRun && alertableSightings.length > 0) {
+    if (promoted.changed) {
+      validateBoardJson(promoted.nextBoard, board.items.length);
+      fs.writeFileSync(BOARD_PATH, `${JSON.stringify(promoted.nextBoard, null, 2)}\n`, 'utf8');
+      console.log(
+        `[board] promoted ${promoted.promotedItems.length} item(s) across ${promoted.promotedWaveKeys.join(', ')}`
+      );
     }
-    for (const s of auSightings) {
-      nextSeen[dedupeKeyForItem(s)] = nowIso;
+
+    const nextSeenUrls = { ...prunedSeenUrls };
+    for (const s of alertableSightings) {
+      nextSeenUrls[dedupeKeyForItem(s)] = nowIso;
     }
-    for (const l of newLeaks) {
-      nextSeen[dedupeKeyForItem(l)] = nowIso;
-    }
-    saveState(statePath, { seen: nextSeen, lastRunAt: nowIso });
+    const nextAlertedWaves = recordAlertedWaves(state.alertedWaves, alertableSightings, nowIso);
+    saveState(statePath, {
+      version: 1,
+      updatedAt: todayIso,
+      alertedWaves: nextAlertedWaves,
+      seenUrls: nextSeenUrls
+    });
+    console.log(`[state] updated ${statePath} (${alertableSightings.length} new alertable wave stage(s))`);
   }
 
   const stats = {
@@ -425,8 +447,9 @@ async function main() {
 
   const summaryMd = renderStepSummary({
     dateIso: todayIso,
-    auSightings,
-    newLeaks,
+    promotedSightings,
+    uncuratedSightings,
+    rssLeaksLogOnly,
     stats,
     emailStatus
   });
