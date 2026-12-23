@@ -567,13 +567,11 @@ export function buildGeminiPrompt(watchlist, candidates, todayIso, alertedWaves 
 
   const taskNote = groundingEnabled
     ? [
-        'MANDATORY LIVE WEB SEARCH: Before deciding, you MUST call the Google Search tool right now. Do NOT answer from memory alone.',
-        'Run searches covering these 4 AU retail areas (last 14 days):',
-        '  1) site:reddit.com/r/HotWheels (Kmart OR "Big W" OR Melbourne OR Perth OR Australia) 2027 case',
-        '  2) "Hot Wheels" (Superstar Speeders OR RacerVerse OR "Pop Culture" OR Pantone OR "SS Georgie") (Australia OR Kmart OR "Big W" OR Toymate)',
-        '  3) site:reddit.com/r/matchbox (Australia OR Kmart OR "Big W" OR Woolworths OR Coles OR Perth) 2026 OR 2027',
-        '  4) "Hot Wheels" Australia Kmart OR "Big W" OR Toyworld "2027" peg hunt OR found',
-        'To prove your live search worked, ALWAYS return 1-3 real recent Australian retail/shelf-hunt posts in "recentAuProof" (even if they are already-out waves like 2027 B/C/D case). Do NOT put already-out East Coast waves into "auSightings".'
+        'Use Google Search right now to find recent (last 14 days) Australian retail shelf sightings of Hot Wheels and Matchbox at Kmart AU, Big W, Target AU, The Reject Shop, Coles, Woolworths, Toyworld, Toymate, and Costco AU. Search for:',
+        '  1) Hot Wheels 2027 Mainline cases (Case D, E, F, G) found in Australia / Melbourne / Sydney / Brisbane / Perth (Reddit r/HotWheels, YouTube, collector blogs)',
+        '  2) Hot Wheels Superstar Speeders, RacerVerse, Pop Culture (e.g. SS Georgie paper boat), Car Culture, and Silver Series Pantone Mix 2 spotted in Australian stores',
+        '  3) Matchbox 2026/2027 Basics, Moving Parts, or Power Grabs / Super Chase found at Kmart AU, Big W, Coles, or Woolworths',
+        'ONLY cite real URLs returned by Google Search — never guess or fabricate URLs. Always include 1-3 real recent Australian diecast retail/shelf-hunt posts in "recentAuProof" (even for already-out waves). Do NOT put already-out East Coast waves into "auSightings".'
       ].join('\n')
     : 'Evaluate ONLY the candidate items listed below. NEVER invent URLs — copy sourceUrl VERBATIM from a candidate item above.';
 
@@ -614,7 +612,7 @@ export function buildGeminiPrompt(watchlist, candidates, todayIso, alertedWaves 
     '   - Ordinary Silver/Culture mixes with no chase, no metal base standout, and no major brand/IP (e.g. generic Sonic/Batman fillers).',
     '   - Global-only leaks or overseas pre-orders NOT yet spotted on Australian shelves.',
     '   - US-only Target/Walmart/Dollar Tree sightings, "when does it release?" questions, and wishlists.',
-    '   - Posts that do not clearly name a specific new wave/case/high-value casting found on AU shelves (e.g. vague "Kmart For The Win" with no case/car detail).',
+    '   - Vague store haul posts with no case or casting name.',
     '',
     'Return ONLY valid JSON (always include checkedSummaryZh even when auSightings is empty):',
     jsonShape
@@ -701,6 +699,65 @@ export function parseGeminiResponse(rawText, groundingChunks = []) {
     .slice(0, 5);
 
   return { auSightings, checkedSummaryZh, recentAuProof };
+}
+
+/**
+ * Extracts text, tool search queries, inline url_citation annotations, and usage
+ * from a Gemini Interactions API (/v1beta/interactions) response.
+ * @param {Record<string, any> | null | undefined} data
+ * @returns {{ status: string, stepTypes: string[], text: string, webSearchQueries: string[], citations: Array<{ url: string, title: string }>, usage: Record<string, any> | null }}
+ */
+export function extractInteractionResult(data) {
+  const status = String(data?.status || 'UNKNOWN');
+  const steps = Array.isArray(data?.steps) ? data.steps : [];
+  const stepTypes = steps.map((s) => String(s?.type || 'unknown'));
+  const querySet = new Set();
+  const webSearchQueries = [];
+  const citationSeen = new Set();
+  const citations = [];
+  const textParts = [];
+
+  for (const step of steps) {
+    if (!step || typeof step !== 'object') continue;
+    if (step.type === 'google_search_call') {
+      const queries = Array.isArray(step.arguments?.queries) ? step.arguments.queries : [];
+      for (const q of queries) {
+        const clean = String(q || '').trim();
+        if (clean && !querySet.has(clean)) {
+          querySet.add(clean);
+          webSearchQueries.push(clean);
+        }
+      }
+    } else if (step.type === 'model_output') {
+      const content = Array.isArray(step.content) ? step.content : [];
+      for (const block of content) {
+        if (!block || typeof block !== 'object') continue;
+        if (block.type === 'text' && typeof block.text === 'string') {
+          textParts.push(block.text);
+        }
+        const annotations = Array.isArray(block.annotations) ? block.annotations : [];
+        for (const ann of annotations) {
+          if (!ann || ann.type !== 'url_citation') continue;
+          const url = normalizeUrl(ann.url || '');
+          if (!url || citationSeen.has(url)) continue;
+          citationSeen.add(url);
+          citations.push({
+            url,
+            title: String(ann.title || '').trim().slice(0, 140)
+          });
+        }
+      }
+    }
+  }
+
+  return {
+    status,
+    stepTypes,
+    text: textParts.join('\n').trim(),
+    webSearchQueries,
+    citations,
+    usage: data?.usage && typeof data.usage === 'object' ? data.usage : null
+  };
 }
 
 /**
@@ -1046,12 +1103,21 @@ const GEMINI_RATES_PER_M = {
  * @returns {{ inputTokens: number, outputTokens: number, thoughtTokens: number, totalTokens: number, estTokenUsd: number }}
  */
 export function estimateGeminiCostUsd(model, usageMetadata) {
-  const inputTokens = Math.max(0, Number(usageMetadata?.promptTokenCount) || 0);
-  const outputTokens = Math.max(0, Number(usageMetadata?.candidatesTokenCount) || 0);
-  const thoughtTokens = Math.max(0, Number(usageMetadata?.thoughtsTokenCount) || 0);
+  const inputTokens = Math.max(
+    0,
+    Number(usageMetadata?.promptTokenCount ?? usageMetadata?.total_input_tokens) || 0
+  );
+  const outputTokens = Math.max(
+    0,
+    Number(usageMetadata?.candidatesTokenCount ?? usageMetadata?.total_output_tokens) || 0
+  );
+  const thoughtTokens = Math.max(
+    0,
+    Number(usageMetadata?.thoughtsTokenCount ?? usageMetadata?.total_thought_tokens) || 0
+  );
   const totalTokens = Math.max(
     inputTokens + outputTokens + thoughtTokens,
-    Number(usageMetadata?.totalTokenCount) || 0
+    Number(usageMetadata?.totalTokenCount ?? usageMetadata?.total_tokens) || 0
   );
   const rate = GEMINI_RATES_PER_M[String(model || '').trim()] || { input: 1.50, output: 7.50 };
   const estTokenUsd =
