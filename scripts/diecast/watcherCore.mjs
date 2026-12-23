@@ -565,7 +565,14 @@ export function buildGeminiPrompt(watchlist, candidates, todayIso, alertedWaves 
     .join('\n');
 
   const taskNote = groundingEnabled
-    ? 'Use Google Search plus the candidate items below to find confirmed recent (last 10-14 days) Australian retail sightings.'
+    ? [
+        'MANDATORY LIVE WEB SEARCH: Before deciding, you MUST call the Google Search tool right now. Do NOT answer from memory or the RSS list alone.',
+        'Run searches covering these 4 AU retail areas (last 10-14 days):',
+        '  1) site:reddit.com/r/HotWheels (Kmart OR "Big W" OR Melbourne OR Perth OR Australia) 2027 case',
+        '  2) "Hot Wheels" (Superstar Speeders OR RacerVerse OR "Pop Culture" OR Pantone OR "SS Georgie") (Australia OR Kmart OR "Big W" OR Toymate)',
+        '  3) site:reddit.com/r/matchbox (Australia OR Kmart OR "Big W" OR Woolworths OR Coles OR Perth) 2026 OR 2027',
+        '  4) "Hot Wheels" Australia Kmart OR "Big W" OR Toyworld "2027" peg hunt OR found'
+      ].join('\n')
     : 'Evaluate ONLY the candidate items listed below. NEVER invent URLs — copy sourceUrl VERBATIM from a candidate item above.';
 
   return [
@@ -596,13 +603,13 @@ export function buildGeminiPrompt(watchlist, candidates, todayIso, alertedWaves 
     '   - US-only Target/Walmart/Dollar Tree sightings, "when does it release?" questions, and wishlists.',
     '   - Posts that do not clearly name a specific new wave/case/high-value casting found on AU shelves (e.g. vague "Kmart For The Win" with no case/car detail).',
     '',
-    'Return ONLY valid JSON (return empty array if nothing high-value is confirmed on AU shelves):',
-    '{"auSightings":[{"waveKey":"hw-mainline-2027-e","matchedBoardWaveKey":"Hot Wheels|Mainline|2027|Case E","region":"perth"|"east_coast"|"au_general","wave":"2027 Case E","valueReason":"Mainline STH/TH","stores":["Kmart"],"summaryZh":"简短中文说明","sourceTitle":"exact title","sourceUrl":"https://...","publishedDate":"YYYY-MM-DD","confidence":"high"|"medium"}]}'
+    'Return ONLY valid JSON (always include checkedSummaryZh even when auSightings is empty):',
+    '{"checkedSummaryZh":"用1句简短中文总结本次联网搜到的澳洲最新货架实况（即使auSightings为空也要写）","auSightings":[{"waveKey":"hw-mainline-2027-e","matchedBoardWaveKey":"Hot Wheels|Mainline|2027|Case E","region":"perth"|"east_coast"|"au_general","wave":"2027 Case E","valueReason":"Mainline STH/TH","stores":["Kmart"],"summaryZh":"简短中文说明","sourceTitle":"exact title","sourceUrl":"https://...","publishedDate":"YYYY-MM-DD","confidence":"high"|"medium"}]}'
   ].join('\n');
 }
 
 export function parseGeminiResponse(rawText, groundingChunks = []) {
-  const empty = { auSightings: [] };
+  const empty = { auSightings: [], checkedSummaryZh: '' };
   const text = String(rawText || '').trim();
   if (!text) return empty;
 
@@ -662,7 +669,10 @@ export function parseGeminiResponse(rawText, groundingChunks = []) {
       };
     });
 
-  return { auSightings };
+  const checkedSummaryZh =
+    typeof parsed.checkedSummaryZh === 'string' ? parsed.checkedSummaryZh.trim().slice(0, 240) : '';
+
+  return { auSightings, checkedSummaryZh };
 }
 
 /**
@@ -1060,6 +1070,9 @@ export function renderStepSummary({
     lines.push(
       `- Gemini usage: **in=${u.inputTokens}, out=${u.outputTokens}, thoughts=${u.thoughtTokens}** | Search queries: **${queryCount}** | Est. token cost: **~\$${u.estTokenUsd.toFixed(6)} USD**`
     );
+  }
+  if (stats.geminiSummaryZh) {
+    lines.push(`- Gemini search note: ${stats.geminiSummaryZh}`);
   }
   lines.push('');
 

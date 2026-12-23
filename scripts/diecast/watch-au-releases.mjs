@@ -364,6 +364,9 @@ async function runGeminiVerification(watchlist, candidates, auCandidates, todayI
       if (webSearchQueries.length > 0) {
         console.log(`[gemini] queries: ${JSON.stringify(webSearchQueries)}`);
       }
+      if (parsed.checkedSummaryZh) {
+        console.log(`[gemini] summary: ${parsed.checkedSummaryZh}`);
+      }
       if (dryRun) {
         console.log(`[gemini] dry-run parsed: ${JSON.stringify(parsed.auSightings).slice(0, 500)}`);
       }
@@ -372,17 +375,18 @@ async function runGeminiVerification(watchlist, candidates, auCandidates, todayI
         ok: true,
         status: `ok (${model}${groundingEnabled ? ', grounded' : ', free-tier'})`,
         auSightings: parsed.auSightings,
+        checkedSummaryZh: parsed.checkedSummaryZh,
         usage,
         searchQueries: webSearchQueries.length
       };
     } catch (err) {
       billedAttempts += 1;
       console.warn(`[gemini] ${model}: ${err?.message || err}`);
-      return { ok: false, status: 'error (request failed)', auSightings: [], usage: null, searchQueries: 0 };
+      return { ok: false, status: 'error (request failed)', auSightings: [], checkedSummaryZh: '', usage: null, searchQueries: 0 };
     }
   }
 
-  return { ok: false, status: 'error (all models failed)', auSightings: [], usage: null, searchQueries: 0 };
+  return { ok: false, status: 'error (all models failed)', auSightings: [], checkedSummaryZh: '', usage: null, searchQueries: 0 };
 }
 
 function fallbackFromRuleCandidates(candidates) {
@@ -570,7 +574,8 @@ async function main() {
     redditStatus: redditRes.status,
     geminiStatus: geminiRes.status,
     geminiUsage: geminiRes.usage,
-    geminiSearchQueries: geminiRes.searchQueries
+    geminiSearchQueries: geminiRes.searchQueries,
+    geminiSummaryZh: geminiRes.checkedSummaryZh
   };
 
   const summaryMd = renderStepSummary({
