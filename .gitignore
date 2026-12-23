@@ -20,3 +20,6 @@ crawler-diagnostics/
 # Python
 __pycache__/
 .pytest_cache/
+
+# WA job digest cache (persisted via GitHub Actions cache, never committed)
+scripts/wa-jobs/.cache/
