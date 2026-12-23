@@ -1,414 +1,268 @@
 import { describe, expect, it } from 'vitest';
 
 import {
-  buildDailyPrompt,
-  buildPortalSearchUrl,
-  buildWeeklyPrompt,
+  buildNicheWeeklyPrompt,
+  buildRecentSeenList,
   companyTitleKey,
-  computeWeeklyStats,
   dedupeJobs,
   estimateGeminiCostUsd,
   extractInteractionResult,
   extractJobId,
   getAwstDateInfo,
-  isGenericSearchUrl,
+  isValidDetailJobUrl,
   normalizeUrl,
-  parseDailyResponse,
-  parseWeeklyResponse,
+  parseNicheWeeklyResponse,
   pruneSeenState,
-  recordDailyPush,
-  recordWeeklyPush,
-  renderDailyEmail,
-  renderStepSummary,
-  renderWeeklyEmail
+  recordNichePush,
+  renderNicheWeeklyEmail,
+  renderStepSummary
 } from './digestCore.mjs';
+import {
+  isExcludedTradeOrClinicalTitle,
+  parseClinchListHtml,
+  parseLgAssistListHtml,
+  parsePostedDaysAgo,
+  parseSmartRecruitersResponse,
+  parseSuccessFactorsHtml,
+  parseWorkdayResponse,
+  selectCandidatePool
+} from './fetchNichePortals.mjs';
 
-describe('WA Job Digest core', () => {
-  it('converts UTC timestamps to AWST (UTC+8) weekday and daily/weekly mode', () => {
-    // Saturday 2026-12-26 16:30 UTC === Sunday 2026-12-27 00:30 AWST
-    const sunAwst = getAwstDateInfo(new Date('2026-12-26T16:30:00Z'));
-    expect(sunAwst.dateIso).toBe('2026-12-27');
-    expect(sunAwst.dateZh).toBe('2026年12月27日');
-    expect(sunAwst.weekdayIndex).toBe(0);
-    expect(sunAwst.weekdayZh).toBe('周日');
-    expect(sunAwst.mode).toBe('weekly');
-
-    // Sunday 2026-12-27 16:30 UTC === Monday 2026-12-28 00:30 AWST
-    const monAwst = getAwstDateInfo(new Date('2026-12-27T16:30:00Z'));
-    expect(monAwst.dateIso).toBe('2026-12-28');
-    expect(monAwst.weekdayIndex).toBe(1);
-    expect(monAwst.weekdayZh).toBe('周一');
-    expect(monAwst.mode).toBe('daily');
+describe('WA Weekly Niche Job Deep Scan', () => {
+  it('formats AWST (UTC+8) Saturday dates cleanly', () => {
+    // Friday 2026-12-25 16:30 UTC === Saturday 2026-12-26 00:30 AWST
+    const sat = getAwstDateInfo(new Date('2026-12-25T16:30:00Z'));
+    expect(sat.dateIso).toBe('2026-12-26');
+    expect(sat.dateZh).toBe('2026年12月26日');
+    expect(sat.weekdayIndex).toBe(6);
+    expect(sat.weekdayZh).toBe('周六');
   });
 
-  it('extracts canonical job IDs and detects generic search URLs', () => {
-    expect(extractJobId('https://www.seek.com.au/job/81234567?utm_source=test')).toBe('seek:81234567');
-    expect(extractJobId('https://search.jobs.wa.gov.au/page.php?pageID=160&windowUID=0&AdvertID=371234')).toBe('wajobs:371234');
-    expect(extractJobId('https://search.jobs.wa.gov.au/jobs/records-officer-perth-12345')).toBe('wajobs:records-officer-perth-12345');
-    expect(extractJobId('https://au.indeed.com/viewjob?jk=abc123def456')).toBe('indeed:abc123def456');
-    expect(extractJobId('https://www.linkedin.com/jobs/view/junior-it-support-4099887766/')).toBe('linkedin:4099887766');
-    expect(extractJobId('https://au.jora.com/job/Admin-Officer-Perth-99a88b')).toBe('jora:admin-officer-perth-99a88b');
+  it('strictly accepts only individual job-detail URLs and rejects all search/list pages', () => {
+    // Valid detail URLs across WA niche portals
+    expect(isValidDetailJobUrl('https://search.jobs.wa.gov.au/jobs/records-officer-perth-metropolitan-western-australia-australia')).toBe(true);
+    expect(isValidDetailJobUrl('https://search.jobs.wa.gov.au/page.php?pageID=160&AdvertID=371234')).toBe(true);
+    expect(isValidDetailJobUrl('https://austal.wd105.myworkdayjobs.com/en-US/ASA/job/Henderson-Perth-WA/Project-Controller_JR100894')).toBe(true);
+    expect(isValidDetailJobUrl('https://alsglobal.wd103.myworkdayjobs.com/en-US/External/job/Maintenance-Officer_R11341')).toBe(true);
+    expect(isValidDetailJobUrl('https://jobs.smartrecruiters.com/SGS/744000168329639-sample-receipt-administrator')).toBe(true);
+    expect(isValidDetailJobUrl('https://careeropportunities.asc.com.au/jobs/desktop-support-analyst-wa-henderson-wa-wa-australia-perth-cbd-wa')).toBe(true);
+    expect(isValidDetailJobUrl('https://careers.westernpower.com.au/job/Perth-Data-Analyst-WA/123456789/')).toBe(true);
+    expect(isValidDetailJobUrl('https://careers.civmec.com.au/job/Perth-Contracts-Administrator-Senior-WA/1371936666/')).toBe(true);
+    expect(isValidDetailJobUrl('https://www.lgassist.com.au/career/176268/tourism-business-destination-specialist-wa')).toBe(true);
+    expect(isValidDetailJobUrl('https://www.councildirect.com.au/job/records-officer-12345')).toBe(true);
+    expect(isValidDetailJobUrl('https://www.livehire.com/careers/watercorporation/job/CJARH/49EB8SIX4/support-officer-quality-assurance-control')).toBe(true);
+    expect(isValidDetailJobUrl('https://careers.pageuppeople.com/mob/1166/cw/en/job/493997/senior-project-engineer')).toBe(true);
+    expect(isValidDetailJobUrl('https://www.seek.com.au/job/81234567')).toBe(true);
+    expect(isValidDetailJobUrl('https://au.indeed.com/viewjob?jk=abc123def456')).toBe(true);
+    expect(isValidDetailJobUrl('https://www.linkedin.com/jobs/view/junior-it-support-4099887766/')).toBe(true);
 
-    expect(isGenericSearchUrl('https://www.seek.com.au/')).toBe(true);
-    expect(isGenericSearchUrl('https://www.seek.com.au/jobs-in-information-communication-technology/in-Perth-WA')).toBe(true);
-    expect(isGenericSearchUrl('https://www.seek.com.au/job/81234567')).toBe(false);
-    expect(isGenericSearchUrl('https://au.indeed.com/jobs?q=admin&l=Perth')).toBe(true);
-    expect(isGenericSearchUrl('https://au.indeed.com/viewjob?jk=abc123def456')).toBe(false);
-    expect(isGenericSearchUrl('https://www.linkedin.com/jobs/search/?keywords=qa')).toBe(true);
-    expect(isGenericSearchUrl('https://www.linkedin.com/jobs/view/4099887766')).toBe(false);
-    expect(normalizeUrl('https://www.seek.com.au/job/81234567/?utm_source=x&ref=y#top')).toBe('https://www.seek.com.au/job/81234567');
+    // Must REJECT all search/list/redirect/homepage URLs
+    expect(isValidDetailJobUrl('https://www.seek.com.au/jobs?keywords=IT+Support&where=All+Perth+WA')).toBe(false);
+    expect(isValidDetailJobUrl('https://www.seek.com.au/jobs-in-information-communication-technology/in-Perth-WA')).toBe(false);
+    expect(isValidDetailJobUrl('https://au.indeed.com/jobs?q=admin&l=Perth')).toBe(false);
+    expect(isValidDetailJobUrl('https://www.google.com/search?q=site:search.jobs.wa.gov.au')).toBe(false);
+    expect(isValidDetailJobUrl('https://search.jobs.wa.gov.au/jobs/search?query=admin')).toBe(false);
+    expect(isValidDetailJobUrl('https://careers.westernpower.com.au/go/View-all-jobs/4688410/')).toBe(false);
+    expect(isValidDetailJobUrl('https://careeropportunities.asc.com.au/jobs/search')).toBe(false);
+    expect(isValidDetailJobUrl('https://www.seek.com.au/')).toBe(false);
+    expect(isValidDetailJobUrl('https://vertexaisearch.cloud.google.com/grounding-api-redirect/abc123')).toBe(false);
+    expect(isValidDetailJobUrl('')).toBe(false);
   });
 
-  it('deduplicates jobs by URL, extracted job ID, and company+title', () => {
+  it('extracts canonical job IDs across WA ATS platforms', () => {
+    expect(extractJobId('https://austal.wd105.myworkdayjobs.com/en-US/ASA/job/Henderson-Perth-WA/Project-Controller_JR100894')).toBe('workday:austal:jr100894');
+    expect(extractJobId('https://jobs.smartrecruiters.com/SGS/744000168329639-sample-receipt-administrator')).toBe('smartrecruiters:sgs:744000168329639');
+    expect(extractJobId('https://search.jobs.wa.gov.au/jobs/records-officer-perth')).toBe('wajobs:records-officer-perth');
+    expect(extractJobId('https://careeropportunities.asc.com.au/jobs/desktop-support-analyst-wa')).toBe('asc:desktop-support-analyst-wa');
+    expect(extractJobId('https://careers.civmec.com.au/job/Perth-Contracts-Administrator-Senior-WA/1371936666/')).toBe('rmk:careers.civmec.com.au:1371936666');
+    expect(extractJobId('https://www.lgassist.com.au/career/176268/specialist-wa')).toBe('lgassist:176268');
+    expect(extractJobId('https://www.livehire.com/careers/watercorporation/job/CJARH/49EB8SIX4/support-officer')).toBe('livehire:watercorporation:cjarh');
+    expect(normalizeUrl('https://www.seek.com.au/job/81234567/?utm_source=x&src=y#top')).toBe('https://www.seek.com.au/job/81234567');
+  });
+
+  it('parses Workday, SmartRecruiters, SuccessFactors, Clinch, and LG Assist payloads cleanly', () => {
     const nowMs = Date.parse('2026-12-23T00:00:00Z');
-    const seen = {
-      'url:https://www.seek.com.au/job/111111': { seenAt: '2026-12-20T00:00:00Z' },
-      'id:seek:222222': { seenAt: '2026-12-20T00:00:00Z' },
-      [`ct:${companyTitleKey('Acme Pty Ltd', 'Document Controller')}`]: { seenAt: '2026-12-20T00:00:00Z' }
-    };
+    const wd = parseWorkdayResponse(
+      {
+        jobPostings: [
+          { title: 'Document Controller', externalPath: '/job/Henderson-Perth-WA/Document-Controller_JR100999', locationsText: 'Henderson, Perth WA', postedOn: 'Posted 4 Days Ago', timeType: 'Full time' },
+          { title: 'US Role', externalPath: '/job/Mobile-AL/Engineer_JR100111', locationsText: 'Mobile, AL, USA', postedOn: 'Posted 2 Days Ago' }
+        ]
+      },
+      { siteUrl: 'https://austal.wd105.myworkdayjobs.com/en-US/ASA', companyEn: 'Austal Australia', sourceChannel: 'Austal 官网 (Henderson)', nowMs }
+    );
+    expect(wd).toHaveLength(1);
+    expect(wd[0].daysOpen).toBe(4);
+    expect(wd[0].jobId).toBe('workday:austal:jr100999');
 
-    const batch = [
-      { titleEn: 'Role A', companyEn: 'Alpha', url: 'https://www.seek.com.au/job/111111?utm_campaign=a' },
-      { titleEn: 'Role B', companyEn: 'Beta', url: 'https://au.seek.com/job/222222' },
-      { titleEn: 'Document Controller', companyEn: 'Acme Australia', url: 'https://au.indeed.com/viewjob?jk=new999' },
-      { titleEn: 'Fresh Role', companyEn: 'Gamma', url: 'https://www.seek.com.au/job/333333' },
-      { titleEn: 'Fresh Role', companyEn: 'Gamma', url: 'https://www.seek.com.au/job/444444' }
+    const sr = parseSmartRecruitersResponse(
+      {
+        content: [
+          { id: '744000168329639', name: 'Sample Receipt Administrator', location: { country: 'au', city: 'Perth Airport', region: 'WA' }, releasedDate: '2026-12-16T00:00:00Z', typeOfEmployment: { label: 'Full-time' } },
+          { id: '744000999999999', name: 'Sydney Chemist', location: { country: 'au', city: 'Sydney', region: 'NSW' }, releasedDate: '2026-12-20T00:00:00Z' }
+        ]
+      },
+      { companySlug: 'SGS', companyEn: 'SGS Australia', sourceChannel: 'SGS 官网 (SmartRecruiters)', nowMs }
+    );
+    expect(sr).toHaveLength(1);
+    expect(sr[0].daysOpen).toBe(7);
+
+    const sfHtml = `<table><tr><td><a href="/job/Perth-Contracts-Administrator-WA/1371936666/">Contracts Administrator</a></td><td><span class="jobLocation">Perth, WA, AU</span></td><td><span class="jobDate">18 Dec 2026</span></td></tr></table>`;
+    const sf = parseSuccessFactorsHtml(sfHtml, { baseUrl: 'https://careers.civmec.com.au', companyEn: 'Civmec', sourceChannel: 'Civmec 官网 (Henderson)', nowMs });
+    expect(sf).toHaveLength(1);
+    expect(sf[0].daysOpen).toBe(5);
+
+    const clinchHtml = `<a href="/jobs/search">Search</a><a href="/jobs/records-officer-perth-metropolitan">Records Officer</a>`;
+    const clinch = parseClinchListHtml(clinchHtml, { baseUrl: 'https://search.jobs.wa.gov.au', defaultCompanyEn: 'WA Gov', sourceChannel: 'WA Gov Jobs' });
+    expect(clinch).toHaveLength(1);
+    expect(clinch[0].titleEn).toBe('Records Officer');
+
+    const lgHtml = `<a href="/career/176268/records-officer-shire-wa">Records Officer - Shire</a>`;
+    const lg = parseLgAssistListHtml(lgHtml);
+    expect(lg).toHaveLength(1);
+    expect(lg[0].jobId).toBe('lgassist:176268');
+
+    expect(parsePostedDaysAgo('Posted Yesterday', nowMs).daysOpen).toBe(1);
+    expect(isExcludedTradeOrClinicalTitle('Registered Nurse - Emergency')).toBe(true);
+    expect(isExcludedTradeOrClinicalTitle('Senior Boilermaker')).toBe(true);
+    expect(isExcludedTradeOrClinicalTitle('Sample Receipt Administrator')).toBe(false);
+  });
+
+  it('filters noise, dedupes persistently, and balances candidate pool diversity', () => {
+    const seen = { 'id:workday:austal:jr100999': { seenAt: '2026-12-10T00:00:00Z' } };
+    const fetched = [
+      { titleEn: 'Document Controller', companyEn: 'Austal', locationEn: 'Henderson, WA', url: 'https://austal.wd105.myworkdayjobs.com/en-US/ASA/job/Henderson/Doc_JR100999', jobId: 'workday:austal:jr100999', sourceChannel: 'Austal', daysOpen: 5 },
+      { titleEn: 'Registered Nurse', companyEn: 'WA Health', locationEn: 'Perth, WA', url: 'https://search.jobs.wa.gov.au/jobs/registered-nurse-perth', sourceChannel: 'WA Gov', daysOpen: 4 },
+      { titleEn: 'Search Page Bad', companyEn: 'Seek', locationEn: 'Perth, WA', url: 'https://www.seek.com.au/jobs?keywords=IT', sourceChannel: 'Seek', daysOpen: 2 },
+      { titleEn: 'IT Support Analyst', companyEn: 'Civmec', locationEn: 'Henderson, WA', url: 'https://careers.civmec.com.au/job/Henderson-IT-Support/1234567/', sourceChannel: 'Civmec', daysOpen: 6 },
+      { titleEn: 'IT Support Analyst', companyEn: 'Civmec Pty Ltd', locationEn: 'Henderson, WA', url: 'https://careers.civmec.com.au/job/Henderson-IT-Support/7654321/', sourceChannel: 'Civmec', daysOpen: 6 }
+    ];
+    const { pool, droppedDupes } = selectCandidatePool(fetched, seen, 10, 5);
+    expect(pool).toHaveLength(1);
+    expect(pool[0].titleEn).toBe('IT Support Analyst');
+    expect(droppedDupes).toBe(2);
+  });
+
+  it('persists 60-day dedupe state and drops search-page URLs inside parseNicheWeeklyResponse', () => {
+    const state = recordNichePush(
+      { version: 2, seenJobs: { 'id:seek:stale': { seenAt: '2026-09-01T00:00:00Z' } }, usedVocabTerms: ['EDRMS'] },
+      [{ titleEn: 'Sample Receipt Administrator', companyEn: 'SGS Australia', url: 'https://jobs.smartrecruiters.com/SGS/744000168329639-sample-receipt-administrator' }],
+      [{ termEn: 'LIMS' }],
+      '2026-12-26',
+      '2026-12-26T00:30:00Z'
+    );
+    expect(state.seenJobs['id:seek:stale']).toBeUndefined();
+    expect(state.seenJobs['id:smartrecruiters:sgs:744000168329639']).toBeDefined();
+    expect(state.usedVocabTerms).toEqual(['EDRMS', 'LIMS']);
+    expect(buildRecentSeenList(state)).toHaveLength(1);
+    expect(pruneSeenState(state, 60, Date.parse('2026-12-27T00:00:00Z')).usedVocabTerms).toContain('LIMS');
+
+    const candidatePool = [
+      {
+        sourceChannel: 'SGS 官网 (SmartRecruiters)',
+        titleEn: 'Sample Receipt Administrator',
+        companyEn: 'SGS Australia',
+        locationEn: 'Perth Airport, WA',
+        postedDate: '2026-12-16',
+        daysOpen: 7,
+        closingDate: '2027-01-10',
+        url: 'https://jobs.smartrecruiters.com/SGS/744000168329639-sample-receipt-administrator',
+        excerptEn: 'Log incoming geological samples accurately into LIMS.'
+      }
     ];
 
-    const res = dedupeJobs(batch, seen, 30, nowMs);
-    expect(res.droppedCount).toBe(4);
-    expect(res.freshJobs).toHaveLength(1);
-    expect(res.freshJobs[0].titleEn).toBe('Fresh Role');
-  });
-
-  it('records daily/weekly pushes and prunes stale entries', () => {
-    const oldState = {
-      version: 1,
-      updatedAt: '2026-10-01',
-      seenJobs: {
-        'id:seek:old': { seenAt: '2026-10-01T00:00:00Z', label: 'Old Job' },
-        'id:seek:recent': { seenAt: '2026-12-20T00:00:00Z', label: 'Recent Job' }
-      },
-      weeklyLedger: [
-        { dateIso: '2026-12-01', pushedAt: '2026-12-01T00:00:00Z', titleEn: 'Expired', companyEn: 'X' }
-      ],
-      usedIndustryTopics: ['topic-1'],
-      usedTipTopics: ['tip-1']
-    };
-
-    const afterDaily = recordDailyPush(
-      oldState,
-      [{ priority: 1, matchScore: 86, commuteTagZh: '南区通勤', titleEn: 'Junior QA Tester', companyEn: 'WestTech', locationEn: 'Jandakot, WA', salaryEn: '$70k', url: 'https://www.seek.com.au/job/987654' }],
-      '2026-12-23',
-      'wa-gov-selection-criteria',
-      '2026-12-23T00:15:00Z'
-    );
-
-    expect(afterDaily.seenJobs['id:seek:old']).toBeUndefined();
-    expect(afterDaily.seenJobs['id:seek:recent']).toBeDefined();
-    expect(afterDaily.seenJobs['id:seek:987654']).toBeDefined();
-    expect(afterDaily.weeklyLedger).toHaveLength(1);
-    expect(afterDaily.weeklyLedger[0].titleEn).toBe('Junior QA Tester');
-    expect(afterDaily.usedTipTopics).toContain('wa-gov-selection-criteria');
-
-    const afterWeekly = recordWeeklyPush(
-      afterDaily,
-      'henderson-marine-chain',
-      [{ titleEn: 'Sunday Bonus', companyEn: 'PortCo', url: 'https://www.seek.com.au/job/555555' }],
-      '2026-12-27',
-      '2026-12-27T00:15:00Z'
-    );
-    expect(afterWeekly.usedIndustryTopics).toEqual(['topic-1', 'henderson-marine-chain']);
-    expect(afterWeekly.seenJobs['id:seek:555555']).toBeDefined();
-
-    const pruned = pruneSeenState(afterWeekly, 45, Date.parse('2026-12-28T00:00:00Z'));
-    expect(pruned.weeklyLedger).toHaveLength(1);
-  });
-
-  it('extracts search queries, google_search_result URLs, url_citations, and snake_case usage', () => {
-    const extracted = extractInteractionResult({
-      status: 'completed',
-      steps: [
-        { type: 'google_search_call', arguments: { queries: ['seek perth junior qa', 'jobs wa records officer', 'seek perth junior qa'] } },
-        {
-          type: 'google_search_result',
-          result: [
-            { url: 'https://www.seek.com.au/job/777777?utm_source=g', title: 'Junior QA - Seek' }
-          ]
-        },
-        {
-          type: 'model_output',
-          content: [
-            {
-              type: 'text',
-              text: '{"jobs":[]}',
-              annotations: [
-                { type: 'url_citation', url: 'https://search.jobs.wa.gov.au/jobs/records-999', title: 'WA Gov Records' }
-              ]
-            }
-          ]
-        }
-      ],
-      usage: { total_input_tokens: 2000, total_output_tokens: 1000, total_thought_tokens: 200 }
-    });
-
-    expect(extracted.status).toBe('completed');
-    expect(extracted.webSearchQueries).toEqual(['seek perth junior qa', 'jobs wa records officer']);
-    expect(extracted.citations).toHaveLength(2);
-    expect(extracted.citations[0].url).toBe('https://www.seek.com.au/job/777777');
-    expect(extracted.citations[1].url).toBe('https://search.jobs.wa.gov.au/jobs/records-999');
-
-    const usage = estimateGeminiCostUsd('gemini-3.5-flash', extracted.usage);
-    expect(usage.inputTokens).toBe(2000);
-    expect(usage.outputTokens).toBe(1000);
-    expect(usage.thoughtTokens).toBe(200);
-    expect(usage.totalTokens).toBe(3200);
-    expect(usage.estTokenUsd).toBeCloseTo(0.012, 6);
-  });
-
-  it('parses fenced daily JSON, sorts by priority/score, and flags citations/search URLs', () => {
-    const raw = `\`\`\`json
-    {
-      "headlineKeywordsZh": ["南区IT切入", "偏远包住档案", "远程QA"],
-      "marketRadarZh": [{ "tagZh": "IT切入", "textZh": "Jandakot 与 Canning Vale 本周新增 ERP 支持岗。" }],
-      "jobs": [
-        {
-          "priority": 2,
-          "prioritySubtagZh": "后台坐班",
-          "matchScore": 88,
-          "commuteTagZh": "南区通勤",
-          "titleEn": "Records Officer",
-          "companyEn": "City of Cockburn",
-          "locationEn": "Spearwood, WA",
-          "salaryEn": "$72k + super",
-          "workTypeEn": "Full-time",
-          "postedDate": "2026-12-22",
-          "sourceName": "Seek",
-          "url": "https://www.seek.com.au/job/800001",
-          "dutiesEn": ["Maintain digital records", "Audit metadata"],
-          "analysisEn": "Stable local government records role with structured procedures.",
-          "analysisZh": "市政厅后台档案岗，工作节奏稳定，无需面对大量顾客。",
-          "applyAngleZh": "突出 EDRMS、metadata 与准确度关键词。"
-        },
-        {
-          "priority": 1,
-          "prioritySubtagZh": "IT切入",
-          "matchScore": 80,
-          "commuteTagZh": "南区通勤",
-          "titleEn": "Junior ERP Support Officer",
-          "companyEn": "SouthLogistics",
-          "locationEn": "Canning Vale, WA",
-          "salaryEn": "$68k-$75k + super",
-          "sourceName": "Seek",
-          "url": "https://www.seek.com.au/job/800002",
-          "dutiesEn": ["Support WMS/ERP tickets"],
-          "analysisEn": "Entry-level internal systems support.",
-          "analysisZh": "仓储系统后台支持，提供带薪入职培训。",
-          "applyAngleZh": "强调 SQL、ticketing 与库存数据核对。"
-        },
-        {
-          "priority": 1,
-          "titleEn": "Unverified Seek Guess",
-          "companyEn": "ExampleTech",
-          "locationEn": "Jandakot, WA",
-          "sourceName": "Seek",
-          "url": "https://www.seek.com.au/job/81615820"
-        },
-        {
-          "priority": 3,
-          "titleEn": "Empty URL Role",
-          "companyEn": "LabCorp",
-          "locationEn": "Canning Vale, WA",
-          "sourceName": "Indeed",
-          "url": ""
-        }
-      ],
-      "waCareerTip": { "topicKey": "police-clearance", "titleZh": "无犯罪证明办理", "bodyZh": "WA 政企岗通常要求 National Police Certificate。" },
-      "vocab": [{ "termEn": "EDRMS", "tagZh": "政府", "meaningZh": "电子文档与记录管理系统", "exampleEn": "Experience with EDRMS is desirable." }]
-    }
-    \`\`\``;
-
-    const parsed = parseDailyResponse(raw, [{ url: 'https://www.seek.com.au/job/800002', title: 'ERP' }]);
-    expect(parsed.jobs).toHaveLength(4);
-    expect(parsed.jobs[0].titleEn).toBe('Junior ERP Support Officer');
-    expect(parsed.jobs[0].linkMode).toBe('direct');
-    expect(parsed.jobs[0].linkVerified).toBe(true);
-
-    const guessedSeek = parsed.jobs.find((j) => j.titleEn === 'Unverified Seek Guess');
-    expect(guessedSeek?.linkMode).toBe('portal_search');
-    expect(guessedSeek?.linkVerified).toBe(false);
-    expect(guessedSeek?.url).toBe(buildPortalSearchUrl({ titleEn: 'Unverified Seek Guess', companyEn: 'ExampleTech', locationEn: 'Jandakot, WA', sourceName: 'Seek' }));
-
-    const records = parsed.jobs.find((j) => j.titleEn === 'Records Officer');
-    expect(records?.linkMode).toBe('portal_search');
-
-    const emptyUrl = parsed.jobs.find((j) => j.titleEn === 'Empty URL Role');
-    expect(emptyUrl?.linkMode).toBe('portal_search');
-    expect(emptyUrl?.url).toContain('au.indeed.com/jobs?q=');
-
-    // Company+title dedupe catches repeat roles even when linkMode is portal_search
-    const dedupeCheck = dedupeJobs(
-      [{ titleEn: 'Empty URL Role', companyEn: 'LabCorp', url: 'https://au.indeed.com/jobs?q=other', linkMode: 'portal_search' }],
-      { [`ct:${companyTitleKey('LabCorp', 'Empty URL Role')}`]: { seenAt: new Date().toISOString() } }
-    );
-    expect(dedupeCheck.droppedCount).toBe(1);
-    expect(dedupeCheck.freshJobs).toHaveLength(0);
-  });
-
-  it('renders mobile-first daily email with exact Chinese subject/title, honest link badges, and no PII', () => {
-    const dateInfo = { dateIso: '2026-12-23', dateZh: '2026年12月23日', weekdayIndex: 3, weekdayZh: '周三', mode: 'daily' };
-    const parsed = {
-      headlineKeywordsZh: ['南区IT', '偏远包住'],
-      marketRadarZh: [{ tagZh: '发现', textZh: '南区本周有 2 个入门 ERP/WMS 支持机会。' }],
+    const raw = JSON.stringify({
+      headlineKeywordsZh: ['国防文控', 'SGS实验室录入', '州政府池'],
+      overviewBulletsZh: [{ tagZh: '分布', textZh: '本周覆盖官网 ATS 与政府站，共精选冷门直链岗位。' }],
+      closingAlertsZh: [{ titleEn: 'Sample Receipt Administrator', companyEn: 'SGS Australia', closingDate: '2027-01-10', group: 'south_backoffice' }],
       jobs: [
         {
-          priority: 1,
-          prioritySubtagZh: 'IT切入',
-          matchScore: 84,
-          commuteTagZh: '南区通勤',
-          titleEn: 'Junior Systems Support',
-          companyEn: 'Henderson Marine',
-          locationEn: 'Henderson, WA',
-          salaryEn: '$70k + super',
+          group: 'south_backoffice',
+          matchScore: 86,
+          titleEn: 'Sample Receipt Administrator',
+          companyEn: 'SGS Australia',
+          locationEn: 'Perth Airport, WA',
+          salaryEn: '$65k-$72k + super',
           workTypeEn: 'Full-time',
-          postedDate: '1d ago',
-          sourceName: 'Seek',
-          url: 'https://www.seek.com.au/job/900001',
-          linkMode: 'direct',
-          isSearchPageLink: false,
-          dutiesEn: ['Maintain internal inventory database'],
-          analysisEn: 'Strong fit for database and system troubleshooting.',
-          analysisZh: '造船供应链公司后台岗位，氛围稳健。',
-          applyAngleZh: '突出 SQL、SOP 与跨部门工单处理。'
+          sourceChannel: 'SGS 官网 (SmartRecruiters)',
+          postedInfoZh: '2026-12-16 · 已挂出 7 天',
+          closingDate: '2027-01-10',
+          url: 'https://jobs.smartrecruiters.com/SGS/744000168329639-sample-receipt-administrator',
+          originalExcerptEn: 'Log incoming geological samples accurately into LIMS.',
+          whyNicheZh: '直接挂在 SmartRecruiters 官网，日常热门搜索不易刷到。',
+          analysisEn: 'Data-driven lab intake role with clear SOPs.',
+          analysisZh: '核心工作为样品核对与 LIMS 系统录入，节奏清晰且提供岗位培训。',
+          applyAngleZh: '突出 LIMS、data accuracy 与 SOP 关键词。'
         },
         {
-          priority: 2,
-          prioritySubtagZh: '后台坐班',
-          matchScore: 80,
-          commuteTagZh: '南区通勤',
-          titleEn: 'Records Officer',
-          companyEn: 'City Council',
-          locationEn: 'Cockburn, WA',
-          salaryEn: '$72k + super',
-          sourceName: 'Seek',
-          url: 'https://www.seek.com.au/jobs?keywords=Records+Officer',
-          linkMode: 'portal_search',
-          isSearchPageLink: true,
-          dutiesEn: ['Maintain EDRMS records'],
-          analysisEn: 'Steady local council admin.',
-          analysisZh: '市政厅档案岗。',
-          applyAngleZh: '强调准确度与记录规范。'
+          group: 'it_systems',
+          matchScore: 90,
+          titleEn: 'Dropped Search URL Job',
+          companyEn: 'FakeCo',
+          url: 'https://www.seek.com.au/jobs?keywords=IT+Support&where=All+Perth+WA'
         }
       ],
-      waCareerTip: { topicKey: 'selection-criteria', titleZh: 'STAR 写法', bodyZh: '用简短例子对应每条要求。' },
-      vocab: [{ termEn: 'Roster', tagZh: '行政', meaningZh: '排班表', exampleEn: 'Coordinate weekly shift rosters.' }]
-    };
-
-    const email = renderDailyEmail({
-      dateInfo,
-      parsed,
-      meta: { model: 'gemini-3.5-flash', searchQueries: 5, droppedDupes: 2, estTokenUsd: 0.0123 }
+      vocab: [
+        { termEn: 'LIMS', tagZh: '实验室', meaningZh: '实验室信息管理系统', exampleEn: 'Enter sample IDs into LIMS.' },
+        { termEn: 'EDRMS', tagZh: '政府', meaningZh: '电子文档与记录管理系统', exampleEn: 'Maintain records in EDRMS.' }
+      ]
     });
 
-    expect(email.subject).toBe('【西澳每日新职位双语简报】2026-12-23：南区IT · 偏远包住');
-    expect(email.html).toContain('🇦🇺 西澳/珀斯每日新职位双语简报 (WA Daily Job Digest) — 2026年12月23日');
-    expect(email.html).toContain('💡 今日视野拓展与核心发现（手机端逐条换行速览）：');
-    expect(email.html).toContain('✓ 实链已验');
-    expect(email.html).toContain('直达原帖 · Apply →');
-    expect(email.html).toContain('直搜定位');
-    expect(email.html).toContain('在 Seek 定位该岗位 →');
-    expect(email.html).toContain('查雇主口碑');
-    expect(email.html).toContain('Henderson%20Marine');
-    expect(email.html).toContain('📘 今日高频求职英语卡');
-    expect(email.html).toContain('🎯 投递切入点');
+    const parsed = parseNicheWeeklyResponse(raw, candidatePool, []);
+    expect(parsed.jobs).toHaveLength(1);
+    expect(parsed.droppedInvalidUrl).toBe(1);
+    expect(parsed.jobs[0].sourceVerified).toBe('portal_direct');
+    expect(parsed.jobs[0].url).not.toContain('keywords=');
+
+    const dateInfo = { dateIso: '2026-12-26', dateZh: '2026年12月26日', weekdayIndex: 6, weekdayZh: '周六' };
+    const email = renderNicheWeeklyEmail({
+      dateInfo,
+      parsed,
+      meta: { portalsScanned: 10, rawFetched: 50, droppedDupes: 3, droppedInvalidUrl: 1, model: 'gemini-3.5-flash', estTokenUsd: 0.04 }
+    });
+
+    expect(email.subject).toBe('【西澳冷门岗位每周深挖】2026-12-26：国防文控 · SGS实验室录入 · 州政府池');
+    expect(email.html).toContain('🏢 南区后台坐班');
+    expect(email.html).toContain('ORIGINAL EXCERPT');
+    expect(email.html).toContain('🔍 为什么冷门 / 机会更大');
+    expect(email.html).toContain('2027-01-10');
+    expect(email.html).toContain('直达岗位详情页 · Apply →');
+    expect(email.html).not.toContain('seek.com.au/jobs?keywords=');
     expect(email.html).not.toContain('<private_candidate_context>');
     expect(email.html).not.toContain('PRIVATE_PROFILE_MARKER');
 
     const summary = renderStepSummary({
       dateInfo,
-      mode: 'daily',
       parsed,
-      stats: { model: 'gemini-3.5-flash', searchQueries: 5, citationsCount: 4, droppedDupes: 2 },
+      stats: { portalsScanned: 10, rawFetched: 50, candidatePoolSize: 1, droppedInvalidUrl: 1, droppedDeadUrl: 0, droppedDupes: 3, model: 'gemini-3.5-flash' },
       emailStatus: 'dry-run'
     });
-    expect(summary).toContain('Junior Systems Support');
+    expect(summary).toContain('Sample Receipt Administrator');
     expect(summary).not.toContain('PRIVATE_PROFILE_MARKER');
   });
 
-  it('parses weekly response preserving ledger URLs and renders weekly review email', () => {
-    const ledger = [
-      {
-        dateIso: '2026-12-22',
-        priority: 2,
-        matchScore: 87,
-        commuteTagZh: '偏远包住',
-        titleEn: 'Administration Officer',
-        companyEn: 'Shire of Merredin',
-        locationEn: 'Merredin, WA',
-        salaryEn: '$76k + subsidised housing',
-        url: 'https://www.seek.com.au/job/12345678'
-      }
-    ];
-    const weeklyStats = computeWeeklyStats(ledger);
-    expect(weeklyStats.total).toBe(1);
-    expect(weeklyStats.regional).toBe(1);
-
-    const rawWeekly = JSON.stringify({
-      marketTrendsZh: [{ tagZh: '偏远', textZh: '圣诞前仍有地方郡政府释放包住文职岗。' }],
-      top5: [
-        {
-          rank: 1,
-          titleEn: 'Administration Officer',
-          companyEn: 'Shire of Merredin',
-          locationEn: 'Merredin, WA',
-          salaryEn: '$76k + subsidised housing',
-          matchScore: 87,
-          url: 'https://www.seek.com.au/',
-          whyApplyZh: '带住房补贴且节奏稳定。'
-        }
+  it('extracts Interactions API steps, cost estimate, and wraps private profile cleanly', () => {
+    const extracted = extractInteractionResult({
+      status: 'completed',
+      steps: [
+        { type: 'google_search_call', arguments: { queries: ['site:search.jobs.wa.gov.au records'] } },
+        { type: 'google_search_result', result: [{ url: 'https://search.jobs.wa.gov.au/jobs/records-officer-123', title: 'Records' }] },
+        { type: 'model_output', content: [{ type: 'text', text: '{"jobs":[]}' }] }
       ],
-      sundayBonus: [],
-      industryDeepDive: {
-        topicKey: 'wa-regional-shires',
-        titleZh: '西澳偏远郡政府包住文职体系',
-        ecosystemZh: '偏远 Shire 依赖稳定的市政文职维持社区运转。',
-        employersEn: ['Shire of Merredin', 'WALGA'],
-        entryRolesEn: ['Records Officer', 'Rates Officer'],
-        ticketsPathZh: '常见门槛为 C 牌驾照与无犯罪证明。'
-      },
-      nextWeekActionsZh: [{ titleZh: '优先投递', detailZh: '先投 Top 2 稳健文职岗。' }]
+      usage: { total_input_tokens: 2000, total_output_tokens: 1000, total_thought_tokens: 500 }
     });
+    expect(extracted.webSearchQueries).toHaveLength(1);
+    expect(extracted.citations).toHaveLength(1);
+    expect(estimateGeminiCostUsd('gemini-3.5-flash', extracted.usage).estTokenUsd).toBeCloseTo(0.01425, 5);
 
-    const parsed = parseWeeklyResponse(rawWeekly, [], ledger);
-    expect(parsed.top5[0].url).toBe('https://www.seek.com.au/job/12345678');
-
-    const dateInfo = { dateIso: '2026-12-27', dateZh: '2026年12月27日', weekdayIndex: 0, weekdayZh: '周日', mode: 'weekly' };
-    const email = renderWeeklyEmail({
-      dateInfo,
-      parsed,
-      weeklyStats,
-      meta: { model: 'gemini-3.5-flash', searchQueries: 2, estTokenUsd: 0.008 }
+    const prompt = buildNicheWeeklyPrompt({
+      dateInfo: { dateIso: '2026-12-26', dateZh: '2026年12月26日', weekdayZh: '周六' },
+      candidatePool: [],
+      recentSeen: [],
+      profilePrompt: 'PRIVATE_PROFILE_MARKER'
     });
-
-    expect(email.subject).toBe('【西澳每周求职策略复盘周报】2026-12-27：本周 Top 5 必投机会与西澳行业认知');
-    expect(email.html).toContain('🇦🇺 西澳/珀斯每周求职策略复盘周报 (WA Weekly Job Review) — 2026年12月27日');
-    expect(email.html).toContain('西澳偏远郡政府包住文职体系');
-    expect(email.html).toContain('https://www.seek.com.au/job/12345678');
-    expect(email.html).not.toContain('<private_candidate_context>');
-    expect(email.html).not.toContain('PRIVATE_PROFILE_MARKER');
-  });
-
-  it('wraps private profile prompt with anti-echo rule and omits it cleanly when blank', () => {
-    const dateInfo = { dateIso: '2026-12-23', dateZh: '2026年12月23日', weekdayIndex: 3, weekdayZh: '周三', mode: 'daily' };
-    const withProfile = buildDailyPrompt({ dateInfo, recentSeen: [], usedTipTopics: [], profilePrompt: 'SECRET_TOKEN_MARKER' });
-    expect(withProfile).toContain('<private_candidate_context>');
-    expect(withProfile).toContain('NEVER echo, restate, paraphrase, or hint');
-    expect(withProfile).toContain('SECRET_TOKEN_MARKER');
-
-    const withoutProfile = buildDailyPrompt({ dateInfo, recentSeen: [], usedTipTopics: [], profilePrompt: '' });
-    expect(withoutProfile).not.toContain('<private_candidate_context>');
-
-    const weeklyPrompt = buildWeeklyPrompt({ dateInfo, weeklyLedger: [], usedIndustryTopics: ['old-topic'], profilePrompt: '' });
-    expect(weeklyPrompt).toContain('old-topic');
+    expect(prompt).toContain('<private_candidate_context>');
+    expect(prompt).toContain('NEVER echo, restate, paraphrase, or hint');
+    expect(dedupeJobs([{ titleEn: 'A', companyEn: 'City of Cockburn', url: 'https://www.councildirect.com.au/job/a-role' }], { [`ct:${companyTitleKey('Cockburn', 'A')}`]: { seenAt: new Date().toISOString() } }).droppedCount).toBe(1);
   });
 });

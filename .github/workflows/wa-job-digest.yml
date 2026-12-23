@@ -1,24 +1,17 @@
-name: WA Daily & Weekly Job Digest
+name: WA Weekly Niche Job Deep Scan
 
-# Standalone WA/Perth bilingual job digest powered by Gemini Interactions API
-# (live Google Search grounding) + Resend email delivery.
-# Runs daily at 00:15 UTC (08:15 AWST Perth):
-# - Mon-Sat: Daily bilingual job digest (6-8 fresh roles, micro-tip, vocab cards)
-# - Sun: Weekly job strategy review (Top 5 ledger picks + WA industry deep-dive)
-# All personal scoring context and email addresses live exclusively in GitHub Secrets.
+# Weekly low-competition / hidden-gem WA job deep scan.
+# Runs every Saturday at 00:30 UTC (08:30 AWST Perth), offset from daily digests.
+# - Directly harvests WA official ATS/portal detail URLs (WA Gov, Austal, ALS,
+#   SGS, ASC, Western Power, Civmec, Water Corp, LG Assist, Council Direct).
+# - Uses Gemini Interactions API for curation + light search supplement (strict
+#   detail-URL regex & live HTTP 200 verification; ZERO search-page links).
+# - Persists 60-day dedupe state via actions/cache (never committed to git).
 on:
   schedule:
-    - cron: '15 0 * * *'
+    - cron: '30 0 * * 6'
   workflow_dispatch:
     inputs:
-      mode:
-        description: 'Digest mode (auto switches by AWST weekday: Sun=weekly, Mon-Sat=daily)'
-        type: choice
-        options:
-          - auto
-          - daily
-          - weekly
-        default: auto
       model:
         description: 'Optional Gemini model override (defaults to gemini-3.5-flash)'
         type: string
@@ -36,9 +29,9 @@ permissions:
   contents: read
 
 jobs:
-  digest:
+  deep-scan:
     runs-on: ubuntu-latest
-    timeout-minutes: 6
+    timeout-minutes: 8
     steps:
       - uses: actions/checkout@v4
         with:
@@ -46,14 +39,14 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Restore WA job digest state cache
+      - name: Restore WA niche job dedupe cache
         uses: actions/cache/restore@v4
         with:
           path: scripts/wa-jobs/.cache
-          key: wa-job-digest-state-v1-${{ github.run_id }}
+          key: wa-niche-jobs-state-v2-${{ github.run_id }}
           restore-keys: |
-            wa-job-digest-state-v1-
-      - name: Run Gemini search and send digest email
+            wa-niche-jobs-state-v2-
+      - name: Harvest WA portals, curate with Gemini, verify URLs, and email
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
@@ -62,14 +55,14 @@ jobs:
           WA_JOB_PROFILE: ${{ secrets.WA_JOB_PROFILE }}
           WA_JOBS_GEMINI_MODEL: ${{ inputs.model || vars.WA_JOBS_GEMINI_MODEL || 'gemini-3.5-flash' }}
         run: |
-          FLAGS="--mode=${{ inputs.mode || 'auto' }}"
+          FLAGS=""
           if [ "${{ inputs.dry_run }}" = "true" ]; then
             FLAGS="$FLAGS --dry-run"
           fi
           node scripts/wa-jobs/send-wa-job-digest.mjs $FLAGS
-      - name: Save WA job digest state cache
+      - name: Save WA niche job dedupe cache
         if: success() && inputs.dry_run != true
         uses: actions/cache/save@v4
         with:
           path: scripts/wa-jobs/.cache
-          key: wa-job-digest-state-v1-${{ github.run_id }}
+          key: wa-niche-jobs-state-v2-${{ github.run_id }}
