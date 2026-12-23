@@ -15,6 +15,7 @@ import {
   buildWatchlist,
   classifySignal,
   dedupeKeyForItem,
+  estimateGeminiCostUsd,
   filterAlertableSightings,
   filterNewItems,
   normalizeWaveKey,
@@ -270,11 +271,13 @@ async function fetchRedditSources() {
   };
 }
 
-async function runGeminiVerification(watchlist, candidates, auCandidates, todayIso, alertedWaves) {
+const MAX_GEMINI_CALLS_PER_RUN = 1;
+
+async function runGeminiVerification(watchlist, candidates, auCandidates, todayIso, alertedWaves, dryRun) {
   const apiKey = (process.env.GEMINI_API_KEY || '').trim();
   if (!apiKey) {
     console.log('[gemini] skipped (GEMINI_API_KEY not set)');
-    return { ok: false, status: 'skipped (not configured)', auSightings: [] };
+    return { ok: false, status: 'skipped (not configured)', auSightings: [], usage: null, searchQueries: 0 };
   }
 
   const groundingEnabled = process.env.GEMINI_ENABLE_SEARCH_GROUNDING === 'true';
@@ -282,7 +285,7 @@ async function runGeminiVerification(watchlist, candidates, auCandidates, todayI
   // Free Tier mode: skip calling Gemini entirely when there are no AU candidates to classify (saves quota!).
   if (!groundingEnabled && auCandidates.length === 0) {
     console.log('[gemini] skipped (0 AU candidates — 0 tokens)');
-    return { ok: true, status: 'skipped (0 AU candidates — 0 tokens)', auSightings: [] };
+    return { ok: true, status: 'skipped (0 AU candidates — 0 tokens)', auSightings: [], usage: null, searchQueries: 0 };
   }
 
   const customModel = (process.env.GEMINI_MODEL || '').trim();
@@ -307,7 +310,14 @@ async function runGeminiVerification(watchlist, candidates, auCandidates, todayI
         }
       };
 
+  let billedAttempts = 0;
+
   for (const model of models) {
+    if (billedAttempts >= MAX_GEMINI_CALLS_PER_RUN) {
+      console.warn(`[gemini] hard guard stopped further attempts (max ${MAX_GEMINI_CALLS_PER_RUN} billed call/run)`);
+      break;
+    }
+
     const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
     try {
       const res = await fetchWithTimeout(
@@ -326,30 +336,53 @@ async function runGeminiVerification(watchlist, candidates, auCandidates, todayI
       if (!res.ok) {
         const errBody = await res.text().catch(() => '');
         console.warn(`[gemini] ${model}: HTTP ${res.status} ${errBody.slice(0, 400)}`);
-        continue;
+        // Allow fallback ONLY on HTTP 404 (deprecated/unknown model name, zero billing charge).
+        // Never retry on 429/500/402 to guarantee zero runaway spend.
+        if (res.status === 404) continue;
+        billedAttempts += 1;
+        return { ok: false, status: `error (HTTP ${res.status})`, auSightings: [], usage: null, searchQueries: 0 };
       }
 
+      billedAttempts += 1;
       const data = await res.json();
       const cand = data?.candidates?.[0];
       const parts = Array.isArray(cand?.content?.parts) ? cand.content.parts : [];
       const text = parts.map((p) => p?.text || '').join('\n').trim();
       const groundingChunks = cand?.groundingMetadata?.groundingChunks || [];
+      const webSearchQueries = Array.isArray(cand?.groundingMetadata?.webSearchQueries)
+        ? cand.groundingMetadata.webSearchQueries
+        : [];
+      const usage = estimateGeminiCostUsd(model, data?.usageMetadata);
       const parsed = parseGeminiResponse(text, groundingChunks);
 
       console.log(
         `[gemini] ${model} (${groundingEnabled ? 'grounded' : 'free-tier filter'}): ${parsed.auSightings.length} confirmed AU high-value wave(s)`
       );
+      console.log(
+        `[gemini] usage in=${usage.inputTokens} out=${usage.outputTokens} thoughts=${usage.thoughtTokens} total=${usage.totalTokens} est_token_usd=$${usage.estTokenUsd.toFixed(6)} search_queries=${webSearchQueries.length}`
+      );
+      if (webSearchQueries.length > 0) {
+        console.log(`[gemini] queries: ${JSON.stringify(webSearchQueries)}`);
+      }
+      if (dryRun) {
+        console.log(`[gemini] dry-run parsed: ${JSON.stringify(parsed.auSightings).slice(0, 500)}`);
+      }
+
       return {
         ok: true,
         status: `ok (${model}${groundingEnabled ? ', grounded' : ', free-tier'})`,
-        auSightings: parsed.auSightings
+        auSightings: parsed.auSightings,
+        usage,
+        searchQueries: webSearchQueries.length
       };
     } catch (err) {
+      billedAttempts += 1;
       console.warn(`[gemini] ${model}: ${err?.message || err}`);
+      return { ok: false, status: 'error (request failed)', auSightings: [], usage: null, searchQueries: 0 };
     }
   }
 
-  return { ok: false, status: 'error (all models failed)', auSightings: [] };
+  return { ok: false, status: 'error (all models failed)', auSightings: [], usage: null, searchQueries: 0 };
 }
 
 function fallbackFromRuleCandidates(candidates) {
@@ -426,11 +459,18 @@ async function main() {
   const state = loadState(statePath);
   const prunedSeenUrls = pruneSeenState(state.seenUrls, 60);
 
+  const groundingEnabled = process.env.GEMINI_ENABLE_SEARCH_GROUNDING === 'true' && Boolean((process.env.GEMINI_API_KEY || '').trim());
+
   const [rssRes, searchRes, redditRes] = await Promise.all([
     fetchRssSources(),
-    fetchGoogleNewsSearchSources(),
+    groundingEnabled
+      ? Promise.resolve({ items: [], okSources: [] })
+      : fetchGoogleNewsSearchSources(),
     fetchRedditSources()
   ]);
+  if (groundingEnabled) {
+    console.log('[search] skipped Google News RSS (using native Gemini Google Search Grounding)');
+  }
   const allPosts = [...rssRes.items, ...searchRes.items, ...redditRes.items];
   const freshPosts = filterNewItems(allPosts, prunedSeenUrls, 14);
 
@@ -454,10 +494,11 @@ async function main() {
     candidates,
     auCandidates,
     todayIso,
-    state.alertedWaves
+    state.alertedWaves,
+    dryRun
   );
   if (geminiRes.ok && geminiRes.status.startsWith('ok (')) {
-    sourcesUsed.push('Gemini Filter');
+    sourcesUsed.push(groundingEnabled ? 'Gemini Google Search' : 'Gemini Filter');
   }
 
   const rawAuSightings = geminiRes.ok
@@ -527,7 +568,9 @@ async function main() {
     redditFetched: redditRes.items.length,
     candidates: auCandidates.length,
     redditStatus: redditRes.status,
-    geminiStatus: geminiRes.status
+    geminiStatus: geminiRes.status,
+    geminiUsage: geminiRes.usage,
+    geminiSearchQueries: geminiRes.searchQueries
   };
 
   const summaryMd = renderStepSummary({

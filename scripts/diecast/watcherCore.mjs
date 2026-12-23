@@ -993,6 +993,40 @@ export function renderAlertEmail({
   };
 }
 
+const GEMINI_RATES_PER_M = {
+  'gemini-3.5-flash-lite': { input: 0.30, output: 2.50 },
+  'gemini-3.1-flash-lite': { input: 0.25, output: 1.50 },
+  'gemini-3.8-flash': { input: 1.50, output: 7.50 },
+  'gemini-3.5-flash': { input: 1.50, output: 7.50 }
+};
+
+/**
+ * Estimates token cost in USD using published Tier 1 rates (conservative post-Jan-1 rates for Flash).
+ * Search grounding queries are reported separately (5,000/mo free on Gemini 3+ paid tier).
+ * @param {string} model
+ * @param {Record<string, any> | null | undefined} usageMetadata
+ * @returns {{ inputTokens: number, outputTokens: number, thoughtTokens: number, totalTokens: number, estTokenUsd: number }}
+ */
+export function estimateGeminiCostUsd(model, usageMetadata) {
+  const inputTokens = Math.max(0, Number(usageMetadata?.promptTokenCount) || 0);
+  const outputTokens = Math.max(0, Number(usageMetadata?.candidatesTokenCount) || 0);
+  const thoughtTokens = Math.max(0, Number(usageMetadata?.thoughtsTokenCount) || 0);
+  const totalTokens = Math.max(
+    inputTokens + outputTokens + thoughtTokens,
+    Number(usageMetadata?.totalTokenCount) || 0
+  );
+  const rate = GEMINI_RATES_PER_M[String(model || '').trim()] || { input: 1.50, output: 7.50 };
+  const estTokenUsd =
+    (inputTokens * rate.input + (outputTokens + thoughtTokens) * rate.output) / 1_000_000;
+  return {
+    inputTokens,
+    outputTokens,
+    thoughtTokens,
+    totalTokens,
+    estTokenUsd: Number(estTokenUsd.toFixed(6))
+  };
+}
+
 /**
  * @param {{
  *   dateIso: string,
@@ -1017,9 +1051,17 @@ export function renderStepSummary({
     `- Coming waves watched: **${stats.comingWaves}** (plus **${stats.recentOutWaves}** recent released waves for Perth arrival)`,
     `- RSS fetched: **${stats.rssFetched}** | Google News AU search: **${stats.searchFetched ?? 0}** | Reddit OAuth: **${stats.redditFetched}** | AU candidates: **${stats.candidates}**`,
     `- Reddit OAuth: \`${stats.redditStatus}\` | Gemini Filter: \`${stats.geminiStatus}\` | Email: \`${emailStatus}\``,
-    `- Auto-promoted (\`coming\` → \`out\`): **${promotedSightings.length}** | New uncurated AU high-value waves: **${uncuratedSightings.length}**`,
-    ''
+    `- Auto-promoted (\`coming\` → \`out\`): **${promotedSightings.length}** | New uncurated AU high-value waves: **${uncuratedSightings.length}**`
   ];
+
+  if (stats.geminiUsage) {
+    const u = stats.geminiUsage;
+    const queryCount = Number(stats.geminiSearchQueries ?? 0);
+    lines.push(
+      `- Gemini usage: **in=${u.inputTokens}, out=${u.outputTokens}, thoughts=${u.thoughtTokens}** | Search queries: **${queryCount}** | Est. token cost: **~\$${u.estTokenUsd.toFixed(6)} USD**`
+    );
+  }
+  lines.push('');
 
   if (promotedSightings.length > 0) {
     lines.push('#### Auto-promoted on `/hunt` (`coming` → `out`)', '');

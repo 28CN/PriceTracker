@@ -6,6 +6,7 @@ import {
   buildGeminiPrompt,
   buildWatchlist,
   classifySignal,
+  estimateGeminiCostUsd,
   filterAlertableSightings,
   filterNewItems,
   normalizeWaveKey,
@@ -425,5 +426,19 @@ describe('diecast AU watcher core V2', () => {
     });
     expect(testMail.subject).toContain('零骚扰模式已就绪');
     expect(testMail.text).toContain('12 批');
+  });
+
+  it('estimates Gemini token cost accurately including thought tokens', () => {
+    const est = estimateGeminiCostUsd('gemini-3.5-flash-lite', {
+      promptTokenCount: 1500,
+      candidatesTokenCount: 300,
+      thoughtsTokenCount: 200
+    });
+    expect(est.inputTokens).toBe(1500);
+    expect(est.outputTokens).toBe(300);
+    expect(est.thoughtTokens).toBe(200);
+    expect(est.totalTokens).toBe(2000);
+    // (1500 * 0.30 + 500 * 2.50) / 1e6 = 0.0017
+    expect(est.estTokenUsd).toBe(0.0017);
   });
 });
