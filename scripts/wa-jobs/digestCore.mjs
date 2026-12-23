@@ -797,8 +797,8 @@ export function parseNicheWeeklyResponse(rawText, candidatePool = [], citations 
     jobs.push({
       group: normalizeGroup(item.group),
       matchScore: clampScore(item.matchScore),
-      titleEn: poolMatch?.titleEn || titleEn,
-      companyEn: poolMatch?.companyEn || companyEn,
+      titleEn: titleEn || poolMatch?.titleEn,
+      companyEn: companyEn && companyEn !== 'Employer' ? companyEn : (poolMatch?.companyEn || 'Employer'),
       locationEn: String(item.locationEn || poolMatch?.locationEn || 'Perth, WA').trim(),
       salaryEn: String(item.salaryEn || poolMatch?.salaryEn || 'Unlisted').trim(),
       workTypeEn: String(item.workTypeEn || poolMatch?.workTypeEn || '').trim(),

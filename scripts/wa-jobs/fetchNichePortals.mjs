@@ -28,13 +28,15 @@ const HTML_ENTITIES = {
 };
 
 const EXCLUDED_TITLE_RE =
-  /\b(?:registered\s*nurse|enrolled\s*nurse|clinical\s*nurse|midwife|medical\s*(?:officer|scientist|practitioner)|doctor|gp\b|dentist|psychologist|psychiatrist|pharmacist|physiotherapist|speech\s*pathologist|occupational\s*therapist|radiographer|sonographer|paramedic|social\s*worker|boilermaker|welder|fabricator|rigger|scaffolder|crane\s*operator|dogger|electrician|auto\s*electrician|plumber|carpenter|cabinet\s*maker|painter|bricklayer|concreter|diesel\s*mechanic|heavy\s*(?:duty\s*)?mechanic|plant\s*mechanic|fitter|machinist|lagger|insulator|sheet\s*metal|truck\s*driver|mc\s*driver|hc\s*driver|hr\s*driver|chef|cook\b|barista|kitchen\s*hand|housekeeper|cleaner|gardener|childcare|early\s*childhood|aged\s*care|support\s*worker|retail\s*assistant|hairdresser|beauty\s*therapist|lifeguard|swim\s*teacher|prison\s*officer)\b/i;
+  /\b(?:registered\s*nurse|enrolled\s*nurse|clinical\s*nurse|midwife|medical\s*(?:officer|scientist|practitioner)|doctor|gp\b|dentist|psychologist|psychiatrist|pharmacist|physiotherapist|speech\s*pathologist|occupational\s*therapist|radiographer|sonographer|paramedic|social\s*worker|boilermaker|welder|fabricator|rigger|scaffolder|crane\s*operator|dogger|electrician|auto\s*electrician|plumber|carpenter|cabinet\s*maker|painter|bricklayer|concreter|diesel\s*mechanic|heavy\s*(?:duty\s*)?mechanic|plant\s*mechanic|fitter|machinist|lagger|insulator|sheet\s*metal|truck\s*driver|mc\s*driver|hc\s*driver|hr\s*driver|chef|cook\b|barista|kitchen\s*hand|housekeeper|cleaner|gardener|childcare|early\s*childhood|aged\s*care|support\s*worker|retail\s*assistant|hairdresser|beauty\s*therapist|lifeguard|swim\s*teacher|prison\s*officer|chief\s*executive|ceo\b|cfo\b|executive\s*manager|general\s*manager|deputy\s*director|director\s+of|principal\s+|head\s+of|senior\s+security|cyber\s+security\s+engineer|senior\s+software|lead\s+engineer|staff\s+engineer|tafe\s+lecturer)\b/i;
 
 const FIT_KEYWORDS_RE =
-  /\b(?:it\b|ict|service\s*desk|desktop|help\s*desk|support|systems?|data|analyst|analytics|cyber|gis|cad|erp|wms|tms|lims|sql|power\s*bi|automation|ai\b|developer|tester|qa\b|document\s*control|records?|information\s*management|registry|metadata|library|inventory|warehouse|stores?|procurement|purchasing|supply\s*chain|contracts?\s*admin|project\s*(?:admin|support|control)|scheduler|rostering|operations?|compliance|audit|rates?\b|payroll|accounts?|admin(?:istration|istrator)?|coordinator|business\s*support|officer|asset|inspector|sample\s*receipt|sample\s*prep|lab(?:oratory)?\s*(?:assistant|tech|admin)|survey\s*assistant|core\s*log|talent\s*register|employment\s*register|pool|accommodation|housing|subsidis|remote|work\s*from\s*home|trainee|graduate)\b/i;
+  /\b(?:it\b|ict|service\s*desk|desktop|help\s*desk|support|systems?|data|analyst|analytics|gis|cad|erp|wms|tms|lims|sql|power\s*bi|automation|ai\b|developer|tester|qa\b|document\s*control|records?|information\s*management|registry|metadata|library|inventory|warehouse|stores?|procurement|purchasing|supply\s*chain|contracts?\s*admin|project\s*(?:admin|support|control)|technical\s*writer|scheduler|rostering|operations?|compliance|audit|rates?\b|payroll|accounts?|admin(?:istration|istrator)?|coordinator|business\s*support|officer|assistant|asset|inspector|sample\s*receipt|sample\s*prep|lab(?:oratory)?\s*(?:assistant|tech|admin)|survey\s*assistant|core\s*log|talent\s*register|employment\s*register|pool|accommodation|housing|subsidis|remote|work\s*from\s*home|trainee|graduate)\b/i;
 
 const WA_LOCATION_RE =
-  /\b(?:wa\b|western\s*australia|perth|henderson|kwinana|rockingham|cockburn|mandurah|jandakot|bibra\s*lake|canning\s*vale|welshpool|kewdale|fremantle|naval\s*base|garden\s*island|midland|spearwood|melville|swan|balcatta|joondalup|belmont|bentley|leederville|kalgoorlie|karratha|port\s*hedland|bunbury|busselton|albany|geraldton|broome|esperance|newman|pilbara|kimberley|wheatbelt|goldfields|peel|mid\s*west|great\s*southern|gascoyne|south\s*west|eneabba|dongara|merredin|narrogin|northam|exmouth|carnarvon|kununurra|derby|remote|australia)\b/i;
+  /\b(?:wa|western\s*australia|perth|henderson|kwinana|rockingham|cockburn|mandurah|jandakot|bibra\s*lake|canning\s*vale|welshpool|kewdale|fremantle|naval\s*base|garden\s*island|midland|spearwood|melville|swan|balcatta|joondalup|belmont|bentley|leederville|kalgoorlie|karratha|port\s*hedland|bunbury|busselton|albany|geraldton|broome|esperance|newman|pilbara|kimberley|wheatbelt|goldfields|peel|mid\s*west|great\s*southern|gascoyne|south\s*west|eneabba|dongara|merredin|narrogin|northam|exmouth|carnarvon|kununurra|derby|yilgarn)\b/i;
+
+const NON_WA_URL_RE = /(?:adelaide-cbd-sa|osborne-sa|sydney-nsw|melbourne-vic|brisbane-qld|canberra-act|hobart-tas|darwin-nt)/i;
 
 export function decodeHtml(input) {
   return String(input || '').replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, (match, code) => {
@@ -352,8 +354,11 @@ export function parseCouncilDirectListHtml(html, { baseUrl = 'https://www.counci
       continue;
     }
     if (!url || seen.has(url) || !isValidDetailJobUrl(url)) continue;
-    const titleEn = stripHtml(m[2]);
-    if (!titleEn || titleEn.length < 4 || /^(?:view|apply|more|read more)$/i.test(titleEn)) continue;
+    let titleEn = stripHtml(m[2])
+      .replace(/\s*(?:Full\s*time|Part\s*time|Casual|Contract|Contractual|Permanent|Fixed\s*term|Salary:).*$/i, '')
+      .replace(/\s+/g, ' ')
+      .trim();
+    if (!titleEn || titleEn.length < 4 || /^(?:view|apply|more|read more|browse|post a job)$/i.test(titleEn)) continue;
     seen.add(url);
     items.push({
       sourceChannel,
@@ -411,7 +416,7 @@ function candidateScore(item) {
   let score = 0;
   const text = `${item.titleEn || ''} ${item.locationEn || ''} ${item.excerptEn || ''}`;
   if (FIT_KEYWORDS_RE.test(text)) score += 30;
-  if (/\b(?:it\b|ict|desktop|service\s*desk|systems?|data|gis|erp|wms|lims|document\s*control|records?|inventory|procurement|sample\s*receipt|talent\s*register|coordinator)\b/i.test(item.titleEn || '')) {
+  if (/\b(?:it\b|ict|desktop|service\s*desk|systems?|data|gis|erp|wms|lims|document\s*control|records?|inventory|procurement|sample\s*receipt|talent\s*register|coordinator|officer|assistant|technical\s*writer|project\s*controller)\b/i.test(item.titleEn || '')) {
     score += 25;
   }
   if (/\b(?:henderson|naval\s*base|jandakot|bibra\s*lake|canning\s*vale|welshpool|kwinana|rockingham|cockburn|mandurah|fremantle|perth\s*airport)\b/i.test(item.locationEn || '')) {
@@ -443,6 +448,7 @@ export function selectCandidatePool(allFetched = [], seenJobs = {}, maxTotal = 4
   const validOnly = (allFetched || []).filter((item) => {
     if (!item || !item.titleEn || !item.url) return false;
     if (!isValidDetailJobUrl(item.url)) return false;
+    if (NON_WA_URL_RE.test(item.url)) return false;
     if (isExcludedTradeOrClinicalTitle(item.titleEn)) return false;
     if (item.daysOpen !== null && item.daysOpen !== undefined && item.daysOpen > 35) return false;
     return true;
@@ -477,21 +483,58 @@ function extractMetaDescription(html) {
   return m ? decodeHtml(m[1]).replace(/\s+/g, ' ').trim() : '';
 }
 
+function parseJsonLdJobPosting(html) {
+  const re = /<script[^>]+type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/gi;
+  let m;
+  while ((m = re.exec(String(html || ''))) !== null) {
+    try {
+      const parsed = JSON.parse(m[1].trim());
+      const nodes = Array.isArray(parsed) ? parsed : (Array.isArray(parsed?.['@graph']) ? parsed['@graph'] : [parsed]);
+      for (const n of nodes) {
+        if (!n || typeof n !== 'object') continue;
+        const t = Array.isArray(n['@type']) ? n['@type'].join(' ') : String(n['@type'] || '');
+        if (!/JobPosting/i.test(t)) continue;
+        const loc = Array.isArray(n.jobLocation) ? n.jobLocation[0] : n.jobLocation;
+        const addr = loc?.address || {};
+        const locationEn = [addr.addressLocality, addr.addressRegion].filter(Boolean).join(', ');
+        return {
+          titleEn: String(n.title || '').trim(),
+          companyEn: String(n.hiringOrganization?.name || '').trim(),
+          locationEn: String(locationEn || '').trim(),
+          postedRaw: String(n.datePosted || '').trim(),
+          closingDate: String(n.validThrough || '').slice(0, 10),
+          excerptEn: extractExcerptFromText(stripHtml(n.description || ''), 340),
+          workTypeEn: Array.isArray(n.employmentType) ? n.employmentType.join(', ') : String(n.employmentType || '').trim()
+        };
+      }
+    } catch {
+      // ignore malformed JSON-LD blocks
+    }
+  }
+  return null;
+}
+
 function parseGenericDetailHtml(html, fallbackTitle = '') {
   const raw = String(html || '');
   const text = stripHtml(raw);
   const isClosed = /\b(?:this\s+job\s+is\s+(?:no\s+longer|closed)|position\s+(?:has\s+)?closed|applications?\s+(?:have\s+)?closed|closed\s+\d+\s+(?:day|week|month)s?\s+ago|job\s+has\s+expired|no\s+longer\s+accepting\s+applications)\b/i.test(text);
+  const ld = parseJsonLdJobPosting(raw);
   const metaDesc = extractMetaDescription(raw);
   const h1Match = raw.match(/<h1[^>]*>([\s\S]*?)<\/h1>/i);
-  const titleEn = h1Match ? stripHtml(h1Match[1]) : fallbackTitle;
-  const closingDate = extractClosingDate(text);
+  const h1Title = h1Match ? stripHtml(h1Match[1]) : '';
+  const titleEn = (ld?.titleEn || h1Title || fallbackTitle).replace(/\s+/g, ' ').trim();
+  const closingDate = ld?.closingDate || extractClosingDate(text);
   const salaryEn = extractSalaryHint(text);
-  const excerptEn = extractExcerptFromText(metaDesc || text, 340);
+  const excerptEn = ld?.excerptEn || extractExcerptFromText(metaDesc || text, 340);
 
-  const locMatch = text.match(/(?:Location|Locations|Region)[:\s]+([A-Za-z0-9 ,&-]{3,60})/i);
-  const agencyMatch = text.match(/(?:Agency|Employer|Division|Organisation)[:\s]+([A-Za-z0-9 ,&'()-]{3,70})/i);
-  const typeMatch = text.match(/(?:Employment\s*type|Work\s*type|Job\s*type)[:\s]+([A-Za-z ,/-]{3,40})/i);
-  const postedMatch = text.match(/(?:Posted|Listed|Date\s*listed)[:\s]+(\d{1,2}\s+(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\s+20\d{2}|\d+\s+(?:day|week)s?\s+ago)/i);
+  // Only accept structured tag/attribute locations or JSON-LD — never greedy prose matches
+  const locStruct = raw.match(/(?:<(?:dt|th)[^>]*>\s*(?:Location|Locations|Region)\s*<\/(?:dt|th)>\s*<(?:dd|td)[^>]*>([\s\S]*?)<\/(?:dd|td)>)/i);
+  const locEn = (ld?.locationEn || (locStruct ? stripHtml(locStruct[1]) : '')).slice(0, 70).trim();
+  const agencyStruct = raw.match(/(?:<(?:dt|th)[^>]*>\s*(?:Agency|Employer|Organisation)\s*<\/(?:dt|th)>\s*<(?:dd|td)[^>]*>([\s\S]*?)<\/(?:dd|td)>)/i);
+  const companyEn = (ld?.companyEn || (agencyStruct ? stripHtml(agencyStruct[1]) : '')).slice(0, 80).trim();
+  const typeStruct = raw.match(/(?:<(?:dt|th)[^>]*>\s*(?:Employment\s*type|Work\s*type|Job\s*type)\s*<\/(?:dt|th)>\s*<(?:dd|td)[^>]*>([\s\S]*?)<\/(?:dd|td)>)/i);
+  const workTypeEn = (ld?.workTypeEn || (typeStruct ? stripHtml(typeStruct[1]) : '')).slice(0, 50).trim();
+  const postedMatch = text.match(/(?:Posted|Listed|Date\s*listed)[:\s]+(\d{1,2}\s+(?:Jan|Feb|Mar|Apr|May|Jun|Jul|aug|sep|oct|nov|dec)[a-z]*\s+20\d{2}|\d+\s+(?:day|week)s?\s+ago)/i);
 
   return {
     isClosed,
@@ -499,10 +542,10 @@ function parseGenericDetailHtml(html, fallbackTitle = '') {
     closingDate,
     salaryEn,
     excerptEn,
-    locationEn: locMatch ? locMatch[1].trim() : '',
-    companyEn: agencyMatch ? agencyMatch[1].trim() : '',
-    workTypeEn: typeMatch ? typeMatch[1].trim() : '',
-    postedRaw: postedMatch ? postedMatch[1].trim() : ''
+    locationEn: locEn,
+    companyEn,
+    workTypeEn,
+    postedRaw: ld?.postedRaw || (postedMatch ? postedMatch[1].trim() : '')
   };
 }
 
@@ -690,7 +733,7 @@ async function fetchAscJobs() {
       baseUrl: 'https://careeropportunities.asc.com.au',
       defaultCompanyEn: 'ASC (Australian Submarine Corporation)',
       sourceChannel
-    }).filter((j) => !isExcludedTradeOrClinicalTitle(j.titleEn));
+    }).filter((j) => !isExcludedTradeOrClinicalTitle(j.titleEn) && !NON_WA_URL_RE.test(j.url));
 
     const subset = all.slice(0, 8);
     const kept = [];
