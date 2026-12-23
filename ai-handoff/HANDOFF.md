@@ -5,10 +5,10 @@
 | Field | Value |
 | --- | --- |
 | **Last driver** | `direct-agy` (23 Dec 2026, released straight to `main`) |
-| **Production (`main`)** | released 23 Dec 2026 (Diecast AU Release Watcher V2.1 — free Google News AU search + Free Tier Gemini) |
+| **Production (`main`)** | released 23 Dec 2026 (`a13092e`, Diecast AU Release Watcher V2.2 — Interactions API + live Google Search Grounding) |
 | **Active branch** | `main` (clean) |
-| **Just completed** | Upgraded **Diecast AU Release Watcher to V2.1** (`.github/workflows/watch-diecast-au.yml`, Mon/Wed/Fri 08:00 AWST): decoupled live search from Gemini (free Google News AU RSS for `r/HotWheels`, `r/matchbox`, YouTube + 4 collector RSS) so unbilled Free Tier `GEMINI_API_KEY` runs at `$0` for strict JSON classification without `google_search` 429s; Resend email verified live (`id=01a2a20f-f1f3-77ca-b849-4a67b773ebd3`). Live `/hunt` remains at V4.1 (`b7c139e`, 55 Xianyu CN prices). |
-| **Next up** | Watcher runs automatically Mon/Wed/Fri 08:00 AWST (0 emails/commits on quiet runs); uncurated AU high-value waves arrive via email with a copyable Antigravity follow-up prompt. |
+| **Just completed** | Upgraded **Diecast AU Release Watcher to V2.2** (`a13092e`): switched grounded mode from legacy `:generateContent` to GA **Interactions API** (`/v1beta/interactions`, `tools: [{ type: 'google_search' }]`, `store: false`, `thinking_level: 'low'`), locked `GEMINI_MODEL=gemini-3.5-flash-lite` + `GEMINI_ENABLE_SEARCH_GROUNDING=true`, and verified live Google Search in run `51310533607` (`steps=[google_search_call, google_search_result, thought, model_output]`, `search_queries=2`, `in=1577, out=384, thoughts=0`, `~$0.001433 USD`/run). Resend email verified live (`id=01a2a20f-f1f3-77ca-b849-4a67b773ebd3`). Live `/hunt` remains at V4.1 (`b7c139e`, 55 Xianyu CN prices). |
+| **Next up** | Watcher runs automatically Mon/Wed/Fri 08:00 AWST (0 emails/commits on quiet runs; hard guard `MAX_GEMINI_CALLS_PER_RUN = 1`); uncurated AU high-value waves arrive via email with a copyable Antigravity follow-up prompt. |
 
 Live site: https://pricetracker-au.vercel.app · See [SYNC-WORKFLOW.md](SYNC-WORKFLOW.md) before switching between Grok Bot and Direct Antigravity.
 
