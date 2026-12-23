@@ -11,6 +11,7 @@ import { fileURLToPath } from 'node:url';
 
 import {
   buildDailyPrompt,
+  buildPortalSearchUrl,
   buildRecentSeenList,
   buildWeeklyPrompt,
   computeWeeklyStats,
@@ -129,30 +130,95 @@ async function resolveRedirectUrl(rawUrl) {
   return current;
 }
 
-async function unwrapJobUrls(jobs) {
-  const resolved = [];
+const DEAD_PAGE_RE = /page not found|404 not found|no longer advertised|job has expired|error occurred|invalid advert/i;
+
+async function checkDirectUrlAlive(url) {
+  try {
+    const res = await fetchWithTimeout(
+      url,
+      {
+        method: 'GET',
+        redirect: 'follow',
+        headers: { 'User-Agent': 'Mozilla/5.0 (compatible; WA-Job-Digest-LinkCheck/1.0)' }
+      },
+      5_000
+    );
+    if (!res.ok) {
+      if (res.body) await res.body.cancel().catch(() => {});
+      return false;
+    }
+    let snippet = '';
+    if (res.body) {
+      const reader = res.body.getReader();
+      const decoder = new TextDecoder();
+      let bytes = 0;
+      while (bytes < 6144) {
+        const { done, value } = await reader.read();
+        if (done || !value) break;
+        snippet += decoder.decode(value, { stream: true });
+        bytes += value.byteLength;
+      }
+      await reader.cancel().catch(() => {});
+    }
+    if (DEAD_PAGE_RE.test(snippet)) return false;
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+async function verifyAndFinalizeJobLinks(jobs) {
+  const finalized = [];
   let unwrappedCount = 0;
+  let directVerified = 0;
+  let portalFallback = 0;
+  let downgraded = 0;
+
   for (const job of jobs || []) {
-    if (!job?.url) {
-      resolved.push(job);
-      continue;
+    if (!job) continue;
+    let url = job.url || '';
+    let linkMode = job.linkMode || 'portal_search';
+    let linkVerified = Boolean(job.linkVerified);
+
+    if (url.startsWith(REDIRECT_PREFIX)) {
+      const cleanUrl = await resolveRedirectUrl(url);
+      if (cleanUrl && cleanUrl !== url) {
+        unwrappedCount += 1;
+        url = cleanUrl;
+      }
     }
-    if (job.url.startsWith(REDIRECT_PREFIX)) {
-      const cleanUrl = await resolveRedirectUrl(job.url);
-      if (cleanUrl && cleanUrl !== job.url) unwrappedCount += 1;
-      resolved.push({
-        ...job,
-        url: cleanUrl || job.url,
-        isSearchPageLink: isGenericSearchUrl(cleanUrl || job.url)
-      });
-    } else {
-      resolved.push(job);
+
+    if (linkMode === 'candidate_direct') {
+      const alive = await checkDirectUrlAlive(url);
+      if (alive) {
+        linkMode = 'direct';
+        linkVerified = true;
+      } else {
+        url = buildPortalSearchUrl(job);
+        linkMode = 'portal_search';
+        linkVerified = false;
+        downgraded += 1;
+      }
+    } else if (linkMode === 'portal_search' && url && isGenericSearchUrl(url)) {
+      linkVerified = false;
     }
+
+    if (linkMode === 'direct') directVerified += 1;
+    else portalFallback += 1;
+
+    finalized.push({
+      ...job,
+      url,
+      linkMode,
+      linkVerified,
+      isSearchPageLink: linkMode !== 'direct'
+    });
   }
-  if (unwrappedCount > 0) {
-    console.log(`[links] unwrapped ${unwrappedCount} grounding redirect URL(s)`);
-  }
-  return resolved;
+
+  console.log(
+    `[links] direct_verified=${directVerified} portal_search_fallback=${portalFallback} downgraded=${downgraded}${unwrappedCount ? ` unwrapped=${unwrappedCount}` : ''}`
+  );
+  return finalized;
 }
 
 function buildModelChain(cliModel) {
@@ -168,6 +234,7 @@ async function callGeminiInteractions(prompt, cliModel) {
     throw new Error('GEMINI_API_KEY is not set.');
   }
 
+  const thinkingLevel = (process.env.WA_JOBS_THINKING_LEVEL || 'low').trim().toLowerCase();
   const models = buildModelChain(cliModel);
   let billedAttempts = 0;
 
@@ -181,7 +248,7 @@ async function callGeminiInteractions(prompt, cliModel) {
       input: prompt,
       tools: [{ type: 'google_search' }],
       generation_config: {
-        thinking_level: model.includes('flash-lite') ? 'low' : 'medium',
+        thinking_level: thinkingLevel,
         max_output_tokens: 10000
       },
       store: false
@@ -215,7 +282,7 @@ async function callGeminiInteractions(prompt, cliModel) {
     const usage = estimateGeminiCostUsd(model, extracted.usage);
 
     console.log(
-      `[gemini] ${model}: status=${extracted.status} steps=${JSON.stringify(extracted.stepTypes)} search_queries=${extracted.webSearchQueries.length} citations=${extracted.citations.length}`
+      `[gemini] ${model} (thinking=${thinkingLevel}): status=${extracted.status} steps=${JSON.stringify(extracted.stepTypes)} search_queries=${extracted.webSearchQueries.length} citations=${extracted.citations.length}${extracted.citations.length === 0 && extracted.searchResultKeys?.length ? ` searchResultKeys=${JSON.stringify(extracted.searchResultKeys)}` : ''}`
     );
     console.log(
       `[gemini] usage in=${usage.inputTokens} out=${usage.outputTokens} thoughts=${usage.thoughtTokens} total=${usage.totalTokens} est_token_usd=$${usage.estTokenUsd.toFixed(6)}`
@@ -309,7 +376,7 @@ async function main() {
     const rawParsed = parseDailyResponse(extracted.text, extracted.citations);
     const deduped = dedupeJobs(rawParsed.jobs, state.seenJobs, 30, now.getTime());
     droppedDupes = deduped.droppedCount;
-    const cleanJobs = await unwrapJobUrls(deduped.freshJobs);
+    const cleanJobs = await verifyAndFinalizeJobLinks(deduped.freshJobs);
 
     parsed = { ...rawParsed, jobs: cleanJobs };
     console.log(`[daily] parsed=${rawParsed.jobs.length} fresh=${cleanJobs.length} droppedDupes=${droppedDupes} vocab=${parsed.vocab.length}`);
@@ -332,9 +399,9 @@ async function main() {
     nextState = recordDailyPush(state, cleanJobs, dateInfo.dateIso, parsed.waCareerTip?.topicKey || '', nowIso);
   } else {
     const rawParsed = parseWeeklyResponse(extracted.text, extracted.citations, state.weeklyLedger);
-    const cleanTop5 = await unwrapJobUrls(rawParsed.top5);
+    const cleanTop5 = await verifyAndFinalizeJobLinks(rawParsed.top5);
     const bonusDeduped = dedupeJobs(rawParsed.sundayBonus, state.seenJobs, 30, now.getTime());
-    const cleanBonus = await unwrapJobUrls(bonusDeduped.freshJobs);
+    const cleanBonus = await verifyAndFinalizeJobLinks(bonusDeduped.freshJobs);
     droppedDupes = bonusDeduped.droppedCount;
 
     parsed = { ...rawParsed, top5: cleanTop5, sundayBonus: cleanBonus };

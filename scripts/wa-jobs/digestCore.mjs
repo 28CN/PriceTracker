@@ -196,6 +196,50 @@ export function companyTitleKey(company, title) {
   return `${c}::${t}`;
 }
 
+function isPortalDirectJobUrl(url) {
+  const clean = normalizeUrl(url);
+  if (!clean) return false;
+  try {
+    const u = new URL(clean);
+    const host = u.hostname.toLowerCase();
+    const path = u.pathname.toLowerCase();
+    if (host.includes('seek.com') && /\/job\/\d+/i.test(path)) return true;
+    if (host.includes('indeed.com') && (/\/viewjob/i.test(path) || u.searchParams.has('jk') || u.searchParams.has('vjk'))) return true;
+    if (host.includes('linkedin.com') && /\/jobs\/view\//i.test(path)) return true;
+    return false;
+  } catch {
+    return false;
+  }
+}
+
+export function buildPortalSearchUrl(job = {}) {
+  const titleEn = String(job.titleEn || job.title || '').trim();
+  const companyEn = String(job.companyEn || job.company || '').trim();
+  const locationEn = String(job.locationEn || 'Perth, WA').trim();
+  const source = String(job.sourceName || '').trim().toLowerCase();
+  const rawUrl = String(job.rawUrl || job.url || '').toLowerCase();
+  const isRegional = REGIONAL_RE.test(locationEn);
+  const where = isRegional ? 'Western Australia' : 'All Perth WA';
+  const queryText = [titleEn, companyEn && !/employer listed/i.test(companyEn) ? companyEn : ''].filter(Boolean).join(' ').trim();
+
+  if (source.includes('wa job') || source.includes('wa gov') || rawUrl.includes('jobs.wa.gov.au')) {
+    return `https://www.google.com/search?q=${encodeURIComponent(`site:search.jobs.wa.gov.au "${titleEn}"`)}`;
+  }
+  if (source.includes('seek') || rawUrl.includes('seek.com')) {
+    return `https://www.seek.com.au/jobs?keywords=${encodeURIComponent(queryText)}&where=${encodeURIComponent(where)}`;
+  }
+  if (source.includes('indeed') || rawUrl.includes('indeed.com')) {
+    return `https://au.indeed.com/jobs?q=${encodeURIComponent(queryText)}&l=${encodeURIComponent(where)}`;
+  }
+  if (source.includes('linkedin') || rawUrl.includes('linkedin.com')) {
+    return `https://www.linkedin.com/jobs/search/?keywords=${encodeURIComponent(queryText)}&location=${encodeURIComponent('Western Australia, Australia')}`;
+  }
+  if (source.includes('jora') || rawUrl.includes('jora.com')) {
+    return `https://au.jora.com/j?q=${encodeURIComponent(queryText)}&l=${encodeURIComponent(where)}`;
+  }
+  return `https://www.google.com/search?q=${encodeURIComponent(`"${titleEn}" "${companyEn}" "${locationEn}" job`)}`;
+}
+
 function emptyState() {
   return {
     version: 1,
@@ -222,9 +266,12 @@ export function normalizeState(raw) {
 function jobSeenKeys(job) {
   const keys = [];
   const normUrl = normalizeUrl(job?.url || '');
-  if (normUrl && !isGenericSearchUrl(normUrl)) keys.push(`url:${normUrl}`);
-  const jobId = extractJobId(normUrl);
-  if (jobId) keys.push(`id:${jobId}`);
+  const isDirect = job?.linkMode === 'direct' || (!job?.linkMode && Boolean(normUrl) && !isGenericSearchUrl(normUrl));
+  if (isDirect && normUrl && !isGenericSearchUrl(normUrl)) {
+    keys.push(`url:${normUrl}`);
+    const jobId = extractJobId(normUrl);
+    if (jobId) keys.push(`id:${jobId}`);
+  }
   const ct = companyTitleKey(job?.companyEn || job?.company, job?.titleEn || job?.title);
   if (ct && ct !== '::') keys.push(`ct:${ct}`);
   return keys;
@@ -339,6 +386,7 @@ export function recordDailyPush(rawState, jobs, dateIso, tipTopicKey = '', nowIs
         salaryEn: job.salaryEn || '',
         workTypeEn: job.workTypeEn || '',
         url: job.url,
+        linkMode: job.linkMode || (job.isSearchPageLink ? 'portal_search' : 'direct'),
         sourceName: job.sourceName || '',
         analysisZh: job.analysisZh || ''
       });
@@ -413,6 +461,7 @@ export function extractInteractionResult(data) {
   const citationSeen = new Set();
   const citations = [];
   const textParts = [];
+  let searchResultKeys = [];
 
   const pushCitation = (rawUrl, rawTitle) => {
     const url = normalizeUrl(rawUrl || '');
@@ -436,6 +485,9 @@ export function extractInteractionResult(data) {
         }
       }
     } else if (step.type === 'google_search_result') {
+      if (searchResultKeys.length === 0) {
+        searchResultKeys = Object.keys(step).slice(0, 12);
+      }
       const results = Array.isArray(step.result) ? step.result : [];
       for (const r of results) {
         if (!r || typeof r !== 'object') continue;
@@ -463,6 +515,7 @@ export function extractInteractionResult(data) {
     text: textParts.join('\n').trim(),
     webSearchQueries,
     citations,
+    searchResultKeys,
     usage: data?.usage && typeof data.usage === 'object' ? data.usage : null
   };
 }
@@ -525,9 +578,10 @@ Select **6 to 8** genuinely high-value, distinct, active listings (quality over 
 
 For each job, also check Glassdoor / Indeed / Reddit employer context, estimated pay if unlisted, and required tickets/licences or paid training (keep employer commentary objective — do NOT build a "blacklist/avoid" warning section).
 
-Critical URL rules:
-- Every job MUST include a real, direct job-posting URL returned by your Google Search results (prefer specific listing URLs such as seek.com.au/job/..., search.jobs.wa.gov.au/..., au.indeed.com/viewjob?jk=..., linkedin.com/jobs/view/...).
-- NEVER invent, guess, or fabricate URLs or job IDs. NEVER return bare homepages or generic search pages.
+Critical URL & freshness rules:
+- SKIP any job marked "30+ days ago", expired, closed, or from prior months. Prioritize roles posted within the last 1–7 days and state the posting age honestly in postedDate.
+- If Google Search returns the EXACT individual job-posting URL verbatim (e.g. search.jobs.wa.gov.au/jobs/... or an official employer career page), include it in "url".
+- If Google Search only shows a category/listing-search snippet (very common for Seek, Indeed, and LinkedIn) WITHOUT the exact individual listing URL, SET "url": ""! NEVER guess, invent, extrapolate, or stitch an 8-digit Seek job ID, an Indeed ?jk= hash, a LinkedIn ID, or a WA Jobs AdvertID. We automatically attach a guaranteed-working portal search link when "url" is empty.
 ${profileSection}${seenBlock}${tipBlock}
 Output ONLY a single valid JSON object (no markdown commentary outside the JSON block) matching this exact schema:
 {
@@ -548,7 +602,7 @@ Output ONLY a single valid JSON object (no markdown commentary outside the JSON 
       "workTypeEn": "Full-time / Contract / Casual / Fixed-term",
       "postedDate": "YYYY-MM-DD or 1d ago",
       "sourceName": "Seek|WA Jobs|Indeed|LinkedIn|Jora|Employer Site",
-      "url": "https://...",
+      "url": "https://exact-verbatim-url-from-search-or-empty-string",
       "dutiesEn": ["Concise original English duty/requirement 1", "duty 2", "duty 3"],
       "analysisEn": "1-2 crisp English sentences summarizing role fit, core requirement, and standout benefit.",
       "analysisZh": "2-3句直击重点的中文拆解：说明真实门槛、雇主背景/口碑与预估薪资、所需证书(Tickets/Licences)或是否提供带薪培训。",
@@ -625,7 +679,8 @@ Output ONLY a single valid JSON object (no markdown prose outside JSON):
       "locationEn": "Location, WA",
       "salaryEn": "Salary",
       "matchScore": 80,
-      "url": "Direct verified URL",
+      "sourceName": "Seek|WA Jobs|Indeed|LinkedIn|Jora|Employer Site",
+      "url": "Exact verbatim URL from search, or empty string if only a search snippet appeared",
       "summaryZh": "1-2句中文推荐理由"
     }
   ],
@@ -693,6 +748,34 @@ function isRegionalOrWfh(locationEn, commuteTagZh) {
   return REGIONAL_RE.test(text) || WFH_RE.test(text) || /偏远|包住|远程|WFH/i.test(text);
 }
 
+function resolveLinkFields(rawUrlInput, jobMeta, citationUrls) {
+  const rawUrl = normalizeUrl(rawUrlInput || '');
+  const isCitation = Boolean(rawUrl) && citationUrls.has(rawUrl);
+  const canTryDirect =
+    Boolean(rawUrl) &&
+    !isBareHomepageUrl(rawUrl) &&
+    !isGenericSearchUrl(rawUrl) &&
+    (!isPortalDirectJobUrl(rawUrl) || isCitation);
+
+  if (canTryDirect) {
+    return {
+      rawUrl,
+      url: rawUrl,
+      linkMode: isCitation ? 'direct' : 'candidate_direct',
+      linkVerified: isCitation,
+      isSearchPageLink: false
+    };
+  }
+
+  return {
+    rawUrl,
+    url: buildPortalSearchUrl({ ...jobMeta, rawUrl }),
+    linkMode: 'portal_search',
+    linkVerified: false,
+    isSearchPageLink: true
+  };
+}
+
 export function parseDailyResponse(rawText, citations = []) {
   const obj = extractJsonObject(rawText);
   if (!obj) {
@@ -706,9 +789,16 @@ export function parseDailyResponse(rawText, citations = []) {
   for (const item of rawJobs) {
     if (!item || typeof item !== 'object') continue;
     const titleEn = String(item.titleEn || item.title || '').trim();
-    const companyEn = String(item.companyEn || item.company || '').trim();
-    const url = normalizeUrl(item.url || '');
-    if (!titleEn || !url || isBareHomepageUrl(url)) continue;
+    const companyEn = String(item.companyEn || item.company || '').trim() || 'Employer listed on portal';
+    const locationEn = String(item.locationEn || 'Perth, WA').trim();
+    const sourceName = String(item.sourceName || 'Job Board').trim();
+    if (!titleEn) continue;
+
+    const link = resolveLinkFields(
+      item.url || '',
+      { titleEn, companyEn, locationEn, sourceName },
+      citationUrls
+    );
 
     const dutiesEn = (Array.isArray(item.dutiesEn) ? item.dutiesEn : [])
       .map((d) => String(d || '').trim())
@@ -721,15 +811,17 @@ export function parseDailyResponse(rawText, citations = []) {
       matchScore: clampScore(item.matchScore),
       commuteTagZh: String(item.commuteTagZh || '').trim() || '珀斯/西澳',
       titleEn,
-      companyEn: companyEn || 'Employer listed on portal',
-      locationEn: String(item.locationEn || 'Perth, WA').trim(),
+      companyEn,
+      locationEn,
       salaryEn: String(item.salaryEn || 'Unlisted').trim(),
       workTypeEn: String(item.workTypeEn || '').trim(),
       postedDate: String(item.postedDate || '').trim(),
-      sourceName: String(item.sourceName || 'Job Board').trim(),
-      url,
-      linkVerified: citationUrls.has(url),
-      isSearchPageLink: isGenericSearchUrl(url),
+      sourceName,
+      rawUrl: link.rawUrl,
+      url: link.url,
+      linkMode: link.linkMode,
+      linkVerified: link.linkVerified,
+      isSearchPageLink: link.isSearchPageLink,
       dutiesEn,
       analysisEn: String(item.analysisEn || '').trim(),
       analysisZh: String(item.analysisZh || '').trim(),
@@ -793,7 +885,7 @@ export function parseWeeklyResponse(rawText, citations = [], weeklyLedger = []) 
   const ledgerByKey = new Map();
   for (const l of weeklyLedger || []) {
     const k = companyTitleKey(l?.companyEn, l?.titleEn);
-    if (k && l?.url) ledgerByKey.set(k, normalizeUrl(l.url));
+    if (k && l?.url) ledgerByKey.set(k, l);
   }
 
   const marketTrendsZh = (Array.isArray(obj.marketTrendsZh) ? obj.marketTrendsZh : [])
@@ -810,18 +902,39 @@ export function parseWeeklyResponse(rawText, citations = [], weeklyLedger = []) 
   const top5 = (Array.isArray(obj.top5) ? obj.top5 : [])
     .map((item, idx) => {
       const titleEn = String(item?.titleEn || '').trim();
-      const companyEn = String(item?.companyEn || '').trim();
-      const ledgerUrl = ledgerByKey.get(companyTitleKey(companyEn, titleEn)) || '';
-      const rawUrl = normalizeUrl(item?.url || '');
-      const url = ledgerUrl || (!isBareHomepageUrl(rawUrl) ? rawUrl : '');
+      const companyEn = String(item?.companyEn || '').trim() || 'Employer';
+      const locationEn = String(item?.locationEn || 'Perth, WA').trim();
+      const ledgerEntry = ledgerByKey.get(companyTitleKey(companyEn, titleEn));
+      const sourceName = String(item?.sourceName || ledgerEntry?.sourceName || 'Job Board').trim();
+
+      let link;
+      if (ledgerEntry?.url) {
+        const ledgerUrl = normalizeUrl(ledgerEntry.url);
+        const ledgerMode = ledgerEntry.linkMode || (isGenericSearchUrl(ledgerUrl) ? 'portal_search' : 'direct');
+        link = {
+          rawUrl: ledgerUrl,
+          url: ledgerUrl,
+          linkMode: ledgerMode,
+          linkVerified: ledgerMode === 'direct',
+          isSearchPageLink: ledgerMode === 'portal_search'
+        };
+      } else {
+        link = resolveLinkFields(item?.url || '', { titleEn, companyEn, locationEn, sourceName }, citationUrls);
+      }
+
       return {
         rank: Number(item?.rank) || idx + 1,
         titleEn,
-        companyEn: companyEn || 'Employer',
-        locationEn: String(item?.locationEn || 'Perth, WA').trim(),
+        companyEn,
+        locationEn,
         salaryEn: String(item?.salaryEn || 'Unlisted').trim(),
         matchScore: clampScore(item?.matchScore),
-        url,
+        sourceName,
+        rawUrl: link.rawUrl,
+        url: link.url,
+        linkMode: link.linkMode,
+        linkVerified: link.linkVerified,
+        isSearchPageLink: link.isSearchPageLink,
         whyApplyZh: String(item?.whyApplyZh || '').trim()
       };
     })
@@ -830,19 +943,27 @@ export function parseWeeklyResponse(rawText, citations = [], weeklyLedger = []) 
 
   const sundayBonus = (Array.isArray(obj.sundayBonus) ? obj.sundayBonus : [])
     .map((item) => {
-      const url = normalizeUrl(item?.url || '');
+      const titleEn = String(item?.titleEn || '').trim();
+      const companyEn = String(item?.companyEn || '').trim();
+      const locationEn = String(item?.locationEn || 'Perth, WA').trim();
+      const sourceName = String(item?.sourceName || 'Job Board').trim();
+      const link = resolveLinkFields(item?.url || '', { titleEn, companyEn, locationEn, sourceName }, citationUrls);
       return {
-        titleEn: String(item?.titleEn || '').trim(),
-        companyEn: String(item?.companyEn || '').trim(),
-        locationEn: String(item?.locationEn || 'Perth, WA').trim(),
+        titleEn,
+        companyEn,
+        locationEn,
         salaryEn: String(item?.salaryEn || 'Unlisted').trim(),
         matchScore: clampScore(item?.matchScore),
-        url,
-        linkVerified: citationUrls.has(url),
+        sourceName,
+        rawUrl: link.rawUrl,
+        url: link.url,
+        linkMode: link.linkMode,
+        linkVerified: link.linkVerified,
+        isSearchPageLink: link.isSearchPageLink,
         summaryZh: String(item?.summaryZh || '').trim()
       };
     })
-    .filter((item) => item.titleEn && item.url && !isBareHomepageUrl(item.url))
+    .filter((item) => item.titleEn && item.url)
     .slice(0, 2);
 
   const rawDive = obj.industryDeepDive && typeof obj.industryDeepDive === 'object' ? obj.industryDeepDive : null;
@@ -932,6 +1053,26 @@ function renderKpiCell(label, value, sub, accent = '#0f172a') {
   </td>`;
 }
 
+function linkMetaForJob(j) {
+  const isDirect = j.linkMode === 'direct' || (j.linkMode !== 'portal_search' && !j.isSearchPageLink);
+  const srcRaw = String(j.sourceName || 'Job Board').trim();
+  const srcLabel = /employer/i.test(srcRaw) ? 'Google' : srcRaw;
+  if (isDirect) {
+    return {
+      isDirect: true,
+      indexLabel: '直达原帖 →',
+      btnLabel: '直达原帖 · Apply →',
+      badgeHtml: '<span style="display:inline-block;padding:2px 7px;border-radius:999px;background:#ecfdf5;color:#047857;border:1px solid #a7f3d0;font-size:11px;font-weight:700;margin-left:4px;">✓ 实链已验</span>'
+    };
+  }
+  return {
+    isDirect: false,
+    indexLabel: `在 ${srcLabel} 定位 →`,
+    btnLabel: `在 ${srcLabel} 定位该岗位 →`,
+    badgeHtml: '<span style="display:inline-block;padding:2px 7px;border-radius:999px;background:#f8fafc;color:#475569;border:1px solid #cbd5e1;font-size:11px;font-weight:600;margin-left:4px;">直搜定位</span>'
+  };
+}
+
 export function renderDailyEmail({ dateInfo, parsed, meta = {} }) {
   const jobs = parsed?.jobs || [];
   const keywords = (parsed?.headlineKeywordsZh || []).slice(0, 3).join(' · ') || '珀斯南区与西澳精选岗位';
@@ -955,7 +1096,7 @@ export function renderDailyEmail({ dateInfo, parsed, meta = {} }) {
     .map((j, idx) => {
       const pm = PRIORITY_META[j.priority] || PRIORITY_META[2];
       const sc = scoreColor(j.matchScore);
-      const linkLabel = j.isSearchPageLink ? '查看搜索页 →' : '查看原帖 →';
+      const lm = linkMetaForJob(j);
       return `<div style="padding:10px 12px;border-bottom:1px solid #e2e8f0;background:${idx % 2 === 0 ? '#ffffff' : '#f8fafc'};">
         <div style="margin-bottom:4px;">
           <span style="display:inline-block;padding:2px 7px;border-radius:999px;background:${pm.soft};color:${pm.color};border:1px solid ${pm.border};font-size:11px;font-weight:700;margin-right:5px;">${escapeHtml(pm.short)}</span>
@@ -965,7 +1106,7 @@ export function renderDailyEmail({ dateInfo, parsed, meta = {} }) {
         <div style="font-size:14px;font-weight:700;color:#0f172a;line-height:1.35;">${idx + 1}. ${escapeHtml(j.titleEn)}</div>
         <div style="font-size:12px;color:#475569;margin-top:2px;line-height:1.45;">
           ${escapeHtml(j.companyEn)} · ${escapeHtml(j.locationEn)} · <span style="color:#0f172a;font-weight:600;">${escapeHtml(j.salaryEn)}</span>
-          &nbsp;<a href="${escapeHtml(j.url)}" style="color:#2563eb;font-weight:600;text-decoration:none;white-space:nowrap;">${linkLabel}</a>
+          &nbsp;<a href="${escapeHtml(j.url)}" style="color:#2563eb;font-weight:600;text-decoration:none;white-space:nowrap;">${escapeHtml(lm.indexLabel)}</a>
         </div>
       </div>`;
     })
@@ -979,12 +1120,12 @@ export function renderDailyEmail({ dateInfo, parsed, meta = {} }) {
         .map((d) => `<li style="margin:0 0 4px 0;font-size:13px;color:#334155;line-height:1.48;">${escapeHtml(d)}</li>`)
         .join('');
       const metaBits = [j.sourceName, j.postedDate, j.workTypeEn].filter(Boolean).map(escapeHtml).join(' · ');
-      const applyBtnLabel = j.isSearchPageLink ? '查看招聘页 · Open →' : '查看原帖 · Apply →';
+      const lm = linkMetaForJob(j);
       return `<div style="margin:0 0 16px 0;background:#ffffff;border:1px solid #e2e8f0;border-left:4px solid ${pm.color};border-radius:10px;padding:14px 14px 12px;">
         <div style="margin-bottom:6px;line-height:1.9;">
           <span style="display:inline-block;padding:2px 8px;border-radius:999px;background:${pm.soft};color:${pm.color};border:1px solid ${pm.border};font-size:11px;font-weight:700;margin-right:4px;">${escapeHtml(pm.short)} · ${escapeHtml(j.prioritySubtagZh)}</span>
           <span style="display:inline-block;padding:2px 8px;border-radius:999px;background:${sc.bg};color:${sc.fg};border:1px solid ${sc.border};font-size:11px;font-weight:700;margin-right:4px;">匹配 ${j.matchScore}/100</span>
-          <span style="display:inline-block;padding:2px 8px;border-radius:999px;background:#f1f5f9;color:#334155;font-size:11px;font-weight:600;">${escapeHtml(j.commuteTagZh)}</span>
+          <span style="display:inline-block;padding:2px 8px;border-radius:999px;background:#f1f5f9;color:#334155;font-size:11px;font-weight:600;">${escapeHtml(j.commuteTagZh)}</span>${lm.badgeHtml}
         </div>
         <div style="font-size:16px;font-weight:700;color:#0f172a;line-height:1.35;">#${idx + 1} ${escapeHtml(j.titleEn)}</div>
         <div style="font-size:13px;color:#334155;margin-top:3px;line-height:1.5;">
@@ -1000,7 +1141,7 @@ export function renderDailyEmail({ dateInfo, parsed, meta = {} }) {
           ${j.applyAngleZh ? `<div style="font-size:13px;color:#78350f;background:#fffbeb;border-radius:6px;padding:7px 9px;margin-top:7px;line-height:1.52;"><strong>🎯 投递切入点：</strong>${escapeHtml(j.applyAngleZh)}</div>` : ''}
         </div>
         <div style="margin-top:11px;line-height:2.4;">
-          <a href="${escapeHtml(j.url)}" style="display:inline-block;padding:8px 14px;background:#0f172a;color:#ffffff;font-size:13px;font-weight:600;border-radius:7px;text-decoration:none;margin-right:8px;">${applyBtnLabel}</a>
+          <a href="${escapeHtml(j.url)}" style="display:inline-block;padding:8px 14px;background:#0f172a;color:#ffffff;font-size:13px;font-weight:600;border-radius:7px;text-decoration:none;margin-right:8px;">${escapeHtml(lm.btnLabel)}</a>
           <a href="${escapeHtml(employerReviewUrl(j.companyEn))}" style="display:inline-block;padding:7px 11px;background:#f1f5f9;color:#334155;font-size:12px;font-weight:600;border-radius:7px;border:1px solid #cbd5e1;text-decoration:none;">查雇主口碑 ↗</a>
         </div>
       </div>`;
@@ -1079,7 +1220,7 @@ export function renderDailyEmail({ dateInfo, parsed, meta = {} }) {
 
     <div style="margin:18px 0 0;padding:10px 12px;font-size:11.5px;color:#64748b;line-height:1.55;text-align:center;">
       ${escapeHtml(footerBits.join(' · ') || 'Automated WA Job Digest')}
-      <br>链接来自实时搜索，投递前请核对岗位截止时间与具体要求。
+      <br>仅标注「✓ 实链已验」的按钮直达原始帖子；未获官方直链的岗位已自动改为对应招聘网站直搜定位，避免 404。投递前请核对最新截止时间。
     </div>
   </div>
 </body>
@@ -1145,16 +1286,17 @@ export function renderWeeklyEmail({ dateInfo, parsed, weeklyStats, meta = {} }) 
   const top5Html = (parsed?.top5 || [])
     .map((j, idx) => {
       const sc = scoreColor(j.matchScore);
+      const lm = linkMetaForJob(j);
       return `<div style="margin:0 0 12px 0;background:#ffffff;border:1px solid #e2e8f0;border-left:4px solid #f59e0b;border-radius:10px;padding:13px 14px;">
         <div style="margin-bottom:4px;">
           <span style="font-size:15px;margin-right:4px;">${medals[idx] || `#${idx + 1}`}</span>
-          <span style="display:inline-block;padding:2px 7px;border-radius:999px;background:${sc.bg};color:${sc.fg};border:1px solid ${sc.border};font-size:11px;font-weight:700;">匹配 ${j.matchScore}/100</span>
+          <span style="display:inline-block;padding:2px 7px;border-radius:999px;background:${sc.bg};color:${sc.fg};border:1px solid ${sc.border};font-size:11px;font-weight:700;">匹配 ${j.matchScore}/100</span>${lm.badgeHtml}
         </div>
         <div style="font-size:15.5px;font-weight:700;color:#0f172a;line-height:1.35;">${escapeHtml(j.titleEn)}</div>
         <div style="font-size:12.5px;color:#475569;margin-top:2px;">${escapeHtml(j.companyEn)} · ${escapeHtml(j.locationEn)} · <strong style="color:#0f172a;">${escapeHtml(j.salaryEn)}</strong></div>
         <div style="font-size:13.5px;color:#1e293b;margin-top:6px;line-height:1.55;"><strong>推荐理由：</strong>${escapeHtml(j.whyApplyZh)}</div>
         <div style="margin-top:9px;">
-          <a href="${escapeHtml(j.url)}" style="display:inline-block;padding:7px 13px;background:#0f172a;color:#ffffff;font-size:12.5px;font-weight:600;border-radius:6px;text-decoration:none;">查看原帖 · Apply →</a>
+          <a href="${escapeHtml(j.url)}" style="display:inline-block;padding:7px 13px;background:#0f172a;color:#ffffff;font-size:12.5px;font-weight:600;border-radius:6px;text-decoration:none;">${escapeHtml(lm.btnLabel)}</a>
         </div>
       </div>`;
     })
@@ -1163,12 +1305,15 @@ export function renderWeeklyEmail({ dateInfo, parsed, weeklyStats, meta = {} }) 
   const bonusHtml = (parsed?.sundayBonus || []).length > 0
     ? `<div style="margin:18px 0 0;">
         <h2 style="margin:0 0 8px;font-size:15px;color:#0f172a;">⚡ 周日顺带新发现</h2>
-        ${parsed.sundayBonus.map((b) => `<div style="margin:0 0 10px 0;background:#f8fafc;border:1px solid #cbd5e1;border-radius:10px;padding:12px;">
-          <div style="font-size:14.5px;font-weight:700;color:#0f172a;">${escapeHtml(b.titleEn)}</div>
+        ${parsed.sundayBonus.map((b) => {
+          const lm = linkMetaForJob(b);
+          return `<div style="margin:0 0 10px 0;background:#f8fafc;border:1px solid #cbd5e1;border-radius:10px;padding:12px;">
+          <div style="font-size:14.5px;font-weight:700;color:#0f172a;">${escapeHtml(b.titleEn)}${lm.badgeHtml}</div>
           <div style="font-size:12px;color:#475569;margin-top:2px;">${escapeHtml(b.companyEn)} · ${escapeHtml(b.locationEn)} · ${escapeHtml(b.salaryEn)} · ${b.matchScore}/100</div>
           <div style="font-size:13px;color:#1e293b;margin-top:5px;line-height:1.55;">${escapeHtml(b.summaryZh)}</div>
-          <div style="margin-top:7px;"><a href="${escapeHtml(b.url)}" style="font-size:12.5px;color:#2563eb;font-weight:600;text-decoration:none;">查看原帖 →</a></div>
-        </div>`).join('')}
+          <div style="margin-top:7px;"><a href="${escapeHtml(b.url)}" style="font-size:12.5px;color:#2563eb;font-weight:600;text-decoration:none;">${escapeHtml(lm.indexLabel)}</a></div>
+        </div>`;
+        }).join('')}
       </div>`
     : '';
 

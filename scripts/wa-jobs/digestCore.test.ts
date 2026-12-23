@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import {
   buildDailyPrompt,
+  buildPortalSearchUrl,
   buildWeeklyPrompt,
   companyTitleKey,
   computeWeeklyStats,
@@ -198,6 +199,7 @@ describe('WA Job Digest core', () => {
           "companyEn": "SouthLogistics",
           "locationEn": "Canning Vale, WA",
           "salaryEn": "$68k-$75k + super",
+          "sourceName": "Seek",
           "url": "https://www.seek.com.au/job/800002",
           "dutiesEn": ["Support WMS/ERP tickets"],
           "analysisEn": "Entry-level internal systems support.",
@@ -206,9 +208,19 @@ describe('WA Job Digest core', () => {
         },
         {
           "priority": 1,
-          "titleEn": "Invalid Bare Homepage",
-          "companyEn": "NoLink",
-          "url": "https://www.seek.com.au/"
+          "titleEn": "Unverified Seek Guess",
+          "companyEn": "ExampleTech",
+          "locationEn": "Jandakot, WA",
+          "sourceName": "Seek",
+          "url": "https://www.seek.com.au/job/81615820"
+        },
+        {
+          "priority": 3,
+          "titleEn": "Empty URL Role",
+          "companyEn": "LabCorp",
+          "locationEn": "Canning Vale, WA",
+          "sourceName": "Indeed",
+          "url": ""
         }
       ],
       "waCareerTip": { "topicKey": "police-clearance", "titleZh": "无犯罪证明办理", "bodyZh": "WA 政企岗通常要求 National Police Certificate。" },
@@ -217,14 +229,33 @@ describe('WA Job Digest core', () => {
     \`\`\``;
 
     const parsed = parseDailyResponse(raw, [{ url: 'https://www.seek.com.au/job/800002', title: 'ERP' }]);
-    expect(parsed.jobs).toHaveLength(2);
-    expect(parsed.jobs[0].priority).toBe(1);
+    expect(parsed.jobs).toHaveLength(4);
+    expect(parsed.jobs[0].titleEn).toBe('Junior ERP Support Officer');
+    expect(parsed.jobs[0].linkMode).toBe('direct');
     expect(parsed.jobs[0].linkVerified).toBe(true);
-    expect(parsed.jobs[1].priority).toBe(2);
-    expect(parsed.jobs[1].isSearchPageLink).toBe(false);
+
+    const guessedSeek = parsed.jobs.find((j) => j.titleEn === 'Unverified Seek Guess');
+    expect(guessedSeek?.linkMode).toBe('portal_search');
+    expect(guessedSeek?.linkVerified).toBe(false);
+    expect(guessedSeek?.url).toBe(buildPortalSearchUrl({ titleEn: 'Unverified Seek Guess', companyEn: 'ExampleTech', locationEn: 'Jandakot, WA', sourceName: 'Seek' }));
+
+    const records = parsed.jobs.find((j) => j.titleEn === 'Records Officer');
+    expect(records?.linkMode).toBe('portal_search');
+
+    const emptyUrl = parsed.jobs.find((j) => j.titleEn === 'Empty URL Role');
+    expect(emptyUrl?.linkMode).toBe('portal_search');
+    expect(emptyUrl?.url).toContain('au.indeed.com/jobs?q=');
+
+    // Company+title dedupe catches repeat roles even when linkMode is portal_search
+    const dedupeCheck = dedupeJobs(
+      [{ titleEn: 'Empty URL Role', companyEn: 'LabCorp', url: 'https://au.indeed.com/jobs?q=other', linkMode: 'portal_search' }],
+      { [`ct:${companyTitleKey('LabCorp', 'Empty URL Role')}`]: { seenAt: new Date().toISOString() } }
+    );
+    expect(dedupeCheck.droppedCount).toBe(1);
+    expect(dedupeCheck.freshJobs).toHaveLength(0);
   });
 
-  it('renders mobile-first daily email with exact Chinese subject/title and no PII', () => {
+  it('renders mobile-first daily email with exact Chinese subject/title, honest link badges, and no PII', () => {
     const dateInfo = { dateIso: '2026-12-23', dateZh: '2026年12月23日', weekdayIndex: 3, weekdayZh: '周三', mode: 'daily' };
     const parsed = {
       headlineKeywordsZh: ['南区IT', '偏远包住'],
@@ -243,11 +274,30 @@ describe('WA Job Digest core', () => {
           postedDate: '1d ago',
           sourceName: 'Seek',
           url: 'https://www.seek.com.au/job/900001',
+          linkMode: 'direct',
           isSearchPageLink: false,
           dutiesEn: ['Maintain internal inventory database'],
           analysisEn: 'Strong fit for database and system troubleshooting.',
           analysisZh: '造船供应链公司后台岗位，氛围稳健。',
           applyAngleZh: '突出 SQL、SOP 与跨部门工单处理。'
+        },
+        {
+          priority: 2,
+          prioritySubtagZh: '后台坐班',
+          matchScore: 80,
+          commuteTagZh: '南区通勤',
+          titleEn: 'Records Officer',
+          companyEn: 'City Council',
+          locationEn: 'Cockburn, WA',
+          salaryEn: '$72k + super',
+          sourceName: 'Seek',
+          url: 'https://www.seek.com.au/jobs?keywords=Records+Officer',
+          linkMode: 'portal_search',
+          isSearchPageLink: true,
+          dutiesEn: ['Maintain EDRMS records'],
+          analysisEn: 'Steady local council admin.',
+          analysisZh: '市政厅档案岗。',
+          applyAngleZh: '强调准确度与记录规范。'
         }
       ],
       waCareerTip: { topicKey: 'selection-criteria', titleZh: 'STAR 写法', bodyZh: '用简短例子对应每条要求。' },
@@ -263,6 +313,10 @@ describe('WA Job Digest core', () => {
     expect(email.subject).toBe('【西澳每日新职位双语简报】2026-12-23：南区IT · 偏远包住');
     expect(email.html).toContain('🇦🇺 西澳/珀斯每日新职位双语简报 (WA Daily Job Digest) — 2026年12月23日');
     expect(email.html).toContain('💡 今日视野拓展与核心发现（手机端逐条换行速览）：');
+    expect(email.html).toContain('✓ 实链已验');
+    expect(email.html).toContain('直达原帖 · Apply →');
+    expect(email.html).toContain('直搜定位');
+    expect(email.html).toContain('在 Seek 定位该岗位 →');
     expect(email.html).toContain('查雇主口碑');
     expect(email.html).toContain('Henderson%20Marine');
     expect(email.html).toContain('📘 今日高频求职英语卡');
