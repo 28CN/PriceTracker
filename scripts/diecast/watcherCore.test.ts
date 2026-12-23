@@ -118,7 +118,7 @@ describe('diecast AU watcher core V2', () => {
           <summary>New STH revealed.</summary>
         </entry>
       </feed>`;
-    expect(parseRssFeed(atomXml, 'Example')[0].url).toBe('https://example.com/2027-e');
+    expect(parseRssFeed(atomXml, 'Example', 'search')[0].kindHint).toBe('search');
   });
 
   it('detects high-value AU sightings including Superstar Speeders, RacerVerse, and SS Georgie', () => {
@@ -133,6 +133,52 @@ describe('diecast AU watcher core V2', () => {
     expect(perth.region).toBe('perth');
     expect(perth.isHighValue).toBe(true);
     expect(perth.matchedBoardKeys).toContain('Hot Wheels|Mainline|2027|Case E');
+
+    const gnewsAu = classifySignal(
+      {
+        source: 'GoogleNews: r/HotWheels AU',
+        kindHint: 'search',
+        title: 'Found 2027 Case E at Kmart Melbourne - Reddit',
+        snippet: ''
+      },
+      wl
+    );
+    expect(gnewsAu.keep).toBe(true);
+    expect(gnewsAu.kind).toBe('au_sighting');
+    expect(gnewsAu.region).toBe('east_coast');
+
+    const gnewsNonAu = classifySignal(
+      {
+        source: 'GoogleNews: r/HotWheels 2027 AU',
+        kindHint: 'search',
+        title: '2027 Car Culture D case revealed - Reddit',
+        snippet: ''
+      },
+      wl
+    );
+    expect(gnewsNonAu.keep).toBe(false);
+
+    const ytStuntNoise = classifySignal(
+      {
+        source: 'GoogleNews: YouTube AU Diecast',
+        kindHint: 'search',
+        title: 'Hot Wheels Stunt Show Australia 2027 - YouTube',
+        snippet: ''
+      },
+      wl
+    );
+    expect(ytStuntNoise.keep).toBe(false);
+
+    const forzaNoise = classifySignal(
+      {
+        source: 'GoogleNews: YouTube AU Diecast',
+        kindHint: 'search',
+        title: 'This is Forza Horizon 3 in Australia - YouTube',
+        snippet: ''
+      },
+      wl
+    );
+    expect(forzaNoise.keep).toBe(false);
 
     const speeders = classifySignal(
       { source: 'r/HotWheels', title: 'New Hot Wheels Superstar Speeders SpongeBob spotted at Big W Melbourne', snippet: '' },
@@ -314,6 +360,7 @@ describe('diecast AU watcher core V2', () => {
     expect(prompt).toContain('key="Hot Wheels|Mainline|2027|Case E"');
     expect(prompt).toContain('Superstar Speeders');
     expect(prompt).toContain('SS Georgie');
+    expect(prompt).toContain('NEVER invent URLs');
 
     const fenced =
       '```json\n{"auSightings":[{"waveKey":"hw-mainline-2027-e","matchedBoardWaveKey":"Hot Wheels|Mainline|2027|Case E","region":"perth","wave":"2027 Case E","valueReason":"Mainline STH/TH","stores":["Kmart"],"summaryZh":"珀斯已看到","sourceTitle":"Post","sourceUrl":"https://reddit.com/r/HotWheels/1","publishedDate":"2026-12-22","confidence":"high"}]}\n```';

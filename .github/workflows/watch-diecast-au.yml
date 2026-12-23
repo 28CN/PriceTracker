@@ -44,6 +44,7 @@ jobs:
           REDDIT_USERNAME: ${{ secrets.REDDIT_USERNAME }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GEMINI_MODEL: ${{ vars.GEMINI_MODEL }}
+          GEMINI_ENABLE_SEARCH_GROUNDING: ${{ vars.GEMINI_ENABLE_SEARCH_GROUNDING }}
           RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
           DIECAST_ALERT_EMAIL: ${{ secrets.DIECAST_ALERT_EMAIL }}
         run: |

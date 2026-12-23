@@ -42,6 +42,9 @@ const GLOBAL_LEAK_RE =
 
 const RSS_SPECULATION_RE = /\b(?:wish\s*list|wishlist|dream\s*case|poll|voting|vote|オブ・ザ・イヤー|投票)\b/i;
 
+const SEARCH_NOISE_RE =
+  /\b(?:stunt\s*show|restoration|forza\s*horizon|vlogmas|clay|custom\s*build|diecast\s*custom|fan\s*mail|christmas\s*tree|1960s\s*kids)\b/i;
+
 const VALID_AU_STATUSES = new Set(['out', 'coming', 'archived']);
 const VALID_REGIONS = new Set(['perth', 'east_coast', 'au_general']);
 
@@ -262,7 +265,7 @@ function extractAtomLink(block) {
   return any ? any[1] : '';
 }
 
-export function parseRssFeed(xmlText, sourceName) {
+export function parseRssFeed(xmlText, sourceName, kindHint = 'rss') {
   const xml = String(xmlText || '');
   const items = [];
 
@@ -279,7 +282,7 @@ export function parseRssFeed(xmlText, sourceName) {
       items.push({
         id: url || guid || `${sourceName}:${title}`,
         source: sourceName,
-        kindHint: 'rss',
+        kindHint,
         title,
         url,
         publishedAt: Number.isFinite(parsedDate) ? new Date(parsedDate).toISOString() : null,
@@ -301,7 +304,7 @@ export function parseRssFeed(xmlText, sourceName) {
     items.push({
       id: url,
       source: sourceName,
-      kindHint: 'rss',
+      kindHint,
       title,
       url,
       publishedAt: Number.isFinite(parsedDate) ? new Date(parsedDate).toISOString() : null,
@@ -355,6 +358,21 @@ export function classifySignal(post, watchlist) {
   const snippet = String(post?.snippet || '');
   const text = `${title} ${snippet}`.trim();
   const isRss = post?.kindHint === 'rss';
+  const isSearch = post?.kindHint === 'search';
+
+  if (SEARCH_NOISE_RE.test(text)) {
+    return {
+      keep: false,
+      kind: 'ignore',
+      region: 'global',
+      stores: [],
+      matchedWaves: [],
+      matchedBoardKeys: [],
+      isHighValue: false,
+      score: 0,
+      reason: 'non-retail video/event noise'
+    };
+  }
 
   const unambiguousStores = AU_UNAMBIGUOUS_RETAILERS.filter((s) => s.re.test(text)).map((s) => s.name);
   const ambiguousStores = AMBIGUOUS_RETAILERS.filter((s) => s.re.test(text)).map((s) => s.name);
@@ -366,7 +384,7 @@ export function classifySignal(post, watchlist) {
   const hasDiecastContext =
     isRss ||
     DIECAST_BRAND_RE.test(text) ||
-    /r\/(?:hotwheels|matchbox)/i.test(String(post?.source || ''));
+    /(?:r\/(?:hotwheels|matchbox)|hotwheels|matchbox|diecast)/i.test(String(post?.source || ''));
 
   const hasStrongAuSignal = unambiguousStores.length > 0 || hasPerthCity || hasEastCoast || hasAuGeneral;
   const { matchedWaves, matchedBoardKeys } = matchWaves(text, watchlist);
@@ -383,6 +401,20 @@ export function classifySignal(post, watchlist) {
       isHighValue: false,
       score: 0,
       reason: 'no diecast context'
+    };
+  }
+
+  if (isSearch && !hasStrongAuSignal && !hasWaToken) {
+    return {
+      keep: false,
+      kind: 'ignore',
+      region: 'global',
+      stores: [],
+      matchedWaves,
+      matchedBoardKeys,
+      isHighValue,
+      score: 0,
+      reason: 'search result missing AU signal'
     };
   }
 
@@ -506,8 +538,9 @@ export function pruneSeenState(seenMap, maxAgeDays = 60, nowMs = Date.now()) {
  * @param {Array<any>} candidates
  * @param {string} todayIso
  * @param {Record<string, any>} [alertedWaves]
+ * @param {boolean} [groundingEnabled]
  */
-export function buildGeminiPrompt(watchlist, candidates, todayIso, alertedWaves = {}) {
+export function buildGeminiPrompt(watchlist, candidates, todayIso, alertedWaves = {}, groundingEnabled = false) {
   const comingSummary = (watchlist?.comingWaves || [])
     .slice(0, 16)
     .map((w) => `- key="${w.boardWaveKey}" | ${w.year} ${w.brand} ${w.line} ${w.caseOrMix}: ${(w.castings || []).slice(0, 3).join(', ')}`)
@@ -531,10 +564,15 @@ export function buildGeminiPrompt(watchlist, candidates, todayIso, alertedWaves 
     })
     .join('\n');
 
+  const taskNote = groundingEnabled
+    ? 'Use Google Search plus the candidate items below to find confirmed recent (last 10-14 days) Australian retail sightings.'
+    : 'Evaluate ONLY the candidate items listed below. NEVER invent URLs — copy sourceUrl VERBATIM from a candidate item above.';
+
   return [
     `Today is ${todayIso}. You are a strict zero-spam Australian retail shelf watcher for Hot Wheels, Matchbox, and Tomica.`,
     'AU stores: Kmart AU, Big W, Target AU, The Reject Shop, Coles, Woolworths, Toyworld / Mr Toys, Toymate, Costco AU.',
     'AU regions: Perth/WA (highest priority), Melbourne/VIC, Sydney/NSW, Brisbane/QLD, Adelaide/SA.',
+    taskNote,
     '',
     'Coming waves currently tracked on our site (set matchedBoardWaveKey ONLY to an EXACT key below when confirmed on AU pegs; otherwise null):',
     comingSummary || '(none)',
@@ -544,7 +582,7 @@ export function buildGeminiPrompt(watchlist, candidates, todayIso, alertedWaves 
     '',
     `Already-alerted wave keys (skip duplicate stages): ${alertedKeys || '(none)'}`,
     '',
-    'Candidate items (for verification / context only; global RSS leaks MUST NOT be reported unless confirmed on AU retail shelves):',
+    'Candidate items (global RSS leaks MUST NOT be reported unless confirmed on AU retail shelves):',
     candidateLines || '(none)',
     '',
     'STRICT HIGH-VALUE AU-ONLY INCLUDE RULES:',
@@ -556,6 +594,7 @@ export function buildGeminiPrompt(watchlist, candidates, todayIso, alertedWaves 
     '   - Ordinary Silver/Culture mixes with no chase, no metal base standout, and no major brand/IP (e.g. generic Sonic/Batman fillers).',
     '   - Global-only leaks or overseas pre-orders NOT yet spotted on Australian shelves.',
     '   - US-only Target/Walmart/Dollar Tree sightings, "when does it release?" questions, and wishlists.',
+    '   - Posts that do not clearly name a specific new wave/case/high-value casting found on AU shelves (e.g. vague "Kmart For The Win" with no case/car detail).',
     '',
     'Return ONLY valid JSON (return empty array if nothing high-value is confirmed on AU shelves):',
     '{"auSightings":[{"waveKey":"hw-mainline-2027-e","matchedBoardWaveKey":"Hot Wheels|Mainline|2027|Case E","region":"perth"|"east_coast"|"au_general","wave":"2027 Case E","valueReason":"Mainline STH/TH","stores":["Kmart"],"summaryZh":"简短中文说明","sourceTitle":"exact title","sourceUrl":"https://...","publishedDate":"YYYY-MM-DD","confidence":"high"|"medium"}]}'
@@ -973,11 +1012,11 @@ export function renderStepSummary({
   emailStatus
 }) {
   const lines = [
-    `### Diecast AU Release Watcher V2 (${dateIso})`,
+    `### Diecast AU Release Watcher V2.1 (${dateIso})`,
     '',
     `- Coming waves watched: **${stats.comingWaves}** (plus **${stats.recentOutWaves}** recent released waves for Perth arrival)`,
-    `- RSS fetched: **${stats.rssFetched}** | Reddit fetched: **${stats.redditFetched}** | Raw candidates: **${stats.candidates}**`,
-    `- Reddit OAuth: \`${stats.redditStatus}\` | Gemini Search: \`${stats.geminiStatus}\` | Email: \`${emailStatus}\``,
+    `- RSS fetched: **${stats.rssFetched}** | Google News AU search: **${stats.searchFetched ?? 0}** | Reddit OAuth: **${stats.redditFetched}** | AU candidates: **${stats.candidates}**`,
+    `- Reddit OAuth: \`${stats.redditStatus}\` | Gemini Filter: \`${stats.geminiStatus}\` | Email: \`${emailStatus}\``,
     `- Auto-promoted (\`coming\` → \`out\`): **${promotedSightings.length}** | New uncurated AU high-value waves: **${uncuratedSightings.length}**`,
     ''
   ];

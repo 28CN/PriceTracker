@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Automated Diecast AU Release Watcher (V2 — Zero-Spam + Option B Auto-Promote).
+// Automated Diecast AU Release Watcher (V2.1 — Free Google News AU Search + Free-Tier Gemini + Auto-Promote).
 // Pure Node 22 ESM (zero npm dependencies). Safe to run on GitHub Actions or locally.
 //
 // Usage:
@@ -39,7 +39,31 @@ const RSS_FEEDS = [
   { name: 'Orange Track Diecast', url: 'https://orangetrackdiecast.com/feed/' }
 ];
 
-const DEFAULT_GEMINI_MODELS = ['gemini-3.8-flash', 'gemini-3.5-flash-lite', 'gemini-2.5-flash'];
+const GOOGLE_NEWS_SEARCH_QUERIES = [
+  {
+    name: 'GoogleNews: r/HotWheels AU',
+    q: 'site:reddit.com/r/HotWheels ("Kmart" OR "Big W" OR "Toymate" OR "Toyworld" OR "Reject Shop" OR "Perth" OR "Melbourne" OR "Sydney" OR "Brisbane" OR "Australia") when:14d'
+  },
+  {
+    name: 'GoogleNews: r/HotWheels 2027 AU',
+    q: 'site:reddit.com/r/HotWheels ("Kmart" OR "Big W" OR "Australia" OR "Perth" OR "Melbourne" OR "NZ") ("2027" OR "Pantone" OR "Superstar Speeders" OR "RacerVerse" OR "Pop Culture" OR "Car Culture") when:30d'
+  },
+  {
+    name: 'GoogleNews: r/matchbox AU',
+    q: 'site:reddit.com/r/matchbox ("Kmart" OR "Big W" OR "Woolworths" OR "Coles" OR "Australia" OR "Perth" OR "Melbourne" OR "NZ") when:30d'
+  },
+  {
+    name: 'GoogleNews: YouTube AU Diecast',
+    q: 'site:youtube.com ("Hot Wheels" OR "Matchbox") ("Kmart" OR "Big W" OR "Toymate" OR "Australia" OR "Perth" OR "Melbourne") ("case" OR "hunt" OR "pegs" OR "haul") when:14d'
+  }
+];
+
+const DEFAULT_GEMINI_MODELS = [
+  'gemini-3.8-flash',
+  'gemini-3.5-flash-lite',
+  'gemini-3.5-flash',
+  'gemini-3.1-flash-lite'
+];
 const FETCH_TIMEOUT_MS = 10_000;
 
 function parseArgs(argv) {
@@ -102,7 +126,7 @@ async function fetchWithTimeout(url, options = {}, timeoutMs = FETCH_TIMEOUT_MS)
 async function fetchRssSources() {
   const items = [];
   const okSources = [];
-  const ua = 'PriceTrackerAU-DiecastWatcher/2.0 (+https://github.com/28CN/PriceTracker)';
+  const ua = 'PriceTrackerAU-DiecastWatcher/2.1 (+https://github.com/28CN/PriceTracker)';
 
   for (const feed of RSS_FEEDS) {
     try {
@@ -112,12 +136,37 @@ async function fetchRssSources() {
         continue;
       }
       const xml = await res.text();
-      const parsed = parseRssFeed(xml, feed.name);
+      const parsed = parseRssFeed(xml, feed.name, 'rss');
       console.log(`[rss] ${feed.name}: ${parsed.length} items`);
       items.push(...parsed);
       okSources.push(feed.name);
     } catch (err) {
       console.warn(`[rss] ${feed.name}: ${err?.message || err}`);
+    }
+  }
+  return { items, okSources };
+}
+
+async function fetchGoogleNewsSearchSources() {
+  const items = [];
+  const okSources = [];
+  const ua = 'PriceTrackerAU-DiecastWatcher/2.1 (+https://github.com/28CN/PriceTracker)';
+
+  for (const feed of GOOGLE_NEWS_SEARCH_QUERIES) {
+    const url = `https://news.google.com/rss/search?q=${encodeURIComponent(feed.q)}&hl=en-AU&gl=AU&ceid=AU:en`;
+    try {
+      const res = await fetchWithTimeout(url, { headers: { 'User-Agent': ua } });
+      if (!res.ok) {
+        console.warn(`[search] ${feed.name}: HTTP ${res.status}`);
+        continue;
+      }
+      const xml = await res.text();
+      const parsed = parseRssFeed(xml, feed.name, 'search');
+      console.log(`[search] ${feed.name}: ${parsed.length} items`);
+      items.push(...parsed);
+      okSources.push(feed.name);
+    } catch (err) {
+      console.warn(`[search] ${feed.name}: ${err?.message || err}`);
     }
   }
   return { items, okSources };
@@ -132,7 +181,7 @@ async function fetchRedditSources() {
   }
 
   const username = (process.env.REDDIT_USERNAME || 'pricetracker_au').trim().replace(/^\/?u\//i, '');
-  const userAgent = `script:pricetracker-au-diecast-watcher:v2.0 (by /u/${username})`;
+  const userAgent = `script:pricetracker-au-diecast-watcher:v2.1 (by /u/${username})`;
   const basic = Buffer.from(`${clientId}:${clientSecret}`).toString('base64');
 
   let token = '';
@@ -221,16 +270,42 @@ async function fetchRedditSources() {
   };
 }
 
-async function runGeminiVerification(watchlist, candidates, todayIso, alertedWaves) {
+async function runGeminiVerification(watchlist, candidates, auCandidates, todayIso, alertedWaves) {
   const apiKey = (process.env.GEMINI_API_KEY || '').trim();
   if (!apiKey) {
     console.log('[gemini] skipped (GEMINI_API_KEY not set)');
     return { ok: false, status: 'skipped (not configured)', auSightings: [] };
   }
 
+  const groundingEnabled = process.env.GEMINI_ENABLE_SEARCH_GROUNDING === 'true';
+
+  // Free Tier mode: skip calling Gemini entirely when there are no AU candidates to classify (saves quota!).
+  if (!groundingEnabled && auCandidates.length === 0) {
+    console.log('[gemini] skipped (0 AU candidates — 0 tokens)');
+    return { ok: true, status: 'skipped (0 AU candidates — 0 tokens)', auSightings: [] };
+  }
+
   const customModel = (process.env.GEMINI_MODEL || '').trim();
   const models = customModel ? [customModel] : DEFAULT_GEMINI_MODELS;
-  const prompt = buildGeminiPrompt(watchlist, candidates, todayIso, alertedWaves);
+  const prompt = buildGeminiPrompt(watchlist, groundingEnabled ? candidates : auCandidates, todayIso, alertedWaves, groundingEnabled);
+
+  const requestBody = groundingEnabled
+    ? {
+        contents: [{ role: 'user', parts: [{ text: prompt }] }],
+        tools: [{ google_search: {} }],
+        generationConfig: {
+          temperature: 0.15,
+          maxOutputTokens: 1400
+        }
+      }
+    : {
+        contents: [{ role: 'user', parts: [{ text: prompt }] }],
+        generationConfig: {
+          temperature: 0.1,
+          maxOutputTokens: 1200,
+          responseMimeType: 'application/json'
+        }
+      };
 
   for (const model of models) {
     const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
@@ -243,21 +318,14 @@ async function runGeminiVerification(watchlist, candidates, todayIso, alertedWav
             'Content-Type': 'application/json',
             'x-goog-api-key': apiKey
           },
-          body: JSON.stringify({
-            contents: [{ role: 'user', parts: [{ text: prompt }] }],
-            tools: [{ google_search: {} }],
-            generationConfig: {
-              temperature: 0.15,
-              maxOutputTokens: 1400
-            }
-          })
+          body: JSON.stringify(requestBody)
         },
         30_000
       );
 
       if (!res.ok) {
         const errBody = await res.text().catch(() => '');
-        console.warn(`[gemini] ${model}: HTTP ${res.status} ${errBody.slice(0, 140)}`);
+        console.warn(`[gemini] ${model}: HTTP ${res.status} ${errBody.slice(0, 400)}`);
         continue;
       }
 
@@ -268,10 +336,12 @@ async function runGeminiVerification(watchlist, candidates, todayIso, alertedWav
       const groundingChunks = cand?.groundingMetadata?.groundingChunks || [];
       const parsed = parseGeminiResponse(text, groundingChunks);
 
-      console.log(`[gemini] ${model}: ${parsed.auSightings.length} AU high-value candidates`);
+      console.log(
+        `[gemini] ${model} (${groundingEnabled ? 'grounded' : 'free-tier filter'}): ${parsed.auSightings.length} confirmed AU high-value wave(s)`
+      );
       return {
         ok: true,
-        status: `ok (${model})`,
+        status: `ok (${model}${groundingEnabled ? ', grounded' : ', free-tier'})`,
         auSightings: parsed.auSightings
       };
     } catch (err) {
@@ -356,8 +426,12 @@ async function main() {
   const state = loadState(statePath);
   const prunedSeenUrls = pruneSeenState(state.seenUrls, 60);
 
-  const [rssRes, redditRes] = await Promise.all([fetchRssSources(), fetchRedditSources()]);
-  const allPosts = [...rssRes.items, ...redditRes.items];
+  const [rssRes, searchRes, redditRes] = await Promise.all([
+    fetchRssSources(),
+    fetchGoogleNewsSearchSources(),
+    fetchRedditSources()
+  ]);
+  const allPosts = [...rssRes.items, ...searchRes.items, ...redditRes.items];
   const freshPosts = filterNewItems(allPosts, prunedSeenUrls, 14);
 
   const candidates = freshPosts
@@ -365,16 +439,26 @@ async function main() {
     .filter((post) => post.classification.keep)
     .sort((a, b) => b.classification.score - a.classification.score);
 
+  const auCandidates = candidates.filter((c) => c.classification.kind === 'au_sighting');
   const rssLeaksLogOnly = candidates.filter((c) => c.classification.kind === 'new_leak');
   console.log(
-    `[filter] total=${allPosts.length}, unseen_recent=${freshPosts.length}, candidates=${candidates.length} (global_rss_log_only=${rssLeaksLogOnly.length})`
+    `[filter] total=${allPosts.length}, unseen_recent=${freshPosts.length}, au_candidates=${auCandidates.length}, global_rss_log_only=${rssLeaksLogOnly.length}`
   );
 
   const sourcesUsed = [...rssRes.okSources];
+  if (searchRes.okSources.length > 0) sourcesUsed.push('Google News AU RSS');
   if (redditRes.status.startsWith('ok')) sourcesUsed.push('Reddit OAuth');
 
-  const geminiRes = await runGeminiVerification(watchlist, candidates, todayIso, state.alertedWaves);
-  if (geminiRes.ok) sourcesUsed.push('Gemini Google Search');
+  const geminiRes = await runGeminiVerification(
+    watchlist,
+    candidates,
+    auCandidates,
+    todayIso,
+    state.alertedWaves
+  );
+  if (geminiRes.ok && geminiRes.status.startsWith('ok (')) {
+    sourcesUsed.push('Gemini Filter');
+  }
 
   const rawAuSightings = geminiRes.ok
     ? geminiRes.auSightings
@@ -439,8 +523,9 @@ async function main() {
     comingWaves: watchlist.comingWaves.length,
     recentOutWaves: watchlist.recentOutWaves.length,
     rssFetched: rssRes.items.length,
+    searchFetched: searchRes.items.length,
     redditFetched: redditRes.items.length,
-    candidates: candidates.length,
+    candidates: auCandidates.length,
     redditStatus: redditRes.status,
     geminiStatus: geminiRes.status
   };
