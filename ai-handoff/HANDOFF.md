@@ -5,10 +5,10 @@
 | Field | Value |
 | --- | --- |
 | **Last driver** | `direct-agy` (23 Dec 2026, released straight to `main`) |
-| **Production (`main`)** | released 23 Dec 2026 (Diecast AU Release Watcher — CI workflow & scripts) |
+| **Production (`main`)** | released 23 Dec 2026 (Diecast AU Release Watcher V2 — zero-spam + auto-promote) |
 | **Active branch** | `main` (clean) |
-| **Just completed** | Added automated **Diecast AU Release Watcher** (`.github/workflows/watch-diecast-au.yml`, Mon/Wed/Fri 08:00 AWST): zero-dep Node 22 runner (`scripts/diecast/watch-au-releases.mjs`), pure classifier/parser (`watcherCore.mjs` + unit tests), 4 verified RSS feeds, optional Reddit OAuth2, optional free-tier Gemini Google Search Grounding (Perth vs East Coast, rejects US Target/Walmart), `actions/cache` dedupe, and self-only Resend alerts (`onboarding@resend.dev`). Live `/hunt` remains at V4.1 (`b7c139e`, 55 Xianyu CN prices). |
-| **Next up** | 1) Owner adds optional GitHub Actions secrets (`GEMINI_API_KEY`, `RESEND_API_KEY`, `DIECAST_ALERT_EMAIL`, optional `REDDIT_CLIENT_ID`/`REDDIT_CLIENT_SECRET`/`REDDIT_USERNAME`) and runs one manual `workflow_dispatch` test; 2) Move waves from `coming` → `out` when AU alerts arrive. |
+| **Just completed** | Upgraded **Diecast AU Release Watcher to V2** (`.github/workflows/watch-diecast-au.yml`, Mon/Wed/Fri 08:00 AWST): zero-spam AU-only high-value wave gating (global RSS leaks never email), repo-tracked wave-level baseline (`scripts/diecast/au-watcher-state.json`, 0 commits on quiet runs), coverage for **Superstar Speeders**, **RacerVerse**, **Pop Culture** & movie/anime collabs (SpongeBob, *IT* `SS Georgie` paper boat), **Option B** auto-promotion of matched `coming` → `out` waves straight to `main` with JSON validation, and copyable Antigravity follow-up prompts inside alert emails. Live `/hunt` remains at V4.1 (`b7c139e`, 55 Xianyu CN prices). |
+| **Next up** | 1) Owner adds `RESEND_API_KEY` + `DIECAST_ALERT_EMAIL` (`GEMINI_API_KEY` already set; Reddit optional/skip) and triggers one manual `workflow_dispatch` test with `send_test_email: true`; 2) Future uncurated waves arrive via email with a copyable Antigravity prompt. |
 
 Live site: https://pricetracker-au.vercel.app · See [SYNC-WORKFLOW.md](SYNC-WORKFLOW.md) before switching between Grok Bot and Direct Antigravity.
 
