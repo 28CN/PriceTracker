@@ -80,23 +80,39 @@ describe('matchSearchCandidate', () => {
     expect(matchSearchCandidate('hot wheels bigw', { name: 'Hot Wheels Car', shops: ['Kmart'] })).toBeNull();
   });
 
-  it('supports light fuzzy tolerance (<=1 for >=4 chars, <=2 for >=8 chars)', () => {
+  it('supports light fuzzy tolerance (<=1 for >=5 chars, <=2 for >=8 chars)', () => {
     // 5 chars, 1 transposition
     expect(matchSearchCandidate('kmrat', { name: 'Lego Set', shops: ['Kmart'] })?.kind).toBe('fuzzy');
     // 6 chars, 1 deletion
     expect(matchSearchCandidate('batery', { name: 'AA Battery Pack' })?.kind).toBe('fuzzy');
+    // 6 chars, 1 deletion
+    expect(matchSearchCandidate('spinch', { name: 'Baby Spinach 120g' })?.kind).toBe('fuzzy');
     // 9 chars, 2 edits ("playstation" -> "plystaton")
     expect(matchSearchCandidate('plystaton', { name: 'Sony PlayStation 5' })?.kind).toBe('fuzzy');
     // 5 chars, 2 edits should NOT match
     expect(matchSearchCandidate('kzzrt', { name: 'Lego Set', shops: ['Kmart'] })).toBeNull();
   });
 
-  it('avoids false positives for very short tokens (< 4 chars)', () => {
+  it('avoids false positives for short tokens (< 5 chars)', () => {
     expect(matchSearchCandidate('cat', { name: 'Hot Wheels Car' })).toBeNull();
     expect(matchSearchCandidate('car', { name: 'Chocolate Bar' })).toBeNull();
     expect(matchSearchCandidate('tv', { name: 'Activity Book' })).toBeNull();
     expect(matchSearchCandidate('x', { name: 'Storage Box' })).toBeNull();
     expect(matchSearchCandidate('a b', { name: 'About Time' })).toBeNull();
+    // 4-letter tokens must not fuzzy-match unrelated 4-letter words or shop names
+    expect(matchSearchCandidate('cola', { name: 'Doritos Corn Chips', shops: ['Coles'] })).toBeNull();
+    expect(matchSearchCandidate('cola', { name: 'Cold Brew Coffee' })).toBeNull();
+    expect(matchSearchCandidate('coke', { name: 'Red Bull 250mL', shops: ['Coles'] })).toBeNull();
+    expect(
+      matchSearchCandidate('wipes', {
+        name: 'Coca Cola 330ml',
+        shops: ['The Loose Dozen - Fine Wine & Spirits']
+      })
+    ).toBeNull();
+    expect(matchSearchCandidate('wipes', { name: 'Wide Mouth Bottle' })).toBeNull();
+    expect(matchSearchCandidate('milk', { name: 'Mild Cheddar Cheese' })).toBeNull();
+    expect(matchSearchCandidate('soap', { name: 'Tomato Soup 400g' })).toBeNull();
+    expect(matchSearchCandidate('rice', { name: 'Vanilla Ice Cream 2L' })).toBeNull();
     // Exact / prefix short tokens still match properly
     expect(matchSearchCandidate('car', { name: 'Hot Wheels Car' })?.kind).toBe('exact');
     expect(matchSearchCandidate('ca', { name: 'Hot Wheels Car' })?.kind).toBe('prefix');

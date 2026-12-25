@@ -79,6 +79,11 @@ export function isSupportedShopName(shop: string): boolean {
   return SUPPORTED_RETAILERS.some(({ name }) => runs.has(norm(name)) || norm(shop).startsWith(norm(name)));
 }
 
+/** True when either the shop name or URL belongs to a shop with crawler support. */
+export function isSupportedShopHit(hit: Pick<ShopHit, 'shop' | 'url'>): boolean {
+  return isSupportedShopName(hit.shop) || Boolean(hit.url && hasCrawlerSupport(hit.url));
+}
+
 function httpsOrNull(raw: unknown): string | null {
   if (typeof raw !== 'string') return null;
   try {
@@ -129,7 +134,7 @@ export function parseShoppingResults(payload: unknown, max = 12): ShopHit[] {
       imageUrl: httpsOrNull(row.serpapi_thumbnail) || httpsOrNull(row.thumbnail),
       shop,
       token: typeof row.immersive_product_page_token === 'string' ? row.immersive_product_page_token : null,
-      supported: isSupportedShopName(shop)
+      supported: isSupportedShopHit({ shop, url })
     };
     if (url) hit.url = url;
     hits.push(hit);
@@ -206,23 +211,35 @@ export function matchCachedShopHits(
     const stale = fetchedMs < staleCutoffMs;
 
     const keyText = row.query_key.replace(/^q:/, '');
-    const keyMatch = matchPreparedCandidate(preparedQuery, prepareCandidate({ name: keyText }));
+    const compactKey = compactSearchText(keyText);
+    const keyExactMatch =
+      compactKey.length > 0 &&
+      (compactKey === preparedQuery.compact || compactKey === preparedQuery.foldedCompact);
 
     for (const entry of row.results) {
       if (!isShopHit(entry)) continue;
+      const supported = isSupportedShopHit(entry);
       const direct = matchPreparedCandidate(
         preparedQuery,
         prepareCandidate({ name: entry.name, shops: [entry.shop] })
       );
-      const score = direct
-        ? direct.score
-        : keyMatch?.kind === 'exact'
-          ? Math.round(keyMatch.score * 5.5) / 10
+      // Never surface an unrelated cached product just because a shop name fuzzy-matched
+      // (e.g. "wipes" -> "Fine Wine & Spirits"), or because an unsupported shop name matched.
+      const usableDirect =
+        direct &&
+        (direct.matchedIn !== 'shop' || (direct.kind === 'exact' && isSupportedShopName(entry.shop)))
+          ? direct
+          : null;
+      const score = usableDirect
+        ? usableDirect.score
+        : keyExactMatch
+          ? 55
           : 0;
       if (score <= 0) continue;
 
       const hit: ShopHit = {
         ...entry,
+        supported,
         fetchedAt: row.fetched_at,
         stale
       };
@@ -286,6 +303,10 @@ export async function fetchShopOffers(token: string): Promise<ShopOffer[]> {
 
 const KMART_CONSTRUCTOR_URL = 'https://ac.cnstrc.com/search';
 const KMART_CONSTRUCTOR_KEY = 'key_GZTqlLr41FS2p7AY';
+const KMART_CACHE_TTL_MS = 5 * 60 * 1000;
+const KMART_CACHE_MAX = 100;
+
+const kmartSearchCache = new Map<string, { expiresAt: number; hits: ShopHit[] }>();
 
 function numericPrice(value: unknown): number | null {
   if (typeof value === 'number' && Number.isFinite(value) && value > 0) {
@@ -296,15 +317,21 @@ function numericPrice(value: unknown): number | null {
 
 /**
  * Parse Kmart's public Constructor search payload into trackable `ShopHit` rows,
- * filtering out Marketplace-only items and ranking Kmart-direct stock first.
+ * filtering out Marketplace-only items, dropping zero-hit semantic noise when
+ * `query` is provided, and ranking Kmart-direct stock and closer title matches first.
  */
-export function parseKmartConstructorResults(payload: unknown, max = 8): ShopHit[] {
+export function parseKmartConstructorResults(
+  payload: unknown,
+  max = 8,
+  query?: string
+): ShopHit[] {
   const response = (payload as { response?: { results?: unknown[] } } | null | undefined)?.response;
   const rawResults = Array.isArray(response?.results) ? response.results : [];
   if (rawResults.length === 0 || max <= 0) return [];
 
-  const direct: ShopHit[] = [];
-  const indirect: ShopHit[] = [];
+  const preparedQuery = query ? prepareQuery(query) : null;
+  const direct: Array<{ hit: ShopHit; score: number; directKind: number; index: number }> = [];
+  const indirect: Array<{ hit: ShopHit; score: number; directKind: number; index: number }> = [];
   const seenUrls = new Set<string>();
 
   for (const row of rawResults) {
@@ -324,6 +351,15 @@ export function parseKmartConstructorResults(payload: unknown, max = 8): ShopHit
     const name = typeof entry?.value === 'string' ? entry.value.trim() : '';
     const data = entry?.data;
     if (!name || !data) continue;
+
+    let matchScore = 0;
+    let directKind = 1;
+    if (preparedQuery) {
+      const match = matchPreparedCandidate(preparedQuery, prepareCandidate({ name }));
+      if (!match) continue;
+      matchScore = match.score;
+      directKind = match.kind === 'fuzzy' ? 0 : 1;
+    }
 
     const rawSellers = Array.isArray(data.Seller)
       ? data.Seller.map((s) => String(s).trim().toLowerCase()).filter(Boolean)
@@ -371,14 +407,28 @@ export function parseKmartConstructorResults(payload: unknown, max = 8): ShopHit
       url
     };
 
+    const item = { hit, score: matchScore, directKind, index: direct.length + indirect.length };
     if (rawSellers.includes('kmart')) {
-      direct.push(hit);
+      direct.push(item);
     } else {
-      indirect.push(hit);
+      indirect.push(item);
     }
   }
 
-  return [...direct, ...indirect].slice(0, max);
+  const sortBucket = (
+    bucket: Array<{ hit: ShopHit; score: number; directKind: number; index: number }>
+  ) =>
+    preparedQuery
+      ? bucket.sort((a, b) => {
+          if (b.directKind !== a.directKind) return b.directKind - a.directKind;
+          if (b.score !== a.score) return b.score - a.score;
+          return a.index - b.index;
+        })
+      : bucket;
+
+  return [...sortBucket(direct), ...sortBucket(indirect)]
+    .slice(0, max)
+    .map((entry) => entry.hit);
 }
 
 /**
@@ -388,6 +438,14 @@ export function parseKmartConstructorResults(payload: unknown, max = 8): ShopHit
 export async function fetchKmartSearchHits(query: string, max = 8): Promise<ShopHit[]> {
   const trimmed = query.trim();
   if (!trimmed || max <= 0) return [];
+
+  const cacheKey = `${cacheKeyForQuery(trimmed)}::${max}`;
+  const now = Date.now();
+  const cached = kmartSearchCache.get(cacheKey);
+  if (cached && cached.expiresAt > now) {
+    return cached.hits;
+  }
+
   const rawLimit = Math.min(Math.max(max * 2, 8), 16);
   const url = `${KMART_CONSTRUCTOR_URL}/${encodeURIComponent(trimmed)}?key=${KMART_CONSTRUCTOR_KEY}&num_results_per_page=${rawLimit}&section=Products`;
   try {
@@ -397,7 +455,13 @@ export async function fetchKmartSearchHits(query: string, max = 8): Promise<Shop
     });
     if (!response.ok) return [];
     const json: unknown = await response.json();
-    return parseKmartConstructorResults(json, max);
+    const hits = parseKmartConstructorResults(json, max, trimmed);
+    if (kmartSearchCache.size >= KMART_CACHE_MAX) {
+      const oldestKey = kmartSearchCache.keys().next().value;
+      if (oldestKey) kmartSearchCache.delete(oldestKey);
+    }
+    kmartSearchCache.set(cacheKey, { expiresAt: now + KMART_CACHE_TTL_MS, hits });
+    return hits;
   } catch {
     return [];
   }
@@ -458,7 +522,12 @@ export async function readCache<T>(key: string): Promise<T | null> {
 export async function readFreshQueryCache(
   rawQuery: string
 ): Promise<{ hits: ShopHit[]; fetchedAt: string } | null> {
-  const admin = createAdminSupabaseClient();
+  let admin: ReturnType<typeof createAdminSupabaseClient>;
+  try {
+    admin = createAdminSupabaseClient();
+  } catch {
+    return null;
+  }
   const since = new Date(Date.now() - CACHE_HOURS * 3600 * 1000).toISOString();
   const compactKey = cacheKeyForQuery(rawQuery);
   const legacyKey = `q:${normalizeQuery(rawQuery)}`;
@@ -481,6 +550,7 @@ export async function readFreshQueryCache(
   return {
     hits: (row.results as ShopHit[]).map((hit) => ({
       ...hit,
+      supported: isSupportedShopHit(hit),
       fetchedAt: row.fetched_at,
       stale: false
     })),
@@ -490,7 +560,12 @@ export async function readFreshQueryCache(
 
 /** Read all cached query rows (fresh and stale) and fuzzily match them in TypeScript. */
 export async function searchSharedCache(query: string, limit = 12): Promise<ShopHit[]> {
-  const admin = createAdminSupabaseClient();
+  let admin: ReturnType<typeof createAdminSupabaseClient>;
+  try {
+    admin = createAdminSupabaseClient();
+  } catch {
+    return [];
+  }
   const { data, error } = await admin
     .from('product_search_cache')
     .select('query_key, results, fetched_at')
