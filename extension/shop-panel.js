@@ -31,7 +31,9 @@
     lookup: (url) => send({ type: 'lookup', url }),
     track: (payload) => send({ type: 'track', ...payload }),
     revoke: () => send({ type: 'revoke' }),
-    openConnect: () => send({ type: 'open-connect' }),
+    attach: (payload) => send({ type: 'attach', ...payload }),
+    searchProducts: (payload) => send({ type: 'products', ...payload }),
+    openConnect: (details) => send({ type: 'open-connect', ...details }),
     openTrack: (details) => send({ type: 'open-track', ...details }),
     isShopHidden: async (host) => {
       const res = await send({ type: 'get-hidden-shops' });

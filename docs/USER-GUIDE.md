@@ -33,7 +33,7 @@ You can add items to your list in four ways:
    - **Other shops** — shows recent shared search results immediately (dated with `Prices from <date>` if older), ranking shops we can track automatically first. Press Enter or click **Search shops** to run a live search (within daily quotas). When results are mostly from shops we do not check yet, direct search links for active supported shops (such as Coles, Kmart, Target, Chemist Warehouse, Bunnings, and JB Hi-Fi) and a **Paste a shop link** shortcut appear underneath.
 
 ### C. Add straight from a shop page (`/track`)
-- **Desktop Chrome/Edge extension (v1.1.0):** Install the extension from `/install` (see Section 11), then visit PriceTracker while signed in — the extension connects itself and stays signed in. On supported shop product pages a small **Track** tab sits on the right edge: click it to add the product in one tap (optional category and Goal). If you already track it, the panel shows **✓ Tracked**, current / lowest / usual price, your Goal, a mini price history chart and **Open in PriceTracker**. The toolbar icon and right-click **Track in PriceTracker** still open the `/track` picker.
+- **Desktop Chrome/Edge extension (v1.2.0):** Install the extension from `/install` (see Section 11), then visit PriceTracker while signed in — the extension connects itself and stays signed in. On supported shop product pages a small **Track** button sits next to the price (a tab on the right edge when the page has no place for it): click it to add the product in one tap (optional category and Goal), or choose **Add to existing** to attach this shop link to a product you already track. Signed out, **Sign in** opens PriceTracker and brings you back to the picker for the same product. If you already track it, the panel shows **✓ Tracked**, current / lowest / usual price, your Goal, a mini price history chart and **Open in PriceTracker**. The toolbar icon and right-click **Track in PriceTracker** still open the `/track` picker.
 - **Userscript (Firefox for Android and other userscript browsers):** install Violentmonkey or Tampermonkey, then open `/pricetracker.user.js` from `/install`. It shows the same floating panel.
 - **Desktop bookmark button:** On `/add`, drag **Add to PriceTracker** to your bookmarks bar, then click it on any product page.
 - **Android phone:** Install PriceTracker as an app (Section 10), then tap **Share → PriceTracker** from Chrome or a shop's app.
@@ -155,11 +155,11 @@ When you are signed in, your theme saves to your account and follows you across 
 - **iPhone / iPad (Safari):** Tap **Share → Add to Home Screen → Add**.
 
 ### Chrome extension (computer)
-1. Open `/install` → **Track from a shop** and download the extension zip (v1.1.0, `/pricetracker-extension-1.1.0.zip`).
+1. Open `/install` → **Track from a shop** and download the extension zip (v1.2.0, `/pricetracker-extension-1.2.0.zip`).
 2. Unzip it to a folder you will keep.
 3. Open `chrome://extensions`, turn on **Developer mode** (top right), and click **Load unpacked** → pick the unzipped folder.
 4. Pin **PriceTracker** from the toolbar puzzle icon.
 5. Visit PriceTracker while signed in. The extension connects automatically and remembers you. Use **Disconnect** in the shop panel, or **Account → Connected browser extensions**, to sign it out.
-6. On a supported shop product page, click the small **Track** tab on the right edge to add the item or see its price history.
+6. On a supported shop product page, click the small **Track** button next to the price to add the item, attach it to a product you already track, or see its price history.
 
 > **Note:** Chrome's own built-in *"Track price"* button in the address bar only saves to Chrome's shopping list — it does not add items to PriceTracker. And because Chrome on Android and iOS does not support desktop extensions, use **Android Share** (after installing the PWA) or an **iPhone Shortcut** on phones.

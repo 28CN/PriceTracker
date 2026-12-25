@@ -1,7 +1,8 @@
 /* global chrome */
 // Track in PriceTracker service worker.
 // Handles toolbar/context-menu fallback to /track, scoped token storage,
-// cached lookups, one-tap tracking, and revocation for the shop panel.
+// cached lookups, one-tap tracking, attaching a link to an existing product,
+// the short search of the user's products, and revocation for the shop panel.
 const SITE = 'https://pricetracker-au.vercel.app';
 const MENU_ID = 'track-in-pricetracker';
 const CACHE_TTL_MS = 5 * 60 * 1000;
@@ -170,14 +171,26 @@ async function readPage(tabId) {
   }
 }
 
-function trackUrl({ url, title, image, price }) {
+function trackPath({ url, title, image, price }, popup) {
   const params = new URLSearchParams();
   params.set('url', String(url || '').slice(0, 2000));
   if (title) params.set('title', String(title).slice(0, 300));
   if (image && /^https:\/\//i.test(image)) params.set('image', image);
   if (price) params.set('price', price);
-  params.set('from', 'ext');
-  return `${SITE}/track?${params.toString()}`;
+  if (popup) params.set('from', 'ext');
+  return `/track?${params.toString()}`;
+}
+
+function trackUrl(details) {
+  return `${SITE}${trackPath(details, true)}`;
+}
+
+// Panel "Sign in": the connect page sends the person on to this product's /track
+// picker once they are signed in and the extension is connected (the site only
+// follows same-site paths). Without a shop link it is the plain connect page.
+function connectUrl(details) {
+  if (!details || !/^https?:\/\//i.test(details.url || '')) return `${SITE}/extension/connect`;
+  return `${SITE}/extension/connect?next=${encodeURIComponent(trackPath(details, false))}`;
 }
 
 async function openPicker(details) {
@@ -274,6 +287,74 @@ async function handleTrack(msg) {
   return { ...cachedShape, username };
 }
 
+async function handleAttach(msg) {
+  const cleaned = cleanLookupUrl(msg.url);
+  if (!cleaned) return { ok: false, error: 'Invalid shop URL.' };
+  if (typeof msg.productId !== 'string' || !msg.productId) {
+    return { ok: false, error: 'Pick a product first.' };
+  }
+
+  const { token, username } = await getStoredAuth();
+  if (!token) return { ok: false, signedIn: false, error: 'Sign in required.' };
+
+  const res = await fetch(`${SITE}/api/extension/attach`, {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${token}`,
+      'Content-Type': 'application/json'
+    },
+    body: JSON.stringify({ productId: msg.productId, url: cleaned })
+  });
+
+  if (res.status === 401) {
+    await clearStoredAuth();
+    return { ok: false, signedIn: false, expired: true, error: 'Session expired. Sign in again.' };
+  }
+
+  const data = await res.json().catch(() => null);
+  if (!res.ok || !data) {
+    return { ok: false, signedIn: true, error: (data && data.error) || 'Could not add this link.' };
+  }
+
+  const cachedShape = {
+    ok: true,
+    signedIn: true,
+    readOnly: false,
+    categories: [],
+    tracked: data.tracked || null,
+    shopPaused: Boolean(data.shopPaused)
+  };
+  await writeCachedLookup(cleaned, cachedShape);
+  return { ...cachedShape, username };
+}
+
+async function handleProducts(msg) {
+  const { token } = await getStoredAuth();
+  if (!token) return { ok: false, signedIn: false, error: 'Sign in required.' };
+
+  const params = new URLSearchParams();
+  const cleaned = cleanLookupUrl(msg.url);
+  if (cleaned) params.set('url', cleaned);
+  if (typeof msg.title === 'string' && msg.title) params.set('title', msg.title.slice(0, 300));
+  if (typeof msg.query === 'string' && msg.query.trim()) params.set('q', msg.query.trim().slice(0, 80));
+
+  const res = await fetch(`${SITE}/api/extension/products?${params.toString()}`, {
+    method: 'GET',
+    headers: { Authorization: `Bearer ${token}` }
+  });
+
+  if (res.status === 401) {
+    await clearStoredAuth();
+    return { ok: false, signedIn: false, expired: true, error: 'Session expired. Sign in again.' };
+  }
+
+  const data = await res.json().catch(() => null);
+  if (!res.ok || !data) {
+    return { ok: false, signedIn: true, error: (data && data.error) || 'Could not search your products.' };
+  }
+  return { ok: true, signedIn: true, products: Array.isArray(data.products) ? data.products : [] };
+}
+
 async function handleRevoke() {
   const { token } = await getStoredAuth();
   if (token) {
@@ -329,7 +410,9 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
           return { ok: true };
         }
         case 'open-connect': {
-          await chrome.tabs.create({ url: `${SITE}/extension/connect` });
+          await chrome.tabs.create({
+            url: connectUrl({ url: msg.url, title: msg.title, image: msg.image, price: msg.price })
+          });
           return { ok: true };
         }
         case 'open-track': {
@@ -345,6 +428,10 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
           return await handleLookup(msg);
         case 'track':
           return await handleTrack(msg);
+        case 'attach':
+          return await handleAttach(msg);
+        case 'products':
+          return await handleProducts(msg);
         case 'revoke':
           return await handleRevoke();
         case 'get-hidden-shops':
