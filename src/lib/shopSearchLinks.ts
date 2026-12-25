@@ -72,6 +72,12 @@ const DIRECT_SHOP_SEARCHES: readonly ShopSearchTemplate[] = [
     buildUrl: (q) => `https://www.bunnings.com.au/search/products?q=${q}`
   },
   {
+    key: 'toyworld',
+    shop: 'Toyworld',
+    domain: 'toyworld.com.au',
+    buildUrl: (q) => `https://www.toyworld.com.au/search?q=${q}`
+  },
+  {
     key: 'jbhifi',
     shop: 'JB Hi-Fi',
     domain: 'jbhifi.com.au',
@@ -79,8 +85,35 @@ const DIRECT_SHOP_SEARCHES: readonly ShopSearchTemplate[] = [
   }
 ];
 
+const QUERY_SHOP_PRIORITY: readonly { pattern: RegExp; keys: readonly string[] }[] = [
+  {
+    pattern: /\b(hot\s*wheels?|matchbox|lego|barbie|nerf|bluey|pokemon|plush|toy|toys|doll|puzzle|board\s*game)\b/i,
+    keys: ['kmart', 'target', 'toyworld', 'therejectshop', 'coles']
+  },
+  {
+    pattern: /\b(napp(?:y|ies)|diaper|wipe|wipes|formula|baby|panadol|nurofen|vitamin|shampoo|toothpaste|sunscreen|deodorant|skincare|medicine|pharmacy)\b/i,
+    keys: ['coles', 'chemistwarehouse', 'priceline', 'kmart', 'target', 'therejectshop']
+  },
+  {
+    pattern: /\b(drill|makita|dewalt|ryobi|hose|mulch|soil|paint|hammer|screw|garden|lawn|plant|tool|hardware|bunnings)\b/i,
+    keys: ['bunnings', 'kmart', 'target']
+  },
+  {
+    pattern: /\b(cola|coke|pepsi|spinach|ice\s*cream|milk|bread|cheese|butter|coffee|tea|chips|chocolate|pasta|rice|cereal|yoghurt|yogurt|fruit|apple|banana|chicken|beef|snack|drink|juice|water)\b/i,
+    keys: ['coles', 'therejectshop', 'kmart', 'target', 'chemistwarehouse']
+  }
+];
+
+function shopPriorityForQuery(query: string): readonly string[] | null {
+  for (const rule of QUERY_SHOP_PRIORITY) {
+    if (rule.pattern.test(query)) return rule.keys;
+  }
+  return null;
+}
+
 /**
- * Build direct search links for supported Australian shops that are not currently paused.
+ * Build direct search links for supported Australian shops that are not currently paused,
+ * ordered with the most relevant shops first for the query.
  */
 export function buildDirectShopSearchLinks(
   query: string,
@@ -89,14 +122,62 @@ export function buildDirectShopSearchLinks(
   const trimmed = query.trim();
   if (!trimmed) return [];
   const encoded = encodeURIComponent(trimmed);
-  return DIRECT_SHOP_SEARCHES.filter(
+  const active = DIRECT_SHOP_SEARCHES.filter(
     (item) => !isShopPaused(item.key, entries) && !isShopPaused(item.shop, entries)
-  ).map((item) => ({
+  );
+  const priority = shopPriorityForQuery(trimmed);
+  const ordered = priority
+    ? [...active].sort((a, b) => {
+        const ia = priority.indexOf(a.key);
+        const ib = priority.indexOf(b.key);
+        const ra = ia === -1 ? priority.length : ia;
+        const rb = ib === -1 ? priority.length : ib;
+        return ra - rb;
+      })
+    : active;
+
+  return ordered.map((item) => ({
     key: item.key,
     shop: item.shop,
     domain: item.domain,
     href: item.buildUrl(encoded)
   }));
+}
+
+export type PartitionedShopHits<T extends { supported?: boolean; shop: string; url?: string | null }> = {
+  /** Active supported shops where PriceTracker can track prices now. */
+  supported: T[];
+  /** Supported shops whose automated price checks are currently paused (e.g. Woolworths, Big W). */
+  paused: T[];
+  /** Shops without an automated crawler yet. */
+  other: T[];
+};
+
+/**
+ * Partition shop search results into active supported shops, paused supported shops,
+ * and other shops so supported shops are never grouped under "Other shops".
+ */
+export function partitionShopHits<T extends { supported?: boolean; shop: string; url?: string | null }>(
+  hits: readonly T[],
+  entries?: readonly PausedShopEntry[]
+): PartitionedShopHits<T> {
+  const supported: T[] = [];
+  const paused: T[] = [];
+  const other: T[] = [];
+
+  for (const hit of hits) {
+    if (hit.supported) {
+      if (isShopPaused(hit.url || hit.shop, entries)) {
+        paused.push(hit);
+      } else {
+        supported.push(hit);
+      }
+    } else {
+      other.push(hit);
+    }
+  }
+
+  return { supported, paused, other };
 }
 
 export type PastedTrackUrl = {

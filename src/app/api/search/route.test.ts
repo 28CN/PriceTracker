@@ -61,14 +61,24 @@ async function post(query = 'Hot  Wheels!') {
 const hit = { id: '1', name: 'Hot Wheels Car', price: 2, imageUrl: null, shop: 'Kmart', token: 't', supported: true };
 const staleHit = { ...hit, fetchedAt: '2026-11-05T04:00:00Z', stale: true };
 
-describe('GET /api/search (free shared cache)', () => {
+describe('GET /api/search (free shared cache + Kmart)', () => {
   beforeEach(() => {
-    for (const fn of [getApiAuth, assertSameOrigin, fetchShopHits, readFreshQueryCache, searchSharedCache, writeCache, consumeSearchQuota]) {
+    for (const fn of [
+      getApiAuth,
+      assertSameOrigin,
+      fetchShopHits,
+      fetchKmartSearchHits,
+      readFreshQueryCache,
+      searchSharedCache,
+      writeCache,
+      consumeSearchQuota
+    ]) {
       fn.mockReset();
     }
     assertSameOrigin.mockReturnValue(true);
     getApiAuth.mockResolvedValue({ supabase: db(), userId: 'u-1', isAdmin: false });
     searchSharedCache.mockResolvedValue([staleHit]);
+    fetchKmartSearchHits.mockResolvedValue([]);
   });
 
   it('401 when signed out', async () => {
@@ -83,6 +93,37 @@ describe('GET /api/search (free shared cache)', () => {
     expect(searchSharedCache).toHaveBeenCalledWith('hotwheels');
     expect(body).toMatchObject({ query: 'hotwheels', cached: true, shops: [staleHit] });
     expect(consumeSearchQuota).not.toHaveBeenCalled();
+    expect(fetchShopHits).not.toHaveBeenCalled();
+  });
+
+  it('supplements sparse shared cache with free Kmart hits without spending SerpApi quota', async () => {
+    const kmartDirect = {
+      id: 'kmart:43327348',
+      name: '480 Pack Fragrance Free Wipes',
+      price: 8,
+      imageUrl: null,
+      shop: 'Kmart',
+      token: null,
+      supported: true,
+      url: 'https://www.kmart.com.au/product/480-pack-fragrance-free-wipes-43327348'
+    };
+    searchSharedCache.mockResolvedValue([]);
+    fetchKmartSearchHits.mockResolvedValue([kmartDirect]);
+    const { status, body } = await getCache('wipes');
+    expect(status).toBe(200);
+    expect(fetchKmartSearchHits).toHaveBeenCalledWith('wipes');
+    expect(body).toMatchObject({ query: 'wipes', cached: false, shops: [kmartDirect] });
+    expect(consumeSearchQuota).not.toHaveBeenCalled();
+    expect(fetchShopHits).not.toHaveBeenCalled();
+  });
+
+  it('skips Kmart lookup when shared cache already has >= 2 active supported hits', async () => {
+    const hit2 = { ...staleHit, id: '2', name: 'Hot Wheels 5-Pack', shop: 'Target' };
+    searchSharedCache.mockResolvedValue([staleHit, hit2]);
+    const { status, body } = await getCache('hotwheels');
+    expect(status).toBe(200);
+    expect(body.shops).toHaveLength(2);
+    expect(fetchKmartSearchHits).not.toHaveBeenCalled();
     expect(fetchShopHits).not.toHaveBeenCalled();
   });
 
@@ -210,5 +251,43 @@ describe('POST /api/search (live shop search)', () => {
     const { body } = await post('panadol rapid');
     expect(fetchKmartSearchHits).toHaveBeenCalledWith('panadol rapid');
     expect(body.shops.map((s: { id: string }) => s.id)).toEqual(['1', 'kmart:43491261', '9']);
+  });
+
+  it('supplements quota-limited fallback with free Kmart hits without calling SerpApi', async () => {
+    consumeSearchQuota.mockResolvedValue('user_day');
+    searchSharedCache.mockResolvedValue([]);
+    const kmartDirect = {
+      id: 'kmart:42257622',
+      name: '12 Pack Cotton Terry Nappies',
+      price: 20,
+      imageUrl: null,
+      shop: 'Kmart',
+      token: null,
+      supported: true,
+      url: 'https://www.kmart.com.au/product/12-pack-cotton-terry-nappies-42257622'
+    };
+    fetchKmartSearchHits.mockResolvedValue([kmartDirect]);
+    const { body } = await post('nappies');
+    expect(body.limited).toBe('user_day');
+    expect(body.shops).toEqual([kmartDirect]);
+    expect(fetchShopHits).not.toHaveBeenCalled();
+  });
+
+  it('falls back to shared cache + Kmart hits when SerpApi errors', async () => {
+    fetchShopHits.mockRejectedValue(new Error('timeout'));
+    const kmartDirect = {
+      id: 'kmart:5621682',
+      name: 'Hot Wheels Basic Car - Assorted',
+      price: 2,
+      imageUrl: null,
+      shop: 'Kmart',
+      token: null,
+      supported: true,
+      url: 'https://www.kmart.com.au/product/hot-wheels-basic-car-assorted-5621682'
+    };
+    fetchKmartSearchHits.mockResolvedValue([kmartDirect]);
+    const { body } = await post('hot wheels');
+    expect(body.limited).toBe('error');
+    expect(body.shops).toEqual([kmartDirect]);
   });
 });
