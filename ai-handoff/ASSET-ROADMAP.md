@@ -61,10 +61,10 @@ Full character bible lives in `ai-handoff/DESIGN-HANDBOOK.md` §9.
 
 | Status | File (`docs/media/asset-pack/`) | Category | Purpose |
 | --- | --- | --- | --- |
-| Kept (reference) | `pip-rottnest-daisy.webp` | Lore / Pip | Pip with pale-blue Rottnest Island Daisy sprig & tidy canvas lunch pouch (`/about` story) |
+| Applied | `pip-rottnest-daisy.webp` | Lore / Pip | Pip with pale-blue Rottnest Island Daisy sprig & tidy canvas lunch pouch (`/about/built` closing footer) |
 | Kept (reference) | `friend-kip-parrot.webp` | Character master | Kip the Perth Twenty-Eight Parrot canonical master (hub for future Kip scenes) |
 | Kept (reference) | `friend-bob-bobtail.webp` | Character master | Bob the WA Bobtail Skink canonical master (hub for future Bob scenes) |
-| Kept (reference) | `trio-perth-friends.webp` | Trio scene | Pip, Kip & Bob together with Rottnest daisies & Drop Tag (About / Welcome / Install) |
+| Applied | `trio-perth-friends.webp` | Trio scene | Pip, Kip & Bob together with Rottnest daisies & Drop Tag (`/about` closing story card) |
 | Deleted | `pip-guide-step2-left-clear.webp` | Pip scene | Clear left-gaze Guide Step 2 (Goal bullseye) |
 | Deleted | `pip-guide-step3-left-clear.webp` | Pip scene | Clear left-gaze Guide Step 3 (Magnifying glass + price chart) |
 | Deleted | `pip-guide-step4-left-clear.webp` | Pip scene | Clear left-gaze Guide Step 4 (Walking left holding phone) |

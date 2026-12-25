@@ -32,8 +32,8 @@ Applied copies live in `public/mascot/` as transparent, tightly cropped `@2x` We
 | `kip-deals-scout.webp` | **Applied** | Deals (`/deals`) empty state "No current deals …" only, beside the text → `public/mascot/kip-deals-scout.webp` (341×360), 84 / 68 px. Never in deal cards or the normal list |
 | `friend-kip-parrot.webp` | Keep (reference) | Kip character master for future sidekick scenes; never shipped |
 | `friend-bob-bobtail.webp` | Keep (reference) | Bob character master; similar pose to `bob-wait-for-sale` but without props, so kept as the plain hub |
-| `trio-perth-friends.webp` | Keep (reference) | Nice lore scene, but its spots (About / Guide, Install, landing) are approved layouts; no empty state needs it |
-| `pip-rottnest-daisy.webp` | Keep (reference) | Lore scene for a future Pip story spot; front-facing, no named spot today |
+| `trio-perth-friends.webp` | **Applied** | Guide / About (`/about`) quiet closing story card below the Guide grid → `public/mascot/trio-perth-friends.webp` (553×360), 116 px desktop / 92 px phone. Introduces Pip, Kip and Bob without altering the approved Guide layout |
+| `pip-rottnest-daisy.webp` | **Applied** | How PriceTracker is built (`/about/built`) closing footer, left of `Made in Perth, WA · Guide · Privacy` (Pip faces 3/4 right toward the text) → `public/mascot/pip-rottnest-daisy.webp` (274×360), 84 px desktop / 68 px phone |
 | `pip-goal-celebrate.webp` | Keep (spare) | Goal reached shows inside product cards / Activity rows, where decoration is not allowed |
 | `pip-shop-resting.webp` | Keep (spare) | Paused-shop notes are small inline hints on cards and Deals; art there would add height to frequent pages |
 | `ui-icon-badge-set.webp` | Keep (reference) | Style reference for icons; the UI already uses lucide icons, so no spot |

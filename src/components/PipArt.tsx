@@ -24,7 +24,11 @@ const SCENES = {
   'pip-collector-car': [296, 360],
   'pip-fuel-watch': [335, 360],
   'bob-wait-for-sale': [476, 360],
-  'kip-deals-scout': [341, 360]
+  'kip-deals-scout': [341, 360],
+  // Low-frequency About story & built-page footer (25 Dec): transparent cutouts,
+  // tightly cropped to natural aspect ratio.
+  'trio-perth-friends': [553, 360],
+  'pip-rottnest-daisy': [274, 360]
 } as const;
 
 export type PipScene = keyof typeof SCENES;
