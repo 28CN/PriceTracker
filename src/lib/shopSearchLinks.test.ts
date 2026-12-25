@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import {
   areShopHitsMostlyUntrackable,
   buildDirectShopSearchLinks,
+  buildShopSearchLinkForShop,
   parsePastedTrackUrl,
   partitionShopHits
 } from './shopSearchLinks';
@@ -119,5 +120,22 @@ describe('partitionShopHits', () => {
     expect(partitioned.supported.map((h) => h.id)).toEqual(['1', '2', '3']);
     expect(partitioned.paused.map((h) => h.id)).toEqual(['4', '5']);
     expect(partitioned.other.map((h) => h.id)).toEqual(['6', '7']);
+  });
+});
+
+describe('buildShopSearchLinkForShop', () => {
+  it('builds a direct search URL for a specific shop including paused shops', () => {
+    expect(buildShopSearchLinkForShop('Woolworths', 'bulla vanilla ice cream')).toMatchObject({
+      key: 'woolworths',
+      shop: 'Woolworths',
+      href: 'https://www.woolworths.com.au/shop/search/products?searchTerm=bulla%20vanilla%20ice%20cream'
+    });
+    expect(buildShopSearchLinkForShop('BIG W', 'hot wheels')).toMatchObject({
+      key: 'bigw',
+      shop: 'Big W',
+      href: 'https://www.bigw.com.au/search?text=hot%20wheels'
+    });
+    expect(buildShopSearchLinkForShop('Unknown Corner Shop', 'milk')).toBeNull();
+    expect(buildShopSearchLinkForShop('coles', '   ')).toBeNull();
   });
 });

@@ -3,10 +3,16 @@
 import { Link2, LoaderCircle, Plus, Save, Trash2 } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useState, type ClipboardEvent, type DragEvent } from 'react';
+import { useEffect, useRef, useState, type ClipboardEvent, type DragEvent } from 'react';
 
+import CrossShopSuggestions from '@/components/CrossShopSuggestions';
 import InfoTip from '@/components/InfoTip';
 import RetailerLogo from '@/components/RetailerLogo';
+import type {
+  CrossShopMode,
+  CrossShopSuggestion,
+  CrossShopSuggestionsResult
+} from '@/lib/crossShopSuggestions';
 import { isLinkPaused, pausedShopTip } from '@/lib/pausedShops';
 import { cleanHttpUrl, firstUrlIn } from '@/lib/productUrl';
 import { detectRetailer, retailerKey, SUPPORTED_RETAILERS } from '@/lib/retailer';
@@ -51,12 +57,19 @@ function isLinkInput(target: EventTarget | null): boolean {
   return target instanceof HTMLInputElement && target.type === 'url';
 }
 
+export type PreviewCrossShopState = {
+  mode: CrossShopMode;
+  suggestions: CrossShopSuggestion[];
+  saved?: boolean;
+};
+
 export default function AddProductForm({
   categories,
   initialUrl,
   initialName = '',
   readOnly = false,
-  savedHref
+  savedHref,
+  previewCrossShop
 }: {
   categories: CategoryView[];
   initialUrl?: string;
@@ -65,6 +78,8 @@ export default function AddProductForm({
   readOnly?: boolean;
   /** Where to go after saving, e.g. back to the list from /add. */
   savedHref?: string;
+  /** Non-production preview state so local layout checks need no auth session. */
+  previewCrossShop?: PreviewCrossShopState;
 }) {
   const router = useRouter();
 
@@ -75,15 +90,107 @@ export default function AddProductForm({
   const [links, setLinks] = useState<LinkDraft[]>(() => startingLinks(initialUrl));
   const [isSaving, setIsSaving] = useState(false);
   const [isDropTarget, setIsDropTarget] = useState(false);
-  const [saved, setSaved] = useState(false);
-  const [feedback, setFeedback] = useState<{ tone: 'ok' | 'error'; text: string } | null>(null);
+  const [saved, setSaved] = useState(Boolean(previewCrossShop?.saved));
+  const [feedback, setFeedback] = useState<{ tone: 'ok' | 'error'; text: string } | null>(() =>
+    previewCrossShop?.saved
+      ? { tone: 'ok', text: 'Saved. It will get a price at the next crawl.' }
+      : null
+  );
 
-  function placeLink(url: string) {
+  const [crossShopMode, setCrossShopMode] = useState<CrossShopMode>(
+    previewCrossShop?.mode ?? 'paste'
+  );
+  const [crossShopSuggestions, setCrossShopSuggestions] = useState<CrossShopSuggestion[]>(
+    previewCrossShop?.suggestions ?? []
+  );
+  const [crossShopDismissed, setCrossShopDismissed] = useState(false);
+  const [addedShopKeys, setAddedShopKeys] = useState<Set<string>>(() => new Set());
+  const [busyShopKey, setBusyShopKey] = useState<string | null>(null);
+  const [crossShopError, setCrossShopError] = useState<string | null>(null);
+  const [lastSavedProductId, setLastSavedProductId] = useState<string | null>(null);
+
+  const skipNextDraftLookupRef = useRef(Boolean(previewCrossShop));
+  const lastDraftKeyRef = useRef('');
+  const activeFetchRef = useRef<AbortController | null>(null);
+
+  async function runCrossShopLookup(payload: {
+    mode: CrossShopMode;
+    name: string;
+    links: LinkDraft[];
+    excludeProductId?: string | null;
+  }) {
+    activeFetchRef.current?.abort();
+    const controller = new AbortController();
+    activeFetchRef.current = controller;
+
+    try {
+      const response = await fetch('/api/search/cross-shop', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+        signal: controller.signal
+      });
+      if (!response.ok || controller.signal.aborted) return;
+      const data = (await response.json().catch(() => null)) as CrossShopSuggestionsResult | null;
+      if (controller.signal.aborted || !data || !Array.isArray(data.suggestions)) return;
+      setCrossShopMode(payload.mode);
+      setCrossShopSuggestions(data.suggestions);
+      setCrossShopDismissed(false);
+      setAddedShopKeys(new Set());
+      setCrossShopError(null);
+    } catch {
+      // Aborted or offline: stay quiet so adding a product is never blocked.
+    }
+  }
+
+  useEffect(() => {
+    const validLinks = links
+      .map((link) => ({
+        url: cleanHttpUrl(link.url) || '',
+        retailer: link.retailer.trim()
+      }))
+      .filter((link) => Boolean(link.url));
+
+    if (validLinks.length === 0) {
+      lastDraftKeyRef.current = '';
+      if (crossShopMode === 'paste' && !previewCrossShop) {
+        setCrossShopSuggestions([]);
+      }
+      return;
+    }
+
+    const draftKey = `${name.trim().toLowerCase()}|${validLinks.map((l) => l.url).join(',')}`;
+    if (skipNextDraftLookupRef.current) {
+      skipNextDraftLookupRef.current = false;
+      lastDraftKeyRef.current = draftKey;
+      return;
+    }
+    if (draftKey === lastDraftKeyRef.current) return;
+
+    const timer = window.setTimeout(() => {
+      lastDraftKeyRef.current = draftKey;
+      void runCrossShopLookup({
+        mode: 'paste',
+        name: name.trim(),
+        links: validLinks
+      });
+    }, 250);
+
+    return () => window.clearTimeout(timer);
+  }, [links, name, crossShopMode, previewCrossShop]);
+
+  useEffect(() => {
+    return () => {
+      activeFetchRef.current?.abort();
+    };
+  }, []);
+
+  function placeLink(url: string, explicitRetailer?: string) {
     let placed = false;
     setLinks((current) => {
       if (current.some((link) => cleanHttpUrl(link.url) === url)) return current;
       const empty = current.findIndex((link) => !link.url.trim());
-      const draft = { url, retailer: detectRetailer(url) };
+      const draft = { url, retailer: explicitRetailer || detectRetailer(url) };
       if (empty >= 0) {
         placed = true;
         return current.map((link, position) => (position === empty ? draft : link));
@@ -92,7 +199,46 @@ export default function AddProductForm({
       placed = true;
       return [...current, draft];
     });
-    setFeedback(placed ? { tone: 'ok', text: 'Link added.' } : null);
+    if (!explicitRetailer) {
+      setFeedback(placed ? { tone: 'ok', text: 'Link added.' } : null);
+    }
+  }
+
+  async function handleAddCrossShopSuggestion(suggestion: CrossShopSuggestion) {
+    if (suggestion.kind !== 'trackable') return;
+    setCrossShopError(null);
+
+    if (crossShopMode === 'paste') {
+      skipNextDraftLookupRef.current = true;
+      placeLink(suggestion.url, suggestion.shop);
+      setAddedShopKeys((prev) => new Set(prev).add(suggestion.shopKey));
+      return;
+    }
+
+    if (readOnly || !lastSavedProductId) return;
+    setBusyShopKey(suggestion.shopKey);
+    try {
+      const response = await fetch('/api/links', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          productId: lastSavedProductId,
+          links: [{ url: suggestion.url, retailer: suggestion.shop }]
+        })
+      });
+      const data = (await response.json().catch(() => ({}))) as { error?: string };
+      if (!response.ok) {
+        throw new Error(data.error || 'Could not add this shop link.');
+      }
+      setAddedShopKeys((prev) => new Set(prev).add(suggestion.shopKey));
+      router.refresh();
+    } catch (error) {
+      setCrossShopError(
+        error instanceof Error ? error.message : 'Could not add this shop link.'
+      );
+    } finally {
+      setBusyShopKey(null);
+    }
   }
 
   function handlePaste(event: ClipboardEvent<HTMLFormElement>) {
@@ -178,30 +324,48 @@ export default function AddProductForm({
     setIsSaving(true);
 
     try {
+      const submittedName = name.trim();
+      const submittedLinks = links.filter((link) => link.url.trim().length > 0);
       const response = await fetch('/api/products', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          name,
+          name: submittedName,
           categoryId: categoryId || null,
           newCategoryName: categoryId ? null : newCategoryName,
           targetPrice: trimmedGoal || null,
-          links: links.filter((link) => link.url.trim().length > 0)
+          links: submittedLinks
         })
       });
 
-      const data = (await response.json().catch(() => ({}))) as { error?: string };
+      const data = (await response.json().catch(() => ({}))) as {
+        error?: string;
+        productId?: string;
+      };
       if (!response.ok) {
         throw new Error(data.error || 'Could not save the product.');
       }
 
       setFeedback({ tone: 'ok', text: 'Saved. It will get a price at the next crawl.' });
       setSaved(true);
+      setLastSavedProductId(data.productId ?? null);
+      setCrossShopMode('added');
+      setCrossShopSuggestions([]);
+      setCrossShopDismissed(false);
+      setAddedShopKeys(new Set());
+      setCrossShopError(null);
       setName('');
       setTargetPrice('');
       setNewCategoryName('');
       setLinks(emptyLinks());
       router.refresh();
+
+      void runCrossShopLookup({
+        mode: 'added',
+        name: submittedName,
+        links: submittedLinks,
+        excludeProductId: data.productId ?? null
+      });
     } catch (error) {
       setFeedback({
         tone: 'error',
@@ -262,7 +426,12 @@ export default function AddProductForm({
           value={name}
           onChange={(event) => {
             setName(event.target.value);
-            setSaved(false);
+            if (saved) {
+              setSaved(false);
+              if (crossShopMode === 'added') {
+                setCrossShopSuggestions([]);
+              }
+            }
           }}
         />
       </div>
@@ -347,6 +516,20 @@ export default function AddProductForm({
         );
       })}
 
+      {!crossShopDismissed && crossShopMode === 'paste' && crossShopSuggestions.length > 0 ? (
+        <CrossShopSuggestions
+          mode="paste"
+          suggestions={crossShopSuggestions}
+          pastedUrl={links.map((l) => cleanHttpUrl(l.url)).find(Boolean) ?? null}
+          addedShopKeys={addedShopKeys}
+          busyShopKey={busyShopKey}
+          readOnly={readOnly}
+          error={crossShopError}
+          onAddTrackable={handleAddCrossShopSuggestion}
+          onDismiss={() => setCrossShopDismissed(true)}
+        />
+      ) : null}
+
       <div className="form-actions">
         <button
           type="button"
@@ -387,6 +570,19 @@ export default function AddProductForm({
             </>
           ) : null}
         </p>
+      ) : null}
+
+      {!crossShopDismissed && crossShopMode === 'added' && crossShopSuggestions.length > 0 ? (
+        <CrossShopSuggestions
+          mode="added"
+          suggestions={crossShopSuggestions}
+          addedShopKeys={addedShopKeys}
+          busyShopKey={busyShopKey}
+          readOnly={readOnly}
+          error={crossShopError}
+          onAddTrackable={handleAddCrossShopSuggestion}
+          onDismiss={() => setCrossShopDismissed(true)}
+        />
       ) : null}
 
       {readOnly ? (

@@ -1,6 +1,6 @@
 import { isShopPaused, type PausedShopEntry } from './pausedShops';
 import { cleanHttpUrl } from './productUrl';
-import { detectRetailer, hasCrawlerSupport, isValidHttpUrl } from './retailer';
+import { detectRetailer, hasCrawlerSupport, isValidHttpUrl, retailerKey } from './retailer';
 
 export type DirectShopSearchLink = {
   key: string;
@@ -109,6 +109,36 @@ function shopPriorityForQuery(query: string): readonly string[] | null {
     if (rule.pattern.test(query)) return rule.keys;
   }
   return null;
+}
+
+const DIRECT_SHOP_SEARCH_BY_KEY = new Map<string, ShopSearchTemplate>(
+  DIRECT_SHOP_SEARCHES.map((entry) => [entry.key, entry] as const)
+);
+
+/**
+ * Build a direct search link for one specific known shop (including paused shops
+ * such as Woolworths or Big W so callers can present them explicitly as paused search links).
+ */
+export function buildShopSearchLinkForShop(
+  shopKeyOrName: string,
+  query: string
+): DirectShopSearchLink | null {
+  const trimmed = query.trim();
+  const rawShop = shopKeyOrName.trim();
+  if (!trimmed || !rawShop) return null;
+
+  const key =
+    retailerKey(rawShop) ||
+    rawShop.toLowerCase().replace(/^the\s+/, '').replace(/[^a-z0-9]+/g, '');
+  const template = DIRECT_SHOP_SEARCH_BY_KEY.get(key);
+  if (!template) return null;
+
+  return {
+    key: template.key,
+    shop: template.shop,
+    domain: template.domain,
+    href: template.buildUrl(encodeURIComponent(trimmed))
+  };
 }
 
 /**
