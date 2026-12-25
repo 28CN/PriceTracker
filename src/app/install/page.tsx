@@ -280,18 +280,18 @@ export default function InstallPage() {
           <article className={trackStyles.card}>
             <h3 className={trackStyles.cardTitle}>
               <Puzzle size={18} aria-hidden="true" />
-              Computer: Chrome or Edge extension (v1.1.0)
+              Computer: Chrome or Edge extension (v1.2.0)
             </h3>
             <ol className="install-steps">
               <li>
-                <span className="install-step-text">Download the extension zip file (v1.1.0).</span>
+                <span className="install-step-text">Download the extension zip file (v1.2.0).</span>
                 <a
-                  href="/pricetracker-extension-1.1.0.zip"
+                  href="/pricetracker-extension-1.2.0.zip"
                   download
                   className={trackStyles.downloadLink}
                 >
                   <Download size={15} aria-hidden="true" />
-                  <span>Download extension v1.1.0 (.zip)</span>
+                  <span>Download extension v1.2.0 (.zip)</span>
                 </a>
               </li>
               <li>
@@ -313,14 +313,17 @@ export default function InstallPage() {
               <li>
                 <span className="install-step-text">
                   Visit PriceTracker while signed in — the extension connects automatically. On supported Australian
-                  shop product pages, tap the floating PriceTracker tab on the right edge to add items or see price
-                  history. You can also click the toolbar icon or right-click any page.
+                  shop product pages, click the <strong>Track</strong> button next to the price to add the product,
+                  attach the shop link to one you already track, or see its price history. You can also click the
+                  toolbar icon or right-click any page.
                 </span>
               </li>
             </ol>
             <p className={trackStyles.note}>
-              Chrome on Android and Safari/Chrome on iPhone or iPad cannot install Chrome extensions. Use Android Share
-              or the userscript below instead.
+              This works without the Chrome Web Store. A store listing would only add one-click install and automatic
+              updates; there is none yet, so a new version means downloading the zip again. Chrome on Android and
+              Safari/Chrome on iPhone or iPad cannot install Chrome extensions. Use Android Share, or the userscript
+              below.
             </p>
           </article>
 
@@ -381,23 +384,23 @@ export default function InstallPage() {
           <article className={trackStyles.card}>
             <h3 className={trackStyles.cardTitle}>
               <Code2 size={18} aria-hidden="true" />
-              Userscript (Firefox for Android, Kiwi, Violentmonkey / Tampermonkey)
+              Userscript (needs Violentmonkey or Tampermonkey)
             </h3>
             <ol className="install-steps">
               <li>
                 <span className="install-step-text">
-                  Install <strong>Violentmonkey</strong> or <strong>Tampermonkey</strong> in Firefox for Android,
-                  Kiwi-style browsers, or any desktop browser.
+                  Install <strong>Violentmonkey</strong> or <strong>Tampermonkey</strong> in Firefox for Android
+                  or any desktop browser. This is a stopgap, not the main way to use PriceTracker.
                 </span>
               </li>
               <li>
-                <span className="install-step-text">Open the userscript to install the same floating shop panel.</span>
+                <span className="install-step-text">Open the userscript to install the same Track button and panel.</span>
                 <a
                   href="/pricetracker.user.js"
                   className={trackStyles.downloadLink}
                 >
                   <Download size={15} aria-hidden="true" />
-                  <span>Install userscript (v1.1.0)</span>
+                  <span>Install userscript (v1.2.0)</span>
                 </a>
               </li>
               <li>
