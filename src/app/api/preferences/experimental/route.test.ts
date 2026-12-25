@@ -139,7 +139,8 @@ describe('/api/preferences/experimental', () => {
       diecastBoard: true,
       collection: true,
       atAShop: false,
-      perthFuel: false
+      perthFuel: false,
+      scanLookup: false
     };
     expect(res.status).toBe(200);
     expect(await res.json()).toEqual({ ok: true, experimental: expected });
