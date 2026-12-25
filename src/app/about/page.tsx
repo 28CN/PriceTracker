@@ -7,6 +7,8 @@ import Mascot from '@/components/Mascot';
 import PipArt, { type PipScene } from '@/components/PipArt';
 import { getViewer } from '@/lib/auth';
 
+import storyStyles from './AboutStory.module.css';
+
 export const metadata: Metadata = {
   title: 'Guide · PriceTracker',
   description: 'How to use PriceTracker: add products, set a Goal, read the chart, compare shops, deals and the app.'
@@ -245,6 +247,22 @@ export default async function GuidePage() {
           </Link>
         </section>
       </div>
+
+      <section
+        className={`about-section glass-surface ${storyStyles.card}`}
+        aria-labelledby="guide-friends"
+      >
+        <PipArt scene="trio-perth-friends" height={116} className={storyStyles.art} />
+        <div className={storyStyles.copy}>
+          <h2 id="guide-friends" className={storyStyles.heading}>
+            Pip, Kip and Bob
+          </h2>
+          <p className={storyStyles.text}>
+            Pip is a quokka from Rottnest Island who keeps an eye on everyday Perth prices. Kip the parrot scouts
+            specials, and Bob the bobtail waits calmly for a sale.
+          </p>
+        </div>
+      </section>
 
       <p className="guide-built-link">
         <Link href="/about/built">How PriceTracker is built</Link>

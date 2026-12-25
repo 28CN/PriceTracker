@@ -1,8 +1,11 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 
+import PipArt from '@/components/PipArt';
 import { getViewer } from '@/lib/auth';
 import { SUPPORTED_RETAILERS } from '@/lib/retailer';
+
+import footerStyles from './BuiltFooter.module.css';
 
 export const metadata: Metadata = {
   title: 'How PriceTracker is built · PriceTracker',
@@ -203,6 +206,18 @@ export default async function BuiltPage() {
           ))}
         </ul>
       </section>
+
+      <footer className={footerStyles.footer}>
+        <PipArt scene="pip-rottnest-daisy" height={84} className={footerStyles.art} />
+        <div className={footerStyles.copy}>
+          <p className={footerStyles.note}>Made in Perth, WA</p>
+          <p className={footerStyles.links}>
+            <Link href="/about">Guide</Link>
+            {' · '}
+            <Link href="/privacy">Privacy</Link>
+          </p>
+        </div>
+      </footer>
 
     </main>
   );
