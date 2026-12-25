@@ -2,11 +2,23 @@
 
 import { CheckCircle2, LoaderCircle, Puzzle } from 'lucide-react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
+
+import { connectReturnPath } from '@/lib/extensionReturn';
 
 type ConnectState = 'waiting' | 'connected' | 'missing' | 'error';
 
-export default function ExtensionConnectClient({ username }: { username: string }) {
+export default function ExtensionConnectClient({
+  username,
+  next = ''
+}: {
+  username: string;
+  /** Same-site path to continue to once connected (already checked on the server). */
+  next?: string;
+}) {
+  const router = useRouter();
+  const safeReturn = connectReturnPath(next);
   const [state, setState] = useState<ConnectState>('waiting');
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
@@ -47,6 +59,13 @@ export default function ExtensionConnectClient({ username }: { username: string 
     };
   }, []);
 
+  // Came here from a shop page: go on to the product picker instead of stopping here.
+  useEffect(() => {
+    if (state !== 'connected' || !safeReturn) return;
+    const timer = window.setTimeout(() => router.replace(safeReturn), 700);
+    return () => window.clearTimeout(timer);
+  }, [state, safeReturn, router]);
+
   function retry() {
     setErrorMessage(null);
     setState('waiting');
@@ -79,10 +98,15 @@ export default function ExtensionConnectClient({ username }: { username: string 
         <div role="status">
           <p style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-2)', color: 'var(--success)', fontWeight: 600 }}>
             <CheckCircle2 size={18} aria-hidden="true" />
-            <span>Connected ✓ — you can close this tab.</span>
+            <span>{safeReturn ? 'Connected ✓ — taking you back…' : 'Connected ✓ — you can close this tab.'}</span>
           </p>
           <div style={{ display: 'flex', gap: 'var(--space-2)', flexWrap: 'wrap', marginTop: 'var(--space-3)' }}>
-            <Link className="button primary" href="/">
+            {safeReturn ? (
+              <Link className="button primary" href={safeReturn}>
+                Continue
+              </Link>
+            ) : null}
+            <Link className={safeReturn ? 'button secondary' : 'button primary'} href="/">
               My list
             </Link>
           </div>
@@ -101,6 +125,11 @@ export default function ExtensionConnectClient({ username }: { username: string 
             <button type="button" className="button secondary" onClick={retry}>
               Try again
             </button>
+            {safeReturn ? (
+              <Link className="button secondary" href={safeReturn}>
+                Continue without it
+              </Link>
+            ) : null}
           </div>
         </div>
       ) : null}
@@ -114,8 +143,8 @@ export default function ExtensionConnectClient({ username }: { username: string 
             <button type="button" className="button primary" onClick={retry}>
               Try again
             </button>
-            <Link className="button secondary" href="/">
-              My list
+            <Link className="button secondary" href={safeReturn || '/'}>
+              {safeReturn ? 'Continue' : 'My list'}
             </Link>
           </div>
         </div>
