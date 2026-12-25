@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         PriceTracker — Track from shops
 // @namespace    https://pricetracker-au.vercel.app
-// @version      1.1.0
+// @version      1.2.0
 // @description  One-tap price tracking and history panel on supported Australian shops.
 // @license      MIT
 // @match        https://pricetracker-au.vercel.app/*
@@ -131,6 +131,7 @@
   // Renders inside a Shadow DOM so shop stylesheets cannot affect it.
   (() => {
     const ROOT_ID = 'pt-ext-root';
+    const INLINE_ID = 'pt-ext-inline';
 
     const LISTING_PREFIXES = [
       '/search/',
@@ -313,6 +314,116 @@
           .replace(/[^0-9.]/g, '')
           .slice(0, 12)
       };
+    }
+
+    // ---- Where to put the Track button: next to the price, else next to the title ----
+
+    const PRICE_TEXT =
+      /^(?:(?:now|sale|from|only|price|our price)\s*:?\s*)?\$\s?\d[\d,]*(?:\.\d{1,2})?(?:\s*[-–]\s*\$\s?\d[\d,]*(?:\.\d{1,2})?)?(?:\s*(?:ea\.?|each|\/\s*ea))?$/i;
+    const PRICE_CANDIDATES =
+      'span, div, p, strong, b, ins, h2, h3, h4, h5, [itemprop="price"], [data-testid*="price" i], [class*="price" i]';
+    // Menus, product carousels and our own controls never hold the product's own price.
+    const NOT_THE_PRODUCT =
+      'a, button, nav, body > header, footer, aside, select, [role="navigation"], [role="banner"], [role="contentinfo"], [aria-hidden="true"], [class*="carousel" i], [class*="slider" i], [class*="related" i], [class*="recommend" i], [class*="similar" i], [class*="upsell" i], [data-testid*="recommend" i]';
+    const OLD_PRICE_HINT = /\b(was|old|original|compare|rrp|strike|saving|savings|unit|per)\b/i;
+
+    function isShown(node) {
+      if (!node || !node.getClientRects().length) return false;
+      const rect = node.getBoundingClientRect();
+      if (rect.width < 4 || rect.height < 4) return false;
+      const style = window.getComputedStyle(node);
+      return style.visibility !== 'hidden' && style.display !== 'none' && Number(style.opacity) !== 0;
+    }
+
+    function squash(text) {
+      return String(text || '').replace(/\s+/g, ' ').trim();
+    }
+
+    function priceValue(text) {
+      const match = String(text).match(/\d[\d,]*(?:\.\d{1,2})?/);
+      return match ? parseFloat(match[0].replace(/,/g, '')) : NaN;
+    }
+
+    function firstShownTitle() {
+      for (const h1 of document.querySelectorAll('h1')) {
+        if (isShown(h1) && !h1.closest(NOT_THE_PRODUCT) && squash(h1.textContent).length > 2) return h1;
+      }
+      return null;
+    }
+
+    // The element that shows the product's current price: price-looking text, big,
+    // high on the page, near the title, not struck through, not in a menu or carousel.
+    function findPriceElement(knownPrice) {
+      if (!document.body) return null;
+      const title = firstShownTitle();
+      const titleRect = title ? title.getBoundingClientRect() : null;
+      const titleBottom = titleRect ? titleRect.bottom + window.scrollY : null;
+      const known = parseFloat(knownPrice);
+      const tried = new Set();
+      let best = null;
+      let bestScore = -Infinity;
+      let visited = 0;
+
+      for (const node of document.body.querySelectorAll(PRICE_CANDIDATES)) {
+        if (++visited > 4000) break;
+        if (node.childElementCount > 5) continue;
+        const raw = node.textContent;
+        if (!raw || raw.length > 60) continue;
+        const text = squash(raw);
+        if (!PRICE_TEXT.test(text)) continue;
+
+        // Prefer the outermost element that holds exactly this text ("$", "19", ".00" in spans).
+        let target = node;
+        for (let i = 0; i < 3; i += 1) {
+          const parent = target.parentElement;
+          if (!parent || parent === document.body || squash(parent.textContent) !== text) break;
+          target = parent;
+        }
+        if (tried.has(target)) continue;
+        tried.add(target);
+        if (target.closest(NOT_THE_PRODUCT) || target.closest('#' + ROOT_ID + ', #' + INLINE_ID)) continue;
+        if (!isShown(target)) continue;
+
+        const style = window.getComputedStyle(target);
+        const size = parseFloat(style.fontSize) || 0;
+        if (size < 13) continue;
+        const top = target.getBoundingClientRect().top + window.scrollY;
+        if (top > 2500) continue;
+
+        let score = size * 2 - top / 120;
+        const hint = [
+          target.id,
+          typeof target.className === 'string' ? target.className : '',
+          target.getAttribute('itemprop'),
+          target.getAttribute('data-testid')
+        ].join(' ');
+        if (/price/i.test(hint)) score += 25;
+        if (OLD_PRICE_HINT.test(hint)) score -= 80;
+        for (let el = target, i = 0; el && i < 3; el = el.parentElement, i += 1) {
+          if (String(window.getComputedStyle(el).textDecorationLine).includes('line-through')) {
+            score -= 200;
+            break;
+          }
+        }
+        if (known > 0 && Math.abs(priceValue(text) - known) < 0.005) score += 40;
+        if (titleBottom !== null) {
+          const gap = top - titleBottom;
+          score -= gap >= 0 ? gap / 12 : 30 + Math.abs(gap) / 12;
+        }
+        if (score > bestScore) {
+          best = target;
+          bestScore = score;
+        }
+      }
+      return best;
+    }
+
+    // { node, kind } or null. The button goes right after `node`.
+    function findInlineAnchor(knownPrice) {
+      const price = findPriceElement(knownPrice);
+      if (price) return { node: price, kind: 'price' };
+      const title = firstShownTitle();
+      return title ? { node: title, kind: 'title' } : null;
     }
 
     function formatAud(value) {
@@ -660,7 +771,7 @@
         text-decoration: none;
         cursor: pointer;
       }
-      .pt-btn:disabled { opacity: 0.65; cursor: wait; }
+      .pt-btn:disabled { opacity: 0.65; cursor: not-allowed; }
       .pt-btn-secondary {
         background: var(--pt-surface);
         color: var(--pt-text);
@@ -706,18 +817,141 @@
         text-decoration: underline;
       }
       .pt-link-btn:hover { color: var(--pt-text); }
+      .pt-tabs {
+        display: flex;
+        gap: 4px;
+        margin-bottom: 10px;
+        padding: 3px;
+        border: 1px solid var(--pt-line);
+        border-radius: 10px;
+        background: var(--pt-surface);
+      }
+      .pt-tab {
+        flex: 1;
+        min-height: 32px;
+        padding: 4px 8px;
+        border: 0;
+        border-radius: 8px;
+        background: transparent;
+        color: var(--pt-muted);
+        font: inherit;
+        font-weight: 600;
+        cursor: pointer;
+      }
+      .pt-tab[aria-selected="true"] {
+        background: var(--pt-bg);
+        color: var(--pt-text);
+        box-shadow: 0 1px 3px rgba(15, 23, 42, 0.16);
+      }
+      .pt-results {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        max-height: 210px;
+        margin: 0 0 9px;
+        padding: 0;
+        overflow-y: auto;
+        list-style: none;
+      }
+      .pt-result {
+        display: flex;
+        flex-direction: column;
+        gap: 1px;
+        width: 100%;
+        padding: 7px 9px;
+        border: 1px solid var(--pt-line);
+        border-radius: 10px;
+        background: var(--pt-surface);
+        color: var(--pt-text);
+        font: inherit;
+        text-align: left;
+        cursor: pointer;
+      }
+      .pt-result[aria-pressed="true"] {
+        border-color: var(--pt-brand);
+        box-shadow: 0 0 0 1px var(--pt-brand) inset;
+      }
+      .pt-result-name {
+        display: -webkit-box;
+        overflow: hidden;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 2;
+        font-size: 13px;
+        font-weight: 600;
+        line-height: 1.3;
+      }
+      .pt-result-shops { font-size: 11px; color: var(--pt-muted); }
+      .pt-tab:focus-visible, .pt-result:focus-visible {
+        outline: 2px solid var(--pt-brand);
+        outline-offset: 2px;
+      }
+      .pt-panel { max-height: calc(100vh - 24px); overflow-y: auto; }
+      .pt-anchor.pt-inline-mode { right: 12px; bottom: 12px; align-items: flex-end; }
+      .pt-anchor.pt-inline-mode .pt-panel { margin: 0; }
+      .pt-anchor.pt-sheet { left: 8px; right: 8px; top: auto; bottom: 8px; align-items: stretch; }
+      .pt-anchor.pt-sheet .pt-panel { width: auto; max-height: 82vh; }
+    `;
+
+    // The small Track button placed next to the product price. Its own Shadow DOM, so
+    // the shop's styles cannot change it. It uses the same accent as the site.
+    const INLINE_CSS = `
+      :host {
+        all: initial;
+        --pt-brand: #6677a8;
+        --pt-brand-ink: #ffffff;
+        --pt-ring: #ffffff;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      }
+      @media (prefers-color-scheme: dark) {
+        :host { --pt-brand: #e3a45d; --pt-brand-ink: #111713; --pt-ring: #111713; }
+      }
+      * { box-sizing: border-box; }
+      .pt-inline {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        min-height: 36px;
+        padding: 6px 14px 6px 11px;
+        border: 1px solid var(--pt-brand);
+        border-radius: 999px;
+        background: var(--pt-brand);
+        color: var(--pt-brand-ink);
+        font: 600 14px/1.2 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        cursor: pointer;
+        box-shadow: 0 1px 3px rgba(15, 23, 42, 0.22);
+        transition: transform 140ms ease, box-shadow 140ms ease;
+      }
+      .pt-inline:hover { transform: translateY(-1px); box-shadow: 0 3px 8px rgba(15, 23, 42, 0.26); }
+      .pt-inline:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--pt-ring), 0 0 0 4px var(--pt-brand); }
+      .pt-inline svg { flex-shrink: 0; }
+      @media (prefers-reduced-motion: reduce) {
+        .pt-inline { transition: none; }
+        .pt-inline:hover { transform: none; }
+      }
     `;
 
     function mount(adapter) {
       if (document.getElementById(ROOT_ID)) return;
 
       const host = window.location.hostname.toLowerCase().replace(/^www\./, '');
+      const canAttach =
+        typeof adapter.attach === 'function' && typeof adapter.searchProducts === 'function';
+      const MAX_INLINE_TRIES = 24;
       let currentHref = window.location.href;
       let isOpen = false;
       let isHidden = false;
       let lookupState = null; // null | { loading: true } | lookupResponse
       let busy = false;
       let errorMsg = '';
+      let addMode = 'new'; // 'new' | 'existing'
+      let pick = freshPick();
+      let inline = null; // { host, button, label } while the button sits next to the price or title
+      let inlineTries = 0;
+      let lastRecheck = 0;
+
+      function freshPick() {
+        return { query: '', loading: false, items: null, selectedId: '', error: '', seq: 0, list: null, confirm: null };
+      }
 
       const container = document.createElement('div');
       container.id = ROOT_ID;
@@ -746,35 +980,139 @@
       anchor.appendChild(fab);
       shadow.appendChild(anchor);
 
+      function inlineOn() {
+        return Boolean(inline && inline.host.isConnected);
+      }
+
+      function activeControl() {
+        return inlineOn() ? inline.button : fab;
+      }
+
+      function setExpanded(open) {
+        fab.setAttribute('aria-expanded', open ? 'true' : 'false');
+        if (inline) inline.button.setAttribute('aria-expanded', open ? 'true' : 'false');
+      }
+
+      // One clear control: the button next to the price (or title) when it can be placed,
+      // otherwise the tab on the right edge. Never both.
+      function ensureInline() {
+        if (inlineOn()) return;
+        if (inline) {
+          inline = null;
+        }
+        if (inlineTries >= MAX_INLINE_TRIES) return;
+        inlineTries += 1;
+        const found = findInlineAnchor(readShopProductDetails().price);
+        if (!found) return;
+
+        const hostEl = document.createElement('div');
+        hostEl.id = INLINE_ID;
+        const root = hostEl.attachShadow({ mode: 'open' });
+        root.appendChild(el('style', null, INLINE_CSS));
+        const button = el('button', {
+          type: 'button',
+          className: 'pt-inline',
+          'aria-label': 'Track in PriceTracker',
+          'aria-expanded': isOpen ? 'true' : 'false'
+        });
+        const label = el('span', null, 'Track');
+        button.appendChild(buildTagIcon());
+        button.appendChild(label);
+        root.appendChild(button);
+        for (const [key, value] of [
+          ['display', 'inline-block'],
+          ['margin', '6px 8px 6px 0'],
+          ['vertical-align', 'middle'],
+          ['position', 'static'],
+          ['float', 'none'],
+          ['width', 'auto']
+        ]) {
+          hostEl.style.setProperty(key, value, 'important');
+        }
+        button.addEventListener('click', toggle);
+        found.node.insertAdjacentElement('afterend', hostEl);
+        inline = { host: hostEl, button, label };
+        updateFabBadge();
+      }
+
+      function removeInline() {
+        if (inline) inline.host.remove();
+        inline = null;
+      }
+
       function syncVisibility() {
-        const visible = !isHidden && looksLikeProductPage(window.location.href);
-        anchor.style.display = visible ? 'flex' : 'none';
-        if (!visible && isOpen) {
+        const product = !isHidden && looksLikeProductPage(window.location.href);
+        if (product) ensureInline();
+        else removeInline();
+        const placed = inlineOn();
+        fab.style.display = placed ? 'none' : '';
+        anchor.classList.toggle('pt-inline-mode', placed);
+        anchor.style.display = product && (!placed || isOpen) ? 'flex' : 'none';
+        if (!product && isOpen) {
           isOpen = false;
           panel.hidden = true;
-          fab.setAttribute('aria-expanded', 'false');
+          setExpanded(false);
         }
+        positionPanel();
+      }
+
+      // With the button next to the price, the panel opens just under it (a sheet at the
+      // bottom on a narrow window). With the edge tab it stays where it always was.
+      function positionPanel() {
+        anchor.classList.remove('pt-sheet');
+        for (const side of ['left', 'top', 'right', 'bottom']) anchor.style.removeProperty(side);
+        if (!isOpen || !inlineOn()) return;
+        const vw = document.documentElement.clientWidth || window.innerWidth;
+        const vh = window.innerHeight;
+        if (vw <= 520) {
+          anchor.classList.add('pt-sheet');
+          return;
+        }
+        const rect = inline.button.getBoundingClientRect();
+        if (rect.bottom < 0 || rect.top > vh) return; // button scrolled away: corner of the window
+        const width = Math.min(320, vw - 24);
+        const left = Math.min(Math.max(rect.left, 12), vw - width - 12);
+        let top = rect.bottom + 8;
+        const height = panel.offsetHeight;
+        if (top + height > vh - 12) top = Math.max(12, rect.top - 8 - height);
+        anchor.style.left = `${Math.round(left)}px`;
+        anchor.style.top = `${Math.round(top)}px`;
+        anchor.style.right = 'auto';
+        anchor.style.bottom = 'auto';
       }
 
       function updateFabBadge() {
         const isTracked = Boolean(lookupState && lookupState.tracked);
-        fabLabel.textContent = isTracked ? '✓ Tracked' : 'Track';
-        fab.setAttribute(
-          'aria-label',
-          isTracked ? 'Tracked in PriceTracker — open details' : 'Track in PriceTracker'
-        );
+        const text = isTracked ? '✓ Tracked' : 'Track';
+        const aria = isTracked ? 'Tracked in PriceTracker — open details' : 'Track in PriceTracker';
+        fabLabel.textContent = text;
+        fab.setAttribute('aria-label', aria);
+        if (inline) {
+          inline.label.textContent = text;
+          inline.button.setAttribute('aria-label', aria);
+        }
       }
 
       function closePanel(restoreFocus) {
         isOpen = false;
         panel.hidden = true;
-        fab.setAttribute('aria-expanded', 'false');
-        if (restoreFocus) fab.focus();
+        setExpanded(false);
+        syncVisibility();
+        if (restoreFocus) activeControl().focus();
+      }
+
+      function resetPick() {
+        pick = freshPick();
+        addMode = 'new';
       }
 
       function renderPanel() {
         panel.textContent = '';
+        renderPanelBody();
+        if (isOpen) positionPanel();
+      }
 
+      function renderPanelBody() {
         const head = el('div', { className: 'pt-head' });
         const brand = el('span', { className: 'pt-brand-row' });
         brand.appendChild(buildTagIcon());
@@ -804,7 +1142,8 @@
           );
           const signInBtn = el('button', { type: 'button', className: 'pt-btn' }, 'Sign in to PriceTracker');
           signInBtn.addEventListener('click', () => {
-            void adapter.openConnect();
+            // After signing in the new tab goes on to the picker for this product.
+            void adapter.openConnect(readShopProductDetails());
           });
           panel.appendChild(signInBtn);
           panel.appendChild(renderFooter(false));
@@ -868,7 +1207,7 @@
           return;
         }
 
-        // Not tracked yet
+        // Not tracked yet: add as a new product, or attach this shop link to one you already have.
         const details = readShopProductDetails();
 
         if (lookupState.shopPaused) {
@@ -877,6 +1216,44 @@
           );
         }
 
+        if (canAttach) {
+          const tabs = el('div', { className: 'pt-tabs', role: 'tablist', 'aria-label': 'Add this product' });
+          for (const [mode, label] of [
+            ['new', 'New product'],
+            ['existing', 'Add to existing']
+          ]) {
+            const tab = el(
+              'button',
+              { type: 'button', className: 'pt-tab', role: 'tab', 'aria-selected': addMode === mode ? 'true' : 'false' },
+              label
+            );
+            tab.addEventListener('click', () => {
+              if (addMode === mode) return;
+              addMode = mode;
+              errorMsg = '';
+              renderPanel();
+              if (mode === 'existing' && pick.items === null) void loadProducts(details, pick.query);
+            });
+            tabs.appendChild(tab);
+          }
+          panel.appendChild(tabs);
+        }
+
+        if (canAttach && addMode === 'existing') {
+          panel.appendChild(renderExisting(details));
+        } else {
+          panel.appendChild(renderNewForm(details));
+        }
+
+        const moreBtn = el('button', { type: 'button', className: 'pt-btn pt-btn-secondary' }, 'More options');
+        moreBtn.addEventListener('click', () => {
+          void adapter.openTrack(details);
+        });
+        panel.appendChild(moreBtn);
+        panel.appendChild(renderFooter(true));
+      }
+
+      function renderNewForm(details) {
         const form = el('form');
 
         const nameField = el('div', { className: 'pt-field' });
@@ -944,26 +1321,139 @@
           });
 
           busy = false;
-          if (!result || !result.ok) {
-            errorMsg = (result && result.error) || 'Could not add product.';
-            if (result && result.signedIn === false) {
-              lookupState = { signedIn: false };
-            }
-          } else {
-            lookupState = result;
-            updateFabBadge();
+          finishAdd(result, 'Could not add product.');
+        });
+        return form;
+      }
+
+      // Shared end of "add new" and "attach": show the tracked product, or the error.
+      function finishAdd(result, fallbackError) {
+        if (!result || !result.ok) {
+          errorMsg = (result && result.error) || fallbackError;
+          if (result && result.signedIn === false) {
+            lookupState = { signedIn: false };
           }
-          renderPanel();
+        } else {
+          lookupState = result;
+          resetPick();
+          updateFabBadge();
+        }
+        renderPanel();
+      }
+
+      function renderExisting(details) {
+        const wrap = el('div');
+
+        const field = el('div', { className: 'pt-field' });
+        const searchId = 'pt-ext-search';
+        field.appendChild(el('label', { className: 'pt-label', for: searchId }, 'Search your products'));
+        const search = el('input', {
+          id: searchId,
+          type: 'search',
+          className: 'pt-input',
+          value: pick.query,
+          maxlength: '80',
+          autocomplete: 'off'
+        });
+        field.appendChild(search);
+        wrap.appendChild(field);
+
+        const list = el('ul', { className: 'pt-results', 'aria-label': 'Your products' });
+        wrap.appendChild(list);
+        pick.list = list;
+
+        const confirm = el('button', { type: 'button', className: 'pt-btn' }, busy ? 'Adding…' : 'Add to this product');
+        pick.confirm = confirm;
+        wrap.appendChild(confirm);
+
+        let timer = null;
+        search.addEventListener('input', () => {
+          pick.query = search.value;
+          if (timer) window.clearTimeout(timer);
+          timer = window.setTimeout(() => void loadProducts(details, search.value), 250);
+        });
+        confirm.addEventListener('click', async () => {
+          if (busy || !pick.selectedId) return;
+          busy = true;
+          errorMsg = '';
+          confirm.disabled = true;
+          confirm.textContent = 'Adding…';
+          const result = await adapter.attach({ productId: pick.selectedId, url: window.location.href });
+          busy = false;
+          finishAdd(result, 'Could not add this link.');
         });
 
-        panel.appendChild(form);
+        renderResults();
+        return wrap;
+      }
 
-        const moreBtn = el('button', { type: 'button', className: 'pt-btn pt-btn-secondary' }, 'More options');
-        moreBtn.addEventListener('click', () => {
-          void adapter.openTrack(details);
+      function renderResults() {
+        const list = pick.list;
+        if (!list || !list.isConnected) return;
+        list.textContent = '';
+        const selected = pick.items && pick.items.find((item) => item.id === pick.selectedId);
+
+        if (pick.items === null || (pick.loading && pick.items.length === 0)) {
+          list.appendChild(el('li', { className: 'pt-status', role: 'status' }, 'Searching…'));
+        } else if (pick.error) {
+          list.appendChild(el('li', { className: 'pt-error', role: 'alert' }, pick.error));
+        } else if (pick.items.length === 0) {
+          list.appendChild(el('li', { className: 'pt-status', role: 'status' }, 'No matching products.'));
+        }
+        for (const item of pick.items || []) {
+          const row = el('li');
+          const btn = el('button', {
+            type: 'button',
+            className: 'pt-result',
+            'aria-pressed': item.id === pick.selectedId ? 'true' : 'false'
+          });
+          btn.appendChild(el('span', { className: 'pt-result-name' }, item.name));
+          if (Array.isArray(item.shops) && item.shops.length > 0) {
+            btn.appendChild(el('span', { className: 'pt-result-shops' }, item.shops.join(', ')));
+          }
+          btn.addEventListener('click', () => {
+            pick.selectedId = item.id;
+            renderResults();
+          });
+          row.appendChild(btn);
+          list.appendChild(row);
+        }
+        if (selected && selected.sameShop) {
+          list.appendChild(
+            el('li', { className: 'pt-note' }, 'This product already has a link from this shop.')
+          );
+        }
+        if (pick.confirm) {
+          pick.confirm.disabled = busy || !pick.selectedId || Boolean(lookupState && lookupState.readOnly);
+        }
+        positionPanel();
+      }
+
+      async function loadProducts(details, query) {
+        const seq = ++pick.seq;
+        pick.loading = true;
+        pick.error = '';
+        renderResults();
+        const res = await adapter.searchProducts({
+          url: window.location.href,
+          title: details.title,
+          query: query || ''
         });
-        panel.appendChild(moreBtn);
-        panel.appendChild(renderFooter(true));
+        if (seq !== pick.seq) return; // a newer search is on its way
+        pick.loading = false;
+        if (!res || res.ok === false) {
+          if (res && res.signedIn === false) {
+            lookupState = { signedIn: false };
+            errorMsg = res.error || '';
+            renderPanel();
+            return;
+          }
+          pick.error = (res && res.error) || 'Could not search your products.';
+          pick.items = [];
+        } else {
+          pick.items = Array.isArray(res.products) ? res.products : [];
+        }
+        renderResults();
       }
 
       function renderFooter(signedIn) {
@@ -982,6 +1472,7 @@
             await adapter.revoke();
             lookupState = { signedIn: false };
             errorMsg = '';
+            resetPick();
             updateFabBadge();
             renderPanel();
           });
@@ -1036,8 +1527,9 @@
       async function openAndLookup() {
         isOpen = true;
         panel.hidden = false;
-        fab.setAttribute('aria-expanded', 'true');
+        setExpanded(true);
         errorMsg = '';
+        syncVisibility();
 
         if (!lookupState || lookupState.signedIn === false) {
           await runLookup(false);
@@ -1046,19 +1538,54 @@
         renderPanel();
       }
 
-      fab.addEventListener('click', () => {
+      function toggle() {
         if (isOpen) {
           closePanel(false);
         } else {
           void openAndLookup();
         }
-      });
+      }
+
+      fab.addEventListener('click', toggle);
 
       document.addEventListener('keydown', (event) => {
         if (event.key === 'Escape' && isOpen) {
           closePanel(true);
         }
       });
+
+      // Signing in happens in another tab. When this tab is looked at again, ask again,
+      // so the button and panel know about it without a page reload.
+      function recheckAfterSignIn() {
+        const now = Date.now();
+        if (now - lastRecheck < 1500 || isHidden || document.visibilityState === 'hidden') return;
+        lastRecheck = now;
+        if (!looksLikeProductPage(window.location.href)) return;
+        if (lookupState && lookupState.signedIn === false) {
+          if (isOpen) {
+            errorMsg = '';
+            void runLookup(false);
+          } else {
+            lookupState = null;
+            void prefetchLookup();
+          }
+        } else if (!lookupState) {
+          void prefetchLookup();
+        }
+      }
+      document.addEventListener('visibilitychange', recheckAfterSignIn);
+      window.addEventListener('focus', recheckAfterSignIn);
+
+      let frame = 0;
+      function onViewportChange() {
+        if (!isOpen || frame) return;
+        frame = window.requestAnimationFrame(() => {
+          frame = 0;
+          positionPanel();
+        });
+      }
+      window.addEventListener('scroll', onViewportChange, { passive: true });
+      window.addEventListener('resize', onViewportChange);
 
       let debounceTimer = null;
       function onPossibleNavigation() {
@@ -1069,6 +1596,9 @@
             currentHref = window.location.href;
             lookupState = null;
             errorMsg = '';
+            resetPick();
+            inlineTries = 0;
+            removeInline();
             if (isOpen) closePanel(false);
             updateFabBadge();
           }
@@ -1077,11 +1607,24 @@
         }, 400);
       }
 
+      // Shop pages often draw the price late, or redraw it. Look again, a few times, until
+      // the button has a place next to it.
+      let placeTimer = null;
+      function placeSoon() {
+        if (placeTimer || isHidden || inlineOn() || inlineTries >= MAX_INLINE_TRIES) return;
+        placeTimer = window.setTimeout(() => {
+          placeTimer = null;
+          syncVisibility();
+        }, 500);
+      }
+
       window.addEventListener('popstate', onPossibleNavigation);
       window.addEventListener('hashchange', onPossibleNavigation);
       const observer = new MutationObserver(() => {
         if (window.location.href !== currentHref) {
           onPossibleNavigation();
+        } else {
+          placeSoon();
         }
       });
       if (document.body) {
@@ -1145,6 +1688,15 @@
     } catch {
       return [];
     }
+  }
+
+  function trackParams(details) {
+    const params = new URLSearchParams();
+    params.set('url', String(details.url || '').slice(0, 2000));
+    if (details.title) params.set('title', String(details.title).slice(0, 300));
+    if (details.image && /^https:\/\//i.test(details.image)) params.set('image', details.image);
+    if (details.price) params.set('price', details.price);
+    return params;
   }
 
   panel.mount({
@@ -1212,16 +1764,67 @@
       clearAuth();
       return { ok: true };
     },
-    openConnect() {
-      window.open(`${SITE}/extension/connect`, '_blank', 'noopener,noreferrer');
+    async attach(payload) {
+      const token = GM_getValue(TOKEN_KEY, '');
+      if (!token) return { ok: false, signedIn: false, error: 'Sign in required.' };
+      const { status, data } = await gmJsonRequest(
+        'POST',
+        `${SITE}/api/extension/attach`,
+        { productId: payload.productId, url: payload.url },
+        token
+      );
+      if (status === 401) {
+        clearAuth();
+        return { ok: false, signedIn: false, expired: true, error: 'Session expired. Sign in again.' };
+      }
+      if (status < 200 || status >= 300 || !data) {
+        return { ok: false, signedIn: true, error: (data && data.error) || 'Could not add this link.' };
+      }
+      const normalized = {
+        ok: true,
+        signedIn: true,
+        readOnly: false,
+        categories: [],
+        tracked: data.tracked || null,
+        shopPaused: Boolean(data.shopPaused)
+      };
+      lookupCache.set(payload.url, { at: Date.now(), data: normalized });
+      return normalized;
+    },
+    async searchProducts(payload) {
+      const token = GM_getValue(TOKEN_KEY, '');
+      if (!token) return { ok: false, signedIn: false, error: 'Sign in required.' };
+      const params = new URLSearchParams();
+      if (payload.url) params.set('url', String(payload.url).slice(0, 2000));
+      if (payload.title) params.set('title', String(payload.title).slice(0, 300));
+      if (payload.query && String(payload.query).trim()) params.set('q', String(payload.query).trim().slice(0, 80));
+      const { status, data } = await gmJsonRequest(
+        'GET',
+        `${SITE}/api/extension/products?${params.toString()}`,
+        undefined,
+        token
+      );
+      if (status === 401) {
+        clearAuth();
+        return { ok: false, signedIn: false, expired: true, error: 'Session expired. Sign in again.' };
+      }
+      if (status < 200 || status >= 300 || !data) {
+        return { ok: false, signedIn: true, error: (data && data.error) || 'Could not search your products.' };
+      }
+      return { ok: true, signedIn: true, products: Array.isArray(data.products) ? data.products : [] };
+    },
+    openConnect(details) {
+      // After signing in, the connect page goes on to this product's /track picker
+      // (same-site paths only).
+      let target = `${SITE}/extension/connect`;
+      if (details && /^https?:\/\//i.test(details.url || '')) {
+        const next = `/track?${trackParams(details).toString()}`;
+        target = `${SITE}/extension/connect?next=${encodeURIComponent(next)}`;
+      }
+      window.open(target, '_blank', 'noopener,noreferrer');
     },
     openTrack(details) {
-      const params = new URLSearchParams();
-      params.set('url', String(details.url || '').slice(0, 2000));
-      if (details.title) params.set('title', String(details.title).slice(0, 300));
-      if (details.image && /^https:\/\//i.test(details.image)) params.set('image', details.image);
-      if (details.price) params.set('price', details.price);
-      window.open(`${SITE}/track?${params.toString()}`, '_blank', 'noopener,noreferrer');
+      window.open(`${SITE}/track?${trackParams(details).toString()}`, '_blank', 'noopener,noreferrer');
     },
     isShopHidden(host) {
       return getHiddenHosts().includes(host);

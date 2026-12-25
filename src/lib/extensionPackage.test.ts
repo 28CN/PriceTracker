@@ -25,9 +25,9 @@ for (const domain of EXTRA_SHOP_DOMAINS) {
 describe('Chrome extension', () => {
   const manifest = JSON.parse(readFileSync(path.join(root, 'extension/manifest.json'), 'utf8'));
 
-  it('is Manifest V3 v1.1.0 with scoped storage, site, and supported-shop permissions', () => {
+  it('is Manifest V3 v1.2.0 with scoped storage, site, and supported-shop permissions', () => {
     expect(manifest.manifest_version).toBe(3);
-    expect(manifest.version).toBe('1.1.0');
+    expect(manifest.version).toBe('1.2.0');
     expect([...manifest.permissions].sort()).toEqual([
       'activeTab',
       'contextMenus',
@@ -83,7 +83,7 @@ describe('Userscript fallback', () => {
 
   it('declares required Tampermonkey/Violentmonkey metadata, @connect, and all supported shop matches', () => {
     expect(source).toContain('@name         PriceTracker — Track from shops');
-    expect(source).toContain('@version      1.1.0');
+    expect(source).toContain('@version      1.2.0');
     expect(source).toContain('@license      MIT');
     expect(source).toContain('@grant        GM_xmlhttpRequest');
     expect(source).toContain('@grant        GM_setValue');
