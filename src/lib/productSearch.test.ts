@@ -130,6 +130,42 @@ describe('matchCachedShopHits', () => {
     const hits = matchCachedShopHits('car', rows, now);
     expect(hits.map((h) => h.id)).toEqual(['1']);
   });
+
+  it('does not surface unrelated cached Coca Cola when searching "wipes" or unsupported shop words', () => {
+    const noisyRows: CacheSearchRow[] = [
+      {
+        query_key: 'q:cola',
+        fetched_at: '2026-12-15T00:00:00Z',
+        results: [
+          {
+            id: 'coke-wine',
+            name: 'Coca Cola 330ml Cans',
+            price: 32,
+            imageUrl: null,
+            shop: 'The Loose Dozen - Fine Wine & Spirits',
+            token: 'tw',
+            supported: false
+          },
+          {
+            id: 'coke-coles',
+            name: 'Coca-Cola Classic 1.25L',
+            price: 3.65,
+            imageUrl: null,
+            shop: 'Coles Supermarkets',
+            token: 'tc',
+            supported: false // stale flag should self-heal to true
+          }
+        ]
+      }
+    ];
+    expect(matchCachedShopHits('wipes', noisyRows, now)).toEqual([]);
+    expect(matchCachedShopHits('wine', noisyRows, now)).toEqual([]);
+    const colaHits = matchCachedShopHits('cola', noisyRows, now);
+    expect(colaHits.map((h) => [h.id, h.supported])).toEqual([
+      ['coke-coles', true],
+      ['coke-wine', false]
+    ]);
+  });
 });
 
 describe('parseKmartConstructorResults & mergeShopHits', () => {
@@ -244,5 +280,56 @@ describe('parseKmartConstructorResults & mergeShopHits', () => {
     );
 
     expect(merged.map((h) => h.id)).toEqual(['k1', 'kmart:2', 'u1']);
+  });
+
+  it('filters out unrelated Kmart Constructor zero-hit semantic noise when query is given', async () => {
+    const { parseKmartConstructorResults } = await import('./productSearch');
+    const spinachNoise = parseKmartConstructorResults(
+      {
+        response: {
+          results: [
+            {
+              value: 'Squishy Happy! Butter',
+              data: { id: '43810246', url: '/product/squishy-happy-butter-43810246/', price: 5, Seller: ['Kmart'] }
+            },
+            {
+              value: 'Trend Hub Jumbo Squishy - Big Cucumber',
+              data: { id: '43841745', url: '/product/trend-hub-jumbo-squishy-big-cucumber-43841745/', price: 10, Seller: ['Kmart'] }
+            },
+            {
+              value: '2 Compartment Fridge Storage',
+              data: { id: '43475643', url: '/product/2-compartment-fridge-storage-43475643/', price: 14, Seller: ['Kmart', 'Target'] }
+            }
+          ]
+        }
+      },
+      8,
+      'spinach'
+    );
+    expect(spinachNoise).toEqual([]);
+
+    const nappiesHits = parseKmartConstructorResults(
+      {
+        response: {
+          results: [
+            {
+              value: '12 Pack Cotton Terry Nappies',
+              data: { id: '42257622', url: '/product/12-pack-cotton-terry-nappies-42257622/', price: 20, Seller: ['Kmart'] }
+            },
+            {
+              value: '200 Pack Nappy Bags',
+              data: { id: '43675340', url: '/product/200-pack-nappy-bags-43675340/', price: 3, Seller: ['Kmart'] }
+            },
+            {
+              value: 'Baby Bib 3 Pack',
+              data: { id: '99999999', url: '/product/baby-bib-3-pack-99999999/', price: 5, Seller: ['Kmart'] }
+            }
+          ]
+        }
+      },
+      8,
+      'nappies'
+    );
+    expect(nappiesHits.map((h) => h.id)).toEqual(['kmart:42257622', 'kmart:43675340']);
   });
 });

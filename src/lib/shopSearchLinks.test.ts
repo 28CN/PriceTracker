@@ -3,7 +3,9 @@ import { describe, expect, it } from 'vitest';
 import {
   areShopHitsMostlyUntrackable,
   buildDirectShopSearchLinks,
-  parsePastedTrackUrl
+  buildShopSearchLinkForShop,
+  parsePastedTrackUrl,
+  partitionShopHits
 } from './shopSearchLinks';
 
 describe('buildDirectShopSearchLinks', () => {
@@ -85,10 +87,55 @@ describe('areShopHitsMostlyUntrackable', () => {
     ).toBe(false);
   });
 
-  it('includes The Reject Shop and Priceline in directShopSearchLinks', () => {
-    const links = buildDirectShopSearchLinks('panadol');
-    const byKey = new Map(links.map((entry) => [entry.key, entry]));
+  it('includes The Reject Shop, Priceline and Toyworld in directShopSearchLinks and prioritises relevant shops', () => {
+    const pharmacy = buildDirectShopSearchLinks('panadol');
+    const byKey = new Map(pharmacy.map((entry) => [entry.key, entry]));
     expect(byKey.get('therejectshop')?.href).toBe('https://www.rejectshop.com.au/search?q=panadol');
     expect(byKey.get('priceline')?.href).toBe('https://www.priceline.com.au/search?text=panadol');
+    expect(pharmacy.slice(0, 3).map((l) => l.key)).toEqual(['coles', 'chemistwarehouse', 'priceline']);
+
+    const toys = buildDirectShopSearchLinks('hot wheels');
+    expect(toys.slice(0, 3).map((l) => l.key)).toEqual(['kmart', 'target', 'toyworld']);
+    expect(toys.find((l) => l.key === 'toyworld')?.href).toBe(
+      'https://www.toyworld.com.au/search?q=hot%20wheels'
+    );
+
+    const grocery = buildDirectShopSearchLinks('spinach');
+    expect(grocery[0].key).toBe('coles');
+  });
+});
+
+describe('partitionShopHits', () => {
+  it('separates active supported shops, paused supported shops, and other shops', () => {
+    const partitioned = partitionShopHits([
+      { id: '1', shop: 'Coles Supermarkets', supported: true },
+      { id: '2', shop: 'Kmart', supported: true },
+      { id: '3', shop: 'Chemist Warehouse', supported: true },
+      { id: '4', shop: 'Woolworths', supported: true },
+      { id: '5', shop: 'BIG W', supported: true },
+      { id: '6', shop: 'Harris Farm Markets', supported: false },
+      { id: '7', shop: 'Amazon AU', supported: false }
+    ]);
+
+    expect(partitioned.supported.map((h) => h.id)).toEqual(['1', '2', '3']);
+    expect(partitioned.paused.map((h) => h.id)).toEqual(['4', '5']);
+    expect(partitioned.other.map((h) => h.id)).toEqual(['6', '7']);
+  });
+});
+
+describe('buildShopSearchLinkForShop', () => {
+  it('builds a direct search URL for a specific shop including paused shops', () => {
+    expect(buildShopSearchLinkForShop('Woolworths', 'bulla vanilla ice cream')).toMatchObject({
+      key: 'woolworths',
+      shop: 'Woolworths',
+      href: 'https://www.woolworths.com.au/shop/search/products?searchTerm=bulla%20vanilla%20ice%20cream'
+    });
+    expect(buildShopSearchLinkForShop('BIG W', 'hot wheels')).toMatchObject({
+      key: 'bigw',
+      shop: 'Big W',
+      href: 'https://www.bigw.com.au/search?text=hot%20wheels'
+    });
+    expect(buildShopSearchLinkForShop('Unknown Corner Shop', 'milk')).toBeNull();
+    expect(buildShopSearchLinkForShop('coles', '   ')).toBeNull();
   });
 });

@@ -18,7 +18,22 @@ import {
 
 export const dynamic = 'force-dynamic';
 
-/** Free search against shared `product_search_cache` (fresh and stale rows, matched fuzzily in TS). */
+async function supplementWithFreeKmart(query: string, base: Awaited<ReturnType<typeof searchSharedCache>>) {
+  const activeSupported = base.filter((hit) => shopHitSupportTier(hit) === 2).length;
+  if (query.length < 3 || activeSupported >= 2) {
+    return { shops: base, addedKmart: false };
+  }
+  const kmartHits = await fetchKmartSearchHits(query, 6);
+  if (kmartHits.length === 0) {
+    return { shops: base, addedKmart: false };
+  }
+  return { shops: mergeShopHits(base, kmartHits), addedKmart: true };
+}
+
+/**
+ * Free search against shared `product_search_cache` plus live Kmart Constructor
+ * when active supported cache hits are sparse. Never spends SerpApi quota.
+ */
 export async function GET(request: NextRequest) {
   const auth = await getApiAuth();
   if (!auth) return NextResponse.json({ error: 'Sign in required.' }, { status: 401 });
@@ -29,8 +44,9 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({ error: 'Type what you are looking for.' }, { status: 400 });
   }
 
-  const shops = await searchSharedCache(raw);
-  return NextResponse.json({ query, shops, cached: true });
+  const cached = await searchSharedCache(raw);
+  const { shops, addedKmart } = await supplementWithFreeKmart(query, cached);
+  return NextResponse.json({ query, shops, cached: !addedKmart });
 }
 
 /** Explicit live shop search (checks fresh 24h cache first, then SerpApi within quota). */
@@ -48,17 +64,24 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: 'Type what you are looking for.' }, { status: 400 });
   }
 
-  // 1. Fresh 24h cache hit avoids spending SerpApi quota.
+  // 1. Fresh 24h cache hit avoids spending SerpApi quota; still supplement sparse hits with free Kmart.
   const fresh = await readFreshQueryCache(raw);
   if (fresh) {
-    return NextResponse.json({ query, shops: fresh.hits, cached: true });
+    const { shops } = await supplementWithFreeKmart(query, fresh.hits);
+    return NextResponse.json({ query, shops, cached: true });
   }
 
   // 2. Live call, signed-in real accounts only, within quota.
   const demo = await isDemoUser(auth.supabase as unknown as SupabaseLike, auth.userId);
   if (demo) {
     const fallback = await searchSharedCache(raw);
-    return NextResponse.json({ query, shops: fallback, cached: fallback.length > 0, limited: 'demo' });
+    const { shops, addedKmart } = await supplementWithFreeKmart(query, fallback);
+    return NextResponse.json({
+      query,
+      shops,
+      cached: fallback.length > 0 && !addedKmart,
+      limited: 'demo'
+    });
   }
   if (!serpApiKey()) {
     const [fallback, kmartHits] = await Promise.all([
@@ -76,7 +99,13 @@ export async function POST(request: NextRequest) {
   const quota = await consumeSearchQuota(auth.userId);
   if (quota !== 'ok') {
     const fallback = await searchSharedCache(raw);
-    return NextResponse.json({ query, shops: fallback, cached: fallback.length > 0, limited: quota });
+    const { shops, addedKmart } = await supplementWithFreeKmart(query, fallback);
+    return NextResponse.json({
+      query,
+      shops,
+      cached: fallback.length > 0 && !addedKmart,
+      limited: quota
+    });
   }
 
   try {
@@ -98,6 +127,11 @@ export async function POST(request: NextRequest) {
     });
   } catch (error) {
     console.error('[search] provider failed:', error instanceof Error ? error.message : error);
-    return NextResponse.json({ query, shops: [], limited: 'error' });
+    const [fallback, kmartHits] = await Promise.all([
+      searchSharedCache(raw),
+      fetchKmartSearchHits(query, 6)
+    ]);
+    const shops = mergeShopHits(kmartHits, fallback);
+    return NextResponse.json({ query, shops, limited: 'error' });
   }
 }

@@ -190,4 +190,22 @@ describe('instant list search uses groups, shops and link words', () => {
   it('does not match unrelated words', () => {
     expect(ids('lego')).toEqual([]);
   });
+
+  it('does not match Coles items like Doritos or Red Bull when searching "cola"', () => {
+    const groceryItems = [
+      item('doritos', 'Doritos Cheese Supreme Corn Chips 170g', 'Snacks', [
+        ['Coles', 'https://www.coles.com.au/product/doritos-cheese-supreme-170g-123']
+      ]),
+      item('red-bull', 'Red Bull Energy Drink 250mL', 'Drinks', [
+        ['Coles', 'https://www.coles.com.au/product/red-bull-energy-drink-250ml-456']
+      ]),
+      item('coca-cola', 'Coca-Cola Zero Sugar 1.25L', 'Drinks', [
+        ['Coles', 'https://www.coles.com.au/product/coca-cola-zero-sugar-1.25l-789']
+      ])
+    ];
+    const matchedIds = rankSearchItems('cola', groceryItems, trackedSearchCandidate).map(
+      (hit) => hit.item.id
+    );
+    expect(matchedIds).toEqual(['coca-cola']);
+  });
 });

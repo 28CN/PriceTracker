@@ -50,33 +50,50 @@ describe('searchCatalogue', () => {
     expect(results.some((item) => item.id === 'dewalt-18v-5ah-battery')).toBe(true);
   });
 
-  it('ranks exact-word and prefix matches before fuzzy matches', () => {
+  it('ranks exact-word and prefix matches before fuzzy matches and rejects 4-letter fuzzy noise', () => {
     const custom: CatalogueItem[] = [
       {
         id: 'fuzzy-item',
-        name: 'Malk Drink 1L',
+        name: 'Salted Buter 250g',
         packIds: [],
         image: null,
-        links: [{ retailer: 'Woolworths', url: 'https://example.com/1', price: 3, size: '1L' }]
+        links: [{ retailer: 'Coles', url: 'https://www.coles.com.au/product/buter-1', price: 3, size: '250g' }]
       },
       {
         id: 'prefix-item',
-        name: 'Milky Way Bar',
+        name: 'Buttermilk Pancakes',
         packIds: [],
         image: null,
-        links: [{ retailer: 'Woolworths', url: 'https://example.com/2', price: 2, size: null }]
+        links: [{ retailer: 'Coles', url: 'https://www.coles.com.au/product/pancakes-2', price: 2, size: null }]
       },
       {
         id: 'exact-item',
-        name: 'Full Cream Milk 2L',
+        name: 'Western Star Butter 250g',
         packIds: [],
         image: null,
-        links: [{ retailer: 'Woolworths', url: 'https://example.com/3', price: 4, size: '2L' }]
+        links: [{ retailer: 'Coles', url: 'https://www.coles.com.au/product/butter-3', price: 4, size: '250g' }]
+      },
+      {
+        id: 'four-letter-noise',
+        name: 'Mild Salsa 300g',
+        packIds: [],
+        image: null,
+        links: [{ retailer: 'Coles', url: 'https://www.coles.com.au/product/salsa-4', price: 4, size: '300g' }]
       }
     ];
 
-    const results = searchCatalogue('milk', custom);
+    const results = searchCatalogue('butter', custom);
     expect(results.map((item) => item.id)).toEqual(['exact-item', 'prefix-item', 'fuzzy-item']);
+    expect(searchCatalogue('milk', custom)).toEqual([]);
+  });
+
+  it('supports shop+product queries and everyday synonyms', () => {
+    const kmartWipes = searchCatalogue('kmart wipes', allItems);
+    expect(kmartWipes.length).toBeGreaterThan(0);
+    expect(kmartWipes.every((item) => item.links.some((l) => l.retailer === 'Kmart'))).toBe(true);
+
+    const diapers = searchCatalogue('diapers', allItems);
+    expect(diapers.some((item) => item.name.toLowerCase().includes('nappies'))).toBe(true);
   });
 
   it('respects custom limit', () => {

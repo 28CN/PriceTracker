@@ -44,7 +44,8 @@ import {
 import {
   areShopHitsMostlyUntrackable,
   buildDirectShopSearchLinks,
-  parsePastedTrackUrl
+  parsePastedTrackUrl,
+  partitionShopHits
 } from '@/lib/shopSearchLinks';
 import { trackedSearchCandidate, type TrackedSearchItem } from '@/lib/trackedSearch';
 
@@ -227,7 +228,10 @@ export default function ProductSearch({
   const recentHeadingId = `${baseId}-recent-heading`;
   const ownHeadingId = `${baseId}-own-heading`;
   const catalogueHeadingId = `${baseId}-catalogue-heading`;
-  const shopsHeadingId = `${baseId}-shops-heading`;
+  const supportedShopsHeadingId = `${baseId}-supported-shops-heading`;
+  const pausedShopsHeadingId = `${baseId}-paused-shops-heading`;
+  const otherShopsHeadingId = `${baseId}-other-shops-heading`;
+  const loadingShopsHeadingId = `${baseId}-loading-shops-heading`;
 
   const rootRef = useRef<HTMLElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -347,14 +351,22 @@ export default function ProductSearch({
 
   const trimmed = query.trim();
   const pastedUrl = useMemo(() => parsePastedTrackUrl(trimmed), [trimmed]);
+  const pastedTrackedId = useMemo(() => {
+    if (!pastedUrl) return undefined;
+    const key = urlKey(pastedUrl.url);
+    const byUrl = urlToProductId.get(key);
+    if (byUrl) return byUrl;
+    if (effectiveTrackedUrlSet.has(key)) return '';
+    return undefined;
+  }, [pastedUrl, urlToProductId, effectiveTrackedUrlSet]);
   // The input updates on every key; the list ranking can lag a frame behind.
   const deferredTrimmed = useDeferredValue(trimmed);
 
   // 1. Instant client-side filter of the user's own tracked items (no network).
   const ownMatches = useMemo(() => {
-    if (!deferredTrimmed) return [];
+    if (!deferredTrimmed || pastedUrl) return [];
     return rankPreparedItems(deferredTrimmed, preparedTracked, MAX_OWN_RESULTS).map((entry) => entry.item);
-  }, [deferredTrimmed, preparedTracked]);
+  }, [deferredTrimmed, pastedUrl, preparedTracked]);
 
   // 1b. Lazy-load the shop catalogue bundle once the user focuses or starts typing.
   useEffect(() => {
@@ -369,7 +381,7 @@ export default function ProductSearch({
   }, [catalogueMod, focused, trimmed.length]);
 
   useEffect(() => {
-    if (trimmed.length < MIN_CATALOGUE_CHARS) {
+    if (trimmed.length < MIN_CATALOGUE_CHARS || pastedUrl) {
       setCatalogueQuery('');
       return;
     }
@@ -381,7 +393,7 @@ export default function ProductSearch({
     return () => {
       window.clearTimeout(timer);
     };
-  }, [trimmed]);
+  }, [trimmed, pastedUrl]);
 
   const catalogueMatches = useMemo(() => {
     if (!catalogueMod || catalogueQuery.length < MIN_CATALOGUE_CHARS) return [];
@@ -676,15 +688,19 @@ export default function ProductSearch({
 
   const hasLiveForQuery = trimmed.length > 0 && liveState.query === trimmed;
   const hasCacheForQuery = trimmed.length >= MIN_CACHE_CHARS && cacheState.query === trimmed;
-  const shops = useMemo(() => {
+  const partitionedShops = useMemo(() => {
     const raw = hasLiveForQuery ? liveState.hits : hasCacheForQuery ? cacheState.hits : [];
-    if (raw.length <= 1) return raw;
-    const tier = (hit: ShopHit) => {
-      if (!hit.supported) return 0;
-      return isShopPaused(hit.url || hit.shop) ? 1 : 2;
-    };
-    return [...raw].sort((a, b) => tier(b) - tier(a));
+    return partitionShopHits(raw);
   }, [hasLiveForQuery, liveState.hits, hasCacheForQuery, cacheState.hits]);
+  const {
+    supported: supportedShops,
+    paused: pausedShops,
+    other: otherShops
+  } = partitionedShops;
+  const shops = useMemo(
+    () => [...supportedShops, ...pausedShops, ...otherShops],
+    [supportedShops, pausedShops, otherShops]
+  );
   const isLiveLoading = hasLiveForQuery && liveState.loading;
   const isCacheLoading = !hasLiveForQuery && hasCacheForQuery && cacheState.loading;
   const limited = hasLiveForQuery ? liveState.limited : null;
@@ -834,7 +850,11 @@ export default function ProductSearch({
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (pastedUrl) {
-      router.push(pastedUrl.trackHref);
+      if (pastedTrackedId) {
+        jumpToTracked(pastedTrackedId);
+      } else {
+        router.push(isDemo ? '/register' : pastedUrl.trackHref);
+      }
       return;
     }
     if (trimmed) {
@@ -866,6 +886,15 @@ export default function ProductSearch({
     }
 
     if (event.key === 'Enter') {
+      if (pastedUrl) {
+        event.preventDefault();
+        if (pastedTrackedId) {
+          jumpToTracked(pastedTrackedId);
+        } else {
+          router.push(isDemo ? '/register' : pastedUrl.trackHref);
+        }
+        return;
+      }
       if (isListOpen && activeIndex >= 0 && activeIndex < flatOptions.length) {
         event.preventDefault();
         activateOption(flatOptions[activeIndex]);
@@ -895,6 +924,13 @@ export default function ProductSearch({
   const statusAnnouncement = useMemo(() => {
     if (isLiveLoading) return 'Searching shops…';
     if (!trimmed || listDismissed) return '';
+    if (pastedUrl) {
+      if (pastedTrackedId !== undefined) return 'Already on your list';
+      if (pastedUrl.paused) {
+        return `${pastedUrl.retailer || 'Shop'} link detected. Price checks are paused for this shop.`;
+      }
+      return `${pastedUrl.retailer ? `${pastedUrl.retailer} product link` : 'Shop link'} ready to track`;
+    }
     if (errorSource) return 'Shops did not answer.';
 
     const parts: string[] = [];
@@ -904,8 +940,14 @@ export default function ProductSearch({
     if (catalogueMatches.length > 0) {
       parts.push(`${catalogueMatches.length} from our shop list`);
     }
-    if (shops.length > 0) {
-      parts.push(`${shops.length} from other shops`);
+    if (supportedShops.length > 0) {
+      parts.push(`${supportedShops.length} from shops we check`);
+    }
+    if (pausedShops.length > 0) {
+      parts.push(`${pausedShops.length} from paused shops`);
+    }
+    if (otherShops.length > 0) {
+      parts.push(`${otherShops.length} from other shops`);
     }
 
     if (limited && limited !== 'error') {
@@ -914,7 +956,7 @@ export default function ProductSearch({
     }
 
     if (isCacheLoading) {
-      return parts.length > 0 ? `${parts.join(', ')}. Checking other shops…` : 'Checking other shops…';
+      return parts.length > 0 ? `${parts.join(', ')}. Checking shops…` : 'Checking shops…';
     }
 
     if (parts.length > 0) return parts.join(', ');
@@ -923,10 +965,14 @@ export default function ProductSearch({
     isLiveLoading,
     trimmed,
     listDismissed,
+    pastedUrl,
+    pastedTrackedId,
     errorSource,
     ownMatches.length,
     catalogueMatches.length,
-    shops.length,
+    supportedShops.length,
+    pausedShops.length,
+    otherShops.length,
     limited,
     isCacheLoading
   ]);
@@ -954,8 +1000,7 @@ export default function ProductSearch({
     showResultsPanel &&
     !pastedUrl &&
     trimmed.length >= 2 &&
-    !isLiveLoading &&
-    (areShopHitsMostlyUntrackable(shops) || showGoogleFallback);
+    !isLiveLoading;
 
   const directShopLinks = useMemo(
     () => (showDirectShopSearch ? buildDirectShopSearchLinks(trimmed) : []),
@@ -963,7 +1008,10 @@ export default function ProductSearch({
   );
 
   const ownStartIndex = 0;
-  const shopStartIndex = ownMatches.length;
+  const supportedStartIndex = ownMatches.length;
+  const pausedStartIndex = supportedStartIndex + supportedShops.length;
+  const otherStartIndex = pausedStartIndex + pausedShops.length;
+  const mostlyUntrackable = areShopHitsMostlyUntrackable(shops) || showGoogleFallback;
 
   return (
     <section
@@ -1022,7 +1070,13 @@ export default function ProductSearch({
           disabled={isLiveLoading || !trimmed}
         >
           {isLiveLoading ? <LoaderCircle className="spin" size={16} aria-hidden="true" /> : null}
-          {isLiveLoading ? 'Searching…' : 'Search shops'}
+          {isLiveLoading
+            ? 'Searching…'
+            : pastedUrl
+              ? pastedTrackedId
+                ? 'View on list'
+                : 'Track link'
+              : 'Search shops'}
         </button>
       </form>
 
@@ -1097,7 +1151,9 @@ export default function ProductSearch({
                         ? `${pastedUrl.retailer} product link`
                         : 'Shop link detected'}
                     </strong>
-                    {pastedUrl.paused ? (
+                    {pastedTrackedId !== undefined ? (
+                      <span className="hint">This link is already on your list.</span>
+                    ) : pastedUrl.paused ? (
                       <span className="hint">Price checks are paused for this shop.</span>
                     ) : !pastedUrl.supported ? (
                       <span className="hint">Not checked automatically yet, but you can still save it.</span>
@@ -1106,7 +1162,19 @@ export default function ProductSearch({
                     )}
                   </div>
                 </div>
-                {isDemo ? (
+                {pastedTrackedId ? (
+                  <button
+                    type="button"
+                    className="button primary"
+                    onClick={() => jumpToTracked(pastedTrackedId)}
+                  >
+                    View on my list
+                  </button>
+                ) : pastedTrackedId === '' ? (
+                  <span className="product-search-onlist-mark">
+                    <Check size={12} aria-hidden="true" /> On your list
+                  </span>
+                ) : isDemo ? (
                   <Link className="button primary" href="/register">
                     Make my own list
                   </Link>
@@ -1281,11 +1349,30 @@ export default function ProductSearch({
             </div>
           ) : null}
 
-          {showResultsPanel && (shops.length > 0 || isLiveLoading || isCacheLoading) ? (
-            <div role="group" aria-labelledby={shopsHeadingId} className="product-search-group">
+          {showResultsPanel && (isLiveLoading || isCacheLoading) && shops.length === 0 ? (
+            <div role="group" aria-labelledby={loadingShopsHeadingId} className="product-search-group">
               <div className="product-search-group-head">
-                <span id={shopsHeadingId} className="product-search-group-label">
-                  Other shops
+                <span id={loadingShopsHeadingId} className="product-search-group-label">
+                  Shops
+                </span>
+                <span className="product-search-group-meta">
+                  <LoaderCircle className="spin" size={14} aria-hidden="true" />
+                  {isLiveLoading ? 'Searching…' : 'Checking…'}
+                </span>
+              </div>
+              <div className="product-search-results" aria-hidden="true">
+                {[0, 1, 2].map((n) => (
+                  <div key={n} className="product-search-skel" />
+                ))}
+              </div>
+            </div>
+          ) : null}
+
+          {showResultsPanel && supportedShops.length > 0 ? (
+            <div role="group" aria-labelledby={supportedShopsHeadingId} className="product-search-group">
+              <div className="product-search-group-head">
+                <span id={supportedShopsHeadingId} className="product-search-group-label">
+                  Shops we check
                 </span>
                 {isCacheLoading || isLiveLoading ? (
                   <span className="product-search-group-meta">
@@ -1295,38 +1382,100 @@ export default function ProductSearch({
                 ) : null}
               </div>
 
-              {(isLiveLoading || isCacheLoading) && shops.length === 0 ? (
-                <div className="product-search-results" aria-hidden="true">
-                  {[0, 1, 2].map((n) => (
-                    <div key={n} className="product-search-skel" />
-                  ))}
-                </div>
-              ) : null}
+              <ProductSearchHits
+                listboxId={listboxId}
+                shops={supportedShops}
+                shopStartIndex={supportedStartIndex}
+                activeIndex={activeIndex}
+                openId={openId}
+                doneIds={doneIds}
+                trackedMatchByHitId={trackedMatchByHitId}
+                isDemo={isDemo}
+                trackedUrlSet={trackedUrlSet}
+                trimmed={trimmed}
+                onHoverIndex={setActiveIndex}
+                onJumpTracked={jumpToTracked}
+                onToggleHit={(hitId, trimmedQuery) => {
+                  if (trimmedQuery.length >= 2) recordRecent(trimmedQuery);
+                  setOpenId((current) => (current === hitId ? null : hitId));
+                }}
+                onDoneHit={(hitId, productId) => {
+                  setDoneIds((current) => new Map(current).set(hitId, productId));
+                  setOpenId(null);
+                }}
+              />
+            </div>
+          ) : null}
 
-              {shops.length > 0 ? (
-                <ProductSearchHits
-                  listboxId={listboxId}
-                  shops={shops}
-                  shopStartIndex={shopStartIndex}
-                  activeIndex={activeIndex}
-                  openId={openId}
-                  doneIds={doneIds}
-                  trackedMatchByHitId={trackedMatchByHitId}
-                  isDemo={isDemo}
-                  trackedUrlSet={trackedUrlSet}
-                  trimmed={trimmed}
-                  onHoverIndex={setActiveIndex}
-                  onJumpTracked={jumpToTracked}
-                  onToggleHit={(hitId, trimmedQuery) => {
-                    if (trimmedQuery.length >= 2) recordRecent(trimmedQuery);
-                    setOpenId((current) => (current === hitId ? null : hitId));
-                  }}
-                  onDoneHit={(hitId, productId) => {
-                    setDoneIds((current) => new Map(current).set(hitId, productId));
-                    setOpenId(null);
-                  }}
-                />
-              ) : null}
+          {showResultsPanel && pausedShops.length > 0 ? (
+            <div role="group" aria-labelledby={pausedShopsHeadingId} className="product-search-group">
+              <div className="product-search-group-head">
+                <span id={pausedShopsHeadingId} className="product-search-group-label">
+                  Paused shops
+                </span>
+              </div>
+
+              <ProductSearchHits
+                listboxId={listboxId}
+                shops={pausedShops}
+                shopStartIndex={pausedStartIndex}
+                activeIndex={activeIndex}
+                openId={openId}
+                doneIds={doneIds}
+                trackedMatchByHitId={trackedMatchByHitId}
+                isDemo={isDemo}
+                trackedUrlSet={trackedUrlSet}
+                trimmed={trimmed}
+                onHoverIndex={setActiveIndex}
+                onJumpTracked={jumpToTracked}
+                onToggleHit={(hitId, trimmedQuery) => {
+                  if (trimmedQuery.length >= 2) recordRecent(trimmedQuery);
+                  setOpenId((current) => (current === hitId ? null : hitId));
+                }}
+                onDoneHit={(hitId, productId) => {
+                  setDoneIds((current) => new Map(current).set(hitId, productId));
+                  setOpenId(null);
+                }}
+              />
+            </div>
+          ) : null}
+
+          {showResultsPanel && otherShops.length > 0 ? (
+            <div role="group" aria-labelledby={otherShopsHeadingId} className="product-search-group">
+              <div className="product-search-group-head">
+                <span id={otherShopsHeadingId} className="product-search-group-label">
+                  Other shops
+                </span>
+                {supportedShops.length === 0 && (isCacheLoading || isLiveLoading) ? (
+                  <span className="product-search-group-meta">
+                    <LoaderCircle className="spin" size={14} aria-hidden="true" />
+                    {isLiveLoading ? 'Searching…' : 'Checking…'}
+                  </span>
+                ) : null}
+              </div>
+
+              <ProductSearchHits
+                listboxId={listboxId}
+                shops={otherShops}
+                shopStartIndex={otherStartIndex}
+                activeIndex={activeIndex}
+                openId={openId}
+                doneIds={doneIds}
+                trackedMatchByHitId={trackedMatchByHitId}
+                isDemo={isDemo}
+                trackedUrlSet={trackedUrlSet}
+                trimmed={trimmed}
+                onHoverIndex={setActiveIndex}
+                onJumpTracked={jumpToTracked}
+                onToggleHit={(hitId, trimmedQuery) => {
+                  if (trimmedQuery.length >= 2) recordRecent(trimmedQuery);
+                  setOpenId((current) => (current === hitId ? null : hitId));
+                }}
+                onDoneHit={(hitId, productId) => {
+                  setDoneIds((current) => new Map(current).set(hitId, productId));
+                  setOpenId(null);
+                }}
+              />
             </div>
           ) : null}
 
@@ -1372,7 +1521,9 @@ export default function ProductSearch({
               {directShopLinks.length > 0 ? (
                 <div className="product-search-direct">
                   <span className="product-search-direct-label">
-                    Search shops we check, then paste the product link:
+                    {mostlyUntrackable
+                      ? 'Search shops we check, then paste the product link:'
+                      : 'Search a shop directly:'}
                   </span>
                   <div className="product-search-direct-chips">
                     {directShopLinks.map((shopLink) => (

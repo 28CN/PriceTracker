@@ -82,10 +82,15 @@ export function foldSingular(word: string): string {
   return word;
 }
 
-/** Allowed Damerau-Levenshtein edit distance for a query token of given length. */
+/**
+ * Allowed Damerau-Levenshtein edit distance for a query token of given length.
+ * Four-letter tokens stay exact/prefix-only so everyday queries like "cola",
+ * "coke", "wipes" (folded "wipe"), "milk", "soap", and "rice" never fuzzy-match
+ * unrelated 4-letter words such as "cole" (Coles), "wine", "wide", "mild", "soup" or "ice".
+ */
 export function fuzzyLimitFor(tokenLength: number): number {
   if (tokenLength >= 8) return 2;
-  if (tokenLength >= 4) return 1;
+  if (tokenLength >= 5) return 1;
   return 0;
 }
 
@@ -266,7 +271,7 @@ function scoreChunkAgainstField(
     return { score: points.mid, kind: 'prefix' };
   }
 
-  // 3. Light fuzzy tolerance (Damerau-Levenshtein <= 1 for >= 4 chars, <= 2 for >= 8 chars).
+  // 3. Light fuzzy tolerance (Damerau-Levenshtein <= 1 for >= 5 chars, <= 2 for >= 8 chars).
   const maxDist = fuzzyLimitFor(chunk.length);
   if (maxDist === 0) return null;
 
