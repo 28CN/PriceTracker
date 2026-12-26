@@ -110,12 +110,19 @@ describe('matchSearchCandidate', () => {
       })
     ).toBeNull();
     expect(matchSearchCandidate('wipes', { name: 'Wide Mouth Bottle' })).toBeNull();
+    // Plural queries must not fold to singular and prefix-match unrelated words
+    expect(matchSearchCandidate('wipes', { name: 'Wiper Blade' })).toBeNull();
+    expect(matchSearchCandidate('wipes', { name: 'Bosch Aerotwin Wiper Blade 20"' })).toBeNull();
+    expect(matchSearchCandidate('wipes', { name: 'Baby Wipes' })?.kind).toBe('exact');
+    expect(matchSearchCandidate('wipes', { name: "Ajax Spray n' Wipe" })?.kind).toBe('exact');
+    expect(matchSearchCandidate('wipers', { name: 'Wiper Blade' })?.kind).toBe('exact');
     expect(matchSearchCandidate('milk', { name: 'Mild Cheddar Cheese' })).toBeNull();
     expect(matchSearchCandidate('soap', { name: 'Tomato Soup 400g' })).toBeNull();
     expect(matchSearchCandidate('rice', { name: 'Vanilla Ice Cream 2L' })).toBeNull();
     // Exact / prefix short tokens still match properly
     expect(matchSearchCandidate('car', { name: 'Hot Wheels Car' })?.kind).toBe('exact');
     expect(matchSearchCandidate('ca', { name: 'Hot Wheels Car' })?.kind).toBe('prefix');
+    expect(matchSearchCandidate('spin', { name: 'Baby Spinach 120g' })?.kind).toBe('prefix');
   });
 
   it('strips accents when matching', () => {

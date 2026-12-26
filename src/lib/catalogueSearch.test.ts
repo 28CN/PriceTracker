@@ -92,6 +92,11 @@ describe('searchCatalogue', () => {
     expect(kmartWipes.length).toBeGreaterThan(0);
     expect(kmartWipes.every((item) => item.links.some((l) => l.retailer === 'Kmart'))).toBe(true);
 
+    const wipes = searchCatalogue('wipes', allItems, 20);
+    expect(wipes.length).toBeGreaterThan(0);
+    expect(wipes.some((item) => item.id === 'bosch-wiper-blade-20')).toBe(false);
+    expect(wipes.some((item) => item.name.toLowerCase().includes('wipe'))).toBe(true);
+
     const diapers = searchCatalogue('diapers', allItems);
     expect(diapers.some((item) => item.name.toLowerCase().includes('nappies'))).toBe(true);
   });
