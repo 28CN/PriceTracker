@@ -97,7 +97,7 @@ export async function loadActivity(
       .slice(0, 10);
 
     const [products, finds] = await Promise.all([
-      fetchProducts(db, userId).catch(() => [] as ProductView[]),
+      fetchProducts(db, userId, { includeCheckStates: false }).catch(() => [] as ProductView[]),
       loadRecentFinds(db, userId, windowSince)
     ]);
 

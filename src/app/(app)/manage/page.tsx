@@ -27,7 +27,7 @@ export default async function ManagePage() {
   try {
     [categories, products] = await Promise.all([
       fetchCategories(supabase, viewer.id),
-      fetchProducts(supabase, viewer.id)
+      fetchProducts(supabase, viewer.id, { includeCheckStates: false })
     ]);
   } catch (error) {
     console.error('[manage] load failed:', error instanceof Error ? error.message : error);

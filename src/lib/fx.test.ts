@@ -4,9 +4,12 @@ import {
   CURRENCY_PREFERENCE_KEY,
   CURRENCY_STORAGE_KEY,
   FRANKFURTER_AUD_CNY_URL,
+  FX_MEMORY_CACHE_TTL_MS,
   FX_PAIR,
   RBA_RSS_EXCHANGE_RATES_URL,
+  clearFxRateCache,
   convertAudToRmb,
+  fetchCachedFxRate,
   fetchLatestAudCny,
   formatDisplayMoney,
   formatFxInfoTip,
@@ -218,5 +221,54 @@ describe('conversion and display formatting', () => {
     ).toBe('ECB rate · 1 AUD ≈ ¥4.65 · updated 20 Nov 2026 · approx. only · rate may be out of date');
 
     expect(formatFxInfoTip(null, now)).toBe('Exchange rate unavailable · showing AUD.');
+  });
+});
+
+describe('fetchCachedFxRate', () => {
+  it('reuses a valid rate within TTL, expires after TTL, and never caches errors', async () => {
+    clearFxRateCache();
+    let calls = 0;
+    let shouldFail = true;
+    const supabase = {
+      from: () => ({
+        select: () => ({
+          eq: () => ({
+            maybeSingle: async () => {
+              calls += 1;
+              if (shouldFail) return { data: null, error: { message: 'temporary error' } };
+              return {
+                data: {
+                  pair: 'AUD_CNY',
+                  rate: '4.68',
+                  as_of: '2026-12-26',
+                  source: 'ECB',
+                  fetched_at: '2026-12-26T00:00:00Z'
+                },
+                error: null
+              };
+            }
+          })
+        })
+      })
+    } as unknown as Parameters<typeof fetchCachedFxRate>[0];
+
+    const t0 = Date.parse('2026-12-26T08:00:00Z');
+    expect(await fetchCachedFxRate(supabase, t0)).toBeNull();
+    expect(calls).toBe(1);
+
+    shouldFail = false;
+    const first = await fetchCachedFxRate(supabase, t0 + 1000);
+    expect(first?.rate).toBe(4.68);
+    expect(calls).toBe(2);
+
+    const second = await fetchCachedFxRate(supabase, t0 + 60_000);
+    expect(second?.rate).toBe(4.68);
+    expect(calls).toBe(2);
+
+    const refreshed = await fetchCachedFxRate(supabase, t0 + FX_MEMORY_CACHE_TTL_MS + 2000);
+    expect(refreshed?.rate).toBe(4.68);
+    expect(calls).toBe(3);
+
+    clearFxRateCache();
   });
 });

@@ -38,7 +38,7 @@ export default async function AddPage({ searchParams }: { searchParams: Promise<
   try {
     [categories, products] = await Promise.all([
       fetchCategories(supabase, viewer.id),
-      fetchProducts(supabase, viewer.id)
+      fetchProducts(supabase, viewer.id, { includeCheckStates: false })
     ]);
   } catch (error) {
     console.error('[add] load failed:', error instanceof Error ? error.message : error);

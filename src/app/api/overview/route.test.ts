@@ -57,9 +57,11 @@ async function call() {
 describe('GET /api/overview', () => {
   beforeEach(() => getApiAuth.mockReset());
 
-  it('returns 401 when signed out', async () => {
+  it('returns 401 with private, no-store when signed out', async () => {
     getApiAuth.mockResolvedValue(null);
-    expect((await call()).status).toBe(401);
+    const res = await call();
+    expect(res.status).toBe(401);
+    expect(res.headers.get('Cache-Control')).toBe('private, no-store');
   });
 
   it('returns empty overview and private cache header when user has no products', async () => {
@@ -160,7 +162,7 @@ describe('GET /api/overview', () => {
     expect(body.newFindsThisWeekCount).toBe(2);
   });
 
-  it('returns 500 without leaking DB errors', async () => {
+  it('returns 500 without leaking DB errors and never caches errors', async () => {
     const { db } = fakeDb({
       products: { data: null, error: { message: 'secret schema info' } }
     });
@@ -168,6 +170,7 @@ describe('GET /api/overview', () => {
 
     const res = await call();
     expect(res.status).toBe(500);
+    expect(res.headers.get('Cache-Control')).toBe('private, no-store');
     expect(JSON.stringify(await res.json())).not.toContain('secret');
   });
 });

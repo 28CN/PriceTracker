@@ -22,7 +22,7 @@ import {
 } from '@/lib/categoryName';
 import { formatLastSeen, formatMoney } from '@/lib/format';
 import { isLinkPaused } from '@/lib/pausedShops';
-import { hasCrawlerSupport, shopDisplayName } from '@/lib/retailer';
+import { hasCrawlerSupport, shopDisplayName } from '@/lib/retailerMeta';
 import type { CategoryView, ProductView } from '@/lib/types';
 
 function groupByCategory(products: ProductView[]) {

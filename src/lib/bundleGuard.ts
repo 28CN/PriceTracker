@@ -41,6 +41,7 @@ export const BUNDLE_GUARD_RULES: readonly HeavyImportRule[] = [
       '@/components/EatMap',
       '@/components/PriceChart',
       '@/components/EditProductForm',
+      '@/components/FollowSeries',
       '@/data/catalogue.json',
       '@/lib/catalogue'
     ]
@@ -136,6 +137,10 @@ export const BUNDLE_GUARD_RULES: readonly HeavyImportRule[] = [
   {
     file: 'src/components/RetailerLogo.tsx',
     forbid: ['@/lib/retailer', '@/lib/net/privateHost']
+  },
+  {
+    file: 'src/components/AccountSettings.tsx',
+    forbid: ['@/lib/supabase/browser', './AdminMfaPanel', '@/components/AdminMfaPanel']
   }
 ];
 

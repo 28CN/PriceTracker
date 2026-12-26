@@ -6,7 +6,7 @@ import { useEffect, useState } from 'react';
 
 import { CATEGORY_NAME_MAX_LENGTH, UNCATEGORISED_LABEL } from '@/lib/categoryName';
 import { isLinkPaused, pausedShopTip } from '@/lib/pausedShops';
-import { detectRetailer } from '@/lib/retailer';
+import { detectRetailer } from '@/lib/retailerMeta';
 import type { CategoryView, ProductView } from '@/lib/types';
 
 const NEW_CATEGORY_VALUE = '__new__';

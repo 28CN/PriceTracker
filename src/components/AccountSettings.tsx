@@ -21,9 +21,10 @@ import {
   Trash2,
   User
 } from 'lucide-react';
+import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { FormEvent, useEffect, useId, useMemo, useRef, useState } from 'react';
+import { FormEvent, useEffect, useId, useRef, useState } from 'react';
 
 import {
   evaluatePasswordStrength,
@@ -33,9 +34,7 @@ import {
 import { EMAIL_DISABLED_MESSAGE, isEmailUiEnabled } from '@/lib/emailFeature';
 import { validatePasswordChange } from '@/lib/passwordChange';
 import { validatePublicSlug } from '@/lib/publicSlug';
-import { createBrowserSupabaseClient } from '@/lib/supabase/browser';
 import type { CategoryView } from '@/lib/types';
-import AdminMfaPanel from './AdminMfaPanel';
 import CategoryPrivacyControls from './CategoryPrivacyControls';
 import CurrencyToggle from './CurrencyToggle';
 import ExperimentalFeaturesSection from './ExperimentalFeaturesSection';
@@ -43,6 +42,8 @@ import ExtensionTokensSection, { type ExtensionTokenItem } from './ExtensionToke
 import InfoTip from './InfoTip';
 import ListCsvSection from './ListCsvSection';
 import PartnerLinkSection, { type ShareLinkStatus } from './PartnerLinkSection';
+
+const AdminMfaPanel = dynamic(() => import('./AdminMfaPanel'), { ssr: false });
 
 const EMAIL_UI_ENABLED = isEmailUiEnabled();
 const AVATAR_EXTENSIONS: Record<string, string> = {
@@ -74,6 +75,7 @@ export type AccountSettingsData = {
   displayName: string;
   bio: string;
   avatarPath: string | null;
+  avatarUrl?: string | null;
   watchlistVisibility: 'private' | 'public';
   publicSlug: string;
   contactEmail: string;
@@ -117,8 +119,8 @@ export default function AccountSettings({
   forceSecurityOpen?: boolean;
 }) {
   const router = useRouter();
-  const supabase = useMemo(() => createBrowserSupabaseClient(), []);
   const [avatarPath, setAvatarPath] = useState(initial.avatarPath);
+  const [avatarUrl, setAvatarUrl] = useState<string | null>(initial.avatarUrl ?? null);
   const [savingScope, setSavingScope] = useState<SaveScope | null>(null);
   const [uploading, setUploading] = useState(false);
 
@@ -212,9 +214,6 @@ export default function AccountSettings({
     });
   }, [forceSecurityOpen, currentPasswordId]);
 
-  const avatarUrl = avatarPath
-    ? supabase.storage.from('avatars').getPublicUrl(avatarPath).data.publicUrl
-    : null;
   const normalizedSlugPreview = publicSlugValue.trim().toLowerCase();
   const slugPreviewValid =
     visibilityValue === 'public' &&
@@ -325,6 +324,8 @@ export default function AccountSettings({
     setProfileMessage(null);
     const path = `${initial.userId}/avatar-${Date.now()}.${extension}`;
     try {
+      const { createBrowserSupabaseClient } = await import('@/lib/supabase/browser');
+      const supabase = createBrowserSupabaseClient();
       const { error: uploadError } = await supabase.storage
         .from('avatars')
         .upload(path, file, { contentType: file.type, upsert: false });
@@ -348,6 +349,7 @@ export default function AccountSettings({
         await supabase.storage.from('avatars').remove([avatarPath]);
       }
       setAvatarPath(path);
+      setAvatarUrl(supabase.storage.from('avatars').getPublicUrl(path).data.publicUrl);
       setProfileMessage({ type: 'ok', text: 'Profile photo updated.' });
       router.refresh();
     } catch {
@@ -362,6 +364,8 @@ export default function AccountSettings({
     setUploading(true);
     setProfileMessage(null);
     try {
+      const { createBrowserSupabaseClient } = await import('@/lib/supabase/browser');
+      const supabase = createBrowserSupabaseClient();
       const { error: profileError } = await supabase
         .from('profiles')
         .update({ avatar_path: null })
@@ -372,6 +376,7 @@ export default function AccountSettings({
       }
       await supabase.storage.from('avatars').remove([avatarPath]);
       setAvatarPath(null);
+      setAvatarUrl(null);
       setProfileMessage({ type: 'ok', text: 'Profile photo removed.' });
       router.refresh();
     } catch {

@@ -68,7 +68,7 @@ export async function PUT(request: NextRequest) {
   const value = parsed.value;
 
   try {
-    const products = await fetchProducts(auth.supabase, auth.userId);
+    const products = await fetchProducts(auth.supabase, auth.userId, { includeCheckStates: false });
     const resolvedItems = resolveTripItemShops(products, value.shopGroup, value.productIds);
     if (resolvedItems.length === 0) {
       return NextResponse.json(
