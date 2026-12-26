@@ -17,12 +17,17 @@ import {
   type FuelPriceRow
 } from '@/lib/fuel';
 import {
-  PERTH_CYCLE_SAMPLE_BOX,
   summariseFuelHistory,
   type FuelHistoryDay,
   type RawFuelHistorySample
 } from '@/lib/fuelCycle';
 import { DEFAULT_FUEL_PREFERENCE, fetchFuelPreference } from '@/lib/fuelPreference';
+import {
+  fetchFuelHistoryRows,
+  fetchFuelPriceRows,
+  type RawFuelRow,
+  type RawHistoryRow
+} from '@/lib/fuelQueries';
 import { syncFuelPricesIfDue } from '@/lib/fuelSync';
 import { createServerSupabaseClient } from '@/lib/supabase/server';
 
@@ -49,26 +54,6 @@ async function loadPerthSuburbs(): Promise<[string, number, number][]> {
   }
 }
 
-type RawFuelRow = {
-  day: string;
-  fuel_type: number;
-  station_key: string;
-  brand: string;
-  trading_name: string;
-  address: string;
-  suburb: string;
-  lat: number;
-  lon: number;
-  price_cpl: number | string;
-  fetched_at: string;
-};
-
-type RawHistoryRow = {
-  day: string;
-  fuel_type: number;
-  price_cpl: number | string;
-};
-
 export default async function FuelPage() {
   const now = Date.now();
   const { day: todayDay } = perthNowParts(now);
@@ -82,23 +67,8 @@ export default async function FuelPage() {
   ]);
 
   const [pricesResult, historyResult, preference] = await Promise.all([
-    supabase
-      .from('fuel_prices')
-      .select('day, fuel_type, station_key, brand, trading_name, address, suburb, lat, lon, price_cpl, fetched_at')
-      .in('day', [todayDay, tomorrowDay])
-      .order('price_cpl', { ascending: true })
-      .limit(4000),
-    supabase
-      .from('fuel_prices')
-      .select('day, fuel_type, price_cpl')
-      .gte('day', historyStartDay)
-      .lte('day', todayDay)
-      .gte('lat', PERTH_CYCLE_SAMPLE_BOX.minLat)
-      .lte('lat', PERTH_CYCLE_SAMPLE_BOX.maxLat)
-      .gte('lon', PERTH_CYCLE_SAMPLE_BOX.minLon)
-      .lte('lon', PERTH_CYCLE_SAMPLE_BOX.maxLon)
-      .order('day', { ascending: false })
-      .limit(2500),
+    fetchFuelPriceRows(supabase, [todayDay, tomorrowDay]),
+    fetchFuelHistoryRows(supabase, historyStartDay, todayDay),
     viewer ? fetchFuelPreference(supabase, viewer.id) : Promise.resolve(DEFAULT_FUEL_PREFERENCE)
   ]);
 
