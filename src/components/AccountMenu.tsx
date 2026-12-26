@@ -10,6 +10,7 @@ import {
   FlaskConical,
   Fuel,
   LogOut,
+  ScanBarcode,
   Settings,
   Store,
   TrendingDown,
@@ -28,7 +29,8 @@ const EXPERIMENTAL_ICONS: Record<ExperimentalFeatureKey, LucideIcon> = {
   diecastBoard: CarFront,
   collection: Bookmark,
   atAShop: Store,
-  perthFuel: Fuel
+  perthFuel: Fuel,
+  scanLookup: ScanBarcode
 };
 
 export default function AccountMenu({

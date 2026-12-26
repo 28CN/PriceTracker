@@ -33,6 +33,7 @@ export const RESERVED_USERNAMES = new Set([
   'register',
   'reset-password',
   'robots',
+  'scan',
   'security',
   'settings',
   'signup',

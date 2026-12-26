@@ -19,7 +19,8 @@ describe('experimental preferences', () => {
       diecastBoard: false,
       collection: false,
       atAShop: false,
-      perthFuel: false
+      perthFuel: false,
+      scanLookup: false
     });
   });
 
@@ -51,7 +52,8 @@ describe('experimental preferences', () => {
       diecastBoard: true,
       collection: false,
       atAShop: true,
-      perthFuel: false
+      perthFuel: false,
+      scanLookup: false
     });
     expect(parseExperimentalPreferences({ collection: true })).toEqual({
       ...DEFAULT_EXPERIMENTAL_FEATURES,
@@ -83,14 +85,16 @@ describe('experimental preferences', () => {
       diecastBoard: true,
       collection: true,
       atAShop: false,
-      perthFuel: false
+      perthFuel: false,
+      scanLookup: false
     });
     expect(mergeExperimentalFeatures(start, {})).toEqual(start);
     expect(mergeExperimentalFeatures(start, { diecastBoard: false, perthFuel: true })).toEqual({
       diecastBoard: false,
       collection: false,
       atAShop: false,
-      perthFuel: true
+      perthFuel: true,
+      scanLookup: false
     });
   });
 

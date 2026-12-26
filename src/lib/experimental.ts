@@ -4,7 +4,8 @@ export type ExperimentalFeatureKey =
   | 'diecastBoard'
   | 'collection'
   | 'atAShop'
-  | 'perthFuel';
+  | 'perthFuel'
+  | 'scanLookup';
 
 export type ExperimentalFeatures = Record<ExperimentalFeatureKey, boolean>;
 
@@ -12,14 +13,16 @@ export const EXPERIMENTAL_FEATURE_KEYS: readonly ExperimentalFeatureKey[] = [
   'diecastBoard',
   'collection',
   'atAShop',
-  'perthFuel'
+  'perthFuel',
+  'scanLookup'
 ];
 
 export const DEFAULT_EXPERIMENTAL_FEATURES: ExperimentalFeatures = {
   diecastBoard: false,
   collection: false,
   atAShop: false,
-  perthFuel: false
+  perthFuel: false,
+  scanLookup: false
 };
 
 export type ExperimentalFeatureMeta = {
@@ -62,6 +65,14 @@ export const EXPERIMENTAL_FEATURE_META: readonly ExperimentalFeatureMeta[] = [
     menuLabel: 'Perth fuel',
     href: '/fuel',
     description: 'WA FuelWatch prices to see whether to fill up today or tomorrow.',
+    pinsToMainNav: false
+  },
+  {
+    key: 'scanLookup',
+    label: 'Scan & compare',
+    menuLabel: 'Scan & compare',
+    href: '/scan',
+    description: 'Scan a barcode or type a product name in store to compare across shops.',
     pinsToMainNav: false
   }
 ];
