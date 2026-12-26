@@ -15,6 +15,7 @@ import { fetchProducts } from '@/lib/queries';
 import { createServerSupabaseClient } from '@/lib/supabase/server';
 import type { ProductView } from '@/lib/types';
 import { computeUsualPrice } from '@/lib/usualPrice';
+import { loadProductDailyForWorthALook } from '@/lib/watchData';
 
 export const dynamic = 'force-dynamic';
 export const fetchCache = 'force-no-store';
@@ -22,12 +23,6 @@ export const fetchCache = 'force-no-store';
 export const metadata: Metadata = {
   title: 'Deals worth a look · PriceTracker',
   robots: { index: false, follow: false }
-};
-
-type DailyMinRow = {
-  product_id: string;
-  day: string;
-  min_price: number | string;
 };
 
 export default async function DealsWorthALookPage() {
@@ -110,15 +105,10 @@ export default async function DealsWorthALookPage() {
   const usualByProductId = new Map<string, number>();
   if (matchedProductIds.length > 0) {
     const fromDay = new Date(now - 90 * 86_400_000).toISOString().slice(0, 10);
-    const { data: dailyData } = await supabase
-      .from('price_link_daily')
-      .select('product_id, day, min_price')
-      .in('product_id', matchedProductIds)
-      .gte('day', fromDay)
-      .order('day', { ascending: true });
+    const dailyData = await loadProductDailyForWorthALook(supabase, matchedProductIds, fromDay);
 
     const byProduct = new Map<string, PricePoint[]>();
-    for (const row of (dailyData ?? []) as DailyMinRow[]) {
+    for (const row of dailyData) {
       const price = Number(row.min_price);
       if (!Number.isFinite(price)) continue;
       const list = byProduct.get(row.product_id) ?? [];
