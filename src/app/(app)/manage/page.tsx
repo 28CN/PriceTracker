@@ -3,6 +3,7 @@ import { redirect } from 'next/navigation';
 
 import ManageWorkspace from '@/components/ManageWorkspace';
 import { requireViewer } from '@/lib/auth';
+import { filterActiveCategories } from '@/lib/categoryName';
 import { fetchCategories, fetchProducts } from '@/lib/queries';
 import { createServerSupabaseClient } from '@/lib/supabase/server';
 import type { CategoryView, ProductView } from '@/lib/types';
@@ -34,6 +35,8 @@ export default async function ManagePage() {
     loadError = 'Could not load your list right now. Try again.';
   }
 
+  const activeCategories = filterActiveCategories(categories, products);
+
   return (
     <main>
       <section className="manage-hero">
@@ -48,7 +51,7 @@ export default async function ManagePage() {
         </div>
       ) : null}
 
-      <ManageWorkspace categories={categories} products={products} readOnly={viewer.isDemo} />
+      <ManageWorkspace categories={activeCategories} products={products} readOnly={viewer.isDemo} />
     </main>
   );
 }

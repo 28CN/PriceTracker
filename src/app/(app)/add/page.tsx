@@ -8,6 +8,7 @@ import FollowSeries from '@/components/FollowSeries';
 import PicksForYou from '@/components/PicksForYou';
 import StarterPacks from '@/components/StarterPacks';
 import { requireViewer } from '@/lib/auth';
+import { filterActiveCategories } from '@/lib/categoryName';
 import { cleanHttpUrl } from '@/lib/productUrl';
 import { fetchCategories, fetchProducts } from '@/lib/queries';
 import { addPathFor, parseSharedLink } from '@/lib/sharedLink';
@@ -56,6 +57,8 @@ export default async function AddPage({ searchParams }: { searchParams: Promise<
       ? products.find((product) => product.links.some((link) => cleanHttpUrl(link.url) === shared.url))
       : undefined;
 
+  const activeCategories = filterActiveCategories(categories, products);
+
   return (
     <main>
       <header className="add-page-head">
@@ -89,7 +92,7 @@ export default async function AddPage({ searchParams }: { searchParams: Promise<
         </div>
       ) : (
         <AddProductForm
-          categories={categories}
+          categories={activeCategories}
           initialUrl={shared.status === 'ok' ? shared.url : undefined}
           initialName={shared.status === 'ok' ? shared.name : ''}
           readOnly={viewer.isDemo}
@@ -97,7 +100,7 @@ export default async function AddPage({ searchParams }: { searchParams: Promise<
         />
       )}
 
-      <PicksForYou readOnly={viewer.isDemo} categories={categories} products={products} />
+      <PicksForYou readOnly={viewer.isDemo} categories={activeCategories} products={products} />
 
       <StarterPacks trackedUrls={trackedUrls} readOnly={viewer.isDemo} />
 

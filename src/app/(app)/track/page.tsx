@@ -5,6 +5,7 @@ import TrackPicker from '@/components/TrackPicker';
 import TrackPopupStyle, { TRACK_POPUP_CLASS } from '@/components/TrackPopupStyle';
 import { filterOutArchived, loadArchivedProductIds } from '@/lib/archivedProducts';
 import { requireViewer } from '@/lib/auth';
+import { filterActiveCategories } from '@/lib/categoryName';
 import { fetchCategories } from '@/lib/queries';
 import { createServerSupabaseClient } from '@/lib/supabase/server';
 import {
@@ -32,6 +33,7 @@ export const metadata: Metadata = {
 type RawCandidateRow = {
   id: string;
   name: string;
+  category_id: string | null;
   image_url: string | null;
   created_at: string | null;
   tracked_links:
@@ -97,7 +99,7 @@ export default async function TrackPage({
     const [productsRes, fetchedCategories, archivedIds] = await Promise.all([
       supabase
         .from('products')
-        .select('id, name, image_url, created_at, tracked_links(id, url, retailer, image_url, removed_at)')
+        .select('id, name, category_id, image_url, created_at, tracked_links(id, url, retailer, image_url, removed_at)')
         .eq('owner_id', viewer.id)
         .order('created_at', { ascending: false })
         .limit(300),
@@ -108,6 +110,7 @@ export default async function TrackPage({
     if (productsRes.error) {
       console.error('[track] load failed:', productsRes.error.message);
       loadError = 'Could not load your list right now. Try again.';
+      categories = fetchedCategories;
     } else {
       const rows = filterOutArchived(
         (productsRes.data ?? []) as unknown as RawCandidateRow[],
@@ -130,8 +133,11 @@ export default async function TrackPage({
             imageUrl: link.image_url ?? null
           }))
       }));
+      categories = filterActiveCategories(
+        fetchedCategories,
+        rows.map((row) => ({ categoryId: row.category_id }))
+      );
     }
-    categories = fetchedCategories;
   } catch (error) {
     console.error('[track] load failed:', error instanceof Error ? error.message : error);
     loadError = 'Could not load your list right now. Try again.';

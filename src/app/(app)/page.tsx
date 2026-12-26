@@ -4,6 +4,7 @@ import DashboardWorkspace from '@/components/DashboardWorkspace';
 import GuestLanding from '@/components/GuestLanding';
 import { getViewer } from '@/lib/auth';
 import type { CategoryLayout } from '@/lib/categoryLayout';
+import { filterActiveCategories } from '@/lib/categoryName';
 import { fetchLayoutPreferences } from '@/lib/layoutPreferences';
 import { groupProductsByCategory } from '@/lib/productSort';
 import { fetchCategories, fetchProducts } from '@/lib/queries';
@@ -80,11 +81,12 @@ export default async function HomePage() {
   if (!viewer) return <GuestLanding />;
 
   const groups = groupProductsByCategory(products);
+  const activeCategories = filterActiveCategories(categories, products);
 
   return (
     <DashboardWorkspace
       products={products}
-      categories={categories}
+      categories={activeCategories}
       groups={groups}
       savedLayout={layout}
       isDemo={viewer.isDemo}

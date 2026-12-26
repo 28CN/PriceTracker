@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
 
+import { filterOutArchived, loadArchivedProductIds } from '@/lib/archivedProducts';
 import { consumeAuthRateLimit } from '@/lib/auth';
+import { filterActiveCategories } from '@/lib/categoryName';
 import {
   authenticateExtensionRequest,
   EXTENSION_NO_STORE_HEADERS
@@ -62,21 +64,39 @@ export async function GET(request: NextRequest) {
       );
     }
 
-    const { data: catRows, error: catError } = await admin
-      .from('categories')
-      .select('id, name')
-      .eq('owner_id', userId)
-      .order('name', { ascending: true })
-      .limit(100);
+    const [catResult, productsResult, archivedIds] = await Promise.all([
+      admin
+        .from('categories')
+        .select('id, name')
+        .eq('owner_id', userId)
+        .order('name', { ascending: true })
+        .limit(100),
+      admin.from('products').select('id, category_id').eq('owner_id', userId),
+      loadArchivedProductIds(admin, userId)
+    ]);
 
-    if (catError) {
-      console.error('[extension/lookup] categories failed:', catError.message);
+    if (catResult.error) {
+      console.error('[extension/lookup] categories failed:', catResult.error.message);
+    }
+    if (productsResult.error) {
+      console.error('[extension/lookup] products failed:', productsResult.error.message);
     }
 
-    const categories = ((catRows ?? []) as Array<{ id: string; name: string }>).map((row) => ({
-      id: row.id,
-      name: row.name
-    }));
+    const allCategories = ((catResult.data ?? []) as Array<{ id: string; name: string }>).map(
+      (row) => ({
+        id: row.id,
+        name: row.name
+      })
+    );
+    const categories = productsResult.error
+      ? allCategories
+      : filterActiveCategories(
+          allCategories,
+          filterOutArchived(
+            (productsResult.data ?? []) as Array<{ id: string; category_id: string | null }>,
+            archivedIds
+          ).map((row) => ({ categoryId: row.category_id }))
+        );
 
     return NextResponse.json(
       {

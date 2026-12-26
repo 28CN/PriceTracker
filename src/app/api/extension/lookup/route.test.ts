@@ -42,24 +42,61 @@ describe('GET /api/extension/lookup', () => {
     expect(res.status).toBe(400);
   });
 
-  it('returns categories and tracked:null when url is not tracked, flagging paused shops', async () => {
+  it('returns active categories and tracked:null when url is not tracked, flagging paused shops', async () => {
     const admin = {
-      from() {
-        return {
-          select() {
-            return {
-              eq() {
-                return {
-                  order() {
-                    return {
-                      limit: async () => ({ data: [{ id: 'c1', name: 'Toys' }], error: null })
-                    };
-                  }
-                };
-              }
-            };
-          }
-        };
+      from(table: string) {
+        if (table === 'categories') {
+          return {
+            select() {
+              return {
+                eq() {
+                  return {
+                    order() {
+                      return {
+                        limit: async () => ({
+                          data: [
+                            { id: 'c1', name: 'Toys' },
+                            { id: 'c2', name: 'Empty' },
+                            { id: 'c3', name: 'ArchivedOnly' }
+                          ],
+                          error: null
+                        })
+                      };
+                    }
+                  };
+                }
+              };
+            }
+          };
+        }
+        if (table === 'products') {
+          return {
+            select() {
+              return {
+                eq: async () => ({
+                  data: [
+                    { id: 'p1', category_id: 'c1' },
+                    { id: 'p2', category_id: 'c3' }
+                  ],
+                  error: null
+                })
+              };
+            }
+          };
+        }
+        if (table === 'archived_products') {
+          return {
+            select() {
+              return {
+                eq: async () => ({
+                  data: [{ product_id: 'p2' }],
+                  error: null
+                })
+              };
+            }
+          };
+        }
+        throw new Error(`Unexpected table: ${table}`);
       }
     };
     authenticateExtensionRequest.mockResolvedValue({

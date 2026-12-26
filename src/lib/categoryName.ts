@@ -43,3 +43,20 @@ export function hasDuplicateCategoryName(
     (cat) => cat.id !== excludeId && cat.name.trim().toLowerCase() === key
   );
 }
+
+/**
+ * Keep only categories that have at least one active (non-archived) product.
+ */
+export function filterActiveCategories<T extends { id: string }>(
+  categories: readonly T[],
+  products: readonly { categoryId?: string | null }[]
+): T[] {
+  const activeIds = new Set<string>();
+  for (const product of products) {
+    if (product.categoryId) {
+      activeIds.add(product.categoryId);
+    }
+  }
+  if (activeIds.size === 0) return [];
+  return categories.filter((category) => activeIds.has(category.id));
+}

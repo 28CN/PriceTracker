@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import {
   CATEGORY_NAME_MAX_LENGTH,
+  filterActiveCategories,
   hasDuplicateCategoryName,
   validateCategoryName
 } from './categoryName';
@@ -44,5 +45,32 @@ describe('hasDuplicateCategoryName', () => {
   it('ignores the category being renamed itself', () => {
     expect(hasDuplicateCategoryName('TOYS', categories, 'c1')).toBe(false);
     expect(hasDuplicateCategoryName('Groceries', categories, 'c1')).toBe(false);
+  });
+});
+
+describe('filterActiveCategories', () => {
+  const categories = [
+    { id: 'c1', name: 'Toys', isPublic: true },
+    { id: 'c2', name: 'Empty', isPublic: true },
+    { id: 'c3', name: 'Pantry', isPublic: false }
+  ];
+
+  it('keeps only categories referenced by at least one active product and preserves order', () => {
+    expect(
+      filterActiveCategories(categories, [
+        { categoryId: 'c3' },
+        { categoryId: 'c1' },
+        { categoryId: null },
+        { categoryId: 'c1' }
+      ])
+    ).toEqual([
+      { id: 'c1', name: 'Toys', isPublic: true },
+      { id: 'c3', name: 'Pantry', isPublic: false }
+    ]);
+  });
+
+  it('returns an empty list when no product has a category', () => {
+    expect(filterActiveCategories(categories, [])).toEqual([]);
+    expect(filterActiveCategories(categories, [{ categoryId: null }])).toEqual([]);
   });
 });
