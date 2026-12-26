@@ -127,7 +127,8 @@ export function getPackDisplayItems(
   allPaused: boolean;
   activeCount: number;
 } {
-  const all = getPackItems(packId);
+  // Items whose shop links were removed have nothing to track, so leave them out.
+  const all = getPackItems(packId).filter((item) => item.links.length > 0);
   const trackable = all.filter((item) => !isCatalogueItemPausedOnly(item, entries));
   const allPaused = all.length > 0 && trackable.length === 0;
   const items = allPaused ? all : trackable;
