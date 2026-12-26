@@ -604,13 +604,6 @@
           "id": "quilton-3-ply-toilet-tissue-12pk",
           "name": "Quilton 3 Ply Toilet Tissue 12 Pack",
           "shops": {
-            "woolworths": {
-              "query": "quilton toilet tissue 12 pack",
-              "must": [
-                "quilton",
-                "12"
-              ]
-            },
             "coles": {
               "query": "quilton toilet tissue 12 pack",
               "must": [
@@ -1403,11 +1396,7 @@
               ]
             },
             "rejectshop": {
-              "query": "cadbury marvel creations sharepack 160g",
-              "must": [
-                "cadbury",
-                "sharepack"
-              ]
+              "url": "https://www.rejectshop.com.au/p/cadbury-dairy-milk-sharepack-12pk-144g"
             }
           }
         },
@@ -2223,13 +2212,6 @@
                 "wipes",
                 "80"
               ]
-            },
-            "rejectshop": {
-              "query": "huggies baby wipes pure nat soft 56s",
-              "must": [
-                "huggies",
-                "wipes"
-              ]
             }
           }
         },
@@ -2571,28 +2553,12 @@
         {
           "id": "roundup-weedkiller",
           "name": "Roundup Ready To Use Weedkiller",
-          "shops": {
-            "bunnings": {
-              "query": "roundup weedkiller",
-              "must": [
-                "roundup"
-              ]
-            }
-          }
+          "shops": {}
         },
         {
           "id": "pope-garden-hose-15m",
           "name": "Pope Garden Hose 15m",
-          "shops": {
-            "bunnings": {
-              "query": "pope garden hose 15m",
-              "must": [
-                "pope",
-                "hose",
-                "15m"
-              ]
-            }
-          }
+          "shops": {}
         },
         {
           "id": "ozito-trimmer-line",
@@ -2648,13 +2614,7 @@
           "name": "Makita 18V 5.0Ah Battery",
           "shops": {
             "bunnings": {
-              "query": "makita 18v 5.0ah battery",
-              "must": [
-                "makita",
-                "18v",
-                "5.0ah",
-                "battery"
-              ]
+              "url": "https://www.bunnings.com.au/makita-18v-5-0ah-battery-197280-8_p6240325"
             }
           }
         },
@@ -2663,12 +2623,7 @@
           "name": "Makita 18V Rapid Charger",
           "shops": {
             "bunnings": {
-              "query": "makita 18v rapid charger",
-              "must": [
-                "makita",
-                "18v",
-                "charger"
-              ]
+              "url": "https://www.bunnings.com.au/makita-18v-rapid-optimum-battery-charger_p6240285"
             }
           }
         },
@@ -2781,15 +2736,7 @@
         {
           "id": "dewalt-18v-xr-charger",
           "name": "DeWalt 18V XR Battery Charger",
-          "shops": {
-            "bunnings": {
-              "query": "dewalt 18v charger",
-              "must": [
-                "dewalt",
-                "charger"
-              ]
-            }
-          }
+          "shops": {}
         },
         {
           "id": "dewalt-18v-xr-multi-tool-skin",
@@ -2967,11 +2914,7 @@
               ]
             },
             "autobarn": {
-              "query": "armor all protectant",
-              "must": [
-                "armor all",
-                "protectant"
-              ]
+              "url": "https://autobarn.com.au/ab/Autobarn-Category/Shop-our-Full-Range-by-Brand-at-Autobarn/Armorall/Armor-All-Original-Protectant-500ml/p/CC00675"
             }
           }
         },
@@ -2986,10 +2929,7 @@
               ]
             },
             "autobarn": {
-              "query": "rain-x",
-              "must": [
-                "rain-x"
-              ]
+              "url": "https://autobarn.com.au/ab/Autobarn-Category/Shop-our-Full-Range-by-Brand-at-Autobarn/Rain-X/Rain-X-Glass-Water-Repellant-207ml---800002243/p/DI01773"
             }
           }
         },
@@ -3026,12 +2966,7 @@
               ]
             },
             "autobarn": {
-              "query": "bosch wiper blade 20",
-              "must": [
-                "bosch",
-                "wiper",
-                "20"
-              ]
+              "url": "https://autobarn.com.au/ab/Autobarn-Category/Shop-our-Full-Range-by-Brand-at-Autobarn/Bosch/Bosch-Aerotwin-Plus-Windscreen-Wiper-Blade-500mm---AP500U/p/SP186298"
             }
           }
         }
