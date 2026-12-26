@@ -157,6 +157,13 @@ export function buildSignInHref(
   search?: string | null
 ): string {
   const path = (pathname ?? '').trim();
+  // Already on an auth page: keep a safe ?next= so the header Sign in link
+  // does not drop the page the visitor was trying to open.
+  if (path === '/login' || path === '/register') {
+    const params = new URLSearchParams((search ?? '').replace(/^\?/, ''));
+    const existing = params.get('next');
+    return buildAuthSwitchHref('/login', existing);
+  }
   if (!path || SKIP_SIGNIN_RETURN_PATHS.has(path) || path === '/preview' || path.startsWith('/preview/')) {
     return '/login';
   }

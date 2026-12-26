@@ -82,9 +82,16 @@ describe('buildSignInHref', () => {
 
   it('keeps /login plain on home, auth, and preview routes', () => {
     expect(buildSignInHref('/', '')).toBe('/login');
-    expect(buildSignInHref('/login', 'next=%2Fwatch')).toBe('/login');
+    expect(buildSignInHref('/login', '')).toBe('/login');
     expect(buildSignInHref('/register', '')).toBe('/login');
     expect(buildSignInHref('/preview/dashboard', '')).toBe('/login');
+  });
+
+  it('keeps an existing safe next when Sign in is used on login or register', () => {
+    expect(buildSignInHref('/login', 'next=%2Fwatch')).toBe('/login?next=%2Fwatch');
+    expect(buildSignInHref('/register', 'next=%2Fmanage')).toBe('/login?next=%2Fmanage');
+    expect(buildSignInHref('/login', 'next=https%3A%2F%2Fevil.example')).toBe('/login');
+    expect(buildSignInHref('/login', 'next=%2F%2Fevil.example')).toBe('/login');
   });
 });
 
