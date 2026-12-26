@@ -264,6 +264,7 @@ const sampleOverview: OverviewResponse = {
   trackedCount: sampleProducts.length,
   belowGoalCount: 3,
   droppedThisWeekCount: 3,
+  newFindsThisWeekCount: 2,
   sparklines: {
     tracked: [100, 99.4, 98.8, 100.2, 97.6, 98.1, 96.2, 94.5],
     belowGoal: [1, 1, 2, 1, 2, 1, 1, 3],

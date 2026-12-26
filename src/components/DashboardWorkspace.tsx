@@ -283,6 +283,7 @@ export default function DashboardWorkspace({
         showSummaryStrip
         overview={overview}
         overviewStatus={overviewStatus}
+        onNavigateProduct={handleNavigateProduct}
       />
 
       <ForYouDigest />

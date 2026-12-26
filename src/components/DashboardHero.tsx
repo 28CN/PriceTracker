@@ -15,6 +15,7 @@ import { useEffect, useId, useMemo, useRef } from 'react';
 import CountUp from '@/components/CountUp';
 import { useCurrency } from '@/components/CurrencyProvider';
 import ProductVisual from '@/components/ProductVisual';
+import WeeklyChangeSummary from '@/components/WeeklyChangeSummary';
 import { resolveCardPrice } from '@/lib/cardState';
 import { formatMoney } from '@/lib/format';
 import type { OverviewResponse } from '@/lib/overview';
@@ -100,7 +101,8 @@ export default function DashboardHero({
   showSummaryStrip = false,
   overview = null,
   overviewStatus = 'ready',
-  directImages = false
+  directImages = false,
+  onNavigateProduct
 }: {
   products: ProductView[];
   accountHref: string | null;
@@ -109,6 +111,7 @@ export default function DashboardHero({
   overview?: OverviewResponse | null;
   overviewStatus?: 'loading' | 'ready' | 'error';
   directImages?: boolean;
+  onNavigateProduct?: (productId: string) => void;
 }) {
   const deals = useMemo(() => {
     return products.flatMap((product) => {
@@ -227,6 +230,14 @@ export default function DashboardHero({
               </div>
             </div>
           </div>
+
+          <WeeklyChangeSummary
+            overview={overview}
+            status={overviewStatus}
+            products={products}
+            onOpenBelowGoal={openDialog}
+            onNavigateProduct={onNavigateProduct}
+          />
         </section>
       ) : (
         <section className="dashboard-overview">

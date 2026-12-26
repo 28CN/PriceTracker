@@ -1,0 +1,219 @@
+/* Weekly "what changed" header strip inside .dashboard-overview.is-strip.
+ * Uses only theme CSS variables from src/app/globals.css so all 6 themes
+ * (Light, Dark, Pop, Paper, Console, Bento) stay consistent without touching
+ * globals.css. */
+
+.wrap {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-3);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--line);
+  font-size: var(--fs-sm);
+  line-height: var(--lh-sm);
+  color: var(--muted);
+}
+
+.main {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.lead {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  color: var(--text);
+  font-weight: 640;
+  white-space: nowrap;
+}
+
+.facts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.factLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 28px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--surface-2);
+  color: var(--text);
+  font: inherit;
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  line-height: var(--lh-xs);
+  text-decoration: none;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  transition: transform 150ms ease, opacity 150ms ease, border-color 150ms ease;
+}
+
+.factLink:hover {
+  transform: translateY(-1px);
+  border-color: color-mix(in srgb, var(--text) 24%, var(--line));
+}
+
+.factLink:focus-visible,
+.topDrop:focus-visible,
+.activityLink:focus-visible {
+  outline: none;
+  box-shadow: var(--ring);
+}
+
+.toneSuccess {
+  background: var(--success-soft);
+  border-color: color-mix(in srgb, var(--success) 28%, var(--line));
+  color: var(--success);
+}
+
+.toneBrand {
+  background: var(--brand-soft);
+  border-color: color-mix(in srgb, var(--brand) 28%, var(--line));
+  color: var(--brand);
+}
+
+.toneWarn {
+  background: var(--warn-soft);
+  border-color: color-mix(in srgb, var(--warn) 30%, var(--line));
+  color: var(--warn);
+}
+
+.topDrop {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+  max-width: 100%;
+  padding: 2px 2px;
+  border-radius: var(--radius-sm);
+  color: var(--text);
+  text-decoration: none;
+  font-size: var(--fs-xs);
+  line-height: var(--lh-xs);
+}
+
+.topDrop:hover .topDropName {
+  text-decoration: underline;
+}
+
+.topDropLabel {
+  color: var(--muted);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.topDropName {
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 24ch;
+}
+
+.topDropPct {
+  color: var(--success);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.quietText {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  color: var(--muted);
+  font-size: var(--fs-sm);
+}
+
+.checkedDate {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.activityLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 30px;
+  padding: 2px 6px;
+  border-radius: var(--radius-sm);
+  color: var(--brand);
+  font-size: var(--fs-xs);
+  font-weight: 640;
+  text-decoration: none;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.activityLink:hover {
+  text-decoration: underline;
+}
+
+.skeleton {
+  display: inline-block;
+  width: min(320px, 72%);
+  height: 20px;
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--muted) 16%, transparent);
+}
+
+@media (max-width: 720px) {
+  .wrap {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+    padding-top: var(--space-2);
+  }
+
+  .main {
+    gap: 6px;
+  }
+
+  .factLink {
+    min-height: 30px;
+    padding: 3px 9px;
+  }
+
+  .topDrop {
+    min-height: 28px;
+  }
+
+  .topDropName {
+    max-width: 22ch;
+  }
+
+  .activityLink {
+    min-height: 36px;
+    padding: 2px 2px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .factLink {
+    transition: none;
+  }
+
+  .factLink:hover {
+    transform: none;
+  }
+}

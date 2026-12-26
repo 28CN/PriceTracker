@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 
 import { filterOutArchived, loadArchivedProductIds } from '@/lib/archivedProducts';
 import { getApiAuth } from '@/lib/auth';
+import { isFindTracked, NEW_FIND_BADGE_DAYS, normaliseTrackedUrlSet } from '@/lib/follows';
 import { toNumber } from '@/lib/format';
 import {
   computeOverview,
@@ -26,6 +27,7 @@ type RawProduct = {
 type RawLink = {
   id: string;
   product_id: string;
+  url?: string | null;
   retailer: string | null;
   is_active: boolean | null;
   stock_status?: string | null;
@@ -68,6 +70,50 @@ async function loadDaily(
   }
 }
 
+async function countNewFindsThisWeek(
+  db: Db,
+  userId: string,
+  trackedUrls: readonly string[],
+  nowMs: number
+): Promise<number> {
+  try {
+    const { data: prefData, error: prefError } = await db
+      .from('deal_brand_prefs')
+      .select('brand_key')
+      .eq('user_id', userId)
+      .eq('state', 'follow')
+      .limit(100);
+
+    if (prefError || !prefData || prefData.length === 0) return 0;
+
+    const keys = (prefData as Array<{ brand_key?: unknown }>)
+      .map((row) => (typeof row.brand_key === 'string' ? row.brand_key : ''))
+      .filter(Boolean);
+    if (keys.length === 0) return 0;
+
+    const sinceIso = new Date(nowMs - NEW_FIND_BADGE_DAYS * DAY_MS).toISOString();
+    const { data: findsData, error: findsError } = await db
+      .from('series_finds')
+      .select('url')
+      .in('follow_key', keys)
+      .gte('first_seen_at', sinceIso)
+      .limit(100);
+
+    if (findsError || !findsData || findsData.length === 0) return 0;
+
+    const trackedSet = normaliseTrackedUrlSet(trackedUrls);
+    let count = 0;
+    for (const row of findsData as Array<{ url?: unknown }>) {
+      const url = typeof row.url === 'string' ? row.url : '';
+      if (!url) continue;
+      if (!isFindTracked(url, trackedSet)) count += 1;
+    }
+    return count;
+  } catch {
+    return 0;
+  }
+}
+
 /**
  * GET /api/overview
  *
@@ -105,7 +151,7 @@ export async function GET() {
   const productIds = productList.map((p) => p.id);
   const { data: rawLinks, error: linksError } = await db
     .from('tracked_links')
-    .select('id, product_id, retailer, is_active, stock_status, removed_at')
+    .select('id, product_id, url, retailer, is_active, stock_status, removed_at')
     .in('product_id', productIds);
 
   if (linksError) {
@@ -128,18 +174,22 @@ export async function GET() {
 
   const now = new Date();
   const fromDay = new Date(now.getTime() - OVERVIEW_LOOKBACK_DAYS * DAY_MS).toISOString().slice(0, 10);
+  const trackedUrls = linkRows
+    .map((link) => (typeof link.url === 'string' ? link.url : ''))
+    .filter(Boolean);
 
-  let dailyRows: DailyRow[] = [];
-  if (linkIds.length > 0) {
-    const loaded = await loadDaily(db, linkIds, fromDay);
-    if (loaded === 'too_many') {
-      return NextResponse.json({ error: 'Too much price history to load.' }, { status: 500 });
-    }
-    if (loaded === 'error') {
-      return NextResponse.json({ error: 'Could not load price history.' }, { status: 500 });
-    }
-    dailyRows = loaded;
+  const [dailyLoaded, newFindsThisWeekCount] = await Promise.all([
+    linkIds.length > 0 ? loadDaily(db, linkIds, fromDay) : Promise.resolve([] as DailyRow[]),
+    countNewFindsThisWeek(db, auth.userId, trackedUrls, now.getTime())
+  ]);
+
+  if (dailyLoaded === 'too_many') {
+    return NextResponse.json({ error: 'Too much price history to load.' }, { status: 500 });
   }
+  if (dailyLoaded === 'error') {
+    return NextResponse.json({ error: 'Could not load price history.' }, { status: 500 });
+  }
+  const dailyRows = dailyLoaded;
 
   const overviewProducts: OverviewProduct[] = productList.map((p) => ({
     id: p.id,
@@ -165,7 +215,10 @@ export async function GET() {
     });
   }
 
-  const body = computeOverview(overviewProducts, overviewDaily, { now });
+  const body = {
+    ...computeOverview(overviewProducts, overviewDaily, { now }),
+    newFindsThisWeekCount
+  };
   return NextResponse.json(body, {
     headers: { 'Cache-Control': 'private, max-age=60' }
   });
