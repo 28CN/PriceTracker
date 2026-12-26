@@ -15,6 +15,7 @@ import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react'
 
 import type { EatMapPoint } from '@/components/EatMap';
 import EatSuburbBox from '@/components/EatSuburbBox';
+import FuelCycleNote from '@/components/FuelCycleNote';
 import { PERTH_CBD, directionsUrl, formatKm, type LatLon } from '@/lib/eat/geo';
 import { preconnectMapTiles, prefetchMapStyle } from '@/lib/eat/mapStyle';
 import {
@@ -28,6 +29,7 @@ import {
   type FuelTypeId,
   type RankedStation
 } from '@/lib/fuel';
+import type { FuelHistoryDay } from '@/lib/fuelCycle';
 import { FUEL_STORAGE_KEY, parseFuelPreference, type FuelPreference } from '@/lib/fuelPreference';
 import PipArt from '@/components/PipArt';
 
@@ -52,6 +54,7 @@ type DayTab = 'today' | 'tomorrow';
 
 type FuelBoardProps = {
   rows: FuelPriceRow[];
+  history?: FuelHistoryDay[];
   suburbs: [string, number, number][];
   todayDay: string;
   tomorrowDay: string;
@@ -121,6 +124,7 @@ function StationRow({ station, rank }: { station: RankedStation; rank: number })
 
 export default function FuelBoard({
   rows,
+  history = [],
   suburbs,
   todayDay,
   tomorrowDay,
@@ -484,6 +488,13 @@ export default function FuelBoard({
           </div>
         </div>
       </section>
+
+      <FuelCycleNote
+        history={history}
+        fuelType={fuelType}
+        todayDay={todayDay}
+        todayBestCpl={verdict.todayBestCpl}
+      />
 
       <div className="fuel-layout">
         <div className="fuel-main">

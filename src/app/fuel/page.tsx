@@ -10,11 +10,18 @@ import { getViewer } from '@/lib/auth';
 import { updatedAgoLabel } from '@/lib/deals';
 import type { StoresFile } from '@/lib/eat/geo';
 import {
+  FUEL_RETENTION_DAYS,
   addIsoDays,
   isFuelType,
   perthNowParts,
   type FuelPriceRow
 } from '@/lib/fuel';
+import {
+  PERTH_CYCLE_SAMPLE_BOX,
+  summariseFuelHistory,
+  type FuelHistoryDay,
+  type RawFuelHistorySample
+} from '@/lib/fuelCycle';
 import { DEFAULT_FUEL_PREFERENCE, fetchFuelPreference } from '@/lib/fuelPreference';
 import { syncFuelPricesIfDue } from '@/lib/fuelSync';
 import { createServerSupabaseClient } from '@/lib/supabase/server';
@@ -56,10 +63,17 @@ type RawFuelRow = {
   fetched_at: string;
 };
 
+type RawHistoryRow = {
+  day: string;
+  fuel_type: number;
+  price_cpl: number | string;
+};
+
 export default async function FuelPage() {
   const now = Date.now();
   const { day: todayDay } = perthNowParts(now);
   const tomorrowDay = addIsoDays(todayDay, 1);
+  const historyStartDay = addIsoDays(todayDay, -(FUEL_RETENTION_DAYS - 1));
 
   const [viewer, supabase, suburbs] = await Promise.all([
     getViewer(),
@@ -67,13 +81,24 @@ export default async function FuelPage() {
     loadPerthSuburbs()
   ]);
 
-  const [pricesResult, preference] = await Promise.all([
+  const [pricesResult, historyResult, preference] = await Promise.all([
     supabase
       .from('fuel_prices')
       .select('day, fuel_type, station_key, brand, trading_name, address, suburb, lat, lon, price_cpl, fetched_at')
       .in('day', [todayDay, tomorrowDay])
       .order('price_cpl', { ascending: true })
       .limit(4000),
+    supabase
+      .from('fuel_prices')
+      .select('day, fuel_type, price_cpl')
+      .gte('day', historyStartDay)
+      .lte('day', todayDay)
+      .gte('lat', PERTH_CYCLE_SAMPLE_BOX.minLat)
+      .lte('lat', PERTH_CYCLE_SAMPLE_BOX.maxLat)
+      .gte('lon', PERTH_CYCLE_SAMPLE_BOX.minLon)
+      .lte('lon', PERTH_CYCLE_SAMPLE_BOX.maxLon)
+      .order('day', { ascending: false })
+      .limit(2500),
     viewer ? fetchFuelPreference(supabase, viewer.id) : Promise.resolve(DEFAULT_FUEL_PREFERENCE)
   ]);
 
@@ -97,6 +122,17 @@ export default async function FuelPage() {
       price_cpl: Number(row.price_cpl),
       fetched_at: row.fetched_at
     }));
+
+  const historySamples: RawFuelHistorySample[] = historyResult.error
+    ? []
+    : ((historyResult.data ?? []) as RawHistoryRow[])
+        .filter((row) => isFuelType(row.fuel_type))
+        .map((row) => ({
+          day: row.day,
+          fuel_type: row.fuel_type as FuelPriceRow['fuel_type'],
+          price_cpl: Number(row.price_cpl)
+        }));
+  const history: FuelHistoryDay[] = summariseFuelHistory(historySamples);
 
   const hasToday = rows.some((row) => row.day === todayDay);
   const hasTomorrow = rows.some((row) => row.day === tomorrowDay);
@@ -134,6 +170,7 @@ export default async function FuelPage() {
 
       <FuelBoard
         rows={rows}
+        history={history}
         suburbs={suburbs}
         todayDay={todayDay}
         tomorrowDay={tomorrowDay}
