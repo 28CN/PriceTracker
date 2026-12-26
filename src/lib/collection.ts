@@ -160,44 +160,66 @@ export type CollectionMarkRow = {
   status: string;
   quantity: number;
   note: string | null;
-  updated_at: string;
+  updated_at?: string | null;
 };
 
 export function collectionMarkFromRow(row: CollectionMarkRow): CollectionMark {
+  const quantity =
+    typeof row.quantity === 'number' && Number.isInteger(row.quantity) && row.quantity >= 1
+      ? row.quantity
+      : 1;
   return {
     productId: row.product_id,
     status: row.status === 'wanted' ? 'wanted' : 'owned',
-    quantity: row.quantity,
-    note: row.note,
-    updatedAt: row.updated_at
+    quantity,
+    note: typeof row.note === 'string' ? row.note : null,
+    updatedAt: typeof row.updated_at === 'string' ? row.updated_at : ''
   };
 }
 
 export const COLLECTION_COLUMNS = 'product_id, status, quantity, note, updated_at';
+const COLLECTION_FALLBACK_COLUMNS = 'product_id, status, quantity, note';
+
+type CollectionQueryResult = PromiseLike<{
+  data: unknown;
+  error: { message: string } | null;
+}>;
 
 type CollectionReader = {
   from: (table: 'collection_marks') => {
     select: (columns: string) => {
-      eq: (column: string, value: string) => {
-        order: (column: string, options: { ascending: boolean }) => PromiseLike<{
-          data: unknown;
-          error: { message: string } | null;
-        }>;
+      eq: (column: string, value: string) => CollectionQueryResult & {
+        order?: (column: string, options: { ascending: boolean }) => CollectionQueryResult;
       };
     };
   };
 };
 
-/** Load the owner's collection marks, newest updated first. Errors give an empty list. */
+/**
+ * Load the owner's collection marks, newest updated first.
+ * Fault-isolated: if updated_at is missing, retries without it; if the table is missing or
+ * unreadable, returns an empty list so /collection still renders.
+ */
 export async function loadCollectionMarks(db: unknown, ownerId: string): Promise<CollectionMark[]> {
+  const reader = db as CollectionReader;
   try {
-    const { data, error } = await (db as CollectionReader)
-      .from('collection_marks')
-      .select(COLLECTION_COLUMNS)
-      .eq('owner_id', ownerId)
-      .order('updated_at', { ascending: false });
-    if (error || !Array.isArray(data)) return [];
-    return (data as CollectionMarkRow[]).map(collectionMarkFromRow);
+    const query = reader.from('collection_marks').select(COLLECTION_COLUMNS).eq('owner_id', ownerId);
+    const { data, error } = query.order
+      ? await query.order('updated_at', { ascending: false })
+      : await query;
+    if (!error && Array.isArray(data)) {
+      return (data as CollectionMarkRow[]).map(collectionMarkFromRow);
+    }
+    if (error && /updated_at/i.test(error.message)) {
+      const fallback = await reader
+        .from('collection_marks')
+        .select(COLLECTION_FALLBACK_COLUMNS)
+        .eq('owner_id', ownerId);
+      if (!fallback.error && Array.isArray(fallback.data)) {
+        return (fallback.data as CollectionMarkRow[]).map(collectionMarkFromRow);
+      }
+    }
+    return [];
   } catch {
     return [];
   }
