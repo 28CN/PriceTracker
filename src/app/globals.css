@@ -20888,3 +20888,16 @@ details[open] > summary > .account-other-chevron {
     transition: none;
   }
 }
+
+@media (max-width: 560px) {
+  .notifications-panel-wrap {
+    position: static;
+  }
+
+  .panel.notifications-panel {
+    top: calc(100% + 6px);
+    right: 14px;
+    left: auto;
+    width: min(360px, calc(100% - 28px));
+  }
+}
