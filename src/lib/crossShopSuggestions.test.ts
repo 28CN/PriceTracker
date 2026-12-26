@@ -920,4 +920,63 @@ describe('findCrossShopSuggestions', () => {
       url: 'https://www.rejectshop.com.au/p/tim-tam-original-family-pack-365g'
     });
   });
+
+  it('prefers the pasted Rexona URL variant over the catalogue group name from the route', () => {
+    const rexonaCottonWithGroupName = findCrossShopSuggestions({
+      mode: 'paste',
+      name: 'Rexona Original Antiperspirant 250mL',
+      links: [
+        {
+          url: 'https://www.rejectshop.com.au/p/rexona-women-antiperspirant-deodorant-cotton-250ml'
+        }
+      ],
+      catalogueItems: CATALOGUE_ITEMS
+    });
+    expect(
+      rexonaCottonWithGroupName.suggestions.some((s) => s.shopKey === 'kmart' && s.kind === 'trackable')
+    ).toBe(false);
+
+    const rexonaCottonSameVariant = findCrossShopSuggestions({
+      mode: 'paste',
+      name: '',
+      links: [
+        {
+          url: 'https://www.rejectshop.com.au/p/rexona-women-antiperspirant-deodorant-cotton-250ml'
+        }
+      ],
+      catalogueItems: [],
+      cachedHits: [
+        {
+          id: 'rexona-cotton-1',
+          shop: 'Target',
+          name: 'Rexona Women Cotton Antiperspirant 250mL',
+          price: 5,
+          imageUrl: null,
+          token: null,
+          supported: true,
+          url: 'https://www.target.com.au/p/rexona-women-cotton-antiperspirant-250ml/66666',
+          stale: false
+        }
+      ]
+    });
+    expect(rexonaCottonSameVariant.suggestions.find((s) => s.shopKey === 'target')).toMatchObject({
+      shop: 'Target',
+      kind: 'trackable',
+      url: 'https://www.target.com.au/p/rexona-women-cotton-antiperspirant-250ml/66666'
+    });
+
+    const panteneReverseWithGroupName = findCrossShopSuggestions({
+      mode: 'paste',
+      name: 'Pantene Pro-V Shampoo 375mL',
+      links: [
+        {
+          url: 'https://www.rejectshop.com.au/p/pantene-pro-v-long-and-strong-shampoo-375ml'
+        }
+      ],
+      catalogueItems: CATALOGUE_ITEMS
+    });
+    expect(
+      panteneReverseWithGroupName.suggestions.some((s) => s.shopKey === 'kmart' && s.kind === 'trackable')
+    ).toBe(false);
+  });
 });

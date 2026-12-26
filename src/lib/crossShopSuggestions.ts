@@ -783,14 +783,36 @@ export function findCrossShopSuggestions(
         .map((itemLink) => itemLink.size)
     : [];
 
-  const sourceVariant = collectVariantEvidence([
-    input.name,
-    ...matchedSourceCatalogueSizes,
-    ...links.map((link) => {
+  const sourceUrlTexts = links
+    .map((link) => {
       const cleaned = link.url ? cleanHttpUrl(link.url) : null;
       return cleaned && looksLikeProductPage(cleaned) ? urlVariantText(cleaned) : null;
     })
+    .filter((text): text is string => Boolean(text));
+
+  const baseSourceVariant = collectVariantEvidence([
+    input.name,
+    ...matchedSourceCatalogueSizes,
+    ...sourceUrlTexts
   ]);
+
+  // When a pasted product URL names Rexona with cotton/original, ignore the catalogue group
+  // name for that variant check so a group name like "Rexona Original..." doesn't mask "cotton".
+  const hasRexonaVariantInUrl = sourceUrlTexts.some(
+    (text) => /\brexona\b/i.test(text) && /\b(?:cotton|original)\b/i.test(text)
+  );
+  const urlOnlySourceVariant = hasRexonaVariantInUrl
+    ? collectVariantEvidence([...matchedSourceCatalogueSizes, ...sourceUrlTexts])
+    : null;
+
+  const sourceVariant: VariantEvidence = urlOnlySourceVariant
+    ? {
+        ...baseSourceVariant,
+        hasRexona: urlOnlySourceVariant.hasRexona,
+        hasOriginal: urlOnlySourceVariant.hasOriginal,
+        hasCotton: urlOnlySourceVariant.hasCotton
+      }
+    : baseSourceVariant;
 
   const byShop = new Map<string, CrossShopSuggestion>();
 
