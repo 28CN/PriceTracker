@@ -669,18 +669,12 @@
       "packIds": [
         "household"
       ],
-      "image": "/catalogue/multix-bin-liners-10pk.webp",
+      "image": null,
       "links": [
         {
           "retailer": "Kmart",
           "url": "https://www.kmart.com.au/product/multix-drawstring-bin-liners-76l-10-pack-110037697/",
           "price": 10,
-          "size": null
-        },
-        {
-          "retailer": "The Reject Shop",
-          "url": "https://www.rejectshop.com.au/p/multix-council-liner-240l-large-10pk",
-          "price": 4.5,
           "size": null
         }
       ]
@@ -811,12 +805,6 @@
           "retailer": "Kmart",
           "url": "https://www.kmart.com.au/product/kleenex-viva-kitchen-towels-60-sheet-6-pack-110087844/",
           "price": 9,
-          "size": null
-        },
-        {
-          "retailer": "The Reject Shop",
-          "url": "https://www.rejectshop.com.au/p/viva-rinse-reuse-towel-20-sheets",
-          "price": 2,
           "size": null
         }
       ]
@@ -1037,12 +1025,12 @@
       "packIds": [
         "dairy"
       ],
-      "image": "/catalogue/pauls-full-cream-milk-2l.webp",
+      "image": null,
       "links": [
         {
           "retailer": "Woolworths",
-          "url": "https://www.woolworths.com.au/shop/productdetails/785722/pauls-zymil-lactose-free-full-cream-milk",
-          "price": 5.95,
+          "url": "https://www.woolworths.com.au/shop/productdetails/44734/pauls-full-cream-milk-milk",
+          "price": null,
           "size": "2L"
         }
       ]
@@ -1607,13 +1595,13 @@
       "packIds": [
         "pantry"
       ],
-      "image": "/catalogue/bundaberg-sugar-2kg.webp",
+      "image": null,
       "links": [
         {
           "retailer": "Woolworths",
-          "url": "https://www.woolworths.com.au/shop/productdetails/1112770891/3-pack-bundaberg-white-sugar-2kg-bag-bulk-tea-coffee",
-          "price": 32.95,
-          "size": "3EA"
+          "url": "https://www.woolworths.com.au/shop/productdetails/95560/bundaberg-white-sugar",
+          "price": null,
+          "size": "2kg"
         }
       ]
     },
@@ -2037,15 +2025,8 @@
       "packIds": [
         "pet"
       ],
-      "image": "/catalogue/my-dog-shredded-kangaroo-12pk.webp",
-      "links": [
-        {
-          "retailer": "The Reject Shop",
-          "url": "https://www.rejectshop.com.au/p/my-dog-shredded-meals-kangaroo-12x100g",
-          "price": 1.4,
-          "size": null
-        }
-      ]
+      "image": null,
+      "links": []
     },
     {
       "id": "cat-litter-crystal-3-2kg",
@@ -2219,8 +2200,8 @@
       "links": [
         {
           "retailer": "Bunnings",
-          "url": "https://www.bunnings.com.au/makita-18v-brushless-heavy-duty-compact-hammer-driver-drill-dhp484z-skin-only_p6240408",
-          "price": 202,
+          "url": "https://www.bunnings.com.au/makita-18v-brushless-heavy-duty-compact-driver-drill-ddf484z-skin-only_p6240421",
+          "price": 204,
           "size": null
         }
       ]
@@ -2662,7 +2643,7 @@
       "links": [
         {
           "retailer": "Supercheap Auto",
-          "url": "https://www.supercheapauto.com.au/p/bosch-bosch-clear-advantage-wiper-blade-500mm-20-single---ca500/692628.html",
+          "url": "https://www.supercheapauto.com.au/p/bosch-bosch-aerotwin-wiper-blade-500mm-20-single---ap500u/562313.html",
           "price": 36.99,
           "size": null
         },
@@ -3529,13 +3510,13 @@
       "packIds": [
         "health"
       ],
-      "image": "/catalogue/oral-b-brush-heads.webp",
+      "image": null,
       "links": [
         {
           "retailer": "Woolworths",
-          "url": "https://www.woolworths.com.au/shop/productdetails/1113741387/kids-electric-toothbrush-heads-for-oral-b-replacement-brush-heads-for-kids-brush-heads-compatible-with-sensitive-clean-soft-bristles-pack-of-20",
-          "price": 22.5,
-          "size": "1EA"
+          "url": "https://www.woolworths.com.au/shop/productdetails/1120704261/oral-b-precision-clean-replacement-brush-heads-2-pack",
+          "price": null,
+          "size": null
         },
         {
           "retailer": "Kmart",
@@ -3643,18 +3624,12 @@
       "packIds": [
         "health"
       ],
-      "image": "/catalogue/palmolive-hand-wash-3pk.webp",
+      "image": null,
       "links": [
         {
           "retailer": "Kmart",
           "url": "https://www.kmart.com.au/product/palmolive-3-pack-liquid-hand-wash-250ml-40643397/",
           "price": 6,
-          "size": null
-        },
-        {
-          "retailer": "The Reject Shop",
-          "url": "https://www.rejectshop.com.au/p/palmolive-foaming-hand-wash-skin-food-native-river-mint-400ml",
-          "price": 3.5,
           "size": null
         }
       ]
