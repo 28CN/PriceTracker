@@ -116,6 +116,50 @@ describe('GET /api/overview', () => {
     expect(prodCall.ops).toContain('eq:"u1"');
   });
 
+  it('counts untracked series finds from the last 7 days without failing when empty', async () => {
+    const { db } = fakeDb({
+      products: {
+        data: [{ id: 'p1', name: 'Hot Wheels Car', target_price: '5.00' }],
+        error: null
+      },
+      tracked_links: {
+        data: [
+          {
+            id: 'l1',
+            product_id: 'p1',
+            url: 'https://www.kmart.com.au/product/already-tracked/',
+            retailer: 'Kmart',
+            is_active: true,
+            stock_status: 'in_stock'
+          }
+        ],
+        error: null
+      },
+      price_link_daily: {
+        data: [dailyRow('l1', 1, '4.00')],
+        error: null
+      },
+      deal_brand_prefs: {
+        data: [{ brand_key: 'car culture' }],
+        error: null
+      },
+      series_finds: {
+        data: [
+          { url: 'https://www.kmart.com.au/product/already-tracked' },
+          { url: 'https://www.kmart.com.au/product/new-find-1' },
+          { url: 'https://www.target.com.au/p/new-find-2' }
+        ],
+        error: null
+      }
+    });
+    getApiAuth.mockResolvedValue({ supabase: db, userId: 'u1', isAdmin: false });
+
+    const res = await call();
+    expect(res.status).toBe(200);
+    const body = await res.json();
+    expect(body.newFindsThisWeekCount).toBe(2);
+  });
+
   it('returns 500 without leaking DB errors', async () => {
     const { db } = fakeDb({
       products: { data: null, error: { message: 'secret schema info' } }

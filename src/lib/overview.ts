@@ -78,6 +78,8 @@ export type OverviewResponse = {
   trackedCount: number;
   belowGoalCount: number;
   droppedThisWeekCount: number;
+  /** Untracked series finds from followed series first seen in the last 7 days. */
+  newFindsThisWeekCount?: number;
   sparklines: OverviewSparklines;
   biggestDrops: OverviewEntry[];
   newlyBelowGoal: OverviewEntry[];
