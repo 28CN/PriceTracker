@@ -4,6 +4,7 @@ import { resolveCardPrice } from '@/lib/cardState';
 import { smallerPackForView } from '@/lib/packSize';
 import { MAX_DAILY_ROWS, PAGE_SIZE, type PricePoint } from '@/lib/priceInsight';
 import { fetchProducts } from '@/lib/queries';
+import type { DailyPriceRow } from '@/lib/sparkline';
 import type { LinkView, ProductView } from '@/lib/types';
 import {
   judgeItem,
@@ -20,6 +21,7 @@ const BACK_IN_STOCK_DAYS = 14;
 const OUT_OF_STOCK_LIMIT = 500;
 
 export type DailyRow = { link_id: string; day: string; min_price: number | string; last_at: string };
+export type ProductDailyRow = { product_id: string; day: string; min_price: number | string };
 type StatsRow = { link_id: string; all_time_low: number | string | null; all_time_low_at: string | null };
 
 export async function loadDaily(
@@ -45,6 +47,57 @@ export async function loadDaily(
     if (page.length < PAGE_SIZE) break;
   }
   return rows;
+}
+
+async function loadProductDailyPages<T>(
+  productIds: string[],
+  maxRows: number,
+  fetchPage: (from: number, to: number) => PromiseLike<{ data: unknown[] | null; error: unknown }>
+): Promise<T[]> {
+  if (productIds.length === 0) return [];
+  const rows: T[] = [];
+  for (let offset = 0; offset < maxRows; offset += PAGE_SIZE) {
+    const { data, error } = await fetchPage(offset, offset + PAGE_SIZE - 1);
+    if (error) return [];
+    const page = (data ?? []) as T[];
+    rows.push(...page);
+    if (page.length < PAGE_SIZE) break;
+  }
+  return rows;
+}
+
+export function loadProductDailyForDeals(
+  db: SupabaseClient,
+  productIds: string[],
+  fromDay: string,
+  maxRows = MAX_DAILY_ROWS
+): Promise<DailyPriceRow[]> {
+  return loadProductDailyPages<DailyPriceRow>(productIds, maxRows, (from, to) =>
+    db
+      .from('price_link_daily')
+      .select('link_id, product_id, day, min_price')
+      .in('product_id', productIds)
+      .gte('day', fromDay)
+      .range(from, to)
+  );
+}
+
+/** Keeps the single `.order('day', { ascending: true })` so intra-day order matches the prior query. */
+export function loadProductDailyForWorthALook(
+  db: SupabaseClient,
+  productIds: string[],
+  fromDay: string,
+  maxRows = MAX_DAILY_ROWS
+): Promise<ProductDailyRow[]> {
+  return loadProductDailyPages<ProductDailyRow>(productIds, maxRows, (from, to) =>
+    db
+      .from('price_link_daily')
+      .select('product_id, day, min_price')
+      .in('product_id', productIds)
+      .gte('day', fromDay)
+      .order('day', { ascending: true })
+      .range(from, to)
+  );
 }
 
 export async function loadOutOfStockEvents(

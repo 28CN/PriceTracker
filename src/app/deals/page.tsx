@@ -27,9 +27,10 @@ import { noteEatVisit } from '@/lib/eatRefresh';
 import { formatMoney } from '@/lib/format';
 import { fetchProducts } from '@/lib/queries';
 import { retailerKey } from '@/lib/retailer';
-import { sparkFor, type DailyPriceRow } from '@/lib/sparkline';
+import { sparkFor } from '@/lib/sparkline';
 import { createServerSupabaseClient } from '@/lib/supabase/server';
 import type { ProductView } from '@/lib/types';
+import { loadProductDailyForDeals } from '@/lib/watchData';
 
 export const dynamic = 'force-dynamic';
 export const fetchCache = 'force-no-store';
@@ -96,14 +97,11 @@ export default async function DealsPage({ searchParams }: { searchParams: Promis
   // Price over the last 90 days for deals that are exactly an item you track.
   const itemIds = [...new Set([...matches.values()].flatMap((match) => (match.kind === 'item' ? [match.id] : [])))];
   const [dailyRows] = await Promise.all([
-    itemIds.length
-      ? supabase
-          .from('price_link_daily')
-          .select('link_id, product_id, day, min_price')
-          .in('product_id', itemIds)
-          .gte('day', new Date(now - 90 * 86_400_000).toISOString().slice(0, 10))
-          .then((res) => (res.data ?? []) as DailyPriceRow[])
-      : Promise.resolve([] as DailyPriceRow[]),
+    loadProductDailyForDeals(
+      supabase,
+      itemIds,
+      new Date(now - 90 * 86_400_000).toISOString().slice(0, 10)
+    ),
     viewer && !viewer.isDemo ? markDealsSeen(supabase, viewer.id) : Promise.resolve()
   ]);
 
