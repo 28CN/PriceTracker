@@ -233,6 +233,7 @@ const TIER_SCORES: Record<FieldTier, { exact: number; prefix: number; mid: numbe
 
 function scoreChunkAgainstField(
   chunk: string,
+  rawChunk: string,
   field: PreparedField,
   tier: FieldTier
 ): ChunkHit | null {
@@ -250,18 +251,23 @@ function scoreChunkAgainstField(
   }
 
   // 2. Prefix match on any word/span or the compact string.
+  // Match against `rawChunk` so plural queries like "wipes" do not fold to
+  // "wipe" and prefix-match unrelated words like "wiper".
   let bestPrefixLen = Infinity;
   for (const span of field.spans) {
-    if (span.startsWith(chunk) && span.length < bestPrefixLen) {
+    if (span.startsWith(rawChunk) && span.length < bestPrefixLen) {
       bestPrefixLen = span.length;
     }
   }
-  if (field.foldedCompact.startsWith(chunk) && field.foldedCompact.length < bestPrefixLen) {
+  if (field.foldedCompact.startsWith(rawChunk) && field.foldedCompact.length < bestPrefixLen) {
     bestPrefixLen = field.foldedCompact.length;
+  }
+  if (field.compact.startsWith(rawChunk) && field.compact.length < bestPrefixLen) {
+    bestPrefixLen = field.compact.length;
   }
   if (bestPrefixLen < Infinity) {
     const base = points.prefix;
-    const tightness = Math.min(8, Math.round((8 * chunk.length) / bestPrefixLen));
+    const tightness = Math.min(8, Math.round((8 * rawChunk.length) / bestPrefixLen));
     return { score: base + tightness, kind: 'prefix' };
   }
 
@@ -332,6 +338,10 @@ export function matchPreparedCandidate(
         k === 1
           ? query.foldedTokens[i]
           : query.foldedTokens.slice(i, i + k).join('');
+      const rawChunk =
+        k === 1
+          ? query.tokens[i]
+          : query.tokens.slice(i, i + k).join('');
 
       // Prevent merging tiny space-separated tokens like "a b" into "ab" unless exact full compact.
       if (k > 1 && chunk.length < 4 && chunk !== candidate.name.foldedCompact) {
@@ -345,7 +355,7 @@ export function matchPreparedCandidate(
       ];
       let picked: (ChunkHit & { source: FieldTier }) | null = null;
       for (const [field, tier] of fields) {
-        const hit = scoreChunkAgainstField(chunk, field, tier);
+        const hit = scoreChunkAgainstField(chunk, rawChunk, field, tier);
         if (hit && (!picked || hit.score > picked.score)) picked = { ...hit, source: tier };
       }
 
