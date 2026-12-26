@@ -880,12 +880,6 @@
       "image": "/catalogue/quilton-3-ply-toilet-tissue-12pk.webp",
       "links": [
         {
-          "retailer": "Woolworths",
-          "url": "https://www.woolworths.com.au/shop/productdetails/1125423073/12x-10pc-quilton-180-sheet-softness-tissue-roll-3-ply-white-toilet-paper",
-          "price": 112.2,
-          "size": null
-        },
-        {
           "retailer": "The Reject Shop",
           "url": "https://www.rejectshop.com.au/p/quilton-toilet-paper-3ply-12pk",
           "price": 7.5,
@@ -1361,7 +1355,7 @@
       "packIds": [
         "snacks"
       ],
-      "image": "/catalogue/cadbury-dairy-milk-sharepack.webp",
+      "image": null,
       "links": [
         {
           "retailer": "Kmart",
@@ -1371,7 +1365,7 @@
         },
         {
           "retailer": "The Reject Shop",
-          "url": "https://www.rejectshop.com.au/p/cadbury-marvel-creations-sharepack-160g",
+          "url": "https://www.rejectshop.com.au/p/cadbury-dairy-milk-sharepack-12pk-144g",
           "price": 5,
           "size": null
         }
@@ -1796,12 +1790,6 @@
           "url": "https://www.kmart.com.au/product/huggies-baby-wipes-unscented-80-pack-110038698/",
           "price": 5,
           "size": null
-        },
-        {
-          "retailer": "The Reject Shop",
-          "url": "https://www.rejectshop.com.au/p/huggies-baby-wipes-pure-nat-soft-56s",
-          "price": 3,
-          "size": null
         }
       ]
     },
@@ -2193,15 +2181,8 @@
       "packIds": [
         "garden"
       ],
-      "image": "/catalogue/roundup-weedkiller.webp",
-      "links": [
-        {
-          "retailer": "Bunnings",
-          "url": "https://www.bunnings.com.au/roundup-total-weedkiller-concentrate-500ml_p0643341",
-          "price": 42.49,
-          "size": null
-        }
-      ]
+      "image": null,
+      "links": []
     },
     {
       "id": "pope-garden-hose-15m",
@@ -2209,15 +2190,8 @@
       "packIds": [
         "garden"
       ],
-      "image": "/catalogue/pope-garden-hose-15m.webp",
-      "links": [
-        {
-          "retailer": "Bunnings",
-          "url": "https://www.bunnings.com.au/pope-15m-complete-hose-reel_p0822037",
-          "price": 64.77,
-          "size": null
-        }
-      ]
+      "image": null,
+      "links": []
     },
     {
       "id": "ozito-trimmer-line",
@@ -2273,12 +2247,12 @@
       "packIds": [
         "makita"
       ],
-      "image": "/catalogue/makita-18v-5ah-battery.webp",
+      "image": null,
       "links": [
         {
           "retailer": "Bunnings",
-          "url": "https://www.bunnings.com.au/makita-18v-5-0ah-battery-twin-pack_p0110270",
-          "price": 246,
+          "url": "https://www.bunnings.com.au/makita-18v-5-0ah-battery-197280-8_p6240325",
+          "price": 167,
           "size": null
         }
       ]
@@ -2289,12 +2263,12 @@
       "packIds": [
         "makita"
       ],
-      "image": "/catalogue/makita-18v-rapid-charger.webp",
+      "image": null,
       "links": [
         {
           "retailer": "Bunnings",
-          "url": "https://www.bunnings.com.au/makita-18v-rapid-charger-with-1-x-18v-4-0ah-battery-197988-4_p0565656",
-          "price": 186,
+          "url": "https://www.bunnings.com.au/makita-18v-rapid-optimum-battery-charger_p6240285",
+          "price": 193,
           "size": null
         }
       ]
@@ -2417,15 +2391,8 @@
       "packIds": [
         "dewalt"
       ],
-      "image": "/catalogue/dewalt-18v-xr-charger.webp",
-      "links": [
-        {
-          "retailer": "Bunnings",
-          "url": "https://www.bunnings.com.au/dewalt-18v-5-0ah-battery-and-charger-starter-kit_p0631555",
-          "price": 171,
-          "size": null
-        }
-      ]
+      "image": null,
+      "links": []
     },
     {
       "id": "dewalt-18v-xr-multi-tool-skin",
@@ -2635,8 +2602,8 @@
         },
         {
           "retailer": "Autobarn",
-          "url": "https://autobarn.com.au/ab/Autobarn-Category/Shop-our-Full-Range-by-Brand-at-Autobarn/Armorall/Armor-All-Protectant-Gloss-Wipes-30pk/p/121748",
-          "price": 11.99,
+          "url": "https://autobarn.com.au/ab/Autobarn-Category/Shop-our-Full-Range-by-Brand-at-Autobarn/Armorall/Armor-All-Original-Protectant-500ml/p/CC00675",
+          "price": 12.59,
           "size": null
         }
       ]
@@ -2657,8 +2624,8 @@
         },
         {
           "retailer": "Autobarn",
-          "url": "https://autobarn.com.au/ab/Autobarn-Category/Shop-our-Full-Range-by-Brand-at-Autobarn/Rain-X/Rain-X-Headlight-Restoration-Kit---800001809/p/DI05986",
-          "price": 41.99,
+          "url": "https://autobarn.com.au/ab/Autobarn-Category/Shop-our-Full-Range-by-Brand-at-Autobarn/Rain-X/Rain-X-Glass-Water-Repellant-207ml---800002243/p/DI01773",
+          "price": 20.99,
           "size": null
         }
       ]
@@ -2701,8 +2668,8 @@
         },
         {
           "retailer": "Autobarn",
-          "url": "https://autobarn.com.au/ab/Autobarn-Category/Spare-Parts/Windscreen-Wiper-%26-Washer/Wiper-Blade-Assemblies/Bosch-WIPER-BLADE-SINGLE-200MM---H201/p/294572",
-          "price": 24.99,
+          "url": "https://autobarn.com.au/ab/Autobarn-Category/Shop-our-Full-Range-by-Brand-at-Autobarn/Bosch/Bosch-Aerotwin-Plus-Windscreen-Wiper-Blade-500mm---AP500U/p/SP186298",
+          "price": 36.39,
           "size": null
         }
       ]
