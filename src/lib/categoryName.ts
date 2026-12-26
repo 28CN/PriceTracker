@@ -60,3 +60,22 @@ export function filterActiveCategories<T extends { id: string }>(
   if (activeIds.size === 0) return [];
   return categories.filter((category) => activeIds.has(category.id));
 }
+
+/**
+ * Keep categories that have at least one active (non-archived) product,
+ * or that the user has hidden from their public list (`isPublic === false`).
+ */
+export function filterCategoryVisibilityList<T extends { id: string; isPublic: boolean }>(
+  categories: readonly T[],
+  activeProducts: readonly { categoryId?: string | null }[]
+): T[] {
+  const activeIds = new Set<string>();
+  for (const product of activeProducts) {
+    if (product.categoryId) {
+      activeIds.add(product.categoryId);
+    }
+  }
+  return categories.filter(
+    (category) => category.isPublic === false || activeIds.has(category.id)
+  );
+}
