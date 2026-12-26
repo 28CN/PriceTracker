@@ -200,3 +200,27 @@ export function updatedAgoLabel(iso: string, now: number): string {
   if (hours < 36) return `${hours} hr ago`;
   return `${Math.round(hours / 24)} days ago`;
 }
+
+/** Empty-state message for the Deals board, naming active filters when deals exist underneath. */
+export function dealsEmptyMessage({
+  shopName,
+  hasDeals,
+  onlyMatches,
+  endingSoon
+}: {
+  shopName: string | null;
+  hasDeals: boolean;
+  onlyMatches: boolean;
+  endingSoon: boolean;
+}): string {
+  if (!hasDeals || (!onlyMatches && !endingSoon)) {
+    return shopName ? `No current deals at ${shopName}.` : 'No current deals here yet.';
+  }
+  const what =
+    onlyMatches && endingSoon
+      ? 'No deals on your list ending soon'
+      : endingSoon
+        ? 'No deals ending soon'
+        : 'No deals on your list';
+  return shopName ? `${what} at ${shopName}.` : `${what} here.`;
+}
