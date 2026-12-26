@@ -273,11 +273,17 @@ function scoreChunkAgainstField(
 
   // Mid-word compact match only for longer chunks (>= 5 chars) so "wheels" matches "HotWheels"
   // without causing short-token false positives.
-  if (chunk.length >= 5 && (field.foldedCompact.includes(chunk) || field.compact.includes(chunk))) {
+  // Use `rawChunk` so plural queries like "brushes", "tables" or "quilts" do not fold to
+  // singular and match inside unrelated words like "brushless", "tablets" or "quilton".
+  if (rawChunk.length >= 5 && (field.foldedCompact.includes(rawChunk) || field.compact.includes(rawChunk))) {
     return { score: points.mid, kind: 'prefix' };
   }
 
   // 3. Light fuzzy tolerance (Damerau-Levenshtein <= 1 for >= 5 chars, <= 2 for >= 8 chars).
+  // Skip fuzzy matching for plural-folded tokens (`rawChunk !== chunk`) so plural queries
+  // like "wipers" or "breads" do not fold to singular and fuzzy-match unrelated words like
+  // "wipe" or "bready".
+  if (rawChunk !== chunk) return null;
   const maxDist = fuzzyLimitFor(chunk.length);
   if (maxDist === 0) return null;
 
