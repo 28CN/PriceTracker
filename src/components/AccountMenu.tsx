@@ -6,12 +6,14 @@ import {
   CarFront,
   ChevronDown,
   Clock,
+  Columns2,
   Download,
   FlaskConical,
   Fuel,
   LogOut,
   ScanBarcode,
   Settings,
+  Star,
   Store,
   TrendingDown,
   UserRound,
@@ -30,7 +32,9 @@ const EXPERIMENTAL_ICONS: Record<ExperimentalFeatureKey, LucideIcon> = {
   collection: Bookmark,
   atAShop: Store,
   perthFuel: Fuel,
-  scanLookup: ScanBarcode
+  scanLookup: ScanBarcode,
+  savedCompare: Columns2,
+  dealsWorthALook: Star
 };
 
 export default function AccountMenu({

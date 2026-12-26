@@ -5,7 +5,9 @@ export type ExperimentalFeatureKey =
   | 'collection'
   | 'atAShop'
   | 'perthFuel'
-  | 'scanLookup';
+  | 'scanLookup'
+  | 'savedCompare'
+  | 'dealsWorthALook';
 
 export type ExperimentalFeatures = Record<ExperimentalFeatureKey, boolean>;
 
@@ -14,7 +16,9 @@ export const EXPERIMENTAL_FEATURE_KEYS: readonly ExperimentalFeatureKey[] = [
   'collection',
   'atAShop',
   'perthFuel',
-  'scanLookup'
+  'scanLookup',
+  'savedCompare',
+  'dealsWorthALook'
 ];
 
 export const DEFAULT_EXPERIMENTAL_FEATURES: ExperimentalFeatures = {
@@ -22,7 +26,9 @@ export const DEFAULT_EXPERIMENTAL_FEATURES: ExperimentalFeatures = {
   collection: false,
   atAShop: false,
   perthFuel: false,
-  scanLookup: false
+  scanLookup: false,
+  savedCompare: false,
+  dealsWorthALook: false
 };
 
 export type ExperimentalFeatureMeta = {
@@ -73,6 +79,22 @@ export const EXPERIMENTAL_FEATURE_META: readonly ExperimentalFeatureMeta[] = [
     menuLabel: 'Scan & compare',
     href: '/scan',
     description: 'Scan a barcode or type a product name in store to compare across shops.',
+    pinsToMainNav: false
+  },
+  {
+    key: 'savedCompare',
+    label: 'Saved comparisons',
+    menuLabel: 'Saved comparisons',
+    href: '/comparisons',
+    description: 'Save side-by-side comparisons of any tracked items by price or per unit.',
+    pinsToMainNav: false
+  },
+  {
+    key: 'dealsWorthALook',
+    label: 'Deals worth a look',
+    menuLabel: 'Worth a look',
+    href: '/worth-a-look',
+    description: 'A quiet shortlist of saved deals matching your list or strong verified savings.',
     pinsToMainNav: false
   }
 ];

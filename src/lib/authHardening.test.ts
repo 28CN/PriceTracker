@@ -73,7 +73,17 @@ describe('buildAuthSwitchHref', () => {
 
 describe('validateUsername hardening', () => {
   it('rejects newly reserved route handles and consecutive hyphens for regular users', () => {
-    for (const handle of ['eat', 'fuel', 'profile', 'today', 'users', 'collection', 'track']) {
+    for (const handle of [
+      'eat',
+      'fuel',
+      'profile',
+      'today',
+      'users',
+      'collection',
+      'track',
+      'comparisons',
+      'worth-a-look'
+    ]) {
       expect(validateUsername(handle)).not.toBeNull();
     }
     expect(validateUsername('two--hyphens')).not.toBeNull();

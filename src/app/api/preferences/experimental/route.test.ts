@@ -140,7 +140,9 @@ describe('/api/preferences/experimental', () => {
       collection: true,
       atAShop: false,
       perthFuel: false,
-      scanLookup: false
+      scanLookup: false,
+      savedCompare: false,
+      dealsWorthALook: false
     };
     expect(res.status).toBe(200);
     expect(await res.json()).toEqual({ ok: true, experimental: expected });

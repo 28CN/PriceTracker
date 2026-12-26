@@ -20,7 +20,9 @@ describe('experimental preferences', () => {
       collection: false,
       atAShop: false,
       perthFuel: false,
-      scanLookup: false
+      scanLookup: false,
+      savedCompare: false,
+      dealsWorthALook: false
     });
   });
 
@@ -46,6 +48,7 @@ describe('experimental preferences', () => {
         collection: false,
         atAShop: true,
         perthFuel: false,
+        savedCompare: true,
         extra: 123
       })
     ).toEqual({
@@ -53,7 +56,9 @@ describe('experimental preferences', () => {
       collection: false,
       atAShop: true,
       perthFuel: false,
-      scanLookup: false
+      scanLookup: false,
+      savedCompare: true,
+      dealsWorthALook: false
     });
     expect(parseExperimentalPreferences({ collection: true })).toEqual({
       ...DEFAULT_EXPERIMENTAL_FEATURES,
@@ -86,7 +91,9 @@ describe('experimental preferences', () => {
       collection: true,
       atAShop: false,
       perthFuel: false,
-      scanLookup: false
+      scanLookup: false,
+      savedCompare: false,
+      dealsWorthALook: false
     });
     expect(mergeExperimentalFeatures(start, {})).toEqual(start);
     expect(mergeExperimentalFeatures(start, { diecastBoard: false, perthFuel: true })).toEqual({
@@ -94,7 +101,9 @@ describe('experimental preferences', () => {
       collection: false,
       atAShop: false,
       perthFuel: true,
-      scanLookup: false
+      scanLookup: false,
+      savedCompare: false,
+      dealsWorthALook: false
     });
   });
 
