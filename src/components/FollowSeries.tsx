@@ -44,16 +44,32 @@ import styles from './FollowSeries.module.css';
 
 function FindThumb({ find }: { find: SeriesFindView }) {
   const [stage, setStage] = useState<'thumb' | 'original' | 'broken'>('thumb');
+  const imgRef = useRef<HTMLImageElement | null>(null);
   const display = resolveFindThumb(find, stage === 'broken');
 
-  if (display.kind === 'image') {
-    const resizedSrc = shopifyThumbUrl(display.src);
-    const hasResized = resizedSrc !== display.src;
-    const src = stage === 'thumb' && hasResized ? resizedSrc : display.src;
+  const isImage = display.kind === 'image';
+  const resizedSrc = isImage ? shopifyThumbUrl(display.src) : '';
+  const hasResized = isImage && resizedSrc !== display.src;
+  const src = isImage ? (stage === 'thumb' && hasResized ? resizedSrc : display.src) : '';
 
+  const advance = useCallback(() => {
+    setStage(stage === 'thumb' && hasResized ? 'original' : 'broken');
+  }, [stage, hasResized]);
+
+  // If the image fails before React attaches onError (for example during the
+  // initial load), the error event is missed. Check the element after each src.
+  useEffect(() => {
+    if (!isImage) return;
+    const img = imgRef.current;
+    if (!img || !img.complete || img.naturalWidth > 0) return;
+    advance();
+  }, [isImage, src, advance]);
+
+  if (display.kind === 'image') {
     return (
       // eslint-disable-next-line @next/next/no-img-element -- external retailer product thumbnail
       <img
+        ref={imgRef}
         src={src}
         alt=""
         width={44}
@@ -62,13 +78,7 @@ function FindThumb({ find }: { find: SeriesFindView }) {
         loading="lazy"
         decoding="async"
         referrerPolicy="no-referrer"
-        onError={() => {
-          if (stage === 'thumb' && hasResized) {
-            setStage('original');
-          } else {
-            setStage('broken');
-          }
-        }}
+        onError={advance}
       />
     );
   }
