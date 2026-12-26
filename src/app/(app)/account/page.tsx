@@ -4,7 +4,8 @@ import AccountSettings, { type AccountSettingsData } from '@/components/AccountS
 import type { ExtensionTokenItem } from '@/components/ExtensionTokensSection';
 import type { ShareLinkStatus } from '@/components/PartnerLinkSection';
 import { requireViewer } from '@/lib/auth';
-import { fetchCategories } from '@/lib/queries';
+import { filterCategoryVisibilityList } from '@/lib/categoryName';
+import { fetchCategories, fetchProducts } from '@/lib/queries';
 import { createAdminSupabaseClient } from '@/lib/supabase/admin';
 import { createServerSupabaseClient } from '@/lib/supabase/server';
 import Link from 'next/link';
@@ -54,6 +55,7 @@ export default async function AccountPage({
     { data: privateAccount },
     { data: preferences },
     categories,
+    activeProducts,
     shareLinkResult,
     extensionTokensResult
   ] = await Promise.all([
@@ -77,6 +79,7 @@ export default async function AccountPage({
       .eq('user_id', viewer.id)
       .single(),
     fetchCategories(supabase, viewer.id).catch(() => []),
+    fetchProducts(supabase, viewer.id, { includeCheckStates: false }).catch(() => null),
     supabase
       .from('share_links')
       .select('created_at, last_viewed_at')
@@ -91,6 +94,10 @@ export default async function AccountPage({
       .gt('expires_at', new Date().toISOString())
       .order('created_at', { ascending: false })
   ]);
+
+  const visibleCategories = activeProducts
+    ? filterCategoryVisibilityList(categories, activeProducts)
+    : categories;
 
   const initialExtensionTokens: ExtensionTokenItem[] =
     !extensionTokensResult.error && Array.isArray(extensionTokensResult.data)
@@ -200,7 +207,7 @@ export default async function AccountPage({
           weeklyGoalAlertsOn: preferences.target_price_email === true,
           latestAlertText: describeLatestAlert(latestAlert)
         }}
-        categories={categories}
+        categories={visibleCategories}
         initialExtensionTokens={initialExtensionTokens}
         isAdmin={viewer.isAdmin}
         isDemo={viewer.isDemo}
