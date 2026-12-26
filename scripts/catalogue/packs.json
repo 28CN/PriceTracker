@@ -379,12 +379,6 @@
                 "multix",
                 "bin"
               ]
-            },
-            "rejectshop": {
-              "query": "multix council liner 240l large 10pk",
-              "must": [
-                "multix"
-              ]
             }
           }
         },
@@ -528,12 +522,6 @@
             },
             "kmart": {
               "query": "kleenex viva kitchen towels",
-              "must": [
-                "viva"
-              ]
-            },
-            "rejectshop": {
-              "query": "viva rinse reuse towel 20 sheets",
               "must": [
                 "viva"
               ]
@@ -783,12 +771,7 @@
           "name": "Pauls Full Cream Milk 2L",
           "shops": {
             "woolworths": {
-              "query": "pauls full cream milk 2l",
-              "must": [
-                "pauls",
-                "full cream",
-                "2l"
-              ]
+              "url": "https://www.woolworths.com.au/shop/productdetails/44734/pauls-full-cream-milk-milk"
             },
             "coles": {
               "query": "pauls full cream milk 2l",
@@ -1656,12 +1639,7 @@
           "name": "Bundaberg White Sugar 2kg",
           "shops": {
             "woolworths": {
-              "query": "bundaberg white sugar 2kg",
-              "must": [
-                "bundaberg",
-                "sugar",
-                "2kg"
-              ]
+              "url": "https://www.woolworths.com.au/shop/productdetails/95560/bundaberg-white-sugar"
             },
             "coles": {
               "query": "bundaberg white sugar 2kg",
@@ -1933,11 +1911,7 @@
           "name": "Oral-B Replacement Brush Heads",
           "shops": {
             "woolworths": {
-              "query": "oral-b replacement brush heads",
-              "must": [
-                "oral-b",
-                "brush"
-              ]
+              "url": "https://www.woolworths.com.au/shop/productdetails/1120704261/oral-b-precision-clean-replacement-brush-heads-2-pack"
             },
             "coles": {
               "query": "oral-b replacement brush heads",
@@ -2042,13 +2016,6 @@
           "shops": {
             "kmart": {
               "query": "palmolive 3 pack liquid hand wash 250ml",
-              "must": [
-                "palmolive",
-                "hand wash"
-              ]
-            },
-            "rejectshop": {
-              "query": "palmolive foaming hand wash river mint 400ml",
               "must": [
                 "palmolive",
                 "hand wash"
@@ -2427,14 +2394,7 @@
         {
           "id": "my-dog-shredded-kangaroo-12pk",
           "name": "My Dog Meals 100g 12 Pack",
-          "shops": {
-            "rejectshop": {
-              "query": "my dog shredded meals kangaroo 12x100g",
-              "must": [
-                "my dog"
-              ]
-            }
-          }
+          "shops": {}
         },
         {
           "id": "cat-litter-crystal-3-2kg",
@@ -2586,12 +2546,7 @@
           "name": "Makita 18V LXT Brushless Drill Driver (Skin)",
           "shops": {
             "bunnings": {
-              "query": "makita 18v brushless drill driver skin",
-              "must": [
-                "makita",
-                "18v",
-                "drill"
-              ]
+              "url": "https://www.bunnings.com.au/makita-18v-brushless-heavy-duty-compact-driver-drill-ddf484z-skin-only_p6240421"
             }
           }
         },
@@ -2958,12 +2913,7 @@
           "name": "Bosch Aerotwin Wiper Blade 20\"",
           "shops": {
             "supercheapauto": {
-              "query": "bosch wiper blade 20",
-              "must": [
-                "bosch",
-                "wiper",
-                "20"
-              ]
+              "url": "https://www.supercheapauto.com.au/p/bosch-bosch-aerotwin-wiper-blade-500mm-20-single---ap500u/562313.html"
             },
             "autobarn": {
               "url": "https://autobarn.com.au/ab/Autobarn-Category/Shop-our-Full-Range-by-Brand-at-Autobarn/Bosch/Bosch-Aerotwin-Plus-Windscreen-Wiper-Blade-500mm---AP500U/p/SP186298"
