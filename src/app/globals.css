@@ -1224,6 +1224,10 @@ select {
     grid-template-columns: 1fr auto;
   }
 
+  .link-row:not(:has(.link-remove)) {
+    grid-template-columns: 1fr;
+  }
+
   .link-row input:first-child {
     grid-column: 1 / -1;
   }
@@ -4323,7 +4327,7 @@ html[data-theme='dark'] {
   align-items: center;
 }
 
-.product-search-hit img,
+.product-search-row > img,
 .product-search-photo {
   width: 64px;
   height: 64px;
@@ -4480,7 +4484,7 @@ html[data-theme='dark'] {
     grid-template-columns: 56px minmax(0, 1fr) auto;
   }
 
-  .product-search-hit img,
+  .product-search-row > img,
   .product-search-photo {
     width: 56px;
     height: 56px;
@@ -6159,6 +6163,7 @@ html[data-theme='dark'] {
   backdrop-filter: none;
   box-shadow: var(--shadow-1);
   padding: var(--space-4);
+  scroll-margin-top: 96px;
 }
 
 .detail-panel-head {
@@ -14111,6 +14116,11 @@ html[data-palette='paper'] .compare-group.is-active .compare-group-count {
   color: var(--text);
 }
 
+html[data-palette='paper'] .compare-group.is-active .compare-group-count {
+  padding: 0 6px;
+  border-radius: 999px;
+}
+
 @media (min-width: 960px) {
   /* Centred newspaper masthead on desktop via CSS grid on existing header markup */
   html[data-palette='paper'] .topbar {
@@ -15424,6 +15434,7 @@ html[data-palette='bento'] .product-card:not(.is-expanded-inline):not(.is-editin
 
 html[data-palette='bento'] .product-card:not(.is-expanded-inline):not(.is-editing) .product-name {
   width: 100%;
+  padding-right: 22px;
   display: -webkit-box;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 3;
@@ -15702,6 +15713,11 @@ html[data-palette='bento'] .deals-tabs button.is-active .deals-count,
 html[data-palette='bento'] .compare-group.is-active .compare-group-count {
   background: #ffffff;
   color: var(--brand);
+}
+
+html[data-palette='bento'] .compare-group.is-active .compare-group-count {
+  padding: 0 6px;
+  border-radius: 999px;
 }
 
 html[data-palette='bento'] .deal-votes,
@@ -16056,6 +16072,17 @@ html[data-palette='bento'] .tw-row {
 .card-delete-btn:hover {
   background: var(--danger-soft);
   border-color: color-mix(in srgb, var(--danger) 55%, var(--line));
+}
+
+.manage-products .card-head-row {
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.manage-products .card-head-row .card-edit-btn {
+  position: static;
+  top: auto;
+  right: auto;
 }
 
 .manage-row-actions {

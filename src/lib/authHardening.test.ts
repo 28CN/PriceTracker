@@ -2,8 +2,10 @@ import { describe, expect, it } from 'vitest';
 
 import {
   buildAuthSwitchHref,
+  buildSignInHref,
   EMAIL_INVALID_MESSAGE,
   evaluatePasswordStrength,
+  returnPathWithParams,
   validateEmailAddress,
   validateTimezone
 } from './authValidation';
@@ -68,6 +70,30 @@ describe('buildAuthSwitchHref', () => {
     expect(buildAuthSwitchHref('/login', '/')).toBe('/login');
     expect(buildAuthSwitchHref('/register', 'https://evil.example')).toBe('/register');
     expect(buildAuthSwitchHref('/register', '//evil.example')).toBe('/register');
+  });
+});
+
+describe('buildSignInHref', () => {
+  it('preserves public page path and query so signing in returns to the intended page', () => {
+    expect(buildSignInHref('/deals', '')).toBe('/login?next=%2Fdeals');
+    expect(buildSignInHref('/deals', 'tab=eat')).toBe('/login?next=%2Fdeals%3Ftab%3Deat');
+    expect(buildSignInHref('/fuel', 'suburb=Perth')).toBe('/login?next=%2Ffuel%3Fsuburb%3DPerth');
+  });
+
+  it('keeps /login plain on home, auth, and preview routes', () => {
+    expect(buildSignInHref('/', '')).toBe('/login');
+    expect(buildSignInHref('/login', 'next=%2Fwatch')).toBe('/login');
+    expect(buildSignInHref('/register', '')).toBe('/login');
+    expect(buildSignInHref('/preview/dashboard', '')).toBe('/login');
+  });
+});
+
+describe('returnPathWithParams', () => {
+  it('keeps whitelisted non-empty query params and drops unknown ones', () => {
+    expect(
+      returnPathWithParams('/compare', { group: 'variety', view: 'trip', ignored: '1' }, ['group', 'view', 'by'])
+    ).toBe('/compare?group=variety&view=trip');
+    expect(returnPathWithParams('/compare', {}, ['group', 'view', 'by'])).toBe('/compare');
   });
 });
 

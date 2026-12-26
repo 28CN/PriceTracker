@@ -1,6 +1,7 @@
 import { Settings2 } from 'lucide-react';
 import BrandMark from '@/components/BrandMark';
 import Link from 'next/link';
+import { Suspense } from 'react';
 
 import { getViewer } from '@/lib/auth';
 import type { ThemeId } from '@/lib/theme';
@@ -11,6 +12,7 @@ import ExitDemoButton from './ExitDemoButton';
 import MainNav from './MainNav';
 import NotificationsBell from './NotificationsBell';
 import RefreshButton from './RefreshButton';
+import SignInLink from './SignInLink';
 import ThemeToggle from './ThemeToggle';
 
 export default async function TopBar({
@@ -46,9 +48,15 @@ export default async function TopBar({
               Manage
             </Link>
           ) : (
-            <Link className="button topbar-signin" href="/login">
-              Sign in
-            </Link>
+            <Suspense
+              fallback={
+                <Link className="button topbar-signin" href="/login">
+                  Sign in
+                </Link>
+              }
+            >
+              <SignInLink />
+            </Suspense>
           )}
           <ThemeToggle
             accountSync={Boolean(viewer && !viewer.isDemo)}

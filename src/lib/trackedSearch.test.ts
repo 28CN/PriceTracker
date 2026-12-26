@@ -82,6 +82,29 @@ describe('toTrackedSearchItem', () => {
     expect(item.lastSeenAt).toBe('2026-11-05T02:00:00Z');
     expect(item.shop).toBe('Big W');
   });
+
+  it('formats guessed domain retailer names such as Jbhifi via shopDisplayName', () => {
+    const item = toTrackedSearchItem(
+      makeProduct({
+        links: [
+          {
+            id: 'l-jb',
+            retailer: 'Jbhifi',
+            url: 'https://www.jbhifi.com.au/products/hot-wheels-hauler',
+            isActive: true,
+            stockStatus: 'in_stock',
+            latestPrice: 9.99,
+            priceStale: false,
+            latestAt: '2026-11-22T02:00:00Z',
+            imageUrl: null,
+            imageCandidates: [],
+            createdAt: '2026-11-01T00:00:00Z'
+          }
+        ]
+      })
+    );
+    expect(item.shop).toBe('JB Hi-Fi');
+  });
 });
 
 describe('instant list search uses groups, shops and link words', () => {

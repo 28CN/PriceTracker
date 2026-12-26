@@ -5,6 +5,7 @@ import InfoTip from '@/components/InfoTip';
 import { parseActivityKind } from '@/lib/activity';
 import { loadActivity } from '@/lib/activityData';
 import { requireViewer } from '@/lib/auth';
+import { returnPathWithParams } from '@/lib/authValidation';
 import { createServerSupabaseClient } from '@/lib/supabase/server';
 
 export const dynamic = 'force-dynamic';
@@ -20,8 +21,9 @@ export default async function ActivityPage({
 }: {
   searchParams: Promise<{ kind?: string | string[] }>;
 }) {
-  const viewer = await requireViewer('/activity');
-  const [params, supabase] = await Promise.all([searchParams, createServerSupabaseClient()]);
+  const params = await searchParams;
+  const viewer = await requireViewer(returnPathWithParams('/activity', params, ['kind']));
+  const supabase = await createServerSupabaseClient();
   const now = new Date();
   const activeKind = parseActivityKind(params.kind);
   const view = await loadActivity(supabase, viewer.id, now);

@@ -30,6 +30,7 @@ import { isLinkPaused } from '@/lib/pausedShops';
 import { productThumb } from '@/lib/productImage';
 import type { Purchase } from '@/lib/purchases';
 import type { Suggestion } from '@/lib/restock';
+import { shopDisplayName } from '@/lib/retailerMeta';
 import type { ProductView } from '@/lib/types';
 import type { PricePosition, SaleCycle, WatchItem } from '@/lib/watch';
 import type { WatchView } from '@/lib/watchData';
@@ -204,7 +205,8 @@ function WatchRow({
   badge?: ReactNode;
 }) {
   const { formatPrice: formatDisplay } = useCurrency();
-  const shopName = item.shop ?? shopOverride ?? null;
+  const rawShop = item.shop ?? shopOverride ?? null;
+  const shopName = rawShop ? shopDisplayName(rawShop, item.url) || rawShop : null;
   const pausedPrice =
     item.price !== null && isLinkPaused({ url: item.url, retailer: item.shop });
   const woolworthsCycle =
@@ -743,7 +745,9 @@ export default function PriceWatch({
                               {item.shop ? (
                                 <span className="watch-shop">
                                   <RetailerLogo retailer={item.shop} url={item.url} />
-                                  <span className="watch-shop-name">{item.shop}</span>
+                                  <span className="watch-shop-name">
+                                    {shopDisplayName(item.shop, item.url) || item.shop}
+                                  </span>
                                 </span>
                               ) : null}
                               {item.woolworthsHalfPrice && isWoolworthsLink(item.shop, item.url) ? (

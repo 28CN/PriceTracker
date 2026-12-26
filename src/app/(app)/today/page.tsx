@@ -3,6 +3,7 @@ import type { Metadata } from 'next';
 import InfoTip from '@/components/InfoTip';
 import PocketView from '@/components/PocketView';
 import { requireViewer } from '@/lib/auth';
+import { returnPathWithParams } from '@/lib/authValidation';
 import { loadCollectionMarks, type CollectionMark } from '@/lib/collection';
 import { buildPocketView } from '@/lib/pocketView';
 import { loadPurchases, type Purchase } from '@/lib/purchases';
@@ -23,9 +24,9 @@ export default async function TodayPage({
 }: {
   searchParams?: Promise<{ shop?: string | string[] }>;
 }) {
-  const viewer = await requireViewer('/today');
-  const supabase = await createServerSupabaseClient();
   const params = searchParams ? await searchParams : undefined;
+  const viewer = await requireViewer(returnPathWithParams('/today', params ?? {}, ['shop']));
+  const supabase = await createServerSupabaseClient();
   const rawShop = Array.isArray(params?.shop) ? params?.shop[0] : params?.shop;
   const initialShop = typeof rawShop === 'string' && rawShop.trim() !== '' ? rawShop.trim() : null;
 

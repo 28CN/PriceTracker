@@ -10,6 +10,7 @@ import ProductVisual from "@/components/ProductVisual";
 import RetailerLogo from "@/components/RetailerLogo";
 import TripPlan from "@/components/TripPlan";
 import { requireViewer } from "@/lib/auth";
+import { returnPathWithParams } from "@/lib/authValidation";
 import {
   compareEmptyStateText,
   groupsWithItems,
@@ -190,8 +191,8 @@ function Verdict({ summary }: { summary: GroupSummary }) {
 }
 
 export default async function ComparePage({ searchParams }: { searchParams: SearchParams }) {
-  const viewer = await requireViewer("/compare");
   const params = await searchParams;
+  const viewer = await requireViewer(returnPathWithParams("/compare", params, ["group", "view", "by"]));
   const supabase = await createServerSupabaseClient();
   const requested = Array.isArray(params.group) ? params.group[0] : params.group;
   const rawView = Array.isArray(params.view) ? params.view[0] : params.view;
