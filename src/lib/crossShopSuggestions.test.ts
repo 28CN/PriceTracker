@@ -763,5 +763,161 @@ describe('findCrossShopSuggestions', () => {
       catalogueItems: CATALOGUE_ITEMS
     });
     expect(smithsOriginal.suggestions.some((s) => s.shopKey === 'kmart' && s.kind === 'trackable')).toBe(false);
+
+    // 14. Pantene Smooth & Sleek vs Long & Strong (and reverse)
+    const panteneSmoothKmart = findCrossShopSuggestions({
+      mode: 'paste',
+      name: '',
+      links: [
+        {
+          url: 'https://www.kmart.com.au/product/pantene-pro-v-smooth-and-sleek-shampoo-375ml-provitamin-b5-43618729/'
+        }
+      ],
+      catalogueItems: CATALOGUE_ITEMS
+    });
+    expect(panteneSmoothKmart.suggestions.some((s) => s.shopKey === 'therejectshop' && s.kind === 'trackable')).toBe(false);
+    expect(panteneSmoothKmart.suggestions.some((s) => s.kind === 'paused' || s.kind === 'search')).toBe(true);
+
+    const panteneLongReject = findCrossShopSuggestions({
+      mode: 'paste',
+      name: '',
+      links: [
+        {
+          url: 'https://www.rejectshop.com.au/p/pantene-pro-v-long-and-strong-shampoo-375ml'
+        }
+      ],
+      catalogueItems: CATALOGUE_ITEMS
+    });
+    expect(panteneLongReject.suggestions.some((s) => s.shopKey === 'kmart' && s.kind === 'trackable')).toBe(false);
+
+    // 15. Rexona Original vs Cotton (and reverse)
+    const rexonaOriginalKmart = findCrossShopSuggestions({
+      mode: 'paste',
+      name: '',
+      links: [
+        {
+          url: 'https://www.kmart.com.au/product/rexona-motionsense-original-antiperspirant-250ml-17462136/'
+        }
+      ],
+      catalogueItems: CATALOGUE_ITEMS
+    });
+    expect(rexonaOriginalKmart.suggestions.some((s) => s.shopKey === 'therejectshop' && s.kind === 'trackable')).toBe(false);
+
+    const rexonaCottonReject = findCrossShopSuggestions({
+      mode: 'paste',
+      name: '',
+      links: [
+        {
+          url: 'https://www.rejectshop.com.au/p/rexona-women-antiperspirant-deodorant-cotton-250ml'
+        }
+      ],
+      catalogueItems: CATALOGUE_ITEMS
+    });
+    expect(rexonaCottonReject.suggestions.some((s) => s.shopKey === 'kmart' && s.kind === 'trackable')).toBe(false);
+  });
+
+  it('keeps matching same-variant and generic Pantene, same-variant Rexona, and Tim Tam Original', () => {
+    const panteneSameVariant = findCrossShopSuggestions({
+      mode: 'paste',
+      name: '',
+      links: [
+        {
+          url: 'https://www.kmart.com.au/product/pantene-pro-v-smooth-and-sleek-shampoo-375ml-provitamin-b5-43618729/'
+        }
+      ],
+      catalogueItems: [],
+      cachedHits: [
+        {
+          id: 'pantene-1',
+          shop: 'Target',
+          name: 'Pantene Pro-V Smooth & Sleek Shampoo 375mL',
+          price: 6,
+          imageUrl: null,
+          token: null,
+          supported: true,
+          url: 'https://www.target.com.au/p/pantene-pro-v-smooth-and-sleek-shampoo-375ml/12345',
+          stale: false
+        }
+      ]
+    });
+    expect(panteneSameVariant.suggestions.find((s) => s.shopKey === 'target')).toMatchObject({
+      shop: 'Target',
+      kind: 'trackable',
+      url: 'https://www.target.com.au/p/pantene-pro-v-smooth-and-sleek-shampoo-375ml/12345'
+    });
+
+    const panteneGeneric = findCrossShopSuggestions({
+      mode: 'paste',
+      name: '',
+      links: [
+        {
+          url: 'https://www.kmart.com.au/product/pantene-pro-v-smooth-and-sleek-shampoo-375ml-provitamin-b5-43618729/'
+        }
+      ],
+      catalogueItems: [],
+      cachedHits: [
+        {
+          id: 'pantene-2',
+          shop: 'Target',
+          name: 'Pantene Pro-V Shampoo 375mL',
+          price: 6,
+          imageUrl: null,
+          token: null,
+          supported: true,
+          url: 'https://www.target.com.au/p/pantene-pro-v-shampoo-375ml/99999',
+          stale: false
+        }
+      ]
+    });
+    expect(panteneGeneric.suggestions.find((s) => s.shopKey === 'target')).toMatchObject({
+      shop: 'Target',
+      kind: 'trackable',
+      url: 'https://www.target.com.au/p/pantene-pro-v-shampoo-375ml/99999'
+    });
+
+    const rexonaSameVariant = findCrossShopSuggestions({
+      mode: 'paste',
+      name: '',
+      links: [
+        {
+          url: 'https://www.kmart.com.au/product/rexona-motionsense-original-antiperspirant-250ml-17462136/'
+        }
+      ],
+      catalogueItems: [],
+      cachedHits: [
+        {
+          id: 'rexona-1',
+          shop: 'Target',
+          name: 'Rexona Motionsense Original Antiperspirant 250mL',
+          price: 5,
+          imageUrl: null,
+          token: null,
+          supported: true,
+          url: 'https://www.target.com.au/p/rexona-original-antiperspirant-250ml/55555',
+          stale: false
+        }
+      ]
+    });
+    expect(rexonaSameVariant.suggestions.find((s) => s.shopKey === 'target')).toMatchObject({
+      shop: 'Target',
+      kind: 'trackable',
+      url: 'https://www.target.com.au/p/rexona-original-antiperspirant-250ml/55555'
+    });
+
+    const timTamOriginal = findCrossShopSuggestions({
+      mode: 'paste',
+      name: "Arnott's Tim Tam Original Family Pack 365g",
+      links: [
+        {
+          url: 'https://www.kmart.com.au/product/arnotts-tim-tam-family-pack-365g-110027779/'
+        }
+      ],
+      catalogueItems: CATALOGUE_ITEMS
+    });
+    expect(timTamOriginal.suggestions.find((s) => s.shopKey === 'therejectshop')).toMatchObject({
+      shop: 'The Reject Shop',
+      kind: 'trackable',
+      url: 'https://www.rejectshop.com.au/p/tim-tam-original-family-pack-365g'
+    });
   });
 });
