@@ -1,5 +1,11 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 
+export type ArchivedProductView = {
+  id: string;
+  name: string;
+  categoryName: string | null;
+};
+
 export function isMissingArchivedProductsTable(
   error: { code?: string | null; message?: string | null } | null | undefined
 ): boolean {
@@ -117,5 +123,46 @@ export async function unarchiveProductIds(
     return true;
   } catch {
     return false;
+  }
+}
+
+/**
+ * Loads archived product summaries (id, name, category name) for the signed-in owner.
+ * Reuses the caller's category list when provided so no extra category query is needed.
+ */
+export async function loadArchivedProducts(
+  supabase: SupabaseClient,
+  ownerId: string,
+  categories: ReadonlyArray<{ id: string; name: string }> = []
+): Promise<ArchivedProductView[]> {
+  const archivedIds = await loadArchivedProductIds(supabase, ownerId);
+  if (archivedIds.size === 0) return [];
+
+  try {
+    const { data, error } = await supabase
+      .from('products')
+      .select('id, name, category_id')
+      .eq('owner_id', ownerId)
+      .in('id', [...archivedIds])
+      .order('name', { ascending: true });
+
+    if (error) {
+      console.warn('[archived_products] could not load archived product details:', error.message);
+      return [];
+    }
+
+    const categoryNames = new Map(categories.map((category) => [category.id, category.name]));
+    return ((data ?? []) as Array<{ id?: unknown; name?: unknown; category_id?: unknown }>)
+      .filter((row): row is { id: string; name: string; category_id: string | null } =>
+        typeof row.id === 'string' && typeof row.name === 'string'
+      )
+      .map((row) => ({
+        id: row.id,
+        name: row.name,
+        categoryName:
+          typeof row.category_id === 'string' ? (categoryNames.get(row.category_id) ?? null) : null
+      }));
+  } catch {
+    return [];
   }
 }

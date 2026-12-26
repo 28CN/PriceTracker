@@ -8,6 +8,7 @@ import AddTools from '@/components/AddTools';
 import ManageProducts from '@/components/ManageProducts';
 import ProductSearch from '@/components/ProductSearch';
 import StarterPacks from '@/components/StarterPacks';
+import type { ArchivedProductView } from '@/lib/archivedProducts';
 import { toTrackedSearchItems } from '@/lib/trackedSearch';
 import type { CategoryView, ProductView } from '@/lib/types';
 
@@ -16,10 +17,12 @@ type Tab = 'products' | 'add';
 export default function ManageWorkspace({
   categories,
   products,
+  archivedProducts = [],
   readOnly = false
 }: {
   categories: CategoryView[];
   products: ProductView[];
+  archivedProducts?: ArchivedProductView[];
   readOnly?: boolean;
 }) {
   const [tab, setTab] = useState<Tab>('products');
@@ -57,7 +60,11 @@ export default function ManageWorkspace({
 
       {tab === 'products' ? (
         <section aria-label="Tracked products">
-          <ManageProducts products={products} categories={categories} />
+          <ManageProducts
+            products={products}
+            categories={categories}
+            archivedProducts={archivedProducts}
+          />
         </section>
       ) : (
         <section className="manage-add-panel" aria-label="Add products">

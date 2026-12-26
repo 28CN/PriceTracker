@@ -1,6 +1,6 @@
 'use client';
 
-import { Check, ChevronDown, Pencil, Plus, TriangleAlert, X } from 'lucide-react';
+import { Check, ChevronDown, Pencil, Plus, RotateCcw, TriangleAlert, X } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useEffect, useMemo, useRef, useState, type FormEvent, type KeyboardEvent } from 'react';
 
@@ -9,6 +9,7 @@ import EditProductForm from '@/components/EditProductForm';
 import InfoTip from '@/components/InfoTip';
 import PausedPriceNote from '@/components/PausedPriceNote';
 import RetailerLogo from '@/components/RetailerLogo';
+import type { ArchivedProductView } from '@/lib/archivedProducts';
 import {
   isRecentlyCreated,
   NEW_PRODUCT_PENDING_LABEL,
@@ -48,10 +49,12 @@ function groupByCategory(products: ProductView[]) {
 
 export default function ManageProducts({
   products,
-  categories = []
+  categories = [],
+  archivedProducts = []
 }: {
   products: ProductView[];
   categories?: CategoryView[];
+  archivedProducts?: ArchivedProductView[];
 }) {
   const router = useRouter();
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -59,6 +62,8 @@ export default function ManageProducts({
   const [renameDraft, setRenameDraft] = useState('');
   const [renameBusy, setRenameBusy] = useState(false);
   const [renameError, setRenameError] = useState<string | null>(null);
+  const [restoringId, setRestoringId] = useState<string | null>(null);
+  const [restoreError, setRestoreError] = useState<string | null>(null);
   const renameInputRef = useRef<HTMLInputElement>(null);
   const [filter, setFilter] = useState<'all' | 'issues'>('all');
   const issueCount = useMemo(
@@ -135,10 +140,74 @@ export default function ManageProducts({
     }
   }
 
+  async function restoreProduct(productId: string) {
+    if (restoringId) return;
+    setRestoringId(productId);
+    setRestoreError(null);
+    try {
+      const response = await fetch(`/api/products/${productId}/restore`, {
+        method: 'POST'
+      });
+      const result = (await response.json().catch(() => null)) as { error?: string } | null;
+      if (!response.ok) {
+        setRestoreError(result?.error || 'Could not restore the product.');
+        return;
+      }
+      router.refresh();
+    } catch {
+      setRestoreError('Could not restore the product.');
+    } finally {
+      setRestoringId(null);
+    }
+  }
+
+  const deletedSection =
+    archivedProducts.length > 0 ? (
+      <details className="manage-category manage-archived">
+        <summary>
+          <ChevronDown size={16} aria-hidden="true" />
+          <span>Deleted products ({archivedProducts.length})</span>
+        </summary>
+        <div className="manage-archived-list">
+          {restoreError ? (
+            <p className="hint error manage-archived-error" role="alert">
+              {restoreError}
+            </p>
+          ) : null}
+          {archivedProducts.map((product) => {
+            const isRestoring = restoringId === product.id;
+            return (
+              <div className="manage-archived-row" key={product.id}>
+                <div className="manage-archived-meta">
+                  <span className="manage-archived-name">{product.name}</span>
+                  <span className="manage-archived-category">
+                    {product.categoryName || UNCATEGORISED_LABEL}
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  className="card-edit-btn manage-archived-restore"
+                  disabled={Boolean(restoringId)}
+                  aria-label={`Restore ${product.name}`}
+                  onClick={() => restoreProduct(product.id)}
+                >
+                  <RotateCcw size={13} aria-hidden="true" />
+                  <span>{isRestoring ? 'Restoring…' : 'Restore'}</span>
+                </button>
+              </div>
+            );
+          })}
+        </div>
+      </details>
+    ) : null;
+
   if (products.length === 0) {
     return (
-      <div className="card empty">
-        <p className="hint">No products yet.</p>
+      <div className="manage-products">
+        <div className="card empty">
+          <p className="hint">No products yet.</p>
+        </div>
+        {deletedSection}
       </div>
     );
   }
@@ -384,6 +453,7 @@ export default function ManageProducts({
           })}
         </div>
       )}
+      {deletedSection}
     </div>
   );
 }

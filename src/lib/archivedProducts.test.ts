@@ -6,6 +6,7 @@ import {
   isMissingArchivedProductsTable,
   isProductArchived,
   loadArchivedProductIds,
+  loadArchivedProducts,
   unarchiveProductIds
 } from './archivedProducts';
 
@@ -118,5 +119,79 @@ describe('unarchiveProductIds', () => {
     const { supabase, calls } = makeFakeClient({ deleteResult: { data: null, error: null } });
     expect(await unarchiveProductIds(supabase, 'u1', ['p1', 'p1', 'p2'])).toBe(true);
     expect(calls).toEqual([{ action: 'delete', filters: { owner_id: 'u1', product_id: ['p1', 'p2'] } }]);
+  });
+});
+
+describe('loadArchivedProducts', () => {
+  it('returns an empty list without querying products when nothing is archived', async () => {
+    const queriedTables: string[] = [];
+    const supabase = {
+      from: (table: string) => {
+        queriedTables.push(table);
+        const builder: Record<string, unknown> = {};
+        builder.select = () => builder;
+        builder.eq = () => builder;
+        builder.then = (resolve: (v: unknown) => unknown, reject: (e: unknown) => unknown) =>
+          Promise.resolve({ data: [], error: null }).then(resolve, reject);
+        return builder;
+      }
+    } as unknown as SupabaseClient;
+
+    expect(await loadArchivedProducts(supabase, 'u1', [])).toEqual([]);
+    expect(queriedTables).toEqual(['archived_products']);
+  });
+
+  it('maps archived product details with category names', async () => {
+    const supabase = {
+      from: (table: string) => {
+        const builder: Record<string, unknown> = {};
+        builder.select = () => builder;
+        builder.eq = () => builder;
+        builder.in = () => builder;
+        builder.order = () => builder;
+        builder.then = (resolve: (v: unknown) => unknown, reject: (e: unknown) => unknown) => {
+          const result =
+            table === 'archived_products'
+              ? { data: [{ product_id: 'p1' }, { product_id: 'p2' }], error: null }
+              : {
+                  data: [
+                    { id: 'p1', name: 'Apples', category_id: 'c1' },
+                    { id: 'p2', name: 'Bananas', category_id: null }
+                  ],
+                  error: null
+                };
+          return Promise.resolve(result).then(resolve, reject);
+        };
+        return builder;
+      }
+    } as unknown as SupabaseClient;
+
+    const result = await loadArchivedProducts(supabase, 'u1', [{ id: 'c1', name: 'Fruit' }]);
+    expect(result).toEqual([
+      { id: 'p1', name: 'Apples', categoryName: 'Fruit' },
+      { id: 'p2', name: 'Bananas', categoryName: null }
+    ]);
+  });
+
+  it('returns an empty list when the products query fails', async () => {
+    const supabase = {
+      from: (table: string) => {
+        const builder: Record<string, unknown> = {};
+        builder.select = () => builder;
+        builder.eq = () => builder;
+        builder.in = () => builder;
+        builder.order = () => builder;
+        builder.then = (resolve: (v: unknown) => unknown, reject: (e: unknown) => unknown) => {
+          const result =
+            table === 'archived_products'
+              ? { data: [{ product_id: 'p1' }], error: null }
+              : { data: null, error: { message: 'boom' } };
+          return Promise.resolve(result).then(resolve, reject);
+        };
+        return builder;
+      }
+    } as unknown as SupabaseClient;
+
+    expect(await loadArchivedProducts(supabase, 'u1', [])).toEqual([]);
   });
 });
