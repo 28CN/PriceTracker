@@ -10,6 +10,7 @@ export const RESERVED_USERNAMES = new Set([
   'auth',
   'collection',
   'compare',
+  'comparisons',
   'contact',
   'deals',
   'demo',
@@ -48,6 +49,7 @@ export const RESERVED_USERNAMES = new Set([
   'users',
   'verify-email',
   'watch',
+  'worth-a-look',
   'www'
 ]);
 
