@@ -5,6 +5,8 @@ Who is `owner`, `agy` (Antigravity), or `agent`. Details live in the commit/PR.
 
 ## What's new since Nov 29
 
+- 2026-12-26 · agy · Fixed desktop detail panel title scrolling under the sticky top bar (`fix/detail-title-visible`): measured `header.topbar` bottom from the DOM, scrolled the panel top below it instead of `block: 'nearest'`, left already-visible titles alone, and re-checked briefly for lazy chart growth / scroll anchoring.
+
 - 2026-12-26 · agy · Fixed `/deals` empty state and disappearing `Ends soon` toggle (`fix/deals-filter-empty`): kept the `Ends soon` button visible while active (`Ends soon (0)` when no deals match) and added `dealsEmptyMessage` in `src/lib/deals.ts` so filtered-empty views name the active filters instead of claiming the shop has no current deals.
 - 2026-12-26 · agy · Paged 90-day `price_link_daily` reads on `/deals` and `/worth-a-look` (`fix/deals-daily-row-cap`): added `loadProductDailyForDeals` and `loadProductDailyForWorthALook` in `src/lib/watchData.ts` so Supabase's 1000-row response cap cannot silently drop history days, preserving row order and ignored-error behaviour.
 - 2026-12-26 · agy · Fixed `/fuel` missing Diesel and nearby 98 RON stations (`fix/fuel-diesel-row-cap`): paged both `fuel_prices` queries in 1000-row chunks with primary-key tie-breaker ordering via `src/lib/fuelQueries.ts` so Supabase's 1000-row response cap no longer cuts off dearer fuel rows (or older history days).
