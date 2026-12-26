@@ -224,7 +224,12 @@ type SizeFingerprint = {
 
 type VariantEvidence = {
   metres: number[];
+  ml: number[];
+  g: number[];
+  packs: number[];
   scents: Set<string>;
+  brands: Set<string>;
+  chipFlavours: Set<string>;
 };
 
 const SCENT_WORDS = new Set([
@@ -240,76 +245,178 @@ const SCENT_WORDS = new Set([
   'aloe'
 ]);
 
+const BRAND_CONFLICT_WORDS = new Set(['dettol', 'palmolive']);
+
+const HYPHEN_DECIMAL_RE = /(^|[^0-9.])(\d{1,2})-(\d{1,2})(?=-?(?:ml|l|litres?|g|kg|m)\b)/gi;
+
+function normalizeHyphenDecimals(text: string): string {
+  return text.replace(HYPHEN_DECIMAL_RE, '$1$2.$3');
+}
+
 function extractVariantEvidenceFromText(
   text: string,
-  outMetres: Set<number>,
-  outScents: Set<string>
+  out: {
+    metres: Set<number>;
+    ml: Set<number>;
+    g: Set<number>;
+    packs: Set<number>;
+    scents: Set<string>;
+    brands: Set<string>;
+    chipFlavours: Set<string>;
+  }
 ): void {
   const lower = text.toLowerCase();
   for (const match of lower.matchAll(/\b(\d+(?:\.\d+)?)\s*m\b/g)) {
     const num = Number(match[1]);
     if (Number.isFinite(num) && num > 0) {
-      outMetres.add(num);
+      out.metres.add(num);
+    }
+  }
+  for (const match of lower.matchAll(/\b(\d+(?:\.\d+)?)\s*(ml|litres?|l)\b/g)) {
+    const num = Number(match[1]);
+    const unit = match[2];
+    if (!Number.isFinite(num) || num <= 0) continue;
+    out.ml.add(unit === 'ml' ? Math.round(num) : Math.round(num * 1000));
+  }
+  for (const match of lower.matchAll(/\b(\d+(?:\.\d+)?)\s*(kg|g)\b/g)) {
+    const num = Number(match[1]);
+    const unit = match[2];
+    if (!Number.isFinite(num) || num <= 0) continue;
+    out.g.add(unit === 'g' ? Math.round(num) : Math.round(num * 1000));
+  }
+  for (const match of lower.matchAll(
+    /\b(\d{1,4})\s*[-]?\s*(?:packs?|pk|pcs?|rolls?)\b/g
+  )) {
+    const num = Number(match[1]);
+    if (Number.isFinite(num) && num > 0) {
+      out.packs.add(num);
     }
   }
   for (const match of lower.matchAll(/[a-z]+/g)) {
     const word = match[0];
     if (SCENT_WORDS.has(word)) {
-      outScents.add(word);
+      out.scents.add(word);
     }
+    if (BRAND_CONFLICT_WORDS.has(word)) {
+      out.brands.add(word);
+    }
+  }
+  if (/\bsour\s+cream\b/.test(lower)) {
+    out.chipFlavours.add('sour_cream');
+  }
+  if (/\bonion\b/.test(lower)) {
+    out.chipFlavours.add('onion');
+  }
+  if (/\boriginal\b/.test(lower)) {
+    out.chipFlavours.add('original');
   }
 }
 
 function urlVariantText(rawUrl: string): string {
   const cleaned = cleanHttpUrl(rawUrl);
   if (!cleaned) return '';
-  const fromSlug = nameFromUrlSlug(cleaned);
-  if (fromSlug) return fromSlug;
   try {
-    return new URL(cleaned).pathname.replace(/[-_/]+/g, ' ');
+    const rawPath = new URL(cleaned).pathname;
+    let decodedPath = rawPath;
+    try {
+      decodedPath = decodeURIComponent(rawPath);
+    } catch {
+      decodedPath = rawPath;
+    }
+    return normalizeHyphenDecimals(decodedPath).replace(/[-_/+]+/g, ' ');
   } catch {
     return '';
   }
 }
 
 function collectVariantEvidence(texts: readonly (string | null | undefined)[]): VariantEvidence {
-  const metres = new Set<number>();
-  const scents = new Set<string>();
+  const out = {
+    metres: new Set<number>(),
+    ml: new Set<number>(),
+    g: new Set<number>(),
+    packs: new Set<number>(),
+    scents: new Set<string>(),
+    brands: new Set<string>(),
+    chipFlavours: new Set<string>()
+  };
   for (const text of texts) {
-    if (text) extractVariantEvidenceFromText(text, metres, scents);
+    if (text) extractVariantEvidenceFromText(text, out);
   }
-  return { metres: [...metres], scents };
+  return {
+    metres: [...out.metres],
+    ml: [...out.ml],
+    g: [...out.g],
+    packs: [...out.packs],
+    scents: out.scents,
+    brands: out.brands,
+    chipFlavours: out.chipFlavours
+  };
+}
+
+function hasNumericOverlap(a: readonly number[], b: readonly number[]): boolean {
+  if (a.length === 0 || b.length === 0) return true;
+  return a.some((v) => b.includes(v));
+}
+
+function hasSetOverlap(a: ReadonlySet<string>, b: ReadonlySet<string>): boolean {
+  if (a.size === 0 || b.size === 0) return true;
+  for (const item of a) {
+    if (b.has(item)) return true;
+  }
+  return false;
 }
 
 function areVariantsCompatible(source: VariantEvidence, candidate: VariantEvidence): boolean {
-  if (source.metres.length > 0 && candidate.metres.length > 0) {
-    if (!source.metres.some((m) => candidate.metres.includes(m))) {
-      return false;
-    }
-  }
+  return (
+    hasNumericOverlap(source.metres, candidate.metres) &&
+    hasNumericOverlap(source.ml, candidate.ml) &&
+    hasNumericOverlap(source.g, candidate.g) &&
+    hasNumericOverlap(source.packs, candidate.packs) &&
+    hasSetOverlap(source.scents, candidate.scents) &&
+    hasSetOverlap(source.brands, candidate.brands) &&
+    hasSetOverlap(source.chipFlavours, candidate.chipFlavours)
+  );
+}
 
-  if (source.scents.size > 0 && candidate.scents.size > 0) {
-    let hasOverlap = false;
-    for (const scent of source.scents) {
-      if (candidate.scents.has(scent)) {
-        hasOverlap = true;
-        break;
-      }
-    }
-    if (!hasOverlap) return false;
+function isHotWheelsBasicCarCandidate(
+  candidateUrl: string,
+  candidateTitle?: string | null
+): boolean {
+  const urlText = urlVariantText(candidateUrl).toLowerCase();
+  const titleText = (candidateTitle ?? '').toLowerCase();
+  const combined = `${urlText} ${titleText}`;
+  if (!combined.includes('hot wheels')) return false;
+  if (
+    urlText.includes('basic car') ||
+    titleText.includes('basic car') ||
+    titleText.includes('basic-car')
+  ) {
+    return true;
   }
-
-  return true;
+  return urlText.includes('hot wheels car assorted');
 }
 
 function isCandidateUrlVariantCompatible(
   source: VariantEvidence,
   candidateUrl: string,
-  candidateSize?: string | null
+  candidateSize?: string | null,
+  candidateTitle?: string | null
 ): boolean {
   if (!looksLikeProductPage(candidateUrl)) return true;
   const candidate = collectVariantEvidence([urlVariantText(candidateUrl), candidateSize]);
-  return areVariantsCompatible(source, candidate);
+  if (!areVariantsCompatible(source, candidate)) return false;
+
+  const sourceHasMultiPack = source.packs.some((p) => p > 1);
+  const candidateHasMultiPack = candidate.packs.some((p) => p > 1);
+  if (
+    sourceHasMultiPack &&
+    !candidateHasMultiPack &&
+    isHotWheelsBasicCarCandidate(candidateUrl, candidateTitle)
+  ) {
+    return false;
+  }
+
+  return true;
 }
 
 const SLUG_FILLER_SUFFIX = /\s+\b(?:1\s+each|each|assorted|asst|styles\s+vary)\b$/i;
@@ -624,8 +731,18 @@ export function findCrossShopSuggestions(
     return { query: '', hasDirectMatch: false, suggestions: [] };
   }
 
+  const matchedSourceCatalogueSizes = exactCatalogueItem
+    ? exactCatalogueItem.links
+        .filter((itemLink) => {
+          const cleaned = cleanHttpUrl(itemLink.url);
+          return Boolean(cleaned && currentUrls.has(cleaned) && itemLink.size);
+        })
+        .map((itemLink) => itemLink.size)
+    : [];
+
   const sourceVariant = collectVariantEvidence([
     input.name,
+    ...matchedSourceCatalogueSizes,
     ...links.map((link) => {
       const cleaned = link.url ? cleanHttpUrl(link.url) : null;
       return cleaned && looksLikeProductPage(cleaned) ? urlVariantText(cleaned) : null;
@@ -707,7 +824,7 @@ export function findCrossShopSuggestions(
     for (const itemLink of item.links) {
       const cleaned = cleanHttpUrl(itemLink.url);
       if (!cleaned || currentUrls.has(cleaned)) continue;
-      if (!isCandidateUrlVariantCompatible(sourceVariant, cleaned, itemLink.size)) continue;
+      if (!isCandidateUrlVariantCompatible(sourceVariant, cleaned, itemLink.size, item.name)) continue;
       const shopKey = normaliseShopKey(itemLink.retailer, cleaned);
       if (!shopKey || currentShopKeys.has(shopKey)) continue;
       const shop = shopDisplayName(itemLink.retailer, cleaned);
@@ -753,7 +870,7 @@ export function findCrossShopSuggestions(
       for (const ownLink of product.links) {
         const cleaned = cleanHttpUrl(ownLink.url);
         if (!cleaned || currentUrls.has(cleaned)) continue;
-        if (!isCandidateUrlVariantCompatible(sourceVariant, cleaned)) continue;
+        if (!isCandidateUrlVariantCompatible(sourceVariant, cleaned, null, product.name)) continue;
         const shopKey = normaliseShopKey(ownLink.retailer, cleaned);
         if (!shopKey || currentShopKeys.has(shopKey)) continue;
         const shop = shopDisplayName(ownLink.retailer, cleaned);
@@ -803,7 +920,7 @@ export function findCrossShopSuggestions(
     for (const { hit } of scoredCache) {
       const cleaned = hit.url ? cleanHttpUrl(hit.url) : null;
       if (cleaned && currentUrls.has(cleaned)) continue;
-      if (cleaned && !isCandidateUrlVariantCompatible(sourceVariant, cleaned)) continue;
+      if (cleaned && !isCandidateUrlVariantCompatible(sourceVariant, cleaned, null, hit.name)) continue;
       const shopKey = normaliseShopKey(hit.shop, cleaned || hit.url);
       if (!shopKey || currentShopKeys.has(shopKey)) continue;
       const shop = shopDisplayName(hit.shop, cleaned);
@@ -860,7 +977,7 @@ export function findCrossShopSuggestions(
           entry.score >= MIN_MATCH_SCORE &&
           entry.hit.url &&
           isTrackableSearchUrl(entry.hit.url) &&
-          isCandidateUrlVariantCompatible(sourceVariant, entry.hit.url)
+          isCandidateUrlVariantCompatible(sourceVariant, entry.hit.url, null, entry.hit.name)
       )
       .sort((a, b) => b.score - a.score)[0];
 
