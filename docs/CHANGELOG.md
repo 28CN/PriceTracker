@@ -5,6 +5,7 @@ Who is `owner`, `agy` (Antigravity), or `agent`. Details live in the commit/PR.
 
 ## What's new since Nov 29
 
+- 2026-12-26 · agy · Fixed mismatched diecast and UNO starter-pack shop links (`fix/catalogue-diecast-shop-links`): corrected `hot-wheels-monster-trucks` Target/Toyworld links and `uno-card-game` Woolworths link, removed wrong links from `hot-wheels-20-car-gift-pack`, `matchbox-basic-car`, and `matchbox-power-grab`, cleared wrong thumbnail images, and pinned verified URLs in `scripts/catalogue/packs.json`.
 - 2026-12-26 · agy · Fixed `hot-wheels-basic-car` Toyworld link (`fix/catalogue-toyworld-basic-car`): replaced the $14.99 Track Creator starter pack URL with the $3.49 single basic car URL in `src/data/catalogue.json` and pinned it in `scripts/catalogue/packs.json` so rebuilds cannot pick the track set again.
 - 2026-12-26 · agy · Fixed desktop detail panel title scrolling under the sticky top bar (`fix/detail-title-visible`): measured `header.topbar` bottom from the DOM, scrolled the panel top below it instead of `block: 'nearest'`, left already-visible titles alone, and re-checked briefly for lazy chart growth / scroll anchoring.
 

@@ -2839,21 +2839,8 @@
       "packIds": [
         "diecast"
       ],
-      "image": "/catalogue/hot-wheels-20-car-gift-pack.webp",
-      "links": [
-        {
-          "retailer": "Target",
-          "url": "https://www.target.com.au/p/hot-wheels-2-corvette-c8-r-building-toy-kit/73129165",
-          "price": 22,
-          "size": null
-        },
-        {
-          "retailer": "Toyworld",
-          "url": "https://www.toyworld.com.au/products/hot-wheels-1-64-die-cast-formula-1-2025-10-pack",
-          "price": 29.99,
-          "size": null
-        }
-      ]
+      "image": null,
+      "links": []
     },
     {
       "id": "hot-wheels-premium-car-culture",
@@ -2883,18 +2870,18 @@
       "packIds": [
         "diecast"
       ],
-      "image": "/catalogue/hot-wheels-monster-trucks.webp",
+      "image": null,
       "links": [
         {
           "retailer": "Target",
-          "url": "https://www.target.com.au/p/hot-wheels-monster-trucks-neon-smashers/73719540",
-          "price": 34,
+          "url": "https://www.target.com.au/p/hot-wheels-monster-trucks-neon-smashers-1-64-scale-toy-vehicle-assorted/73129370",
+          "price": 5,
           "size": null
         },
         {
           "retailer": "Toyworld",
-          "url": "https://www.toyworld.com.au/products/hot-wheels-monster-trucks-dual-terrain-raceway-playset",
-          "price": 49.99,
+          "url": "https://www.toyworld.com.au/products/hot-wheels-monster-trucks-die-cast-assorted-styles",
+          "price": 7.99,
           "size": null
         }
       ]
@@ -2905,14 +2892,8 @@
       "packIds": [
         "diecast"
       ],
-      "image": "/catalogue/matchbox-basic-car.webp",
+      "image": null,
       "links": [
-        {
-          "retailer": "Target",
-          "url": "https://www.target.com.au/p/matchbox-australian-cotton-t-shirt/72875667",
-          "price": 12,
-          "size": null
-        },
         {
           "retailer": "Toyworld",
           "url": "https://www.toyworld.com.au/products/matchbox-basic-car",
@@ -2984,12 +2965,6 @@
         {
           "retailer": "Coles",
           "url": "https://www.coles.com.au/product/matchbox-vehicle-power-grab-1-each-3561300",
-          "price": null,
-          "size": null
-        },
-        {
-          "retailer": "Woolworths",
-          "url": "https://www.woolworths.com.au/shop/productdetails/432474/matchbox-heritage-car-toy-assorted",
           "price": null,
           "size": null
         },
@@ -3131,8 +3106,8 @@
         },
         {
           "retailer": "Woolworths",
-          "url": "https://www.woolworths.com.au/shop/productdetails/1131973315/giant-uno-card-game",
-          "price": 39,
+          "url": "https://www.woolworths.com.au/shop/productdetails/175093",
+          "price": 11,
           "size": null
         }
       ]

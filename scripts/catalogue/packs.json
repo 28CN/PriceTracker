@@ -3140,22 +3140,7 @@
         {
           "id": "hot-wheels-20-car-gift-pack",
           "name": "Hot Wheels 20-Car Gift Pack",
-          "shops": {
-            "target": {
-              "query": "hot wheels 20 car",
-              "must": [
-                "hot wheels",
-                "20"
-              ]
-            },
-            "toyworld": {
-              "query": "hot wheels 20 car",
-              "must": [
-                "hot wheels",
-                "20"
-              ]
-            }
-          }
+          "shops": {}
         },
         {
           "id": "hot-wheels-premium-car-culture",
@@ -3182,18 +3167,10 @@
           "name": "Hot Wheels Monster Trucks 1:64",
           "shops": {
             "target": {
-              "query": "hot wheels monster trucks",
-              "must": [
-                "hot wheels",
-                "monster trucks"
-              ]
+              "url": "https://www.target.com.au/p/hot-wheels-monster-trucks-neon-smashers-1-64-scale-toy-vehicle-assorted/73129370"
             },
             "toyworld": {
-              "query": "hot wheels monster trucks",
-              "must": [
-                "hot wheels",
-                "monster trucks"
-              ]
+              "url": "https://www.toyworld.com.au/products/hot-wheels-monster-trucks-die-cast-assorted-styles"
             }
           }
         },
@@ -3201,17 +3178,8 @@
           "id": "matchbox-basic-car",
           "name": "Matchbox Basic Car",
           "shops": {
-            "target": {
-              "query": "matchbox basic car",
-              "must": [
-                "matchbox"
-              ]
-            },
             "toyworld": {
-              "query": "matchbox basic car",
-              "must": [
-                "matchbox"
-              ]
+              "url": "https://www.toyworld.com.au/products/matchbox-basic-car"
             },
             "coles": {
               "query": "matchbox car",
@@ -3268,9 +3236,6 @@
             },
             "coles": {
               "url": "https://www.coles.com.au/product/matchbox-vehicle-power-grab-1-each-3561300"
-            },
-            "woolworths": {
-              "url": "https://www.woolworths.com.au/shop/productdetails/432474/matchbox-heritage-car-toy-assorted"
             },
             "toyworld": {
               "query": "matchbox power grab",
@@ -3384,10 +3349,7 @@
               ]
             },
             "woolworths": {
-              "query": "uno card game",
-              "must": [
-                "uno"
-              ]
+              "url": "https://www.woolworths.com.au/shop/productdetails/175093"
             }
           }
         },
