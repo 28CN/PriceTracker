@@ -358,4 +358,85 @@ describe('findCrossShopSuggestions', () => {
     });
     expect(opaqueUrl.suggestions).toEqual([]);
   });
+
+  it('rejects catalogue suggestions with mismatched metre length or scent in product URLs', () => {
+    const clingWrap60m = findCrossShopSuggestions({
+      mode: 'paste',
+      name: '',
+      links: [{ url: 'https://www.rejectshop.com.au/p/glad-cling-wrap-60m' }],
+      catalogueItems: CATALOGUE_ITEMS
+    });
+    expect(clingWrap60m.suggestions.some((s) => s.shopKey === 'kmart')).toBe(false);
+    expect(clingWrap60m.suggestions.find((s) => s.shopKey === 'woolworths')).toMatchObject({
+      shop: 'Woolworths',
+      kind: 'paused',
+      price: null
+    });
+
+    const morningFreshLemon = findCrossShopSuggestions({
+      mode: 'paste',
+      name: '',
+      links: [
+        {
+          url: 'https://www.kmart.com.au/product/morning-fresh-dishwashing-liquid-lemon-400ml-110043679/'
+        }
+      ],
+      catalogueItems: CATALOGUE_ITEMS
+    });
+    expect(
+      morningFreshLemon.suggestions.some(
+        (s) => s.shopKey === 'therejectshop' && s.kind === 'trackable'
+      )
+    ).toBe(false);
+    expect(morningFreshLemon.hasDirectMatch).toBe(false);
+  });
+
+  it('keeps matching same-variant catalogue suggestions and returns nothing for nonsense URLs', () => {
+    const summerBerries = findCrossShopSuggestions({
+      mode: 'paste',
+      name: '',
+      links: [
+        {
+          url: 'https://www.coles.com.au/product/morning-fresh-summer-berries-dishwashing-liquid-900ml-6318192'
+        }
+      ],
+      catalogueItems: CATALOGUE_ITEMS
+    });
+    expect(summerBerries.suggestions.find((s) => s.shopKey === 'therejectshop')).toMatchObject({
+      shop: 'The Reject Shop',
+      kind: 'trackable',
+      price: 5.5,
+      url: 'https://www.rejectshop.com.au/p/morning-fresh-dishwashing-liquid-summer-berries-900ml'
+    });
+    expect(summerBerries.suggestions.find((s) => s.shopKey === 'woolworths')).toMatchObject({
+      shop: 'Woolworths',
+      kind: 'paused',
+      price: null
+    });
+
+    const oralB = findCrossShopSuggestions({
+      mode: 'paste',
+      name: '',
+      links: [
+        {
+          url: 'https://www.kmart.com.au/product/oral-b-3-pack-precision-clean-brush-heads-42535850/'
+        }
+      ],
+      catalogueItems: CATALOGUE_ITEMS
+    });
+    expect(oralB.suggestions.find((s) => s.shopKey === 'target')).toMatchObject({
+      shop: 'Target',
+      kind: 'trackable',
+      url: 'https://www.target.com.au/p/oral-b-precision-clean-brush-heads-3-pack/69227516'
+    });
+
+    const nonsense = findCrossShopSuggestions({
+      mode: 'paste',
+      name: '',
+      links: [{ url: 'https://www.kmart.com.au/product/zzzxq-not-a-real-product-94821/' }],
+      catalogueItems: CATALOGUE_ITEMS
+    });
+    expect(nonsense.hasDirectMatch).toBe(false);
+    expect(nonsense.suggestions).toEqual([]);
+  });
 });
