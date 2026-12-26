@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import {
   brandOf,
+  loadCollectionMarks,
   parseCarCount,
   parseCollectionInput,
   pricePerCar,
@@ -137,5 +138,71 @@ describe('summariseCollection', () => {
       wanted: 0,
       costToComplete: 0
     });
+  });
+});
+
+describe('loadCollectionMarks fault isolation', () => {
+  it('falls back without updated_at when the updated_at column is missing', async () => {
+    const db = {
+      from: () => ({
+        select: (cols: string) => ({
+          eq: () => {
+            if (cols.includes('updated_at')) {
+              return {
+                order: async () => ({
+                  data: null,
+                  error: { message: 'column collection_marks.updated_at does not exist' }
+                })
+              };
+            }
+            return Promise.resolve({
+              data: [
+                {
+                  product_id: ID,
+                  status: 'owned',
+                  quantity: 2,
+                  note: '2026 Case A'
+                }
+              ],
+              error: null
+            });
+          }
+        })
+      })
+    };
+
+    const marks = await loadCollectionMarks(db, 'user-1');
+    expect(marks).toEqual([
+      {
+        productId: ID,
+        status: 'owned',
+        quantity: 2,
+        note: '2026 Case A',
+        updatedAt: ''
+      }
+    ]);
+  });
+
+  it('returns an empty list if collection_marks is missing or throws', async () => {
+    const missingDb = {
+      from: () => ({
+        select: () => ({
+          eq: () => ({
+            order: async () => ({
+              data: null,
+              error: { message: 'relation "public.collection_marks" does not exist' }
+            })
+          })
+        })
+      })
+    };
+    const throwingDb = {
+      from: () => {
+        throw new Error('network failure');
+      }
+    };
+
+    expect(await loadCollectionMarks(missingDb, 'user-1')).toEqual([]);
+    expect(await loadCollectionMarks(throwingDb, 'user-1')).toEqual([]);
   });
 });

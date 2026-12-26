@@ -1,0 +1,313 @@
+/* Quiet found / missing collection progress card on experimental /collection.
+ * Uses only theme CSS variables from src/app/globals.css so all themes stay
+ * consistent without modifying globals.css. */
+
+.card {
+  display: grid;
+  gap: var(--space-4);
+  padding: clamp(var(--space-3), 2.5vw, var(--space-4))
+    clamp(var(--space-4), 3vw, var(--space-5));
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  color: var(--text);
+}
+
+.top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+.main {
+  display: grid;
+  gap: 8px;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.eyebrowRow {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.heading {
+  margin: 0;
+  font-size: var(--fs-xs);
+  font-weight: 650;
+  line-height: var(--lh-xs);
+  color: var(--muted);
+  letter-spacing: 0.01em;
+}
+
+.headlineRow {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+}
+
+.headline {
+  font-size: var(--fs-md);
+  font-weight: 700;
+  line-height: var(--lh-md);
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+
+.pct {
+  font-size: var(--fs-sm);
+  font-weight: 650;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.track,
+.trackSmall {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--muted) 18%, transparent);
+}
+
+.track {
+  height: 7px;
+}
+
+.trackSmall {
+  height: 5px;
+}
+
+.fill {
+  display: block;
+  height: 100%;
+  min-width: 0;
+  border-radius: 999px;
+  background: var(--brand);
+  transition: width 220ms ease;
+}
+
+.fillComplete {
+  background: var(--success);
+}
+
+.metaRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  font-size: var(--fs-xs);
+  line-height: var(--lh-xs);
+}
+
+.metaLink {
+  display: inline-flex;
+  align-items: center;
+  min-height: 28px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--surface-2);
+  color: var(--text);
+  font-weight: 600;
+  text-decoration: none;
+  font-variant-numeric: tabular-nums;
+}
+
+.metaLink:hover {
+  border-color: color-mix(in srgb, var(--text) 24%, var(--line));
+}
+
+.pill,
+.pillLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  line-height: var(--lh-xs);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.pillLink {
+  min-height: 28px;
+  padding: 2px 9px;
+  text-decoration: none;
+}
+
+.pillLink:hover {
+  text-decoration: underline;
+}
+
+.pillSuccess {
+  background: var(--success-soft);
+  border-color: color-mix(in srgb, var(--success) 30%, var(--line));
+  color: var(--success);
+}
+
+.metaMuted {
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.metaLink:focus-visible,
+.pillLink:focus-visible,
+.moreSummary:focus-visible {
+  outline: none;
+  box-shadow: var(--ring);
+}
+
+.artWrap {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-end;
+  align-self: stretch;
+}
+
+.art {
+  display: block;
+  height: var(--pip-art-h, 86px);
+  width: auto;
+  pointer-events: none;
+  user-select: none;
+}
+
+.breakdown {
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--line);
+  display: grid;
+  gap: var(--space-2);
+}
+
+.groupList {
+  display: grid;
+  gap: 10px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.groupRow {
+  display: grid;
+  gap: 5px;
+  min-width: 0;
+}
+
+.groupHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 10px;
+  min-width: 0;
+}
+
+.groupTitle {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.groupBrand {
+  font-size: var(--fs-sm);
+  font-weight: 620;
+  line-height: var(--lh-sm);
+  color: var(--text);
+}
+
+.caseTag {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 7px;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--brand) 28%, var(--line));
+  background: var(--brand-soft);
+  color: var(--brand);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  line-height: var(--lh-xs);
+}
+
+.groupStats {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+  font-size: var(--fs-xs);
+  line-height: var(--lh-xs);
+  font-variant-numeric: tabular-nums;
+}
+
+.groupRatio {
+  color: var(--text);
+  font-weight: 620;
+  white-space: nowrap;
+}
+
+.groupMissing,
+.groupCost {
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.more {
+  margin-top: 2px;
+}
+
+.moreSummary {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  padding: 2px 4px;
+  border-radius: var(--radius-sm);
+  color: var(--brand);
+  font-size: var(--fs-xs);
+  font-weight: 620;
+  cursor: pointer;
+}
+
+.moreList {
+  margin-top: 10px;
+}
+
+@media (max-width: 720px) {
+  .card {
+    gap: var(--space-3);
+    padding: var(--space-3);
+  }
+
+  .artWrap {
+    display: none;
+  }
+
+  .groupList {
+    gap: 12px;
+  }
+
+  .metaLink,
+  .pillLink {
+    min-height: 36px;
+    padding: 4px 11px;
+  }
+
+  .moreSummary {
+    min-height: 44px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fill {
+    transition: none;
+  }
+}
