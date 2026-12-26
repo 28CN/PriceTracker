@@ -10118,6 +10118,13 @@ a.deal-shop:focus-visible,
   }
 }
 
+@media (max-width: 600px) {
+  .trip-unpriced-state {
+    min-width: 0;
+    max-width: 9.5rem;
+  }
+}
+
 @media (min-width: 960px) {
   .trip-stops.is-3 {
     grid-template-columns: repeat(3, minmax(0, 1fr));
