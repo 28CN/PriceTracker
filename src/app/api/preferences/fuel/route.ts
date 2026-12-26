@@ -19,8 +19,8 @@ export async function GET() {
     const preference = await fetchFuelPreference(auth.supabase, auth.userId);
     return NextResponse.json({ preference });
   } catch (error) {
-    const message = error instanceof Error ? error.message : 'Unknown server error.';
-    return NextResponse.json({ error: message }, { status: 500 });
+    console.error('[preferences/fuel] GET failed:', error instanceof Error ? error.message : error);
+    return NextResponse.json({ error: 'Something went wrong. Try again.' }, { status: 500 });
   }
 }
 
@@ -46,12 +46,13 @@ export async function PUT(request: Request) {
       });
 
     if (error) {
-      return NextResponse.json({ error: error.message }, { status: 500 });
+      console.error('[preferences/fuel] PUT failed:', error.message);
+      return NextResponse.json({ error: 'Something went wrong. Try again.' }, { status: 500 });
     }
 
     return NextResponse.json({ ok: true, preference });
   } catch (error) {
-    const message = error instanceof Error ? error.message : 'Unknown server error.';
-    return NextResponse.json({ error: message }, { status: 500 });
+    console.error('[preferences/fuel] PUT failed:', error instanceof Error ? error.message : error);
+    return NextResponse.json({ error: 'Something went wrong. Try again.' }, { status: 500 });
   }
 }

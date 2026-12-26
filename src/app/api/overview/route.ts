@@ -17,6 +17,7 @@ export const dynamic = 'force-dynamic';
 export const fetchCache = 'force-no-store';
 
 const DAY_MS = 86_400_000;
+const NO_STORE_HEADERS = { 'Cache-Control': 'private, no-store' };
 
 type RawProduct = {
   id: string;
@@ -124,7 +125,7 @@ async function countNewFindsThisWeek(
 export async function GET() {
   const auth = await getApiAuth();
   if (!auth) {
-    return NextResponse.json({ error: 'Sign in required.' }, { status: 401 });
+    return NextResponse.json({ error: 'Sign in required.' }, { status: 401, headers: NO_STORE_HEADERS });
   }
   const db = auth.supabase;
 
@@ -138,7 +139,7 @@ export async function GET() {
   ]);
 
   if (productsError) {
-    return NextResponse.json({ error: 'Could not load overview.' }, { status: 500 });
+    return NextResponse.json({ error: 'Could not load overview.' }, { status: 500, headers: NO_STORE_HEADERS });
   }
 
   const productList = filterOutArchived((rawProducts ?? []) as RawProduct[], archivedIds);
@@ -155,7 +156,7 @@ export async function GET() {
     .in('product_id', productIds);
 
   if (linksError) {
-    return NextResponse.json({ error: 'Could not load links.' }, { status: 500 });
+    return NextResponse.json({ error: 'Could not load links.' }, { status: 500, headers: NO_STORE_HEADERS });
   }
   const linkRows = ((rawLinks || []) as Array<RawLink & { removed_at?: string | null }>).filter(
     (link) => !link.removed_at
@@ -184,10 +185,10 @@ export async function GET() {
   ]);
 
   if (dailyLoaded === 'too_many') {
-    return NextResponse.json({ error: 'Too much price history to load.' }, { status: 500 });
+    return NextResponse.json({ error: 'Too much price history to load.' }, { status: 500, headers: NO_STORE_HEADERS });
   }
   if (dailyLoaded === 'error') {
-    return NextResponse.json({ error: 'Could not load price history.' }, { status: 500 });
+    return NextResponse.json({ error: 'Could not load price history.' }, { status: 500, headers: NO_STORE_HEADERS });
   }
   const dailyRows = dailyLoaded;
 

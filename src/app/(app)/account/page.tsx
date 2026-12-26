@@ -143,12 +143,17 @@ export default async function AccountPage({
     console.error('[account] could not read alert status:', error);
   }
 
+  const avatarUrl = profile.avatar_path
+    ? supabase.storage.from('avatars').getPublicUrl(profile.avatar_path).data.publicUrl
+    : null;
+
   const initial: AccountSettingsData = {
     userId: viewer.id,
     username: profile.username,
     displayName: profile.display_name || '',
     bio: profile.bio || '',
     avatarPath: profile.avatar_path,
+    avatarUrl,
     watchlistVisibility:
       profile.watchlist_visibility === 'public' ? 'public' : 'private',
     publicSlug: profile.public_slug || '',

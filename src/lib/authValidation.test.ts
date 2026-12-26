@@ -72,14 +72,20 @@ describe('safeNextPath', () => {
     expect(safeNextPath('/%09/evil.com')).toBe('/%09/evil.com');
   });
 
-  test('refuses other sites, control characters and backslashes', () => {
+  test('refuses other sites, dot-segment protocol-relative bypasses, control characters and backslashes', () => {
     expect(safeNextPath('/\t/evil.com')).toBe('/');
     expect(safeNextPath('//evil.com')).toBe('/');
     expect(safeNextPath('//evil.example')).toBe('/');
+    expect(safeNextPath('///evil.com')).toBe('/');
+    expect(safeNextPath('/.//evil.com')).toBe('/');
+    expect(safeNextPath('/..//evil.com')).toBe('/');
+    expect(safeNextPath('/a/..//evil.com')).toBe('/');
     expect(safeNextPath('/\\evil.com')).toBe('/');
     expect(safeNextPath('/\\evil.example')).toBe('/');
     expect(safeNextPath('https://evil.com')).toBe('/');
     expect(safeNextPath('https://evil.example')).toBe('/');
     expect(safeNextPath(undefined)).toBe('/');
+    expect(safeNextPath(null)).toBe('/');
+    expect(safeNextPath(['/deals'] as unknown as string)).toBe('/');
   });
 });

@@ -12,7 +12,7 @@ import {
   type ExperimentalFeatures
 } from '@/lib/experimental';
 import {
-  fetchLatestFxRate,
+  fetchCachedFxRate,
   type DisplayCurrency,
   type FxRate
 } from '@/lib/fx';
@@ -125,7 +125,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       const [viewer, prefs, rate] = await Promise.all([
         getViewer(),
         fetchLayoutPreferences(userId),
-        fetchLatestFxRate(supabase)
+        fetchCachedFxRate(supabase)
       ]);
       fxRate = rate;
       if (viewer && !viewer.isDemo) {
@@ -135,7 +135,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         accountExperimental = prefs.experimental;
       }
     } else {
-      fxRate = await fetchLatestFxRate(supabase);
+      fxRate = await fetchCachedFxRate(supabase);
     }
   } catch {
     // Treat any lookup error as defaults so the layout never fails.

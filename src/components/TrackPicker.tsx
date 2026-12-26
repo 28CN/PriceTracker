@@ -26,7 +26,7 @@ import RetailerLogo from '@/components/RetailerLogo';
 import { formatMoney } from '@/lib/format';
 import { browserCanLoadImage } from '@/lib/productImage';
 import { cleanHttpUrl, looksLikeProductPage } from '@/lib/productUrl';
-import { detectRetailer, retailerKey } from '@/lib/retailer';
+import { detectRetailer, retailerKey } from '@/lib/retailerMeta';
 import {
   findExisting,
   rankProductsForLink,

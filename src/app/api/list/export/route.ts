@@ -22,7 +22,7 @@ export async function GET() {
   }
 
   try {
-    const products = await fetchProducts(auth.supabase, auth.userId);
+    const products = await fetchProducts(auth.supabase, auth.userId, { includeCheckStates: false });
     const linkIds = products.flatMap((product) => product.links.map((link) => link.id));
     const statsByLink = new Map<string, ExportLinkStats>();
 

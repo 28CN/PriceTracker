@@ -24,8 +24,8 @@ export async function GET() {
     const theme = await fetchThemePreference(auth.supabase, auth.userId);
     return NextResponse.json({ theme });
   } catch (error) {
-    const message = error instanceof Error ? error.message : 'Unknown server error.';
-    return NextResponse.json({ error: message }, { status: 500 });
+    console.error('[preferences/theme] GET failed:', error instanceof Error ? error.message : error);
+    return NextResponse.json({ error: 'Something went wrong. Try again.' }, { status: 500 });
   }
 }
 
@@ -55,7 +55,8 @@ export async function PUT(request: Request) {
       });
 
     if (error) {
-      return NextResponse.json({ error: error.message }, { status: 500 });
+      console.error('[preferences/theme] PUT failed:', error.message);
+      return NextResponse.json({ error: 'Something went wrong. Try again.' }, { status: 500 });
     }
 
     const response = NextResponse.json({ ok: true });
@@ -68,7 +69,7 @@ export async function PUT(request: Request) {
     });
     return response;
   } catch (error) {
-    const message = error instanceof Error ? error.message : 'Unknown server error.';
-    return NextResponse.json({ error: message }, { status: 500 });
+    console.error('[preferences/theme] PUT failed:', error instanceof Error ? error.message : error);
+    return NextResponse.json({ error: 'Something went wrong. Try again.' }, { status: 500 });
   }
 }

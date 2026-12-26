@@ -15,7 +15,7 @@ import type {
 } from '@/lib/crossShopSuggestions';
 import { isLinkPaused, pausedShopTip } from '@/lib/pausedShops';
 import { cleanHttpUrl, firstUrlIn } from '@/lib/productUrl';
-import { detectRetailer, retailerKey, SUPPORTED_RETAILERS } from '@/lib/retailer';
+import { detectRetailer, retailerKey, SUPPORTED_RETAILERS } from '@/lib/retailerMeta';
 import type { CategoryView } from '@/lib/types';
 
 const MAX_LINKS = 20;

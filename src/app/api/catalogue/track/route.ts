@@ -652,7 +652,7 @@ export async function POST(request: NextRequest) {
 
     return NextResponse.json({ added, skipped: plan.skipped });
   } catch (error) {
-    const message = error instanceof Error ? error.message : 'Unknown server error.';
-    return NextResponse.json({ error: message }, { status: 500 });
+    console.error('[catalogue/track] POST failed:', error instanceof Error ? error.message : error);
+    return NextResponse.json({ error: 'Something went wrong. Try again.' }, { status: 500 });
   }
 }

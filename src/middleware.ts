@@ -72,17 +72,23 @@ export async function middleware(request: NextRequest) {
   const demoHeader = response.headers.get('X-Demo-Session');
   if (demoHeader) forwarded.headers.set('X-Demo-Session', demoHeader);
 
-  const privateCachedGet =
+  // These read routes set explicit Cache-Control on both success (private, max-age)
+  // and error (private, no-store) responses so 401/404/500 errors are never cached
+  // and /api/thumb keeps its 7-day private browser cache.
+  const routeControlsCache =
     request.method === 'GET' &&
     (/^\/api\/products\/[^/]+\/price-insight\/?$/.test(request.nextUrl.pathname) ||
-      /^\/api\/overview\/?$/.test(request.nextUrl.pathname));
-  forwarded.headers.set('Cache-Control', privateCachedGet ? 'private, max-age=60' : 'private, no-store');
+      /^\/api\/overview\/?$/.test(request.nextUrl.pathname) ||
+      /^\/api\/thumb\/?$/.test(request.nextUrl.pathname));
+  if (!routeControlsCache) {
+    forwarded.headers.set('Cache-Control', 'private, no-store');
+  }
   return forwarded;
 }
 
 export const config = {
   matcher: [
-    '/((?!_next/static|_next/image|favicon.ico|icon.svg|apple-touch-icon.png|manifest.webmanifest|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)',
+    '/((?!_next/static|_next/image|favicon.ico|icon.svg|apple-touch-icon.png|manifest.webmanifest|robots.txt|eat/stores-perth\\.json|pricetracker\\.user\\.js|pricetracker-extension(?:-\\d+\\.\\d+\\.\\d+)?\\.zip|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)',
     // Always run for the API, even for paths like /api/products/x.png, so a
     // browser-sent x-pt-auth header is always stripped before routes read it.
     '/api/:path*'

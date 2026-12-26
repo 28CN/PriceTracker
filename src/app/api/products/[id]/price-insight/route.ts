@@ -41,6 +41,7 @@ export type { LinkStats, PriceInsightResponse } from '@/lib/priceInsightTypes';
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const DAY_MS = 86_400_000;
+const NO_STORE_HEADERS = { 'Cache-Control': 'private, no-store' };
 
 const num = (v: unknown) => (v === null || v === undefined ? null : Number(v));
 
@@ -49,17 +50,17 @@ type RouteContext = { params: Promise<{ id: string }> };
 export async function GET(request: Request, { params }: RouteContext) {
   const { id } = await params;
   if (!UUID.test(id)) {
-    return NextResponse.json({ error: 'Invalid product id.' }, { status: 400 });
+    return NextResponse.json({ error: 'Invalid product id.' }, { status: 400, headers: NO_STORE_HEADERS });
   }
   const rawDays = new URL(request.url).searchParams.get('days');
   const days = rawDays === null ? 180 : Number(rawDays);
   if (!Number.isInteger(days) || days < 1 || days > 365) {
-    return NextResponse.json({ error: 'days must be an integer from 1 to 365.' }, { status: 400 });
+    return NextResponse.json({ error: 'days must be an integer from 1 to 365.' }, { status: 400, headers: NO_STORE_HEADERS });
   }
 
   const auth = await getApiAuth();
   if (!auth) {
-    return NextResponse.json({ error: 'Sign in required.' }, { status: 401 });
+    return NextResponse.json({ error: 'Sign in required.' }, { status: 401, headers: NO_STORE_HEADERS });
   }
   const db = auth.supabase;
 
@@ -68,9 +69,9 @@ export async function GET(request: Request, { params }: RouteContext) {
     .select('id, name, target_price')
     .eq('id', id)
     .maybeSingle();
-  if (productError) return NextResponse.json({ error: 'Could not load product.' }, { status: 500 });
+  if (productError) return NextResponse.json({ error: 'Could not load product.' }, { status: 500, headers: NO_STORE_HEADERS });
   if (!product || (await isProductArchived(db, id))) {
-    return NextResponse.json({ error: 'Product not found.' }, { status: 404 });
+    return NextResponse.json({ error: 'Product not found.' }, { status: 404, headers: NO_STORE_HEADERS });
   }
 
   type LinkRow = {
@@ -107,7 +108,7 @@ export async function GET(request: Request, { params }: RouteContext) {
       links = links.filter((l) => !(l as { removed_at?: string | null }).removed_at);
     }
   }
-  if (linksError) return NextResponse.json({ error: 'Could not load links.' }, { status: 500 });
+  if (linksError) return NextResponse.json({ error: 'Could not load links.' }, { status: 500, headers: NO_STORE_HEADERS });
 
   const linkIds = (links ?? []).map((l: { id: string }) => l.id as string);
   const now = new Date();
@@ -127,15 +128,15 @@ export async function GET(request: Request, { params }: RouteContext) {
       db.from('retailer_promo_cycles').select('retailer, anchor_weekday, cycle_days, timezone')
     ]);
     if (daily === 'too_many' || raw === 'too_many') {
-      return NextResponse.json({ error: 'Too much price history to load.' }, { status: 500 });
+      return NextResponse.json({ error: 'Too much price history to load.' }, { status: 500, headers: NO_STORE_HEADERS });
     }
     if (raw === 'error' || cycles.error) {
-      return NextResponse.json({ error: 'Could not load price history.' }, { status: 500 });
+      return NextResponse.json({ error: 'Could not load price history.' }, { status: 500, headers: NO_STORE_HEADERS });
     }
     rawRows = raw;
     cycleRows = (cycles.data ?? []) as CycleRow[];
     if (daily === 'error' || stats.error) {
-      return NextResponse.json({ error: 'Could not load price history.' }, { status: 500 });
+      return NextResponse.json({ error: 'Could not load price history.' }, { status: 500, headers: NO_STORE_HEADERS });
     }
     dailyRows = daily;
     statsRows = stats.data ?? [];

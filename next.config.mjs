@@ -29,7 +29,7 @@ const securityHeaders = [
   { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
   {
     key: 'Permissions-Policy',
-    value: 'camera=(), microphone=(), geolocation=(self), payment=(), usb=(), browsing-topics=()'
+    value: 'camera=(self), microphone=(), geolocation=(self), payment=(), usb=(), browsing-topics=()'
   },
   { key: 'Cross-Origin-Opener-Policy', value: 'same-origin' }
 ];
@@ -43,11 +43,30 @@ const nextConfig = {
     return [{ source: '/favicon.ico', destination: '/favicon.svg', permanent: true }];
   },
   async headers() {
+    const publicAssetCache = [{ key: 'Cache-Control', value: 'public, max-age=86400, stale-while-revalidate=604800' }];
     return [
       { source: '/:path*', headers: securityHeaders },
       {
         source: '/s/:path*',
         headers: [{ key: 'Referrer-Policy', value: 'no-referrer' }]
+      },
+      // Static public non-user assets only. Private pages and APIs stay private/no-store.
+      { source: '/mascot/:path*', headers: publicAssetCache },
+      { source: '/catalogue/:path*', headers: publicAssetCache },
+      { source: '/diecast/:path*', headers: publicAssetCache },
+      { source: '/eat/logos/:path*', headers: publicAssetCache },
+      { source: '/about/:path*', headers: publicAssetCache },
+      { source: '/install/:path*', headers: publicAssetCache },
+      { source: '/illustrations/:path*', headers: publicAssetCache },
+      { source: '/themes/:path*', headers: publicAssetCache },
+      { source: '/retailers/:path*', headers: publicAssetCache },
+      {
+        source: '/eat/stores-perth.json',
+        headers: [{ key: 'Cache-Control', value: 'public, max-age=3600, stale-while-revalidate=86400' }]
+      },
+      {
+        source: '/robots.txt',
+        headers: [{ key: 'Cache-Control', value: 'public, max-age=86400' }]
       }
     ];
   }

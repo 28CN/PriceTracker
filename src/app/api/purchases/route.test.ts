@@ -8,6 +8,7 @@ const consumeAuthRateLimit = vi.fn();
 
 const insertPayload = vi.fn();
 const insertResult = vi.fn();
+const ownedProductResult = vi.fn();
 const deleteEqs: Array<[string, unknown]> = [];
 const deleteResult = vi.fn();
 const listResult = vi.fn();
@@ -33,6 +34,14 @@ const ROW = {
 function makeSupabase() {
   return {
     from: (table: string) => {
+      if (table === 'products') {
+        const chain = {
+          select: () => chain,
+          eq: () => chain,
+          maybeSingle: ownedProductResult
+        };
+        return chain;
+      }
       if (table !== 'purchases') throw new Error(`Unexpected table ${table}`);
       return {
         insert: (payload: Record<string, unknown>) => {
@@ -72,6 +81,7 @@ describe('/api/purchases', () => {
     vi.spyOn(console, 'error').mockImplementation(() => {});
     insertPayload.mockReset();
     insertResult.mockReset().mockResolvedValue({ data: ROW, error: null });
+    ownedProductResult.mockReset().mockResolvedValue({ data: { id: ID }, error: null });
     deleteEqs.length = 0;
     deleteResult.mockReset().mockResolvedValue({ data: [{ id: ID }], error: null });
     listResult.mockReset().mockResolvedValue({ data: [ROW], error: null });
@@ -96,6 +106,20 @@ describe('/api/purchases', () => {
   test('POST ignores an owner_id sent by the client', async () => {
     await POST(post({ productName: 'Milk', price: 2, owner_id: 'someone-else' }));
     expect(insertPayload).toHaveBeenCalledWith(expect.objectContaining({ owner_id: 'user-1' }));
+  });
+
+  test('POST rejects a productId not owned by the caller without inserting', async () => {
+    ownedProductResult.mockResolvedValueOnce({ data: null, error: null });
+    const res = await POST(post({ productId: ID, productName: 'Milk', price: 2.5 }));
+    expect(res.status).toBe(404);
+    expect(insertPayload).not.toHaveBeenCalled();
+  });
+
+  test('POST allows a productId owned by the caller', async () => {
+    ownedProductResult.mockResolvedValueOnce({ data: { id: ID }, error: null });
+    const res = await POST(post({ productId: ID, productName: 'Milk', price: 2.5 }));
+    expect(res.status).toBe(201);
+    expect(insertPayload).toHaveBeenCalledWith(expect.objectContaining({ product_id: ID, owner_id: 'user-1' }));
   });
 
   test('POST rejects a bad price without touching the database', async () => {

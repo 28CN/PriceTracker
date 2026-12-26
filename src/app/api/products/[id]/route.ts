@@ -4,6 +4,7 @@ import { isMissingArchivedProductsTable } from '@/lib/archivedProducts';
 import { validateCategoryName } from '@/lib/categoryName';
 import { getWritableApiAuth } from '@/lib/demoGuard';
 import { escapeLike } from '@/lib/escapeLike';
+import { isValidHttpUrl } from '@/lib/retailer';
 import { clampText, isUuid } from '@/lib/validate';
 
 export const dynamic = 'force-dynamic';
@@ -41,7 +42,7 @@ export async function PATCH(request: Request, { params }: RouteContext) {
         } catch {
           parsed = null;
         }
-        if (!parsed || parsed.protocol !== 'https:') {
+        if (!parsed || parsed.protocol !== 'https:' || !isValidHttpUrl(raw)) {
           return NextResponse.json({ error: 'Image must be an https:// URL.' }, { status: 400 });
         }
       }

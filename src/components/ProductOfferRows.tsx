@@ -1,6 +1,5 @@
 'use client';
 
-import { shopDisplayName } from '@/lib/retailer';
 import { ExternalLink, Plus } from 'lucide-react';
 import Link from 'next/link';
 
@@ -15,7 +14,7 @@ import { isRecentlyCreated, resolveCardPrice, shopGapLabel } from '@/lib/cardSta
 import { formatCheckedAt, formatLastSeen, formatMoney } from '@/lib/format';
 import { formatSmallerPackTip, smallerPackForView } from '@/lib/packSize';
 import { isLinkPaused } from '@/lib/pausedShops';
-import { hasCrawlerSupport, retailerKey } from '@/lib/retailerMeta';
+import { hasCrawlerSupport, retailerKey, shopDisplayName } from '@/lib/retailerMeta';
 import type { ProductView } from '@/lib/types';
 import { linkUnitPrice } from '@/lib/unitPrice';
 

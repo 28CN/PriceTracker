@@ -17,18 +17,25 @@ export default async function LoginPage({
   searchParams
 }: {
   searchParams: Promise<{
-    next?: string;
-    demo?: string;
-    created?: string;
-    reset?: string;
-    deleted?: string;
+    next?: string | string[];
+    demo?: string | string[];
+    created?: string | string[];
+    reset?: string | string[];
+    deleted?: string | string[];
   }>;
 }) {
   const viewer = await getViewer();
-  const { next, demo, created, reset, deleted } = await searchParams;
+  const params = await searchParams;
+  const first = (v?: string | string[]) => (Array.isArray(v) ? v[0] : v);
+  const rawNext = first(params.next);
+  const safeNext = rawNext ? safeNextPath(rawNext) : undefined;
+  const demo = first(params.demo);
+  const created = first(params.created);
+  const reset = first(params.reset);
+  const deleted = first(params.deleted);
   // Someone already signed in (or a refresh that raced the sign-in) still goes
   // where they were headed, e.g. back to the /track picker, not to the dashboard.
-  if (viewer) redirect(safeNextPath(next));
+  if (viewer) redirect(safeNextPath(rawNext));
   const createdNotice =
     created === '1'
       ? isEmailUiEnabled()
@@ -52,7 +59,7 @@ export default async function LoginPage({
       {createdNotice ? <p className="demo-notice auth-created-notice" role="status">{createdNotice}</p> : null}
       {resetNotice ? <p className="demo-notice auth-created-notice" role="status">{resetNotice}</p> : null}
       {deletedNotice ? <p className="demo-notice" role="status">{deletedNotice}</p> : null}
-      <AuthPanel mode="login" nextPath={next} />
+      <AuthPanel mode="login" nextPath={safeNext && safeNext !== '/' ? safeNext : undefined} />
     </main>
   );
 }

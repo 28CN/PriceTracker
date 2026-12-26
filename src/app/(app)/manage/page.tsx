@@ -27,10 +27,11 @@ export default async function ManagePage() {
   try {
     [categories, products] = await Promise.all([
       fetchCategories(supabase, viewer.id),
-      fetchProducts(supabase, viewer.id)
+      fetchProducts(supabase, viewer.id, { includeCheckStates: false })
     ]);
   } catch (error) {
-    loadError = error instanceof Error ? error.message : 'Failed to load data.';
+    console.error('[manage] load failed:', error instanceof Error ? error.message : error);
+    loadError = 'Could not load your list right now. Try again.';
   }
 
   return (

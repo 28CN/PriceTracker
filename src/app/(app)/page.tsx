@@ -56,7 +56,8 @@ export default async function HomePage() {
       layout = loaded.layout;
     }
   } catch (error) {
-    loadError = error instanceof Error ? error.message : 'Failed to load products.';
+    console.error('[home] load failed:', error instanceof Error ? error.message : error);
+    loadError = 'Could not load your products right now. Try again.';
   }
 
   const viewer = await viewerPromise;
@@ -67,7 +68,8 @@ export default async function HomePage() {
       categories = loaded.categories;
       layout = loaded.layout;
     } catch (error) {
-      loadError = error instanceof Error ? error.message : 'Failed to load products.';
+      console.error('[home] load failed:', error instanceof Error ? error.message : error);
+      loadError = 'Could not load your products right now. Try again.';
     }
   }
   const listMs = performance.now() - listStarted;

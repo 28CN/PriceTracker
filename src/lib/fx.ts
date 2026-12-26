@@ -225,3 +225,39 @@ export async function fetchLatestFxRate(
     fetchedAt: row.fetched_at
   };
 }
+
+// Public, non-user daily exchange rate: safe to cache briefly in-process so warm
+// server renders skip a redundant Postgres round-trip on every page request.
+export const FX_MEMORY_CACHE_TTL_MS = 15 * 60 * 1000;
+
+let cachedFxRate: { rate: FxRate; expiresAt: number } | null = null;
+let inflightFxRate: Promise<FxRate | null> | null = null;
+
+export function clearFxRateCache(): void {
+  cachedFxRate = null;
+  inflightFxRate = null;
+}
+
+export async function fetchCachedFxRate(
+  supabase: Pick<SupabaseClient, 'from'>,
+  now = Date.now()
+): Promise<FxRate | null> {
+  if (cachedFxRate && cachedFxRate.expiresAt > now) {
+    return cachedFxRate.rate;
+  }
+  if (inflightFxRate) {
+    return inflightFxRate;
+  }
+  const pending = fetchLatestFxRate(supabase)
+    .then((rate) => {
+      if (rate) {
+        cachedFxRate = { rate, expiresAt: now + FX_MEMORY_CACHE_TTL_MS };
+      }
+      return rate;
+    })
+    .finally(() => {
+      if (inflightFxRate === pending) inflightFxRate = null;
+    });
+  inflightFxRate = pending;
+  return pending;
+}

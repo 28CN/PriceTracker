@@ -165,6 +165,29 @@ describe('PATCH /api/products/[id] category updates', () => {
     const res = await patchProduct(PROD_ID, { categoryId: null });
     expect(res.status).toBe(403);
   });
+
+  it('rejects private, local, or credentialed imageUrl values', async () => {
+    const db = createFakeSupabase();
+    getWritableApiAuth.mockResolvedValue({
+      ok: true,
+      auth: { supabase: db.supabase, userId: 'u1', isAdmin: false }
+    });
+
+    for (const bad of [
+      'https://127.0.0.1/a.png',
+      'https://localhost/a.png',
+      'https://169.254.169.254/latest',
+      'https://user:pass@cdn.example.com/a.png',
+      'http://cdn.example.com/a.png'
+    ]) {
+      const res = await patchProduct(PROD_ID, { imageUrl: bad });
+      expect(res.status).toBe(400);
+    }
+
+    const ok = await patchProduct(PROD_ID, { imageUrl: 'https://cdn.example.com/a.png' });
+    expect(ok.status).toBe(200);
+    expect(db.getProductPatch()).toEqual({ image_url: 'https://cdn.example.com/a.png' });
+  });
 });
 
 describe('DELETE /api/products/[id] soft delete', () => {

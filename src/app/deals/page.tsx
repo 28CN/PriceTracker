@@ -77,7 +77,9 @@ export default async function DealsPage({ searchParams }: { searchParams: Promis
       .order('posted_at', { ascending: false })
       .limit(400),
     supabase.from('ozb_feed_status').select('shop, last_ok_at, last_attempt_at'),
-    viewer ? fetchProducts(supabase, viewer.id).catch(() => [] as ProductView[]) : ([] as ProductView[]),
+    viewer
+      ? fetchProducts(supabase, viewer.id, { includeCheckStates: false }).catch(() => [] as ProductView[])
+      : ([] as ProductView[]),
     viewer ? loadBrandPrefs(supabase, viewer.id) : [],
     viewer ? loadDealsSeenAt(supabase, viewer.id) : null,
     loadEatDeals(supabase, now)
@@ -93,16 +95,17 @@ export default async function DealsPage({ searchParams }: { searchParams: Promis
 
   // Price over the last 90 days for deals that are exactly an item you track.
   const itemIds = [...new Set([...matches.values()].flatMap((match) => (match.kind === 'item' ? [match.id] : [])))];
-  const dailyRows: DailyPriceRow[] = itemIds.length
-    ? (((
-        await supabase
+  const [dailyRows] = await Promise.all([
+    itemIds.length
+      ? supabase
           .from('price_link_daily')
           .select('link_id, product_id, day, min_price')
           .in('product_id', itemIds)
           .gte('day', new Date(now - 90 * 86_400_000).toISOString().slice(0, 10))
-      ).data ?? []) as DailyPriceRow[])
-    : [];
-  if (viewer && !viewer.isDemo) await markDealsSeen(supabase, viewer.id);
+          .then((res) => (res.data ?? []) as DailyPriceRow[])
+      : Promise.resolve([] as DailyPriceRow[]),
+    viewer && !viewer.isDemo ? markDealsSeen(supabase, viewer.id) : Promise.resolve()
+  ]);
 
   const deals: DealView[] = rows.map((deal): DealView => {
     const price = priceFromTitle(deal.title);

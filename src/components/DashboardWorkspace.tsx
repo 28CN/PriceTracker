@@ -1,5 +1,6 @@
 'use client';
 
+import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import Mascot from '@/components/Mascot';
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
@@ -7,7 +8,6 @@ import { flushSync } from 'react-dom';
 
 import CategoryList from '@/components/CategoryList';
 import DashboardHero from '@/components/DashboardHero';
-import { NewInShopsDigest } from '@/components/FollowSeries';
 import ForYouDigest from '@/components/ForYouDigest';
 import HomeShortcuts from '@/components/HomeShortcuts';
 import InfoTip from '@/components/InfoTip';
@@ -28,6 +28,11 @@ import {
 } from '@/lib/productSort';
 import { toTrackedSearchItems } from '@/lib/trackedSearch';
 import type { CategoryView, ProductView } from '@/lib/types';
+
+const NewInShopsDigest = dynamic(
+  () => import('@/components/FollowSeries').then((mod) => mod.NewInShopsDigest),
+  { ssr: false }
+);
 
 type DetailTransitionMode = 'open' | 'close' | 'switch';
 
@@ -311,8 +316,8 @@ export default function DashboardWorkspace({
       />
 
       {loadError ? (
-        <div className="alert">
-          Could not load products from Supabase: {loadError}
+        <div className="alert" role="alert">
+          {loadError}
         </div>
       ) : null}
 

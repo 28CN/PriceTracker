@@ -109,7 +109,9 @@ describe('GET /api/list/export', () => {
       /^attachment; filename="pricetracker-list-\d{4}-\d{2}-\d{2}\.csv"$/
     );
 
-    expect(fetchProducts).toHaveBeenCalledWith(expect.anything(), 'user-123');
+    expect(fetchProducts).toHaveBeenCalledWith(expect.anything(), 'user-123', {
+      includeCheckStates: false
+    });
     expect(statsSelect).toHaveBeenCalledWith('link_id, all_time_low, avg_90d');
     expect(statsIn).toHaveBeenCalledWith('link_id', ['link-1']);
 

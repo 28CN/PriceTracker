@@ -55,9 +55,11 @@ async function call(id = PID, query = '') {
 describe('GET /api/products/:id/price-insight', () => {
   beforeEach(() => getApiAuth.mockReset());
 
-  it('401 when signed out', async () => {
+  it('401 with private, no-store when signed out', async () => {
     getApiAuth.mockResolvedValue(null);
-    expect((await call()).status).toBe(401);
+    const res = await call();
+    expect(res.status).toBe(401);
+    expect(res.headers.get('Cache-Control')).toBe('private, no-store');
   });
 
   it('400 for a bad id or days, before touching auth', async () => {
@@ -67,10 +69,12 @@ describe('GET /api/products/:id/price-insight', () => {
     expect(getApiAuth).not.toHaveBeenCalled();
   });
 
-  it('404 when RLS hides the product', async () => {
+  it('404 with private, no-store when RLS hides the product', async () => {
     const { db } = fakeDb({ products: { data: null, error: null } });
     getApiAuth.mockResolvedValue({ supabase: db, userId: 'u', isAdmin: false });
-    expect((await call()).status).toBe(404);
+    const res = await call();
+    expect(res.status).toBe(404);
+    expect(res.headers.get('Cache-Control')).toBe('private, no-store');
   });
 
   it('500 without leaking the database message', async () => {
