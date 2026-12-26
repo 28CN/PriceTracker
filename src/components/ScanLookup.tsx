@@ -286,6 +286,9 @@ export default function ScanLookup({ previewInitial }: ScanLookupProps) {
     event.preventDefault();
     const trimmed = inputValue.trim();
     if (!trimmed) return;
+    if (trimmed !== lastAutoBarcodeRef.current) {
+      clearPhoto();
+    }
     const maybeCode = normaliseBarcode(trimmed);
     if (maybeCode) {
       void runLookup({ barcode: maybeCode });
