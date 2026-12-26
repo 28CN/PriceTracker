@@ -3899,6 +3899,56 @@ select:focus-visible {
   padding: 0 12px 12px;
 }
 
+.manage-archived {
+  margin-top: 12px;
+}
+
+.manage-archived-list {
+  display: grid;
+  gap: 8px;
+  padding: 0 12px 12px;
+}
+
+.manage-archived-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+  min-width: 0;
+}
+
+.manage-archived-meta {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+  flex: 1;
+}
+
+.manage-archived-name {
+  font-weight: 600;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+
+.manage-archived-category {
+  color: var(--muted);
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+.manage-archived-restore {
+  position: static;
+  flex-shrink: 0;
+}
+
+.manage-archived-error {
+  margin: 0;
+}
+
 .chip.warn {
   background: var(--warn-soft);
   color: var(--warn);

@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { redirect } from 'next/navigation';
 
 import ManageWorkspace from '@/components/ManageWorkspace';
+import { loadArchivedProducts, type ArchivedProductView } from '@/lib/archivedProducts';
 import { requireViewer } from '@/lib/auth';
 import { filterActiveCategories } from '@/lib/categoryName';
 import { fetchCategories, fetchProducts } from '@/lib/queries';
@@ -23,6 +24,7 @@ export default async function ManagePage() {
   const supabase = await createServerSupabaseClient();
   let categories: CategoryView[] = [];
   let products: ProductView[] = [];
+  let archivedProducts: ArchivedProductView[] = [];
   let loadError: string | null = null;
 
   try {
@@ -30,6 +32,7 @@ export default async function ManagePage() {
       fetchCategories(supabase, viewer.id),
       fetchProducts(supabase, viewer.id, { includeCheckStates: false })
     ]);
+    archivedProducts = await loadArchivedProducts(supabase, viewer.id, categories);
   } catch (error) {
     console.error('[manage] load failed:', error instanceof Error ? error.message : error);
     loadError = 'Could not load your list right now. Try again.';
@@ -51,7 +54,12 @@ export default async function ManagePage() {
         </div>
       ) : null}
 
-      <ManageWorkspace categories={activeCategories} products={products} readOnly={viewer.isDemo} />
+      <ManageWorkspace
+        categories={activeCategories}
+        products={products}
+        archivedProducts={archivedProducts}
+        readOnly={viewer.isDemo}
+      />
     </main>
   );
 }
