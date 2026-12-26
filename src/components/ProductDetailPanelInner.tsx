@@ -31,6 +31,56 @@ const PriceChart = dynamic(() => import('@/components/PriceChart'), {
   )
 });
 
+const DEFAULT_HEADER_BOTTOM = 96;
+const HEADER_GAP = 8;
+const TITLE_CLEARANCE = 4;
+const SETTLE_WINDOW_MS = 1200;
+const SMOOTH_SETTLE_MS = 500;
+const RECHECK_DELAYS_MS = [120, 320, 650, 1050];
+
+const USER_SCROLL_KEYS = new Set([
+  'ArrowUp',
+  'ArrowDown',
+  'PageUp',
+  'PageDown',
+  'Home',
+  'End',
+  ' '
+]);
+
+function getStickyHeaderBottom(): number {
+  const header = document.querySelector<HTMLElement>('header.topbar');
+  if (!header) return DEFAULT_HEADER_BOTTOM;
+  const style = window.getComputedStyle(header);
+  if (style.position !== 'sticky' && style.position !== 'fixed') {
+    return 0;
+  }
+  const bottom = header.getBoundingClientRect().bottom;
+  return bottom > 0 ? bottom : DEFAULT_HEADER_BOTTOM;
+}
+
+function getDetailScrollTop(
+  panel: HTMLElement,
+  heading: HTMLElement | null,
+  isStickySide: boolean
+): number | null {
+  const headerBottom = getStickyHeaderBottom();
+  const panelRect = panel.getBoundingClientRect();
+  const titleRect = heading ? heading.getBoundingClientRect() : panelRect;
+  const minTitleTop = headerBottom + TITLE_CLEARANCE;
+  const titleHiddenAbove =
+    titleRect.top < minTitleTop || (!isStickySide && panelRect.top < headerBottom);
+  const titleHiddenBelow =
+    titleRect.bottom > window.innerHeight || panelRect.top >= window.innerHeight;
+
+  if (!titleHiddenAbove && !titleHiddenBelow) {
+    return null;
+  }
+
+  const targetPanelTop = headerBottom + HEADER_GAP;
+  return Math.max(0, window.scrollY + (panelRect.top - targetPanelTop));
+}
+
 export default function ProductDetailPanel({
   product,
   categories,
@@ -49,21 +99,98 @@ export default function ProductDetailPanel({
   useEffect(() => {
     setIsEditing(false);
     const panel = panelRef.current;
-    const sticky = panel?.closest<HTMLElement>('.dashboard-aside-sticky');
+    const sticky = panel?.closest<HTMLElement>('.dashboard-aside-sticky') ?? null;
     if (sticky && sticky.scrollTop > 0) {
       sticky.scrollTop = 0;
     }
-    if (panel) {
-      const rect = panel.getBoundingClientRect();
-      const outOfView = rect.bottom < 80 || rect.top > window.innerHeight - 60;
-      if (outOfView) {
-        panel.scrollIntoView({
-          block: 'nearest',
-          behavior: prefersReducedMotion() ? 'auto' : 'smooth'
-        });
+    headingRef.current?.focus({ preventScroll: true });
+
+    if (!panel) return;
+
+    const isStickySide =
+      sticky !== null && window.getComputedStyle(sticky).position === 'sticky';
+    let stopped = false;
+    let rafId1 = 0;
+    let rafId2 = 0;
+    let lastTargetTop: number | null = null;
+    let smoothUntil = 0;
+    const startedAt = performance.now();
+    const timerIds: number[] = [];
+    let resizeObserver: ResizeObserver | null = null;
+
+    function cleanup() {
+      if (stopped) return;
+      stopped = true;
+      if (rafId1) window.cancelAnimationFrame(rafId1);
+      if (rafId2) window.cancelAnimationFrame(rafId2);
+      for (const id of timerIds) {
+        window.clearTimeout(id);
+      }
+      timerIds.length = 0;
+      resizeObserver?.disconnect();
+      resizeObserver = null;
+      window.removeEventListener('wheel', cleanup);
+      window.removeEventListener('touchstart', cleanup);
+      window.removeEventListener('keydown', onUserScrollKey);
+    }
+
+    function onUserScrollKey(event: KeyboardEvent) {
+      if (USER_SCROLL_KEYS.has(event.key)) {
+        cleanup();
       }
     }
-    headingRef.current?.focus({ preventScroll: true });
+
+    function ensureTitleVisible(isInitial: boolean) {
+      if (stopped || !panel) return;
+      const now = performance.now();
+      if (!isInitial && now - startedAt > SETTLE_WINDOW_MS) {
+        cleanup();
+        return;
+      }
+
+      const targetTop = getDetailScrollTop(panel, headingRef.current, isStickySide);
+      if (targetTop === null || Math.abs(targetTop - window.scrollY) < 1) {
+        return;
+      }
+
+      if (!isInitial && now < smoothUntil && lastTargetTop !== null) {
+        // Keep the initial smooth scroll going unless layout / anchoring shifted the target.
+        if (Math.abs(targetTop - lastTargetTop) <= 2) {
+          return;
+        }
+      }
+
+      const behavior: ScrollBehavior =
+        isInitial && !prefersReducedMotion() ? 'smooth' : 'auto';
+      lastTargetTop = targetTop;
+      smoothUntil = behavior === 'smooth' ? now + SMOOTH_SETTLE_MS : 0;
+      window.scrollTo({ top: targetTop, behavior });
+    }
+
+    rafId1 = window.requestAnimationFrame(() => {
+      ensureTitleVisible(true);
+      rafId2 = window.requestAnimationFrame(() => {
+        ensureTitleVisible(false);
+      });
+    });
+
+    if (typeof ResizeObserver !== 'undefined') {
+      resizeObserver = new ResizeObserver(() => {
+        ensureTitleVisible(false);
+      });
+      resizeObserver.observe(panel);
+    }
+
+    for (const delay of RECHECK_DELAYS_MS) {
+      timerIds.push(window.setTimeout(() => ensureTitleVisible(false), delay));
+    }
+    timerIds.push(window.setTimeout(cleanup, SETTLE_WINDOW_MS));
+
+    window.addEventListener('wheel', cleanup, { passive: true });
+    window.addEventListener('touchstart', cleanup, { passive: true });
+    window.addEventListener('keydown', onUserScrollKey);
+
+    return cleanup;
   }, [product.id]);
 
   useEffect(() => {
