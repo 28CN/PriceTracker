@@ -438,5 +438,330 @@ describe('findCrossShopSuggestions', () => {
     });
     expect(nonsense.hasDirectMatch).toBe(false);
     expect(nonsense.suggestions).toEqual([]);
+
+    const pineOCleen = findCrossShopSuggestions({
+      mode: 'paste',
+      name: '',
+      links: [
+        {
+          url: 'https://www.kmart.com.au/product/pine-o-cleen-disinfectant-1.25l-lavender-110041772/'
+        }
+      ],
+      catalogueItems: CATALOGUE_ITEMS
+    });
+    expect(pineOCleen.suggestions.find((s) => s.shopKey === 'therejectshop')).toMatchObject({
+      shop: 'The Reject Shop',
+      kind: 'trackable',
+      url: 'https://www.rejectshop.com.au/p/pine-o-cleen-disinfectant-lavender-1-25l'
+    });
+
+    const cadbury = findCrossShopSuggestions({
+      mode: 'paste',
+      name: '',
+      links: [
+        {
+          url: 'https://www.kmart.com.au/product/cadbury-dairy-milk-12-pack-chocolate-santa-share-pack-144g-42675204/'
+        }
+      ],
+      catalogueItems: CATALOGUE_ITEMS
+    });
+    expect(cadbury.suggestions.find((s) => s.shopKey === 'therejectshop')).toMatchObject({
+      shop: 'The Reject Shop',
+      kind: 'trackable',
+      url: 'https://www.rejectshop.com.au/p/cadbury-dairy-milk-sharepack-12pk-144g'
+    });
+
+    const timTam = findCrossShopSuggestions({
+      mode: 'paste',
+      name: '',
+      links: [
+        {
+          url: 'https://www.kmart.com.au/product/arnotts-tim-tam-family-pack-365g-110027779/'
+        }
+      ],
+      catalogueItems: CATALOGUE_ITEMS
+    });
+    expect(timTam.suggestions.find((s) => s.shopKey === 'therejectshop')).toMatchObject({
+      shop: 'The Reject Shop',
+      kind: 'trackable',
+      url: 'https://www.rejectshop.com.au/p/tim-tam-original-family-pack-365g'
+    });
+  });
+
+  it('rejects pack-count, weight, volume, roll, and brand mismatches across shops', () => {
+    // 1. Finish Dishwasher Tablets: 61-pack Kmart & 108pc Woolworths must not suggest Target 1-pack or Reject Shop 31pk
+    const finishKmart = findCrossShopSuggestions({
+      mode: 'paste',
+      name: '',
+      links: [
+        {
+          url: 'https://www.kmart.com.au/product/61-pack-finish-powerball-power-all-in-1-dishwasher-tablets-lemon-sparkle-43794539/'
+        }
+      ],
+      catalogueItems: CATALOGUE_ITEMS
+    });
+    expect(
+      finishKmart.suggestions.some((s) => s.kind === 'trackable' && (s.shopKey === 'target' || s.shopKey === 'therejectshop'))
+    ).toBe(false);
+
+    const finishWoolies = findCrossShopSuggestions({
+      mode: 'paste',
+      name: '',
+      links: [
+        {
+          url: 'https://www.woolworths.com.au/shop/productdetails/1121246961/108pc-finish-powerball-quantum-dishwasher-capsules-tablets-sparkling-clean'
+        }
+      ],
+      catalogueItems: CATALOGUE_ITEMS
+    });
+    expect(
+      finishWoolies.suggestions.some((s) => s.kind === 'trackable')
+    ).toBe(false);
+
+    // 2. Glade Air Freshener Spray: Kmart 400g vs Reject Shop 200g
+    const gladeKmart = findCrossShopSuggestions({
+      mode: 'paste',
+      name: '',
+      links: [
+        {
+          url: 'https://www.kmart.com.au/product/glade-air-freshener-spray-clean-linen-400g-110036520/'
+        }
+      ],
+      catalogueItems: CATALOGUE_ITEMS
+    });
+    expect(gladeKmart.suggestions.some((s) => s.shopKey === 'therejectshop' && s.kind === 'trackable')).toBe(false);
+
+    const gladeReject = findCrossShopSuggestions({
+      mode: 'paste',
+      name: '',
+      links: [
+        {
+          url: 'https://www.rejectshop.com.au/p/glade-air-freshener-spray-clean-linen-200g'
+        }
+      ],
+      catalogueItems: CATALOGUE_ITEMS
+    });
+    expect(gladeReject.suggestions.some((s) => s.shopKey === 'kmart' && s.kind === 'trackable')).toBe(false);
+
+    // 3. Nulon Long Life Coolant: Supercheap 1 litre vs Autobarn 5L
+    const nulonSupercheap = findCrossShopSuggestions({
+      mode: 'paste',
+      name: '',
+      links: [
+        {
+          url: 'https://www.supercheapauto.com.au/p/nulon-nulon-pink-premium-long-life-coolant-premix-1-litre/678274.html'
+        }
+      ],
+      catalogueItems: CATALOGUE_ITEMS
+    });
+    expect(nulonSupercheap.suggestions.some((s) => s.shopKey === 'autobarn' && s.kind === 'trackable')).toBe(false);
+
+    const nulonAutobarn = findCrossShopSuggestions({
+      mode: 'paste',
+      name: '',
+      links: [
+        {
+          url: 'https://autobarn.com.au/ab/Autobarn-Category/Shop-our-Full-Range-by-Brand-at-Autobarn/Nulon/Nulon-Green-Premium-Long-Life-Premix-Coolant-5L/p/OA01367'
+        }
+      ],
+      catalogueItems: CATALOGUE_ITEMS
+    });
+    expect(nulonAutobarn.suggestions.some((s) => s.shopKey === 'supercheapauto' && s.kind === 'trackable')).toBe(false);
+
+    // 4. Meguiar's Car Wash: Supercheap 1.4 litre vs Autobarn 1-9L
+    const meguiarsSupercheap = findCrossShopSuggestions({
+      mode: 'paste',
+      name: '',
+      links: [
+        {
+          url: 'https://www.supercheapauto.com.au/p/meguiars-meguiars-gold-class-car-wash-1.4-litre/721981.html'
+        }
+      ],
+      catalogueItems: CATALOGUE_ITEMS
+    });
+    expect(meguiarsSupercheap.suggestions.some((s) => s.shopKey === 'autobarn' && s.kind === 'trackable')).toBe(false);
+
+    const meguiarsAutobarn = findCrossShopSuggestions({
+      mode: 'paste',
+      name: '',
+      links: [
+        {
+          url: 'https://autobarn.com.au/ab/Autobarn-Category/Shop-our-Full-Range-by-Brand-at-Autobarn/Meguiars/Meguiar%27s-Car-Wash-Gold-Class-1-9L/p/CC02752'
+        }
+      ],
+      catalogueItems: CATALOGUE_ITEMS
+    });
+    expect(meguiarsAutobarn.suggestions.some((s) => s.shopKey === 'supercheapauto' && s.kind === 'trackable')).toBe(false);
+
+    // 5. Energizer: Woolworths catalogue size "4 pack" vs Kmart 38-pack
+    const energizerWoolies = findCrossShopSuggestions({
+      mode: 'paste',
+      name: '',
+      links: [
+        {
+          url: 'https://www.woolworths.com.au/shop/productdetails/11464/energizer-max-aa-alkaline-batteries'
+        }
+      ],
+      catalogueItems: CATALOGUE_ITEMS
+    });
+    expect(energizerWoolies.suggestions.some((s) => s.shopKey === 'kmart' && s.kind === 'trackable')).toBe(false);
+
+    // 6. Moccona: Woolworths catalogue size 200g vs Kmart 1kg tin
+    const mocconaWoolies = findCrossShopSuggestions({
+      mode: 'paste',
+      name: '',
+      links: [
+        {
+          url: 'https://www.woolworths.com.au/shop/productdetails/35681/moccona-freeze-dried-instant-coffee-classic-medium-roast'
+        }
+      ],
+      catalogueItems: CATALOGUE_ITEMS
+    });
+    expect(mocconaWoolies.suggestions.some((s) => s.shopKey === 'kmart' && s.kind === 'trackable')).toBe(false);
+
+    // 7. Nestle MILO 460g vs Reject Shop Milo biscuits 408g 12pk
+    const miloKmart = findCrossShopSuggestions({
+      mode: 'paste',
+      name: '',
+      links: [
+        {
+          url: 'https://www.kmart.com.au/product/nestle-milo-460g-110026612/'
+        }
+      ],
+      catalogueItems: CATALOGUE_ITEMS
+    });
+    expect(miloKmart.suggestions.some((s) => s.shopKey === 'therejectshop' && s.kind === 'trackable')).toBe(false);
+
+    // 8. Oral-B Woolworths 2-pack vs Kmart/Target 3-pack
+    const oralBWoolies = findCrossShopSuggestions({
+      mode: 'paste',
+      name: '',
+      links: [
+        {
+          url: 'https://www.woolworths.com.au/shop/productdetails/1120704261/oral-b-precision-clean-replacement-brush-heads-2-pack'
+        }
+      ],
+      catalogueItems: CATALOGUE_ITEMS
+    });
+    expect(
+      oralBWoolies.suggestions.some((s) => s.kind === 'trackable' && (s.shopKey === 'kmart' || s.shopKey === 'target'))
+    ).toBe(false);
+
+    // 9. Sorbent 16 rolls vs Reject Shop 24pk
+    const sorbentWoolies = findCrossShopSuggestions({
+      mode: 'paste',
+      name: '',
+      links: [
+        {
+          url: 'https://www.woolworths.com.au/shop/productdetails/1123639329/sorbent-white-soft-strong-toilet-tissue-16-rolls'
+        }
+      ],
+      catalogueItems: CATALOGUE_ITEMS
+    });
+    expect(sorbentWoolies.suggestions.some((s) => s.shopKey === 'therejectshop' && s.kind === 'trackable')).toBe(false);
+
+    // 10. Kleenex Woolworths 8-pack vs Kmart 6-pack
+    const kleenexWoolies = findCrossShopSuggestions({
+      mode: 'paste',
+      name: '',
+      links: [
+        {
+          url: 'https://www.woolworths.com.au/shop/productdetails/1126119595/kleenex-everyday-facial-tissues-200-sheets-8-pack'
+        }
+      ],
+      catalogueItems: CATALOGUE_ITEMS
+    });
+    expect(kleenexWoolies.suggestions.some((s) => s.shopKey === 'kmart' && s.kind === 'trackable')).toBe(false);
+
+    // 11. Dettol Reject Shop hand wash vs Kmart Palmolive 3 pack hand wash (and reverse)
+    const dettolReject = findCrossShopSuggestions({
+      mode: 'paste',
+      name: '',
+      links: [
+        {
+          url: 'https://www.rejectshop.com.au/p/dettol-raspberry-hand-wash-250ml'
+        }
+      ],
+      catalogueItems: CATALOGUE_ITEMS
+    });
+    expect(dettolReject.suggestions.some((s) => s.shopKey === 'kmart' && s.kind === 'trackable')).toBe(false);
+
+    const palmoliveKmart = findCrossShopSuggestions({
+      mode: 'paste',
+      name: '',
+      links: [
+        {
+          url: 'https://www.kmart.com.au/product/palmolive-3-pack-liquid-hand-wash-250ml-40643397/'
+        }
+      ],
+      catalogueItems: CATALOGUE_ITEMS
+    });
+    expect(palmoliveKmart.suggestions.some((s) => s.shopKey === 'therejectshop' && s.kind === 'trackable')).toBe(false);
+
+    // 12. Hot Wheels 5-pack must not suggest single basic cars (Kmart / Reject Shop), while keeping Toyworld 5-pack
+    const hotWheels5Pack = findCrossShopSuggestions({
+      mode: 'paste',
+      name: '',
+      links: [
+        {
+          url: 'https://www.target.com.au/p/hot-wheels-5-pack-cars-assorted/10439623'
+        }
+      ],
+      catalogueItems: CATALOGUE_ITEMS
+    });
+    expect(hotWheels5Pack.suggestions.some((s) => s.shopKey === 'kmart' && s.kind === 'trackable')).toBe(false);
+    expect(hotWheels5Pack.suggestions.some((s) => s.shopKey === 'therejectshop' && s.kind === 'trackable')).toBe(false);
+    expect(hotWheels5Pack.suggestions.find((s) => s.shopKey === 'toyworld')).toMatchObject({
+      shop: 'Toyworld',
+      kind: 'trackable',
+      url: 'https://www.toyworld.com.au/products/hot-wheels-1-64-die-cast-ferrari-5-pack'
+    });
+
+    // Pasting a Hot Wheels basic car itself still suggests basic car peers
+    const hotWheelsBasic = findCrossShopSuggestions({
+      mode: 'paste',
+      name: '',
+      links: [
+        {
+          url: 'https://www.target.com.au/p/hot-wheels-basic-car-assorted/10439616'
+        }
+      ],
+      catalogueItems: CATALOGUE_ITEMS
+    });
+    expect(hotWheelsBasic.suggestions.find((s) => s.shopKey === 'kmart')).toMatchObject({
+      shop: 'Kmart',
+      kind: 'trackable',
+      url: 'https://www.kmart.com.au/product/hot-wheels-basic-car-assorted-5621682'
+    });
+    expect(hotWheelsBasic.suggestions.find((s) => s.shopKey === 'therejectshop')).toMatchObject({
+      shop: 'The Reject Shop',
+      kind: 'trackable',
+      url: 'https://www.rejectshop.com.au/p/hot-wheels-car-assorted'
+    });
+
+    // 13. Smiths Thinly Cut 175g sour cream and onion vs original
+    const smithsSourCream = findCrossShopSuggestions({
+      mode: 'paste',
+      name: '',
+      links: [
+        {
+          url: "https://www.kmart.com.au/product/smith's-thinly-cut-sour-cream-and-onion-potato-chips-175g-42526254/"
+        }
+      ],
+      catalogueItems: CATALOGUE_ITEMS
+    });
+    expect(smithsSourCream.suggestions.some((s) => s.shopKey === 'therejectshop' && s.kind === 'trackable')).toBe(false);
+
+    const smithsOriginal = findCrossShopSuggestions({
+      mode: 'paste',
+      name: '',
+      links: [
+        {
+          url: 'https://www.rejectshop.com.au/p/smiths-thinly-cut-original-175g'
+        }
+      ],
+      catalogueItems: CATALOGUE_ITEMS
+    });
+    expect(smithsOriginal.suggestions.some((s) => s.shopKey === 'kmart' && s.kind === 'trackable')).toBe(false);
   });
 });
