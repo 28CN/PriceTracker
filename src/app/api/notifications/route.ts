@@ -107,7 +107,8 @@ export async function GET() {
       .limit(80);
 
     if (error) {
-      return NextResponse.json({ error: error.message }, { status: 500 });
+      console.error('[notifications] GET failed:', error.message);
+      return NextResponse.json({ error: 'Something went wrong. Try again.' }, { status: 500 });
     }
 
     const events: CrawlEventView[] = (data || []).map((row: {
@@ -156,8 +157,8 @@ export async function GET() {
       unread: events.filter((event) => !event.isRead).length
     });
   } catch (error) {
-    const message = error instanceof Error ? error.message : 'Unknown server error.';
-    return NextResponse.json({ error: message }, { status: 500 });
+    console.error('[notifications] GET failed:', error instanceof Error ? error.message : error);
+    return NextResponse.json({ error: 'Something went wrong. Try again.' }, { status: 500 });
   }
 }
 
@@ -193,12 +194,13 @@ export async function POST(request: Request) {
 
     const { error } = await query;
     if (error) {
-      return NextResponse.json({ error: error.message }, { status: 500 });
+      console.error('[notifications] POST failed:', error.message);
+      return NextResponse.json({ error: 'Something went wrong. Try again.' }, { status: 500 });
     }
 
     return NextResponse.json({ ok: true });
   } catch (error) {
-    const message = error instanceof Error ? error.message : 'Unknown server error.';
-    return NextResponse.json({ error: message }, { status: 500 });
+    console.error('[notifications] POST failed:', error instanceof Error ? error.message : error);
+    return NextResponse.json({ error: 'Something went wrong. Try again.' }, { status: 500 });
   }
 }

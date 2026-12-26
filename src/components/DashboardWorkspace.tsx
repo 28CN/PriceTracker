@@ -311,8 +311,8 @@ export default function DashboardWorkspace({
       />
 
       {loadError ? (
-        <div className="alert">
-          Could not load products from Supabase: {loadError}
+        <div className="alert" role="alert">
+          {loadError}
         </div>
       ) : null}
 

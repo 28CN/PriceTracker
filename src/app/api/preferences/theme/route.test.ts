@@ -157,4 +157,19 @@ describe('/api/preferences/theme', () => {
     const res = await PUT(putRequest({ theme: 'bento' }));
     expect(res.status).toBe(403);
   });
+
+  it('PUT does not leak database error details on 500', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    const db = createFakeSupabase({ upsertError: { message: 'relation user_preferences violates constraint xyz' } });
+    getWritableApiAuth.mockResolvedValue({
+      ok: true,
+      auth: { supabase: db.supabase, userId: 'user-42', isAdmin: false }
+    });
+    const { PUT } = await import('./route');
+
+    const res = await PUT(putRequest({ theme: 'paper' }));
+    expect(res.status).toBe(500);
+    const body = await res.json();
+    expect(body).toEqual({ error: 'Something went wrong. Try again.' });
+  });
 });

@@ -106,7 +106,8 @@ export default async function TrackPage({
     ]);
 
     if (productsRes.error) {
-      loadError = productsRes.error.message;
+      console.error('[track] load failed:', productsRes.error.message);
+      loadError = 'Could not load your list right now. Try again.';
     } else {
       const rows = filterOutArchived(
         (productsRes.data ?? []) as unknown as RawCandidateRow[],
@@ -132,7 +133,8 @@ export default async function TrackPage({
     }
     categories = fetchedCategories;
   } catch (error) {
-    loadError = error instanceof Error ? error.message : 'Failed to load your list.';
+    console.error('[track] load failed:', error instanceof Error ? error.message : error);
+    loadError = 'Could not load your list right now. Try again.';
   }
 
   return (

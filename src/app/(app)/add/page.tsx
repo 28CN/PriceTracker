@@ -41,7 +41,8 @@ export default async function AddPage({ searchParams }: { searchParams: Promise<
       fetchProducts(supabase, viewer.id)
     ]);
   } catch (error) {
-    loadError = error instanceof Error ? error.message : 'Failed to load data.';
+    console.error('[add] load failed:', error instanceof Error ? error.message : error);
+    loadError = 'Could not load your list right now. Try again.';
   }
 
   const trackedUrls = products.flatMap((product) => product.links.map((link) => link.url));

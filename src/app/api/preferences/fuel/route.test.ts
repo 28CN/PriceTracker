@@ -126,4 +126,18 @@ describe('/api/preferences/fuel', () => {
       value: { suburb: 'Subiaco', fuelType: 4 }
     });
   });
+
+  it('PUT does not leak database error details on 500', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    const db = createFakeSupabase({ upsertError: { message: 'internal postgres error detail' } });
+    getWritableApiAuth.mockResolvedValue({
+      ok: true,
+      auth: { supabase: db.supabase, userId: 'u1', isAdmin: false }
+    });
+    const { PUT } = await import('./route');
+
+    const res = await PUT(putRequest({ suburb: 'Subiaco', fuelType: 4 }));
+    expect(res.status).toBe(500);
+    expect(await res.json()).toEqual({ error: 'Something went wrong. Try again.' });
+  });
 });
