@@ -45,6 +45,20 @@ export const NEW_FIND_BADGE_DAYS = 7;
 export const HOME_DIGEST_DAYS = 14;
 export const HOME_DIGEST_LIMIT = 3;
 export const FOLLOWED_CATEGORY_NAME = 'Followed';
+export const FIND_THUMB_WIDTH = 96;
+
+/** Request a small resized copy from cdn.shopify.com unless a width parameter is already set. */
+export function shopifyThumbUrl(url: string, width = FIND_THUMB_WIDTH): string {
+  try {
+    const parsed = new URL(url);
+    if (parsed.hostname.toLowerCase() !== 'cdn.shopify.com') return url;
+    if (parsed.searchParams.has('width')) return url;
+    parsed.searchParams.set('width', String(width));
+    return parsed.toString();
+  } catch {
+    return url;
+  }
+}
 
 /** Normalise a list of tracked URLs into a cleaned lookup set. */
 export function normaliseTrackedUrlSet(urls: readonly string[]): Set<string> {

@@ -19,6 +19,7 @@ import {
   availableSuggestions,
   isNewFind,
   resolveFindThumb,
+  shopifyThumbUrl,
   type FollowPref,
   type FollowsResponse,
   type SeriesFindView
@@ -42,14 +43,18 @@ import {
 import styles from './FollowSeries.module.css';
 
 function FindThumb({ find }: { find: SeriesFindView }) {
-  const [broken, setBroken] = useState(false);
-  const display = resolveFindThumb(find, broken);
+  const [stage, setStage] = useState<'thumb' | 'original' | 'broken'>('thumb');
+  const display = resolveFindThumb(find, stage === 'broken');
 
   if (display.kind === 'image') {
+    const resizedSrc = shopifyThumbUrl(display.src);
+    const hasResized = resizedSrc !== display.src;
+    const src = stage === 'thumb' && hasResized ? resizedSrc : display.src;
+
     return (
       // eslint-disable-next-line @next/next/no-img-element -- external retailer product thumbnail
       <img
-        src={display.src}
+        src={src}
         alt=""
         width={44}
         height={44}
@@ -57,7 +62,13 @@ function FindThumb({ find }: { find: SeriesFindView }) {
         loading="lazy"
         decoding="async"
         referrerPolicy="no-referrer"
-        onError={() => setBroken(true)}
+        onError={() => {
+          if (stage === 'thumb' && hasResized) {
+            setStage('original');
+          } else {
+            setStage('broken');
+          }
+        }}
       />
     );
   }
@@ -672,17 +683,21 @@ export default function FollowSeries({
  */
 export function NewInShopsDigest({
   readOnly = false,
-  trackedProducts
+  trackedProducts,
+  initialFollows
 }: {
   readOnly?: boolean;
   trackedProducts?: readonly TrackedProductRef[];
+  initialFollows?: FollowsResponse;
 }) {
   const router = useRouter();
-  const [data, setData] = useState<FollowsResponse | null>(null);
+  const hasInitialFollows = initialFollows !== undefined;
+  const [data, setData] = useState<FollowsResponse | null>(initialFollows ?? null);
   const [trackingId, setTrackingId] = useState<string | null>(null);
   const [rowErrors, setRowErrors] = useState<Record<string, string>>({});
 
   useEffect(() => {
+    if (hasInitialFollows) return;
     const controller = new AbortController();
     fetch('/api/follows', { cache: 'no-store', signal: controller.signal })
       .then((res) => (res.ok ? (res.json() as Promise<FollowsResponse>) : null))
@@ -691,7 +706,7 @@ export function NewInShopsDigest({
       })
       .catch(() => {});
     return () => controller.abort();
-  }, []);
+  }, [hasInitialFollows]);
 
   const digest = useMemo(
     () =>

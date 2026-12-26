@@ -17,6 +17,7 @@ import ProductSearch from '@/components/ProductSearch';
 import StarterPacks from '@/components/StarterPacks';
 import ThisWeekPanel from '@/components/ThisWeekPanel';
 import type { CategoryLayout } from '@/lib/categoryLayout';
+import type { FollowsResponse } from '@/lib/follows';
 import { prefersReducedMotion } from '@/lib/motion';
 import type { OverviewResponse } from '@/lib/overview';
 import {
@@ -29,9 +30,9 @@ import {
 import { toTrackedSearchItems } from '@/lib/trackedSearch';
 import type { CategoryView, ProductView } from '@/lib/types';
 
+// Server-rendered (no ssr: false) so the card is in the first HTML; kept dynamic for bundleGuard.
 const NewInShopsDigest = dynamic(
-  () => import('@/components/FollowSeries').then((mod) => mod.NewInShopsDigest),
-  { ssr: false }
+  () => import('@/components/FollowSeries').then((mod) => mod.NewInShopsDigest)
 );
 
 type DetailTransitionMode = 'open' | 'close' | 'switch';
@@ -136,7 +137,8 @@ export default function DashboardWorkspace({
   isDemo,
   accountHref,
   loadError,
-  initialOverview
+  initialOverview,
+  initialFollows
 }: {
   products: ProductView[];
   categories?: CategoryView[];
@@ -146,6 +148,7 @@ export default function DashboardWorkspace({
   accountHref: string | null;
   loadError: string | null;
   initialOverview?: OverviewResponse | null;
+  initialFollows?: FollowsResponse;
 }) {
   const [overview, setOverview] = useState<OverviewResponse | null>(initialOverview ?? null);
   const [overviewStatus, setOverviewStatus] = useState<'loading' | 'ready' | 'error'>(
@@ -296,7 +299,11 @@ export default function DashboardWorkspace({
 
       <ForYouDigest />
 
-      <NewInShopsDigest readOnly={isDemo} trackedProducts={trackedProducts} />
+      <NewInShopsDigest
+        readOnly={isDemo}
+        trackedProducts={trackedProducts}
+        initialFollows={initialFollows}
+      />
 
       <HomeShortcuts signedIn />
 

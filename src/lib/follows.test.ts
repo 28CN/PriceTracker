@@ -8,6 +8,7 @@ import {
   normaliseTrackedUrlSet,
   resolveFindThumb,
   selectHomeDigestFinds,
+  shopifyThumbUrl,
   type FollowPref,
   type SeriesFindView
 } from './follows';
@@ -138,5 +139,29 @@ describe('follows helpers', () => {
     expect(resolveFindThumb(makeFind({ retailer: '   ', url: '', imageUrl: null }))).toEqual({
       kind: 'placeholder'
     });
+  });
+
+  it('adds width=96 only to cdn.shopify.com URLs without an existing width param', () => {
+    expect(
+      shopifyThumbUrl('https://cdn.shopify.com/s/files/1/0001/products/car.jpg?v=123')
+    ).toBe('https://cdn.shopify.com/s/files/1/0001/products/car.jpg?v=123&width=96');
+
+    expect(
+      shopifyThumbUrl('https://CDN.SHOPIFY.COM/s/files/1/0001/products/car.jpg')
+    ).toBe('https://cdn.shopify.com/s/files/1/0001/products/car.jpg?width=96');
+
+    expect(
+      shopifyThumbUrl('https://cdn.shopify.com/s/files/1/0001/products/car.jpg?v=123&width=400')
+    ).toBe('https://cdn.shopify.com/s/files/1/0001/products/car.jpg?v=123&width=400');
+
+    expect(
+      shopifyThumbUrl('https://sub.cdn.shopify.com/s/files/1/0001/products/car.jpg')
+    ).toBe('https://sub.cdn.shopify.com/s/files/1/0001/products/car.jpg');
+
+    expect(
+      shopifyThumbUrl('https://www.target.com.au/medias/hw.jpg')
+    ).toBe('https://www.target.com.au/medias/hw.jpg');
+
+    expect(shopifyThumbUrl('not a url')).toBe('not a url');
   });
 });
