@@ -148,4 +148,15 @@ describe('catalogue helpers', () => {
     expect(snacksUnpaused.allPaused).toBe(false);
     expect(snacksUnpaused.activeCount).toBe(snacksUnpaused.items.length);
   });
+
+  it('leaves out starter-pack items that have no shop links', () => {
+    for (const packId of ['pet', 'garden', 'dewalt', 'diecast']) {
+      const display = getPackDisplayItems(packId);
+      expect(display.items.every((item) => item.links.length > 0)).toBe(true);
+      expect(display.items.some((item) => item.links.length === 0)).toBe(false);
+    }
+    const pet = getPackDisplayItems('pet');
+    expect(pet.items.some((item) => item.id === 'my-dog-shredded-kangaroo-12pk')).toBe(false);
+    expect(pet.activeCount).toBe(pet.items.length);
+  });
 });
