@@ -5,6 +5,7 @@ Who is `owner`, `agy` (Antigravity), or `agent`. Details live in the commit/PR.
 
 ## What's new since Nov 29
 
+- 2026-12-26 · agy · Fixed `hot-wheels-basic-car` Toyworld link (`fix/catalogue-toyworld-basic-car`): replaced the $14.99 Track Creator starter pack URL with the $3.49 single basic car URL in `src/data/catalogue.json` and pinned it in `scripts/catalogue/packs.json` so rebuilds cannot pick the track set again.
 - 2026-12-26 · agy · Fixed desktop detail panel title scrolling under the sticky top bar (`fix/detail-title-visible`): measured `header.topbar` bottom from the DOM, scrolled the panel top below it instead of `block: 'nearest'`, left already-visible titles alone, and re-checked briefly for lazy chart growth / scroll anchoring.
 
 - 2026-12-26 · agy · Fixed `/deals` empty state and disappearing `Ends soon` toggle (`fix/deals-filter-empty`): kept the `Ends soon` button visible while active (`Ends soon (0)` when no deals match) and added `dealsEmptyMessage` in `src/lib/deals.ts` so filtered-empty views name the active filters instead of claiming the shop has no current deals.
