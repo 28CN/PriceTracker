@@ -230,6 +230,10 @@ type VariantEvidence = {
   scents: Set<string>;
   brands: Set<string>;
   chipFlavours: Set<string>;
+  panteneVariants: Set<string>;
+  hasRexona: boolean;
+  hasOriginal: boolean;
+  hasCotton: boolean;
 };
 
 const SCENT_WORDS = new Set([
@@ -263,6 +267,10 @@ function extractVariantEvidenceFromText(
     scents: Set<string>;
     brands: Set<string>;
     chipFlavours: Set<string>;
+    panteneVariants: Set<string>;
+    hasRexona: boolean;
+    hasOriginal: boolean;
+    hasCotton: boolean;
   }
 ): void {
   const lower = text.toLowerCase();
@@ -309,6 +317,19 @@ function extractVariantEvidenceFromText(
   }
   if (/\boriginal\b/.test(lower)) {
     out.chipFlavours.add('original');
+    out.hasOriginal = true;
+  }
+  if (/\bsmooth\s+(?:(?:and|&)\s+)?sleek\b/.test(lower)) {
+    out.panteneVariants.add('smooth_and_sleek');
+  }
+  if (/\blong\s+(?:(?:and|&)\s+)?strong\b/.test(lower)) {
+    out.panteneVariants.add('long_and_strong');
+  }
+  if (/\brexona\b/.test(lower)) {
+    out.hasRexona = true;
+  }
+  if (/\bcotton\b/.test(lower)) {
+    out.hasCotton = true;
   }
 }
 
@@ -337,7 +358,11 @@ function collectVariantEvidence(texts: readonly (string | null | undefined)[]): 
     packs: new Set<number>(),
     scents: new Set<string>(),
     brands: new Set<string>(),
-    chipFlavours: new Set<string>()
+    chipFlavours: new Set<string>(),
+    panteneVariants: new Set<string>(),
+    hasRexona: false,
+    hasOriginal: false,
+    hasCotton: false
   };
   for (const text of texts) {
     if (text) extractVariantEvidenceFromText(text, out);
@@ -349,7 +374,11 @@ function collectVariantEvidence(texts: readonly (string | null | undefined)[]): 
     packs: [...out.packs],
     scents: out.scents,
     brands: out.brands,
-    chipFlavours: out.chipFlavours
+    chipFlavours: out.chipFlavours,
+    panteneVariants: out.panteneVariants,
+    hasRexona: out.hasRexona,
+    hasOriginal: out.hasOriginal,
+    hasCotton: out.hasCotton
   };
 }
 
@@ -367,6 +396,19 @@ function hasSetOverlap(a: ReadonlySet<string>, b: ReadonlySet<string>): boolean 
 }
 
 function areVariantsCompatible(source: VariantEvidence, candidate: VariantEvidence): boolean {
+  if (source.hasRexona && candidate.hasRexona) {
+    const sourceOnlyOriginal = source.hasOriginal && !source.hasCotton;
+    const sourceOnlyCotton = source.hasCotton && !source.hasOriginal;
+    const candidateOnlyOriginal = candidate.hasOriginal && !candidate.hasCotton;
+    const candidateOnlyCotton = candidate.hasCotton && !candidate.hasOriginal;
+    if (
+      (sourceOnlyOriginal && candidateOnlyCotton) ||
+      (sourceOnlyCotton && candidateOnlyOriginal)
+    ) {
+      return false;
+    }
+  }
+
   return (
     hasNumericOverlap(source.metres, candidate.metres) &&
     hasNumericOverlap(source.ml, candidate.ml) &&
@@ -374,7 +416,8 @@ function areVariantsCompatible(source: VariantEvidence, candidate: VariantEviden
     hasNumericOverlap(source.packs, candidate.packs) &&
     hasSetOverlap(source.scents, candidate.scents) &&
     hasSetOverlap(source.brands, candidate.brands) &&
-    hasSetOverlap(source.chipFlavours, candidate.chipFlavours)
+    hasSetOverlap(source.chipFlavours, candidate.chipFlavours) &&
+    hasSetOverlap(source.panteneVariants, candidate.panteneVariants)
   );
 }
 
