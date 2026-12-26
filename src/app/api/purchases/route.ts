@@ -42,6 +42,23 @@ export async function POST(request: NextRequest) {
   const value = parsed.value;
 
   try {
+    if (value.productId) {
+      const { data: ownedProduct, error: productError } = await auth.supabase
+        .from('products')
+        .select('id')
+        .eq('id', value.productId)
+        .eq('owner_id', auth.userId)
+        .maybeSingle();
+
+      if (productError) {
+        console.error('[purchases] product check failed:', productError.message);
+        return NextResponse.json({ error: GENERIC_ERROR }, { status: 500 });
+      }
+      if (!ownedProduct) {
+        return NextResponse.json({ error: 'Product not found.' }, { status: 404 });
+      }
+    }
+
     const { data, error } = await auth.supabase
       .from('purchases')
       .insert({

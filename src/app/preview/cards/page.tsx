@@ -1,8 +1,11 @@
 import type { Metadata } from 'next';
+import { notFound } from 'next/navigation';
 
 import InfoTip from '@/components/InfoTip';
 import ProductList from '@/components/ProductList';
 import type { LinkView, ProductView } from '@/lib/types';
+
+export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = {
   title: 'Card examples',
@@ -169,6 +172,9 @@ const examples: ProductView[] = [
 ];
 
 export default function CardExamplesPage() {
+  // Sample preview for reviewing layout locally and on preview deployments only.
+  if (process.env.VERCEL_ENV === 'production') notFound();
+
   return (
     <main>
       <h1>Examples</h1>

@@ -1,44 +1,38 @@
 import { createServerClient } from '@supabase/ssr';
 import { cookies } from 'next/headers';
 
-import { cookieFingerprint, inflight } from '@/lib/inflight';
+import { requestCache } from '@/lib/reactCache';
 
 import { getSupabasePublishableKey, getSupabaseUrl } from './config';
 import { resilientFetch } from './fetch';
 
-type ServerClient = ReturnType<typeof createServerClient>;
-
-// Holds the promise only until it settles. See inflight.
-const clientPromises = new Map<string, Promise<ServerClient>>();
-
-export async function createServerSupabaseClient() {
+// Deduplicated strictly per request via React.cache() so concurrent requests
+// never share a client bound to another request's cookieStore.
+export const createServerSupabaseClient = requestCache(async () => {
   const cookieStore = await cookies();
-  const key = cookieFingerprint(cookieStore.getAll());
-  return inflight(clientPromises, key, async () =>
-    createServerClient(getSupabaseUrl(), getSupabasePublishableKey(), {
-      global: {
-        fetch: resilientFetch
+  return createServerClient(getSupabaseUrl(), getSupabasePublishableKey(), {
+    global: {
+      fetch: resilientFetch
+    },
+    cookieOptions: {
+      secure: process.env.NODE_ENV === 'production',
+      sameSite: 'lax',
+      path: '/'
+    },
+    cookies: {
+      encode: 'tokens-only',
+      getAll() {
+        return cookieStore.getAll();
       },
-      cookieOptions: {
-        secure: process.env.NODE_ENV === 'production',
-        sameSite: 'lax',
-        path: '/'
-      },
-      cookies: {
-        encode: 'tokens-only',
-        getAll() {
-          return cookieStore.getAll();
-        },
-        setAll(cookiesToSet) {
-          try {
-            cookiesToSet.forEach(({ name, value, options }) => {
-              cookieStore.set(name, value, options);
-            });
-          } catch {
-            // Server Components cannot write cookies. Middleware refreshes them.
-          }
+      setAll(cookiesToSet) {
+        try {
+          cookiesToSet.forEach(({ name, value, options }) => {
+            cookieStore.set(name, value, options);
+          });
+        } catch {
+          // Server Components cannot write cookies. Middleware refreshes them.
         }
       }
-    })
-  );
-}
+    }
+  });
+});

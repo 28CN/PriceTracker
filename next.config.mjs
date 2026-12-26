@@ -29,7 +29,7 @@ const securityHeaders = [
   { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
   {
     key: 'Permissions-Policy',
-    value: 'camera=(), microphone=(), geolocation=(self), payment=(), usb=(), browsing-topics=()'
+    value: 'camera=(self), microphone=(), geolocation=(self), payment=(), usb=(), browsing-topics=()'
   },
   { key: 'Cross-Origin-Opener-Policy', value: 'same-origin' }
 ];

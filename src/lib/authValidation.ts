@@ -103,14 +103,30 @@ export function evaluatePasswordStrength(password: string): PasswordStrength {
 
 /** Where to go after signing in: same-site paths only, never another site. */
 export function safeNextPath(value: string | null | undefined): string {
-  // eslint-disable-next-line no-control-regex
-  if (!value || !value.startsWith('/') || /[\u0000-\u001f\u007f]/.test(value) || value.includes('\\')) {
+  if (
+    typeof value !== 'string' ||
+    !value ||
+    !value.startsWith('/') ||
+    value.startsWith('//') ||
+    // eslint-disable-next-line no-control-regex
+    /[\u0000-\u001f\u007f]/.test(value) ||
+    value.includes('\\')
+  ) {
     return '/';
   }
   try {
     const parsed = new URL(value, 'https://pt.invalid');
-    if (parsed.origin !== 'https://pt.invalid') return '/';
-    return parsed.pathname + parsed.search + parsed.hash;
+    if (
+      parsed.origin !== 'https://pt.invalid' ||
+      !parsed.pathname.startsWith('/') ||
+      parsed.pathname.startsWith('//')
+    ) {
+      return '/';
+    }
+    const out = parsed.pathname + parsed.search + parsed.hash;
+    if (!out.startsWith('/') || out.startsWith('//')) return '/';
+    if (new URL(out, 'https://pt.invalid').origin !== 'https://pt.invalid') return '/';
+    return out;
   } catch {
     return '/';
   }

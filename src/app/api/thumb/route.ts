@@ -13,6 +13,20 @@ const UUID = /^[0-9a-f-]{36}$/i;
 
 // The `v` query param changes whenever the stored URL does, so long caching is safe.
 const CACHE_HEADER = 'private, max-age=604800, stale-while-revalidate=86400';
+const NO_STORE_HEADERS = { 'Cache-Control': 'private, no-store' };
+
+// Never 302-redirect top-level document or frame navigations to third-party URLs
+// (prevents stored open redirects when a public watchlist holds a custom image_url).
+const NAVIGATION_DESTS = new Set(['document', 'iframe', 'frame', 'fencedframe', 'object', 'embed']);
+
+// Error codes from safeFetch that indicate an unsafe or non-image target: never redirect.
+const REFUSE_REDIRECT_CODES = new Set([
+  'BLOCKED_ADDRESS',
+  'BAD_URL',
+  'BAD_PROTOCOL',
+  'TOO_MANY_REDIRECTS',
+  'BAD_CONTENT_TYPE'
+]);
 
 // These CDNs refuse datacentre IPs. Sending the browser straight there avoids
 // a multi-second server timeout on every uncached request.
@@ -26,7 +40,20 @@ function isHttps(raw: string): boolean {
   }
 }
 
-function redirectToSource(url: string): NextResponse {
+function notFoundResponse(): NextResponse {
+  return new NextResponse('Not found', { status: 404, headers: NO_STORE_HEADERS });
+}
+
+function isDocumentNavigation(request: NextRequest): boolean {
+  const dest = (request.headers.get('sec-fetch-dest') || '').toLowerCase();
+  const mode = (request.headers.get('sec-fetch-mode') || '').toLowerCase();
+  return NAVIGATION_DESTS.has(dest) || mode === 'navigate';
+}
+
+function redirectToSource(request: NextRequest, url: string): NextResponse {
+  if (isDocumentNavigation(request)) {
+    return notFoundResponse();
+  }
   const response = NextResponse.redirect(url, 302);
   response.headers.set('Cache-Control', CACHE_HEADER);
   return response;
@@ -59,27 +86,24 @@ async function storedImageUrl(request: NextRequest): Promise<string | null | 'ba
 export async function GET(request: NextRequest) {
   const imageUrl = await storedImageUrl(request);
   if (imageUrl === 'bad') {
-    return new NextResponse('Bad request', { status: 400 });
+    return new NextResponse('Bad request', { status: 400, headers: NO_STORE_HEADERS });
   }
   if (!imageUrl || !isHttps(imageUrl)) {
-    return new NextResponse('Not found', { status: 404 });
+    return notFoundResponse();
   }
 
-  // Reject internal/reserved targets outright (never bounce the browser there either).
+  // Reject internal/reserved/unresolvable targets outright (never bounce the browser there either).
   try {
     await assertSafeUrl(imageUrl);
-  } catch (err) {
-    if (err instanceof SafeFetchError && (err.code === 'BLOCKED_ADDRESS' || err.code === 'BAD_URL' || err.code === 'BAD_PROTOCOL')) {
-      return new NextResponse('Not found', { status: 404 });
-    }
-    return redirectToSource(imageUrl);
+  } catch {
+    return notFoundResponse();
   }
 
   const host = new URL(imageUrl).hostname.toLowerCase();
   // A redirect sends the browser to a host that answers with an error page.
   // That shows up as a failed image. The card uses a placeholder instead.
   if (BROWSER_ONLY_HOSTS.some((pattern) => pattern.test(host))) {
-    return new NextResponse('Not found', { status: 404 });
+    return notFoundResponse();
   }
 
   // Same picture, already resized by this instance: skip the download and sharp.
@@ -103,14 +127,14 @@ export async function GET(request: NextRequest) {
     });
     input = result.body;
   } catch (err) {
-    if (err instanceof SafeFetchError && err.code === 'BLOCKED_ADDRESS') {
-      // A redirect hop pointed somewhere internal: refuse rather than bounce.
-      return new NextResponse('Not found', { status: 404 });
+    if (err instanceof SafeFetchError && REFUSE_REDIRECT_CODES.has(err.code)) {
+      // Unsafe redirect target or non-image content-type: refuse rather than bounce.
+      return notFoundResponse();
     }
-    return redirectToSource(imageUrl);
+    return redirectToSource(request, imageUrl);
   }
   if (input.length === 0) {
-    return redirectToSource(imageUrl);
+    return redirectToSource(request, imageUrl);
   }
 
   let output: Buffer;
@@ -130,7 +154,7 @@ export async function GET(request: NextRequest) {
         .png()
         .toBuffer();
     } catch {
-      return redirectToSource(imageUrl);
+      return redirectToSource(request, imageUrl);
     }
   }
 

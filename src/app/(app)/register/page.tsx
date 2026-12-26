@@ -15,15 +15,17 @@ export const metadata: Metadata = {
 export default async function RegisterPage({
   searchParams
 }: {
-  searchParams: Promise<{ next?: string }>;
+  searchParams: Promise<{ next?: string | string[] }>;
 }) {
   const viewer = await getViewer();
   const { next } = await searchParams;
-  if (viewer) redirect(safeNextPath(next));
+  const rawNext = Array.isArray(next) ? next[0] : next;
+  const safeNext = rawNext ? safeNextPath(rawNext) : undefined;
+  if (viewer) redirect(safeNextPath(rawNext));
 
   return (
     <main className="auth-page">
-      <AuthPanel mode="register" nextPath={next} />
+      <AuthPanel mode="register" nextPath={safeNext && safeNext !== '/' ? safeNext : undefined} />
     </main>
   );
 }
