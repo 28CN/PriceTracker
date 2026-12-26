@@ -9,7 +9,7 @@ import PipArt from '@/components/PipArt';
 import { brandKey } from '@/lib/dealMatch';
 import { sparkPoints, type Spark } from '@/lib/sparkline';
 import RetailerLogo from '@/components/RetailerLogo';
-import { DEAL_SHOPS, dealShop, type DealSaving, type DealTab } from '@/lib/deals';
+import { DEAL_SHOPS, dealShop, dealsEmptyMessage, type DealSaving, type DealTab } from '@/lib/deals';
 import { isShopPaused } from '@/lib/pausedShops';
 
 export type DealView = {
@@ -400,7 +400,7 @@ export default function DealsBoard({
                 Most saved
               </button>
             </div>
-            {soonCount > 0 ? (
+            {soonCount > 0 || endingSoon ? (
               <button
                 type="button"
                 className="deals-match-toggle"
@@ -449,7 +449,12 @@ export default function DealsBoard({
         ) : visible.length === 0 ? (
           <div className="deals-empty empty-with-art is-row spot-deals">
             <p>
-              {shop ? `No current deals at ${dealShop(shop)?.name ?? shop}.` : 'No current deals here yet.'}
+              {dealsEmptyMessage({
+                shopName: shop ? (dealShop(shop)?.name ?? shop) : null,
+                hasDeals: shop ? (shopCounts.get(shop) ?? 0) > 0 : tabCounts[tab] > 0,
+                onlyMatches,
+                endingSoon
+              })}
             </p>
             <PipArt scene="kip-deals-scout" height={112} className="pip-art-spot" />
           </div>

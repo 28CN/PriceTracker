@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import {
   DEAL_SHOPS,
+  dealsEmptyMessage,
   isDealLive,
   isNewDeal,
   matchDealsToProducts,
@@ -150,5 +151,26 @@ describe('updatedAgoLabel', () => {
     expect(updatedAgoLabel('2026-11-26T02:35:00Z', now)).toBe('85 min ago');
     expect(updatedAgoLabel('2026-11-26T01:50:00Z', now)).toBe('2 hr ago');
     expect(updatedAgoLabel('2026-11-23T04:00:00Z', now)).toBe('3 days ago');
+  });
+});
+
+describe('dealsEmptyMessage', () => {
+  it.each([
+    [{ shopName: 'Coles', hasDeals: false, onlyMatches: false, endingSoon: false }, 'No current deals at Coles.'],
+    [{ shopName: 'Coles', hasDeals: false, onlyMatches: true, endingSoon: true }, 'No current deals at Coles.'],
+    [{ shopName: null, hasDeals: false, onlyMatches: true, endingSoon: false }, 'No current deals here yet.'],
+    [{ shopName: 'Coles', hasDeals: true, onlyMatches: false, endingSoon: false }, 'No current deals at Coles.'],
+    [{ shopName: null, hasDeals: true, onlyMatches: false, endingSoon: false }, 'No current deals here yet.'],
+    [{ shopName: 'Coles', hasDeals: true, onlyMatches: false, endingSoon: true }, 'No deals ending soon at Coles.'],
+    [{ shopName: null, hasDeals: true, onlyMatches: false, endingSoon: true }, 'No deals ending soon here.'],
+    [{ shopName: 'Coles', hasDeals: true, onlyMatches: true, endingSoon: false }, 'No deals on your list at Coles.'],
+    [{ shopName: null, hasDeals: true, onlyMatches: true, endingSoon: false }, 'No deals on your list here.'],
+    [
+      { shopName: 'Coles', hasDeals: true, onlyMatches: true, endingSoon: true },
+      'No deals on your list ending soon at Coles.'
+    ],
+    [{ shopName: null, hasDeals: true, onlyMatches: true, endingSoon: true }, 'No deals on your list ending soon here.']
+  ])('%o -> %s', (input, expected) => {
+    expect(dealsEmptyMessage(input)).toBe(expected);
   });
 });
