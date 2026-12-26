@@ -101,6 +101,35 @@ describe('searchCatalogue', () => {
     expect(diapers.some((item) => item.name.toLowerCase().includes('nappies'))).toBe(true);
   });
 
+  it('does not return unrelated catalogue items for plural queries', () => {
+    const brushes = searchCatalogue('brushes', allItems, 20);
+    expect(brushes.some((item) => item.name.toLowerCase().includes('brush head'))).toBe(true);
+    expect(brushes.some((item) => item.name.toLowerCase().includes('brushless'))).toBe(false);
+
+    const tables = searchCatalogue('tables', allItems, 20);
+    expect(tables.some((item) => item.name.toLowerCase().includes('tablet'))).toBe(false);
+
+    const quilts = searchCatalogue('quilts', allItems, 20);
+    expect(quilts.some((item) => item.name.toLowerCase().includes('quilton'))).toBe(false);
+
+    const wipers = searchCatalogue('wipers', allItems, 20);
+    expect(wipers.some((item) => item.id === 'bosch-wiper-blade-20')).toBe(true);
+    expect(wipers.some((item) => /\bwipes?\b/i.test(item.name))).toBe(false);
+
+    const breads = searchCatalogue('breads', allItems, 20);
+    expect(breads.some((item) => item.name.toLowerCase().includes('b-ready'))).toBe(false);
+
+    // Singular queries keep their prefix behaviour.
+    expect(searchCatalogue('brush', allItems, 20).some((item) => item.name.toLowerCase().includes('brushless'))).toBe(true);
+    expect(searchCatalogue('table', allItems, 20).some((item) => item.name.toLowerCase().includes('tablet'))).toBe(true);
+
+    // Plural/singular equivalence keeps working.
+    expect(searchCatalogue('batteries', allItems, 20).some((item) => item.id === 'dewalt-18v-5ah-battery')).toBe(true);
+    expect(searchCatalogue('battery', allItems, 20).length).toBeGreaterThan(0);
+    expect(searchCatalogue('wheels', allItems, 20).some((item) => item.name.toLowerCase().includes('hot wheels'))).toBe(true);
+    expect(searchCatalogue('hotwheels', allItems, 20).some((item) => item.name.toLowerCase().includes('hot wheels'))).toBe(true);
+  });
+
   it('respects custom limit', () => {
     const results = searchCatalogue('milk', allItems, 3);
     expect(results).toHaveLength(3);

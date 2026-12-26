@@ -110,12 +110,23 @@ describe('matchSearchCandidate', () => {
       })
     ).toBeNull();
     expect(matchSearchCandidate('wipes', { name: 'Wide Mouth Bottle' })).toBeNull();
-    // Plural queries must not fold to singular and prefix-match unrelated words
+    // Plural queries must not fold to singular and prefix-match, mid-word-match or fuzzy-match unrelated words
     expect(matchSearchCandidate('wipes', { name: 'Wiper Blade' })).toBeNull();
     expect(matchSearchCandidate('wipes', { name: 'Bosch Aerotwin Wiper Blade 20"' })).toBeNull();
     expect(matchSearchCandidate('wipes', { name: 'Baby Wipes' })?.kind).toBe('exact');
     expect(matchSearchCandidate('wipes', { name: "Ajax Spray n' Wipe" })?.kind).toBe('exact');
     expect(matchSearchCandidate('wipers', { name: 'Wiper Blade' })?.kind).toBe('exact');
+    expect(matchSearchCandidate('wipers', { name: "Ajax Spray n' Wipe" })).toBeNull();
+    expect(matchSearchCandidate('wipers', { name: 'Kleenex Wipes' })).toBeNull();
+    expect(matchSearchCandidate('brushes', { name: 'Oral-B Replacement Brush Heads' })?.kind).toBe('exact');
+    expect(matchSearchCandidate('brushes', { name: 'Makita 18V Brushless Drill Skin' })).toBeNull();
+    expect(matchSearchCandidate('tables', { name: 'Finish Dishwasher Tablets' })).toBeNull();
+    expect(matchSearchCandidate('tables', { name: 'Panadol 500mg Tablets 16 Pack' })).toBeNull();
+    expect(matchSearchCandidate('quilts', { name: 'Quilton 3 Ply Toilet Tissue 24pk' })).toBeNull();
+    expect(matchSearchCandidate('breads', { name: 'Nutella B-Ready Wafer Biscuit 6 Pack' })).toBeNull();
+    // Singular queries keep prefix matching longer words
+    expect(matchSearchCandidate('brush', { name: 'Makita 18V Brushless Drill Skin' })?.kind).toBe('prefix');
+    expect(matchSearchCandidate('table', { name: 'Finish Dishwasher Tablets' })?.kind).toBe('prefix');
     expect(matchSearchCandidate('milk', { name: 'Mild Cheddar Cheese' })).toBeNull();
     expect(matchSearchCandidate('soap', { name: 'Tomato Soup 400g' })).toBeNull();
     expect(matchSearchCandidate('rice', { name: 'Vanilla Ice Cream 2L' })).toBeNull();
