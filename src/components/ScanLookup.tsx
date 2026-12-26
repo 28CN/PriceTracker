@@ -107,6 +107,8 @@ export default function ScanLookup({ previewInitial }: ScanLookupProps) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const streamRef = useRef<MediaStream | null>(null);
   const scanTimerRef = useRef<number | null>(null);
+  const requestSeqRef = useRef(0);
+  const lastAutoBarcodeRef = useRef<string | null>(null);
 
   const [inputValue, setInputValue] = useState(previewInitial?.inputValue ?? '');
   const [busy, setBusy] = useState(false);
@@ -152,7 +154,15 @@ export default function ScanLookup({ previewInitial }: ScanLookupProps) {
     setLiveActive(false);
   }
 
-  async function runLookup(payload: { barcode?: string; query?: string }) {
+  function clearAutoFilledInput() {
+    const autoCode = lastAutoBarcodeRef.current;
+    if (!autoCode) return;
+    setInputValue((current) => (current === autoCode ? '' : current));
+    lastAutoBarcodeRef.current = null;
+  }
+
+  async function runLookup(payload: { barcode?: string; query?: string }, existingSeq?: number) {
+    const seq = existingSeq ?? ++requestSeqRef.current;
     setBusy(true);
     setError(null);
     try {
@@ -164,15 +174,19 @@ export default function ScanLookup({ previewInitial }: ScanLookupProps) {
       const data = (await res.json().catch(() => null)) as
         | (BarcodeLookupResponse & { error?: string })
         | null;
+      if (seq !== requestSeqRef.current) return;
       if (!res.ok || !data) {
         setError(data?.error || 'Could not look up that product right now.');
         return;
       }
       setResult(data);
     } catch {
+      if (seq !== requestSeqRef.current) return;
       setError('Could not reach PriceTracker right now.');
     } finally {
-      setBusy(false);
+      if (seq === requestSeqRef.current) {
+        setBusy(false);
+      }
     }
   }
 
@@ -181,26 +195,34 @@ export default function ScanLookup({ previewInitial }: ScanLookupProps) {
     event.target.value = '';
     if (!file) return;
 
+    const seq = ++requestSeqRef.current;
     stopLiveCamera();
     if (photoUrl) URL.revokeObjectURL(photoUrl);
     const nextUrl = URL.createObjectURL(file);
     setPhotoUrl(nextUrl);
+    setBusy(false);
     setError(null);
+    setResult(null);
     setPhotoStatus('Checking photo on your device…');
     setPhotoHint('Photos stay on your device and are not sent to any paid vision service.');
 
     try {
       const code = await decodeImageFileLocally(file);
+      if (seq !== requestSeqRef.current) return;
       if (code) {
+        lastAutoBarcodeRef.current = code;
         setInputValue(code);
         setPhotoStatus(`Barcode read: ${code}`);
         setPhotoHint('Checked locally on your device.');
-        await runLookup({ barcode: code });
+        await runLookup({ barcode: code }, seq);
       } else {
+        clearAutoFilledInput();
         setPhotoStatus('No barcode found in this photo');
         setPhotoHint('Read the label and type the product name or barcode digits below.');
       }
     } catch {
+      if (seq !== requestSeqRef.current) return;
+      clearAutoFilledInput();
       setPhotoStatus('Could not read that photo');
       setPhotoHint('Type the product name or the digits under the barcode below.');
     }
@@ -235,6 +257,7 @@ export default function ScanLookup({ previewInitial }: ScanLookupProps) {
             const code = normaliseBarcode(item.rawValue);
             if (code) {
               stopLiveCamera();
+              lastAutoBarcodeRef.current = code;
               setInputValue(code);
               setPhotoStatus(`Barcode scanned: ${code}`);
               setPhotoHint('Read live on your device.');
@@ -370,9 +393,15 @@ export default function ScanLookup({ previewInitial }: ScanLookupProps) {
                 id={inputId}
                 type="search"
                 className={styles.searchInput}
-                placeholder="e.g. 9300675024235 or Coca-Cola 1.25L"
+                placeholder="e.g. 9300675001014 or Coca-Cola 1.25L"
                 value={inputValue}
-                onChange={(event) => setInputValue(event.target.value)}
+                onChange={(event) => {
+                  const next = event.target.value;
+                  setInputValue(next);
+                  if (lastAutoBarcodeRef.current && next !== lastAutoBarcodeRef.current) {
+                    lastAutoBarcodeRef.current = null;
+                  }
+                }}
                 autoComplete="off"
               />
               <button
@@ -419,6 +448,13 @@ export default function ScanLookup({ previewInitial }: ScanLookupProps) {
                 {sourceLabel(result.barcode.source)}
               </span>
             </div>
+          ) : null}
+
+          {result.barcode?.source === 'none' ? (
+            <p className={styles.barcodeNote}>
+              We could not find a product name for this barcode. The shop links below search for
+              the digits. Type the product name above to compare by name.
+            </p>
           ) : null}
 
           {result.ownMatches.length > 0 ? (
