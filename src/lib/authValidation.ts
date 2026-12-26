@@ -140,3 +140,45 @@ export function buildAuthSwitchHref(
   const safe = safeNextPath(nextPath);
   return safe && safe !== '/' ? `${target}?next=${encodeURIComponent(safe)}` : target;
 }
+
+const SKIP_SIGNIN_RETURN_PATHS = new Set([
+  '/',
+  '/login',
+  '/register',
+  '/forgot-password',
+  '/reset-password',
+  '/verify-email',
+  '/unsubscribe'
+]);
+
+/** Build a /login link from the current page so sign-in returns there instead of /. */
+export function buildSignInHref(
+  pathname: string | null | undefined,
+  search?: string | null
+): string {
+  const path = (pathname ?? '').trim();
+  if (!path || SKIP_SIGNIN_RETURN_PATHS.has(path) || path === '/preview' || path.startsWith('/preview/')) {
+    return '/login';
+  }
+  const cleanSearch = (search ?? '').replace(/^\?/, '').trim();
+  const full = cleanSearch ? `${path}?${cleanSearch}` : path;
+  return buildAuthSwitchHref('/login', full);
+}
+
+/** Rebuild a page path with whitelisted query params for requireViewer(returnTo). */
+export function returnPathWithParams(
+  pathname: string,
+  params: Record<string, string | string[] | undefined>,
+  allowedKeys: readonly string[]
+): string {
+  const query = new URLSearchParams();
+  for (const key of allowedKeys) {
+    const raw = params[key];
+    const value = Array.isArray(raw) ? raw[0] : raw;
+    if (typeof value === 'string' && value.trim() !== '') {
+      query.set(key, value);
+    }
+  }
+  const qs = query.toString();
+  return qs ? `${pathname}?${qs}` : pathname;
+}

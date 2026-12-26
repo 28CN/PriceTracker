@@ -1,5 +1,6 @@
 import { resolveCardPrice } from './cardState';
 import { productThumb, type ThumbSource } from './productImage';
+import { shopDisplayName } from './retailerMeta';
 import { compactSearchText, type SearchCandidate } from './searchMatch';
 import type { ProductView } from './types';
 
@@ -62,13 +63,18 @@ export function toTrackedSearchItem(product: ProductView): TrackedSearchItem {
   const shops = [...shopSet];
   const linkWords = [...new Set(urls.map(linkPathWords).filter(Boolean))];
 
+  const leadLink = cheapestFresh ?? headlineLink ?? product.links[0] ?? null;
+  const displayShop = leadLink
+    ? shopDisplayName(leadLink.retailer, leadLink.url) || leadLink.retailer || null
+    : shops[0] ?? null;
+
   return {
     id: product.id,
     name: product.name,
     shops,
     groups: product.categoryName ? [product.categoryName] : [],
     linkWords,
-    shop: cheapestFresh?.retailer ?? headlineLink?.retailer ?? shops[0] ?? null,
+    shop: displayShop,
     price: cheapestFresh?.latestPrice ?? null,
     stalePrice: cardPrice.headline.kind === 'stale' ? cardPrice.headline.price : null,
     lastSeenAt: cardPrice.headline.kind === 'stale' ? cardPrice.headline.lastSeenAt : null,
