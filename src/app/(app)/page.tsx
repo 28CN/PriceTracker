@@ -5,6 +5,8 @@ import GuestLanding from '@/components/GuestLanding';
 import { getViewer } from '@/lib/auth';
 import type { CategoryLayout } from '@/lib/categoryLayout';
 import { filterActiveCategories } from '@/lib/categoryName';
+import type { FollowsResponse } from '@/lib/follows';
+import { loadFollows } from '@/lib/followsData';
 import { fetchLayoutPreferences } from '@/lib/layoutPreferences';
 import { groupProductsByCategory } from '@/lib/productSort';
 import { fetchCategories, fetchProducts } from '@/lib/queries';
@@ -19,14 +21,32 @@ import type { CategoryView, ProductView } from '@/lib/types';
 export const dynamic = 'force-dynamic';
 export const fetchCache = 'force-no-store';
 
+async function loadInitialFollows(
+  supabase: Awaited<ReturnType<typeof createServerSupabaseClient>>,
+  userId: string
+): Promise<FollowsResponse | undefined> {
+  try {
+    const result = await loadFollows(supabase, userId);
+    if (!result.ok) {
+      console.error('[home] follows load failed:', result.error);
+      return undefined;
+    }
+    return result.data;
+  } catch (error) {
+    console.error('[home] follows load failed:', error instanceof Error ? error.message : error);
+    return undefined;
+  }
+}
+
 async function loadList(userId: string) {
   const supabase = await createServerSupabaseClient();
-  const [products, categories, prefs] = await Promise.all([
+  const [products, categories, prefs, initialFollows] = await Promise.all([
     fetchProducts(supabase, userId),
     fetchCategories(supabase, userId),
-    fetchLayoutPreferences(userId)
+    fetchLayoutPreferences(userId),
+    loadInitialFollows(supabase, userId)
   ]);
-  return { products, categories, layout: prefs.categoryLayout };
+  return { products, categories, layout: prefs.categoryLayout, initialFollows };
 }
 
 export default async function HomePage() {
@@ -48,6 +68,7 @@ export default async function HomePage() {
   let categories: CategoryView[] = [];
   let loadError: string | null = null;
   let layout: CategoryLayout | null = null;
+  let initialFollows: FollowsResponse | undefined;
 
   try {
     if (marker) {
@@ -55,6 +76,7 @@ export default async function HomePage() {
       products = loaded.products;
       categories = loaded.categories;
       layout = loaded.layout;
+      initialFollows = loaded.initialFollows;
     }
   } catch (error) {
     console.error('[home] load failed:', error instanceof Error ? error.message : error);
@@ -68,6 +90,7 @@ export default async function HomePage() {
       products = loaded.products;
       categories = loaded.categories;
       layout = loaded.layout;
+      initialFollows = loaded.initialFollows;
     } catch (error) {
       console.error('[home] load failed:', error instanceof Error ? error.message : error);
       loadError = 'Could not load your products right now. Try again.';
@@ -92,6 +115,7 @@ export default async function HomePage() {
       isDemo={viewer.isDemo}
       accountHref={viewer.isDemo ? null : '/account'}
       loadError={loadError}
+      initialFollows={initialFollows}
     />
   );
 }
