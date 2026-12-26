@@ -8,6 +8,7 @@ import { navItemsFor, isNavItemActive, type NavItemKey } from '@/lib/navItems';
 import { useForYou } from '@/lib/useForYou';
 
 import { useExperimental } from './ExperimentalProvider';
+import NavRaceGuard from './NavRaceGuard';
 
 const ICONS: Record<NavItemKey, LucideIcon> = {
   home: House,
@@ -42,7 +43,7 @@ export default function MainNav({
   const fiveTabsClass = placement === 'bottom' && items.length >= 5 ? ' has-five-tabs' : '';
 
   return (
-    <nav className={`main-nav main-nav-${placement}${fiveTabsClass}`} aria-label="Main">
+    <><NavRaceGuard /><nav className={`main-nav main-nav-${placement}${fiveTabsClass}`} aria-label="Main">
       <ul>
         {items.map((item) => {
           const Icon = ICONS[item.key];
@@ -69,6 +70,6 @@ export default function MainNav({
           );
         })}
       </ul>
-    </nav>
+    </nav></>
   );
 }
