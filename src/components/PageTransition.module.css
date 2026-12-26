@@ -1,0 +1,122 @@
+/* Page transition (client route changes) & button press response.
+ * Animates only transform and opacity, uses zero hard-coded colours,
+ * and disables all motion under prefers-reduced-motion: reduce. */
+
+.pageEnterA {
+  animation: pageEnterKeyframesA 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.pageEnterB {
+  animation: pageEnterKeyframesB 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes pageEnterKeyframesA {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 6px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes pageEnterKeyframesB {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 6px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+/* Tactile button press response (transform only, zero layout shift) */
+@media (prefers-reduced-motion: no-preference) {
+  .shellMotion :global(.button),
+  .shellMotion :global(.icon-button),
+  .shellMotion :global(.account-pill),
+  .shellMotion :global(.main-nav-link),
+  .shellMotion :global(.card-edit-icon),
+  .shellMotion :global(.category-pin) {
+    transition: transform 140ms cubic-bezier(0.22, 1, 0.36, 1), opacity 150ms ease-out;
+  }
+
+  .shellMotion :global(.button:not(:disabled):not([aria-disabled='true']):active),
+  .shellMotion
+    :global(
+      button:not(:disabled):not([aria-disabled='true']):not(.button):not(.icon-button):not(
+          .account-pill
+        ):not(.card-edit-icon):not(.category-pin):not(.card-open):not(.category-toggle):not(
+          .tw-toggle
+        ):not(.notice-group-head):not(.notice-earlier-head):not(.event):not(.brand-exit):not(
+          .product-search-clear-icon
+        ):not(.eat-suburb-clear):active
+    ) {
+    transform: translate3d(0, 1px, 0) scale(0.975);
+    transition-duration: 75ms;
+  }
+
+  /* Pop primary buttons lift by (-2px, -2px) on hover; seat back down crisply on press. */
+  :global(html[data-palette='pop'])
+    .shellMotion
+    :global(.button.primary:not(:disabled):not([aria-disabled='true']):active) {
+    transform: translate3d(0, 0, 0) scale(0.98);
+    transition-duration: 75ms;
+  }
+
+  .shellMotion :global(.icon-button:not(:disabled):not([aria-disabled='true']):active),
+  .shellMotion :global(.account-pill:not(:disabled):not([aria-disabled='true']):active),
+  .shellMotion :global(.main-nav-link:active),
+  .shellMotion :global(.card-edit-icon:not(:disabled):active),
+  .shellMotion :global(.category-pin:not(:disabled):active) {
+    transform: translate3d(0, 1px, 0) scale(0.96);
+    transition-duration: 75ms;
+  }
+
+  /* Preserve vertical centering on input clear icons during press. */
+  .shellMotion :global(.product-search-clear-icon:not(:disabled):active),
+  .shellMotion :global(.eat-suburb-clear:not(:disabled):active) {
+    transform: translateY(-50%) scale(0.94);
+    transition-duration: 75ms;
+  }
+}
+
+/* Disabled controls and full-width row/accordion headers never shrink on press. */
+.shellMotion :global(button:disabled:active),
+.shellMotion :global(.button:disabled:active),
+.shellMotion :global(.icon-button:disabled:active),
+.shellMotion :global([aria-disabled='true']:active),
+.shellMotion :global(.card-open:active),
+.shellMotion :global(.category-toggle:active),
+.shellMotion :global(.tw-toggle:active),
+.shellMotion :global(.notice-group-head:active),
+.shellMotion :global(.notice-earlier-head:active),
+.shellMotion :global(.event:active) {
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pageEnterA,
+  .pageEnterB {
+    animation: none;
+    opacity: 1;
+    transform: none;
+  }
+
+  .shellMotion :global(button:active),
+  .shellMotion :global(.button:active),
+  .shellMotion :global(.icon-button:active),
+  .shellMotion :global(.account-pill:active),
+  .shellMotion :global(.main-nav-link:active),
+  .shellMotion :global(.card-edit-icon:active),
+  .shellMotion :global(.category-pin:active) {
+    transform: none !important;
+  }
+
+  .shellMotion :global(.product-search-clear-icon:active),
+  .shellMotion :global(.eat-suburb-clear:active) {
+    transform: translateY(-50%) !important;
+  }
+}

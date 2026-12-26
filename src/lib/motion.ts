@@ -73,3 +73,93 @@ export function goalCelebrationKey(productId: string, price: number): string {
   const normalized = Number.isFinite(price) ? price.toFixed(2) : '0.00';
   return `pt:goal-burst:${productId}:${normalized}`;
 }
+
+export const MAX_GOAL_CELEBRATIONS_PER_LOAD = 3;
+export const GOAL_PRICE_MOTION_MS = 640;
+export const PAGE_TRANSITION_MS = 260;
+
+export interface GoalCelebrationStorage {
+  getItem(key: string): string | null;
+  setItem(key: string, value: string): void;
+}
+
+/**
+ * Fast pre-observer check before watching a below-goal product price.
+ * Returns false when reduced motion is active, the per-load cap is reached,
+ * or this exact product+price already played in the current session.
+ */
+export function canPrepareGoalCelebration(input: {
+  hitsGoal: boolean;
+  productId: string;
+  price: number | null;
+  reducedMotion: boolean;
+  claimedThisLoad: number;
+  maxPerLoad?: number;
+  storage?: Pick<GoalCelebrationStorage, 'getItem'> | null;
+}): boolean {
+  const maxPerLoad = input.maxPerLoad ?? MAX_GOAL_CELEBRATIONS_PER_LOAD;
+  if (!input.hitsGoal || input.price === null || !Number.isFinite(input.price)) return false;
+  if (input.reducedMotion) return false;
+  if (input.claimedThisLoad >= maxPerLoad) return false;
+
+  const key = goalCelebrationKey(input.productId, input.price);
+  try {
+    if (input.storage?.getItem(key) === '1') return false;
+  } catch {
+    // Restricted sessionStorage: still allow up to the in-memory per-load cap.
+  }
+  return true;
+}
+
+/**
+ * Atomically claims one below-goal price celebration when the card enters view.
+ * Enforces reduced-motion opt-out, the per-load cap, and once-per-product-price session memory.
+ */
+export function claimGoalCelebration(input: {
+  productId: string;
+  price: number;
+  reducedMotion: boolean;
+  claimedThisLoad: number;
+  maxPerLoad?: number;
+  storage?: GoalCelebrationStorage | null;
+}): { claimed: boolean; nextClaimedThisLoad: number; key: string } {
+  const maxPerLoad = input.maxPerLoad ?? MAX_GOAL_CELEBRATIONS_PER_LOAD;
+  const key = goalCelebrationKey(input.productId, input.price);
+  if (
+    input.reducedMotion ||
+    !Number.isFinite(input.price) ||
+    input.claimedThisLoad >= maxPerLoad
+  ) {
+    return { claimed: false, nextClaimedThisLoad: input.claimedThisLoad, key };
+  }
+
+  try {
+    if (input.storage?.getItem(key) === '1') {
+      return { claimed: false, nextClaimedThisLoad: input.claimedThisLoad, key };
+    }
+    input.storage?.setItem(key, '1');
+  } catch {
+    // Proceed within the in-memory per-load cap when storage is unavailable.
+  }
+
+  return {
+    claimed: true,
+    nextClaimedThisLoad: input.claimedThisLoad + 1,
+    key
+  };
+}
+
+/**
+ * True only for client-side route transitions after initial mount when motion is allowed.
+ * Initial SSR/hydration (`previousPathname === null` or unchanged pathname) never animates,
+ * preserving first-paint LCP.
+ */
+export function shouldAnimateRouteChange(
+  previousPathname: string | null,
+  nextPathname: string,
+  reducedMotion: boolean
+): boolean {
+  if (reducedMotion) return false;
+  if (!previousPathname || !nextPathname) return false;
+  return previousPathname !== nextPathname;
+}

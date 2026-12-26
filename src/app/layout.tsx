@@ -5,6 +5,8 @@ import { headers } from 'next/headers';
 import AmbientBackground from '@/components/AmbientBackground';
 import CurrencyProvider from '@/components/CurrencyProvider';
 import ExperimentalProvider from '@/components/ExperimentalProvider';
+import PageTransition from '@/components/PageTransition';
+import pageMotionStyles from '@/components/PageTransition.module.css';
 import TopBar from '@/components/TopBar';
 import { getViewer } from '@/lib/auth';
 import {
@@ -161,15 +163,13 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             initialExperimental={accountExperimental}
             accountSync={Boolean(owner)}
           >
-            <div className="app-shell">
+            <div className={`app-shell ${pageMotionStyles.shellMotion}`}>
               <a className="skip-link" href="#main-content">
                 Skip to content
               </a>
               <AmbientBackground />
               <TopBar initialTheme={accountTheme} initialThemeSynced={Boolean(owner)} />
-              <div id="main-content" className="page" tabIndex={-1}>
-                {children}
-              </div>
+              <PageTransition>{children}</PageTransition>
             </div>
           </ExperimentalProvider>
         </CurrencyProvider>

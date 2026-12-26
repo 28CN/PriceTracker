@@ -81,6 +81,7 @@ function runViewTransition(
   ) {
     setCardTransitionNames(activeVtCardId, false);
     setPanelTransitionSuppressed(false);
+    delete doc.documentElement.dataset.vt;
     activeVtCardId = null;
     update();
     return;
@@ -93,6 +94,7 @@ function runViewTransition(
   const productId = options?.productId ?? null;
   const mode = options?.mode ?? null;
   activeVtCardId = productId;
+  doc.documentElement.dataset.vt = 'detail';
 
   if (mode === 'open' && productId) {
     setCardTransitionNames(productId, true);
@@ -121,6 +123,7 @@ function runViewTransition(
     if (vtSequence !== seq) return;
     setCardTransitionNames(productId, false);
     setPanelTransitionSuppressed(false);
+    delete doc.documentElement.dataset.vt;
     activeVtCardId = null;
   });
 }

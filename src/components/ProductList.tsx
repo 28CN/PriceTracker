@@ -23,13 +23,21 @@ import {
   formatMoney,
   latestTimestamp
 } from '@/lib/format';
-import { goalCelebrationKey, prefersReducedMotion } from '@/lib/motion';
+import {
+  canPrepareGoalCelebration,
+  claimGoalCelebration,
+  GOAL_PRICE_MOTION_MS,
+  MAX_GOAL_CELEBRATIONS_PER_LOAD,
+  prefersReducedMotion
+} from '@/lib/motion';
 import { formatSmallerPackTip, productSmallerPack } from '@/lib/packSize';
 import { isLinkPaused } from '@/lib/pausedShops';
 import { productThumb } from '@/lib/productImage';
 import { hasCrawlerSupport, retailerKey } from '@/lib/retailerMeta';
 import type { CategoryView, ProductView } from '@/lib/types';
 import { linkUnitPrice } from '@/lib/unitPrice';
+
+import motionStyles from './ProductMotion.module.css';
 
 const ProductOfferRows = dynamic(() => import('@/components/ProductOfferRows'), {
   loading: () => (
@@ -47,23 +55,15 @@ const EditProductForm = dynamic(() => import('@/components/EditProductForm'), {
   )
 });
 
-const MAX_GOAL_BURSTS_PER_LOAD = 3;
-const GOAL_SPARK_COUNT = 8;
 let goalBurstsThisLoad = 0;
 
-function GoalBurst({ onDone }: { onDone: () => void }) {
-  useEffect(() => {
-    const id = window.setTimeout(onDone, 640);
-    return () => window.clearTimeout(id);
-  }, [onDone]);
-
-  return (
-    <span className="goal-burst" aria-hidden="true">
-      {Array.from({ length: GOAL_SPARK_COUNT }, (_, idx) => (
-        <span key={idx} className={`goal-spark goal-spark-${idx + 1}`} />
-      ))}
-    </span>
-  );
+function getSessionStorageSafe(): Storage | null {
+  if (typeof window === 'undefined') return null;
+  try {
+    return window.sessionStorage;
+  } catch {
+    return null;
+  }
 }
 
 const PriceChart = dynamic(() => import('@/components/PriceChart'), {
@@ -124,10 +124,9 @@ const ProductCard = memo(function ProductCard({
   const { formatPrice, formatUnitPrice } = useCurrency();
   const [isOpen, setIsOpen] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
-  const [showGoalBurst, setShowGoalBurst] = useState(false);
+  const [goalPricePhase, setGoalPricePhase] = useState<'idle' | 'celebrating' | 'settled'>('idle');
   const openBtnRef = useRef<HTMLButtonElement>(null);
-  const goalRef = useRef<HTMLSpanElement>(null);
-  const handleGoalBurstDone = useCallback(() => setShowGoalBurst(false), []);
+  const priceRef = useRef<HTMLSpanElement>(null);
 
   const activeLinks = product.links.filter((link) => link.isActive);
   const cardPrice = resolveCardPrice({
@@ -143,39 +142,54 @@ const ProductCard = memo(function ProductCard({
     lowestFreshPrice <= product.targetPrice;
 
   useEffect(() => {
-    if (!hitsTarget || lowestFreshPrice === null) return;
-    if (prefersReducedMotion()) return;
-    if (goalBurstsThisLoad >= MAX_GOAL_BURSTS_PER_LOAD) return;
-    const el = goalRef.current;
+    const el = priceRef.current;
     if (!el || typeof IntersectionObserver === 'undefined') return;
-
-    const storageKey = goalCelebrationKey(product.id, lowestFreshPrice);
-    try {
-      if (window.sessionStorage.getItem(storageKey) === '1') return;
-    } catch {
-      // Ignore restricted sessionStorage.
+    if (
+      !canPrepareGoalCelebration({
+        hitsGoal: hitsTarget,
+        productId: product.id,
+        price: lowestFreshPrice,
+        reducedMotion: prefersReducedMotion(),
+        claimedThisLoad: goalBurstsThisLoad,
+        maxPerLoad: MAX_GOAL_CELEBRATIONS_PER_LOAD,
+        storage: getSessionStorageSafe()
+      })
+    ) {
+      return;
     }
 
+    const priceToClaim = lowestFreshPrice as number;
     const observer = new IntersectionObserver(
       (entries) => {
         if (!entries.some((entry) => entry.isIntersecting)) return;
         observer.disconnect();
-        if (prefersReducedMotion() || goalBurstsThisLoad >= MAX_GOAL_BURSTS_PER_LOAD) return;
-        try {
-          if (window.sessionStorage.getItem(storageKey) === '1') return;
-          window.sessionStorage.setItem(storageKey, '1');
-        } catch {
-          // Proceed even when storage is unavailable.
+        const result = claimGoalCelebration({
+          productId: product.id,
+          price: priceToClaim,
+          reducedMotion: prefersReducedMotion(),
+          claimedThisLoad: goalBurstsThisLoad,
+          maxPerLoad: MAX_GOAL_CELEBRATIONS_PER_LOAD,
+          storage: getSessionStorageSafe()
+        });
+        goalBurstsThisLoad = result.nextClaimedThisLoad;
+        if (result.claimed) {
+          setGoalPricePhase('celebrating');
         }
-        goalBurstsThisLoad += 1;
-        setShowGoalBurst(true);
       },
-      { threshold: 0.25 }
+      { threshold: 0.3 }
     );
 
     observer.observe(el);
     return () => observer.disconnect();
   }, [hitsTarget, lowestFreshPrice, product.id]);
+
+  useEffect(() => {
+    if (goalPricePhase !== 'celebrating') return;
+    const id = window.setTimeout(() => {
+      setGoalPricePhase('settled');
+    }, GOAL_PRICE_MOTION_MS);
+    return () => window.clearTimeout(id);
+  }, [goalPricePhase]);
   const headlineLink = allUnavailable
     ? activeLinks.length === 1
       ? activeLinks[0]
@@ -290,7 +304,7 @@ const ProductCard = memo(function ProductCard({
                   ) : null}
                   {product.targetPrice !== null ? (
                     <span className={`goal-line${hitsTarget ? ' is-at-goal' : ''}`}>
-                      <span ref={goalRef} className="goal-line-text">
+                      <span className="goal-line-text">
                         {hitsTarget ? (
                           <Check size={13} strokeWidth={2.4} aria-hidden="true" />
                         ) : (
@@ -299,7 +313,6 @@ const ProductCard = memo(function ProductCard({
                         <span>
                           {hitsTarget ? 'Below goal' : 'Goal'} {formatMoney(product.targetPrice)}
                         </span>
-                        {showGoalBurst ? <GoalBurst onDone={handleGoalBurstDone} /> : null}
                       </span>
                     </span>
                   ) : null}
@@ -317,7 +330,19 @@ const ProductCard = memo(function ProductCard({
         <div className="price-rail">
           <div className="price-rail-primary">
             {headline.kind === 'price' ? (
-              <span className={`price${hitsTarget ? ' is-at-goal' : ''}`}>{formatPrice(headline.price)}</span>
+              <span
+                ref={hitsTarget ? priceRef : undefined}
+                data-goal-celebrated={goalPricePhase !== 'idle' ? goalPricePhase : undefined}
+                className={`price${hitsTarget ? ` is-at-goal ${motionStyles.goalPriceAnchor}` : ''}${
+                  goalPricePhase === 'celebrating'
+                    ? ` ${motionStyles.goalPriceCelebrate}`
+                    : goalPricePhase === 'settled'
+                      ? ` ${motionStyles.goalPriceSettled}`
+                      : ''
+                }`}
+              >
+                {formatPrice(headline.price)}
+              </span>
             ) : null}
             {headline.kind === 'stale' ? (
               <span className="price is-stale">{formatPrice(headline.price)}</span>

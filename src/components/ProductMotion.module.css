@@ -1,0 +1,54 @@
+/* One-shot below-goal price celebration.
+ * Uses only theme CSS variables from src/app/globals.css and animates
+ * transform (+ colour shift on the text), never layout properties. */
+
+.goalPriceAnchor {
+  display: inline-block;
+  transform-origin: center center;
+}
+
+:global(.price).goalPriceCelebrate {
+  --goal-pop-ink: var(--success);
+  animation: goalPriceBounce 620ms cubic-bezier(0.22, 1, 0.36, 1) 1 both;
+  will-change: transform;
+}
+
+/* Console already renders resting prices in --brand (same hue as --success),
+ * so shift briefly through its warm --accent token before settling. */
+:global(html[data-palette='console']) :global(.price).goalPriceCelebrate {
+  --goal-pop-ink: var(--accent);
+}
+
+/* Keeps globals.css .price soft-fade from restarting after the bounce finishes
+ * or when a parent category section is collapsed and re-opened. */
+:global(.price).goalPriceSettled {
+  animation: none;
+}
+
+@keyframes goalPriceBounce {
+  0% {
+    color: var(--text);
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  32% {
+    color: var(--goal-pop-ink);
+    transform: translate3d(0, -3.5px, 0) scale(1.085);
+  }
+  64% {
+    color: var(--goal-pop-ink);
+    transform: translate3d(0, 1px, 0) scale(0.99);
+  }
+  100% {
+    color: var(--brand);
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :global(.price).goalPriceCelebrate,
+  :global(.price).goalPriceSettled {
+    animation: none;
+    transform: none;
+    will-change: auto;
+  }
+}
