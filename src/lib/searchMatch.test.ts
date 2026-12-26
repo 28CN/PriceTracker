@@ -136,6 +136,20 @@ describe('matchSearchCandidate', () => {
     expect(matchSearchCandidate('spin', { name: 'Baby Spinach 120g' })?.kind).toBe('prefix');
   });
 
+  it('does not fuzzy-match different sizes, units, or pack counts', () => {
+    expect(matchSearchCandidate('500ml', { name: 'Morning Fresh Dishwashing Liquid 900mL' })).toBeNull();
+    expect(matchSearchCandidate('500ml', { name: 'Panadol 500mg Tablets 16 Pack' })).toBeNull();
+    expect(matchSearchCandidate('320 pack', { name: 'Quilton 3 Ply Toilet Tissue 30 Pack' })).toBeNull();
+    expect(matchSearchCandidate('12 pack', { name: 'Multix Drawstring Bin Liners 10 Pack' })).toBeNull();
+
+    // Exact and prefix size/pack matches still work
+    expect(matchSearchCandidate('500ml', { name: 'Vanish Oxi Action Spray 500mL' })?.kind).toBe('exact');
+    expect(matchSearchCandidate('320 pack', { name: 'Huggies Baby Wipes Unscented 320 Pack' })?.kind).toBe('exact');
+    expect(matchSearchCandidate('50', { name: 'Vanish Oxi Action Spray 500mL' })?.kind).toBe('prefix');
+    expect(matchSearchCandidate('320', { name: 'Baby Spinach 320g' })?.kind).toBe('prefix');
+    expect(matchSearchCandidate('2l', { name: 'Pauls Full Cream Milk 2L' })?.kind).toBe('exact');
+  });
+
   it('strips accents when matching', () => {
     expect(matchSearchCandidate('creme', { name: 'Crème Brûlée Dessert' })).not.toBeNull();
   });

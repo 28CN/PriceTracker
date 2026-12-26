@@ -130,6 +130,20 @@ describe('searchCatalogue', () => {
     expect(searchCatalogue('hotwheels', allItems, 20).some((item) => item.name.toLowerCase().includes('hot wheels'))).toBe(true);
   });
 
+  it('does not fuzzy-match different sizes, units, or pack counts in the catalogue', () => {
+    const ml500 = searchCatalogue('500ml', allItems, 50);
+    expect(ml500.some((item) => item.name === 'Vanish Oxi Action Spray 500mL')).toBe(true);
+    expect(ml500.some((item) => item.name === 'Morning Fresh Dishwashing Liquid 900mL')).toBe(false);
+    expect(ml500.some((item) => item.name === 'Panadol 500mg Tablets 16 Pack')).toBe(false);
+
+    const pack320 = searchCatalogue('320 pack', allItems, 50);
+    expect(pack320.some((item) => item.name === 'Huggies Baby Wipes Unscented 320 Pack')).toBe(true);
+    expect(pack320.some((item) => item.name === 'Quilton 3 Ply Toilet Tissue 30 Pack')).toBe(false);
+
+    const pack12 = searchCatalogue('12 pack', allItems, 50);
+    expect(pack12.some((item) => item.name === 'Multix Drawstring Bin Liners 10 Pack')).toBe(false);
+  });
+
   it('respects custom limit', () => {
     const results = searchCatalogue('milk', allItems, 3);
     expect(results).toHaveLength(3);

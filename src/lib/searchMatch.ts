@@ -284,6 +284,10 @@ function scoreChunkAgainstField(
   // like "wipers" or "breads" do not fold to singular and fuzzy-match unrelated words like
   // "wipe" or "bready".
   if (rawChunk !== chunk) return null;
+  // Skip fuzzy matching when the query chunk contains digits so sizes and pack counts
+  // (e.g. "500ml" vs "900ml" or "500mg", "320pack" vs "30pack", "12pack" vs "10pack")
+  // never fuzzy-match a different size, unit, or pack count.
+  if (/\d/.test(chunk)) return null;
   const maxDist = fuzzyLimitFor(chunk.length);
   if (maxDist === 0) return null;
 
