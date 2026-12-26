@@ -141,14 +141,40 @@ describe('lowestCataloguePrice', () => {
   it('prefers an active shop price over a paused shop price', () => {
     const item = allItems.find((entry) => entry.id === 'hot-wheels-basic-car');
     expect(item).toBeDefined();
-    // Woolworths ($4) is paused, so Toyworld ($14.99) is preferred when active.
+    // Toyworld ($3.49) is cheaper than paused Woolworths ($4) and is active.
     expect(lowestCataloguePrice(item!)).toEqual({
-      price: 14.99,
+      price: 3.49,
       retailer: 'Toyworld',
       paused: false
     });
-    // When no shops are paused, Woolworths ($4) wins as the cheapest.
-    expect(lowestCataloguePrice(item!, [])).toEqual({
+
+    // When a paused shop is cheaper than an active shop, the active shop still wins.
+    const pausedCheaper: CatalogueItem = {
+      id: 'paused-cheaper-test',
+      name: 'Test Item',
+      packIds: ['diecast'],
+      image: null,
+      links: [
+        {
+          retailer: 'Woolworths',
+          url: 'https://www.woolworths.com.au/shop/productdetails/123',
+          price: 4,
+          size: 'each'
+        },
+        {
+          retailer: 'Toyworld',
+          url: 'https://www.toyworld.com.au/products/test-item',
+          price: 5,
+          size: null
+        }
+      ]
+    };
+    expect(lowestCataloguePrice(pausedCheaper)).toEqual({
+      price: 5,
+      retailer: 'Toyworld',
+      paused: false
+    });
+    expect(lowestCataloguePrice(pausedCheaper, [])).toEqual({
       price: 4,
       retailer: 'Woolworths',
       paused: false

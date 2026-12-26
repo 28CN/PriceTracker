@@ -3072,10 +3072,7 @@
               ]
             },
             "toyworld": {
-              "query": "hot wheels basic car",
-              "must": [
-                "hot wheels"
-              ]
+              "url": "https://www.toyworld.com.au/products/hot-wheels-basic-car-large-blister-pack-assorted-styles"
             }
           }
         },
