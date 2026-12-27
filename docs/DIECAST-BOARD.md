@@ -13,6 +13,7 @@ An **experimental, personal-use** chase and collector reference board for Austra
 - **Bundle isolation:** `src/data/diecast-board.json` is imported **only** by the Server Component `src/app/(app)/hunt/page.tsx`.
 - **Images & zero-token exposure audit:** Stored locally in `public/diecast/<id>.webp` (max 800×800, WebP q82 via `sharp`, auto-trimmed with `safeTrim()`). `scripts/diecast/fetch-images.mjs` supports `{ url, extract }` crops (used for the official Mattel `PANTONE 207` chase card crop) and calls `measureExposure()` from `scripts/diecast/audit-images.mjs` to catch underexposed/dim card photos programmatically with zero LLM tokens.
 - **Full-viewport Lightbox:** Clicking a card opens the detail modal; clicking the photo (or **View full image**) opens `src/components/ImageLightbox.tsx` in the native `<dialog>` top layer with click-to-zoom (`1×` ↔ `2.5×`), wheel zoom (`1×`–`4×`), mouse drag-to-pan, touch pinch-to-zoom, top-right `×`, keyboard shortcuts (`+`/`-`/`0`/`Escape`), and click-backdrop close.
+- **Navigation & Responsive Layout (V5):** Separate release tabs **`2027`** (default), **`2026`**, **`2025 leftovers`**, and **`Archive`**. On desktop (`>= 1024px`), tabs, search, and vertical section filters with live counts sit inside a sticky left sidebar (`.dh-sidebar`, `248px`, `top: 82px`). On tablet/mobile (`<= 1023px`), controls stay non-sticky at the top (with `padding: 4px 2px 6px` to prevent fractional-DPR border clipping inside horizontal scrollers); once scrolled past them, a compact floating bottom-right dock (`.dh-float-dock`, clearing the fixed phone bottom nav) offers **`Jump / Filter`** (opening a native `<dialog>` bottom sheet) and **`↑`** scroll-to-top.
 
 ## 2. Dataset Schema (`src/data/diecast-board.json`, v2)
 
@@ -53,9 +54,14 @@ Per-item fields:
 | `cnPriceRef` | Optional | Reserved Phase 2 field (`{ platform, priceCny, carded, confidence, checkedAt, sourceUrl? }`). |
 | `sources` | Yes | Non-empty array of cross-checked sources. |
 
-### Curation Rule for `Hot Singles & Short-Packs`
+### Non-Chase Inclusion & Pegwarmer Pruning Standard (V5)
 
-**Never dump every Ferrari, Porsche, or GT-R into `hw_hot_singles`.** Only include a regular non-chase car when **real secondary-market resale premium or community buzz** justifies it (e.g. `2027 Case B #46/250 '99 Honda Civic Type R (EK9)` trading US$10–$14 on Die Carz + Reddit hype; `2027 Case B #48/250 Cadillac Formula 1 Team`; `Matchbox Power Grabs Holden VF Commodore SSV` 1/24 AU tray favorite). Users can click **Hide** on any Hot Single (with inline **Undo** and a **Hidden (N)** restore tray).
+- **Official Chase sections stay permanent** (`hw_mainline_chases`, `mbx_chases`, `hw_car_culture_chases`, `hw_monster_trucks_th`).
+- **Never dump every Ferrari, Porsche, or GT-R into `hw_hot_singles` or `hw_street_standouts`.** Include non-chase releases only when **real secondary-market demand, resale margin, or verified short-pack rarity** justifies peg hunting:
+  - **Margin rule (`~2.2×` AU retail-to-CN floor):** Check Xianyu carded pricing (and Die Carz / eBay sold demand for brand-new leaks). Mainlines (~AU\$2–\$3) should show clear collector hype or `¥25+` CN pull; Premiums (~AU\$10–\$12) and Haulers/Rigs should comfortably clear freight + fees (or be iconic 1-per-case IP releases such as *IT* `SS Georgie`, Transformers Ultra Magnus, or *2F2F* Suki's Honda S2000).
+  - **Short-pack / tray rarity:** Matchbox Power Grabs 1-per-24-box tray standouts (e.g. Holden VF Commodore SSV) and Track Fleet 1/6 case picks qualify when corroborated.
+  - **Automatic pegwarmer pruning:** Remove repeat/re-issued items sitting unsold on AU pegs once China resale drops below margin or a casting repeats verbatim in back-to-back waves (e.g. V5 pruned `sr-2026-scrubba-duck` blue duck and `sr-2026-batmobile` white camo hauler after both flooded shelves and repeated in 2027 Super Rigs Mix 1).
+- Users can click **Hide** on any `Hot Singles & Short-Packs` card (with inline **Undo** and a **Hidden (N)** restore tray).
 
 ### Matchbox 4-Format Reference
 
@@ -133,13 +139,13 @@ Live reference prices are sourced from **Xianyu (闲鱼)** via Apify actor `unit
     node --experimental-strip-types scripts/diecast/fetch-cn-prices.mjs --from-cache=/tmp/diecast-cn-cache
     ```
 
-## 6. Automated AU Release Watcher (V2.1 — Zero-Spam + Free Google News AU Search + Auto-Promote)
+## 6. Automated AU Release Watcher (V2.2 — Interactions API + Live Google Search Grounding + Auto-Promote)
 
 An ultra-low-token GitHub Actions watcher (`.github/workflows/watch-diecast-au.yml`) runs **Mon/Wed/Fri at 00:00 UTC (08:00 AWST Perth)** and reads `auStatus: "coming"` waves (plus newest released waves for first-time Perth arrival) from `src/data/diecast-board.json`.
 
-- **Free search + Free Tier AI (no billing required):**
+- **RSS + paid-tier grounded search (`gemini-3.5-flash-lite`):**
   - Fetches **4 collector RSS feeds** (`HWheadline`, `T-Hunted`, `HotWheels-Labo`, `Orange Track Diecast`, log-only context) plus **4 Google News AU RSS search queries** (`hl=en-AU&gl=AU`, targeting `r/HotWheels`, `r/matchbox`, and YouTube AU retail sightings).
-  - Gemini 3.x `google_search` grounding is paid-tier-only on AI Studio, so by default `watch-au-releases.mjs` runs **Free Tier classification-only** (`gemini-3.8-flash` → `gemini-3.5-flash-lite` → `gemini-3.5-flash` → `gemini-3.1-flash-lite`, `responseMimeType: 'application/json'`), skipping the API call completely when there are 0 AU candidates. Set repo variable `GEMINI_ENABLE_SEARCH_GROUNDING=true` only if you attach a billed Gemini project.
+  - With `GEMINI_ENABLE_SEARCH_GROUNDING=true` and billed Gemini Tier 1, `watch-au-releases.mjs` uses the GA **Interactions API** (`/v1beta/interactions`, `tools: [{ type: 'google_search' }]`, `store: false`, `thinking_level: 'low'`, `gemini-3.5-flash-lite`, `~$0.001–$0.0015 USD`/run; hard guard `MAX_GEMINI_CALLS_PER_RUN = 1`). When grounding is disabled, it falls back to `$0` Free Tier classification-only (`responseMimeType: 'application/json'`).
 - **Zero-spam rule:**
   - Global RSS leaks are **log-only context** in the Actions Step Summary and **never** trigger emails on their own.
   - Emails fire **only** on high-confidence **Australian retail sightings** of high-value waves: official Chases (STH/TH, Super Chase, 0/5, Redline TH, Pantone chase), Metal Base / Ferrari / Porsche / GT-R / Civic Type R / Holden standouts, viral haulers, **Hot Wheels Superstar Speeders**, **RacerVerse**, **Pop Culture**, and globally famous movie/anime/cartoon collabs (e.g. SpongeBob, *IT* `SS Georgie` paper boat, Disney/Mickey, Marvel, Transformers, Back to the Future).

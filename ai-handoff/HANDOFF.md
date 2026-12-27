@@ -1,14 +1,14 @@
-# Handoff: current state (18 Dec 2026)
+# Handoff: current state (27 Dec 2026)
 
 ## Session Handoff (read this first!)
 
 | Field | Value |
 | --- | --- |
-| **Last driver** | `direct-agy` (23 Dec 2026, released straight to `main`) |
-| **Production (`main`)** | released 23 Dec 2026 (`a13092e`, Diecast AU Release Watcher V2.2 — Interactions API + live Google Search Grounding) |
+| **Last driver** | `direct-agy` (27 Dec 2026, released straight to `main`) |
+| **Production (`main`)** | released 27 Dec 2026 (synced Grok Bot `d8ff24f..c582f51` + **Diecast Hunt Board V5**; see `git log -n 5 --oneline`) |
 | **Active branch** | `main` (clean) |
-| **Just completed** | Upgraded **Diecast AU Release Watcher to V2.2** (`a13092e`): switched grounded mode from legacy `:generateContent` to GA **Interactions API** (`/v1beta/interactions`, `tools: [{ type: 'google_search' }]`, `store: false`, `thinking_level: 'low'`), locked `GEMINI_MODEL=gemini-3.5-flash-lite` + `GEMINI_ENABLE_SEARCH_GROUNDING=true`, and verified live Google Search in run `51310533607` (`steps=[google_search_call, google_search_result, thought, model_output]`, `search_queries=2`, `in=1577, out=384, thoughts=0`, `~$0.001433 USD`/run). Resend email verified live (`id=01a2a20f-f1f3-77ca-b849-4a67b773ebd3`). Live `/hunt` remains at V4.1 (`b7c139e`, 55 Xianyu CN prices). |
-| **Next up** | Watcher runs automatically Mon/Wed/Fri 08:00 AWST (0 emails/commits on quiet runs; hard guard `MAX_GEMINI_CALLS_PER_RUN = 1`); uncurated AU high-value waves arrive via email with a copyable Antigravity follow-up prompt. |
+| **Just completed** | Synced Grok Bot's Dec 23–26 commits (`d8ff24f..c582f51`: search size/pack-count/plural matching, cross-shop variant rejection, catalogue link fixes, `/fuel` Diesel & 98 RON paging, `/deals` 90-day paging & empty state, Compare phone readability, Manage restore, security/perf audit, motion polish, Saved comparisons / Deals worth a look / Collection progress / Scan lookup, WA niche job digest workflow; PR `#198` still open on `fix/notif-panel-phone-0510`). Shipped **Diecast Hunt Board V5** straight to `main`: desktop sticky left sidebar (`248px`), mobile floating `Jump / Filter` bottom sheet dock + scroll-to-top, chip top-border clip fix, split `2027` (default) / `2026` / `2025 leftovers` / `Archive` tabs, 138 items (`y2027: 41`, `y2026: 75`, `leftovers_2025: 22`; 137 verified local WebPs, 0 missing/orphans), 16 new 2027 releases, promoted Case E STH & Sneakerhead MT TH to `out`, pruned repeat pegwarmers (`sr-2026-scrubba-duck`, `sr-2026-batmobile`) with explicit curation/pruning rule in `docs/DIECAST-BOARD.md`, and ran one budgeted Xianyu batch (`$0.1890 USD`, 56 verified CN refs, Apify remaining **`$0.9451 / $5.00`** until Jan 14). |
+| **Next up** | **For Grok Bot when quota resets:** start with `git pull --ff-only origin main` and read `docs/CHANGELOG.md` + `git log --oneline a13092e..HEAD` before touching anything; PR `#198` (`fix/notif-panel-phone-0510`) is still open for review/merge. For Diecast: Watcher runs automatically Mon/Wed/Fri 08:00 AWST (`gemini-3.5-flash-lite` + Interactions API live Search, `MAX_GEMINI_CALLS_PER_RUN = 1`); refresh CN prices once 2027 `Sneakerhead` TH, `Exotic Envy 2/5` F40, and Case E singles hit Xianyu standalone carded listings (consider dedicating a 2nd free Apify account to keep AU grocery crawl budget separate). |
 
 Live site: https://pricetracker-au.vercel.app · See [SYNC-WORKFLOW.md](SYNC-WORKFLOW.md) before switching between Grok Bot and Direct Antigravity.
 
