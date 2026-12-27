@@ -241,22 +241,25 @@ describe('diecastBoard logic', () => {
     ]);
   });
 
-  it('filters across all three tabs accurately', () => {
+  it('filters across all four tabs accurately', () => {
     expect(countItemsByTab(FIXTURE)).toEqual({
-      current: 8,
+      y2027: 4,
+      y2026: 4,
       leftovers_2025: 1,
       archive: 0
     });
 
-    expect(filterDiecastItems(FIXTURE, { tab: 'current' }).map((i) => i.id)).toEqual([
+    expect(filterDiecastItems(FIXTURE, { tab: 'y2027' }).map((i) => i.id)).toEqual([
       'hw-2027-a-sth',
       'hw-2027-a-single',
+      'hw-2027-e-sth',
+      'hw-2027-f-sth'
+    ]);
+    expect(filterDiecastItems(FIXTURE, { tab: 'y2026' }).map((i) => i.id)).toEqual([
       'hw-2026-q-sth',
       'mbx-2026-pg-holden',
       'mbx-2026-mix7',
-      'hw-2026-c-th',
-      'hw-2027-e-sth',
-      'hw-2027-f-sth'
+      'hw-2026-c-th'
     ]);
     expect(filterDiecastItems(FIXTURE, { tab: 'leftovers_2025' }).map((i) => i.id)).toEqual([
       'hw-2025-p-sth'
@@ -265,26 +268,33 @@ describe('diecastBoard logic', () => {
   });
 
   it('supports search query, section filter, mainline tier filter, matchbox format filter and hot singles brand filter', () => {
-    expect(filterDiecastItems(FIXTURE, { tab: 'current', query: 'mb1498' }).map((i) => i.id)).toEqual([
+    expect(filterDiecastItems(FIXTURE, { tab: 'y2026', query: 'mb1498' }).map((i) => i.id)).toEqual([
       'mbx-2026-mix7'
     ]);
     expect(
       filterDiecastItems(FIXTURE, {
-        tab: 'current',
+        tab: 'y2027',
         section: 'hw_mainline_chases',
         mainlineFilter: 'STH'
       }).map((i) => i.id)
-    ).toEqual(['hw-2027-a-sth', 'hw-2026-q-sth', 'hw-2027-e-sth', 'hw-2027-f-sth']);
+    ).toEqual(['hw-2027-a-sth', 'hw-2027-e-sth', 'hw-2027-f-sth']);
     expect(
       filterDiecastItems(FIXTURE, {
-        tab: 'current',
+        tab: 'y2026',
+        section: 'hw_mainline_chases',
+        mainlineFilter: 'STH'
+      }).map((i) => i.id)
+    ).toEqual(['hw-2026-q-sth']);
+    expect(
+      filterDiecastItems(FIXTURE, {
+        tab: 'y2026',
         section: 'mbx_chases',
         matchboxFilter: 'Basics'
       }).map((i) => i.id)
     ).toEqual(['mbx-2026-mix7']);
     expect(
       filterDiecastItems(FIXTURE, {
-        tab: 'current',
+        tab: 'y2026',
         section: 'hw_hot_singles',
         hotSinglesBrandFilter: 'Matchbox'
       }).map((i) => i.id)

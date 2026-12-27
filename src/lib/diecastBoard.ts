@@ -27,7 +27,7 @@ export type ChaseTier =
   | 'Hauler'
   | 'Hype';
 
-export type BoardTab = 'current' | 'leftovers_2025' | 'archive';
+export type BoardTab = 'y2027' | 'y2026' | 'leftovers_2025' | 'archive';
 
 export type MainlineSubFilter = 'all' | 'STH' | 'TH';
 
@@ -150,13 +150,13 @@ export const SECTION_META: Record<DiecastSectionId, SectionMeta> = {
     id: 'hw_street_standouts',
     title: 'Silver & Street Picks',
     shortLabel: 'Silver & Street',
-    tip: 'Hidden Pantone Spectraflame chases, metal-base Silver Series chases, Car Culture standouts, 2-Packs and Team Transport sets.'
+    tip: 'Hidden Pantone Spectraflame chases, metal-base Silver Series, high-demand Car Culture / Fast & Furious singles, 2-Packs and Team Transport sets. Pruned if China resale drops below margin.'
   },
   hw_rigs_novelty: {
     id: 'hw_rigs_novelty',
     title: 'Rigs, Haulers & Novelty',
     shortLabel: 'Rigs & Haulers',
-    tip: 'Super Rigs, Track Fleet haulers and iconic movie Monster Trucks that carry collector premiums due to 1-per-case ratios or standout themes.'
+    tip: 'Selective high-demand Track Fleet haulers, Pop Culture novelties and iconic movie Monster Trucks (1-per-case ratios or strong CN resale). Repeat pegwarmers are pruned.'
   },
   other_brand_hype: {
     id: 'other_brand_hype',
@@ -232,8 +232,10 @@ function matchesQuery(item: DiecastItem, normalizedQuery: string): boolean {
 
 export function matchesBoardTab(item: DiecastItem, tab: BoardTab): boolean {
   switch (tab) {
-    case 'current':
-      return item.year >= 2026 && item.auStatus !== 'archived';
+    case 'y2027':
+      return item.year >= 2027 && item.auStatus !== 'archived';
+    case 'y2026':
+      return item.year === 2026 && item.auStatus !== 'archived';
     case 'leftovers_2025':
       return item.year === 2025 && item.auStatus !== 'archived';
     case 'archive':
@@ -313,12 +315,14 @@ export function groupBySection(items: readonly DiecastItem[]): DiecastSectionGro
 
 export function countItemsByTab(items: readonly DiecastItem[]): Record<BoardTab, number> {
   const counts: Record<BoardTab, number> = {
-    current: 0,
+    y2027: 0,
+    y2026: 0,
     leftovers_2025: 0,
     archive: 0
   };
   for (const item of items) {
-    if (matchesBoardTab(item, 'current')) counts.current += 1;
+    if (matchesBoardTab(item, 'y2027')) counts.y2027 += 1;
+    if (matchesBoardTab(item, 'y2026')) counts.y2026 += 1;
     if (matchesBoardTab(item, 'leftovers_2025')) counts.leftovers_2025 += 1;
     if (matchesBoardTab(item, 'archive')) counts.archive += 1;
   }

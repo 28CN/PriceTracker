@@ -1,6 +1,7 @@
 'use client';
 
 import {
+  ArrowUp,
   CarFront,
   ChevronDown,
   ExternalLink,
@@ -8,6 +9,7 @@ import {
   EyeOff,
   Maximize2,
   Search,
+  SlidersHorizontal,
   Undo2,
   X
 } from 'lucide-react';
@@ -41,7 +43,8 @@ import ImageLightbox from './ImageLightbox';
 import InfoTip from './InfoTip';
 
 const TAB_DEFS: ReadonlyArray<{ id: BoardTab; label: string }> = [
-  { id: 'current', label: '2026–27' },
+  { id: 'y2027', label: '2027' },
+  { id: 'y2026', label: '2026' },
   { id: 'leftovers_2025', label: '2025 leftovers' },
   { id: 'archive', label: 'Archive' }
 ];
@@ -186,7 +189,7 @@ export default function DiecastBoard({
   isPinnedInNav: boolean;
   initialHiddenIds?: string[];
 }) {
-  const [tab, setTab] = useState<BoardTab>('current');
+  const [tab, setTab] = useState<BoardTab>('y2027');
   const [query, setQuery] = useState('');
   const [sectionFilter, setSectionFilter] = useState<DiecastSectionId | null>(null);
   const [mainlineFilter, setMainlineFilter] = useState<MainlineSubFilter>('all');
@@ -198,8 +201,12 @@ export default function DiecastBoard({
   const [hideSaveError, setHideSaveError] = useState<string | null>(null);
   const [selected, setSelected] = useState<DiecastItem | null>(null);
   const [lightboxOpen, setLightboxOpen] = useState(false);
+  const [showFloatDock, setShowFloatDock] = useState(false);
+  const [sheetOpen, setSheetOpen] = useState(false);
 
   const dialogRef = useRef<HTMLDialogElement>(null);
+  const sheetDialogRef = useRef<HTMLDialogElement>(null);
+  const controlsSentinelRef = useRef<HTMLDivElement>(null);
   const lastTriggerRef = useRef<HTMLButtonElement | null>(null);
   const hiddenIdsRef = useRef<string[]>(initialHiddenIds);
 
@@ -258,11 +265,49 @@ export default function DiecastBoard({
     }).filter((group) => group.visibleItems.length > 0 || group.hiddenItems.length > 0);
   }, [filteredItems, hiddenSet, justHiddenSet, showHiddenSingles]);
 
-  const availableSectionIds = useMemo(() => {
+  const sectionCounts = useMemo(() => {
     const allInTab = filterDiecastItems(data.items, { tab, query });
-    const ids = new Set(allInTab.map((item) => item.section));
-    return SECTION_ORDER.filter((id) => ids.has(id));
+    const map = new Map<DiecastSectionId, number>();
+    for (const item of allInTab) {
+      map.set(item.section, (map.get(item.section) ?? 0) + 1);
+    }
+    return map;
   }, [data.items, tab, query]);
+
+  const availableSectionIds = useMemo(
+    () => SECTION_ORDER.filter((id) => (sectionCounts.get(id) ?? 0) > 0),
+    [sectionCounts]
+  );
+
+  const totalInTabForQuery = useMemo(
+    () => availableSectionIds.reduce((sum, id) => sum + (sectionCounts.get(id) ?? 0), 0),
+    [availableSectionIds, sectionCounts]
+  );
+
+  useEffect(() => {
+    const sentinel = controlsSentinelRef.current;
+    if (!sentinel || typeof IntersectionObserver === 'undefined') return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const entry = entries[0];
+        if (!entry) return;
+        setShowFloatDock(!entry.isIntersecting && entry.boundingClientRect.top < 0);
+      },
+      { threshold: 0 }
+    );
+    observer.observe(sentinel);
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
+    const sheet = sheetDialogRef.current;
+    if (!sheet) return;
+    if (sheetOpen) {
+      if (!sheet.open) sheet.showModal();
+    } else if (sheet.open) {
+      sheet.close();
+    }
+  }, [sheetOpen]);
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -327,6 +372,19 @@ export default function DiecastBoard({
     setMainlineFilter('all');
     setMatchboxFilter('all');
     setHotSinglesBrandFilter('all');
+  }
+
+  function scrollToBoardTop() {
+    const prefersReduced =
+      typeof window !== 'undefined' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    window.scrollTo({ top: 0, behavior: prefersReduced ? 'auto' : 'smooth' });
+  }
+
+  function selectSectionFromSheet(id: DiecastSectionId | null) {
+    setSectionFilter(id);
+    setSheetOpen(false);
+    scrollToBoardTop();
   }
 
   function renderCard(item: DiecastItem, options?: { isHiddenPreview?: boolean }) {
@@ -453,106 +511,124 @@ export default function DiecastBoard({
         ) : null}
       </header>
 
-      <div className="dh-controls">
-        <div className="dh-tabs" role="tablist" aria-label="Release window">
-          {TAB_DEFS.map((def) => {
-            const active = tab === def.id;
-            return (
-              <button
-                key={def.id}
-                type="button"
-                role="tab"
-                aria-selected={active}
-                className={`dh-tab${active ? ' is-active' : ''}`}
-                onClick={() => {
-                  setTab(def.id);
-                  setSectionFilter(null);
-                }}
-              >
-                <span>{def.label}</span>
-                <span className="dh-tab-count">{tabCounts[def.id]}</span>
-              </button>
-            );
-          })}
-        </div>
+      <div className="dh-layout">
+        <aside className="dh-sidebar" aria-label="Diecast filters">
+          <div className="dh-controls">
+            <div className="dh-tabs" role="tablist" aria-label="Release window">
+              {TAB_DEFS.map((def) => {
+                const active = tab === def.id;
+                return (
+                  <button
+                    key={def.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={active}
+                    className={`dh-tab${active ? ' is-active' : ''}`}
+                    onClick={() => {
+                      setTab(def.id);
+                      setSectionFilter(null);
+                    }}
+                  >
+                    <span>{def.label}</span>
+                    <span className="dh-tab-count">{tabCounts[def.id]}</span>
+                  </button>
+                );
+              })}
+            </div>
 
-        <div className="dh-search-row">
-          <label className="dh-search-box">
-            <Search size={16} aria-hidden="true" />
-            <span className="sr-only">Filter castings, cases or toy codes</span>
-            <input
-              type="search"
-              value={query}
-              onChange={(event) => setQuery(event.currentTarget.value)}
-              placeholder="Filter car, case, number or code…"
-              autoComplete="off"
-            />
-            {query ? (
+            <div className="dh-search-row">
+              <label className="dh-search-box">
+                <Search size={16} aria-hidden="true" />
+                <span className="sr-only">Filter castings, cases or toy codes</span>
+                <input
+                  type="search"
+                  value={query}
+                  onChange={(event) => setQuery(event.currentTarget.value)}
+                  placeholder="Filter car, case, number or code…"
+                  autoComplete="off"
+                />
+                {query ? (
+                  <button
+                    type="button"
+                    className="dh-search-clear"
+                    aria-label="Clear filter"
+                    onClick={() => setQuery('')}
+                  >
+                    <X size={14} aria-hidden="true" />
+                  </button>
+                ) : null}
+              </label>
+            </div>
+
+            {availableSectionIds.length > 1 ? (
+              <div className="dh-section-chips" aria-label="Filter by line">
+                <button
+                  type="button"
+                  className={`dh-chip${sectionFilter === null ? ' is-active' : ''}`}
+                  aria-pressed={sectionFilter === null}
+                  onClick={() => setSectionFilter(null)}
+                >
+                  <span>All lines</span>
+                  <span className="dh-chip-count">{totalInTabForQuery}</span>
+                </button>
+                {availableSectionIds.map((id) => {
+                  const active = sectionFilter === id;
+                  return (
+                    <button
+                      key={id}
+                      type="button"
+                      className={`dh-chip${active ? ' is-active' : ''}`}
+                      aria-pressed={active}
+                      onClick={() => setSectionFilter(active ? null : id)}
+                    >
+                      <span>{SECTION_META[id].shortLabel}</span>
+                      <span className="dh-chip-count">{sectionCounts.get(id) ?? 0}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            ) : null}
+
+            {query || sectionFilter !== null ? (
               <button
                 type="button"
-                className="dh-search-clear"
-                aria-label="Clear filter"
-                onClick={() => setQuery('')}
+                className="dh-sidebar-reset"
+                onClick={resetFilters}
               >
-                <X size={14} aria-hidden="true" />
+                Reset filters
               </button>
             ) : null}
-          </label>
-        </div>
-
-        {availableSectionIds.length > 1 ? (
-          <div className="dh-section-chips" aria-label="Filter by line">
-            <button
-              type="button"
-              className={`dh-chip${sectionFilter === null ? ' is-active' : ''}`}
-              aria-pressed={sectionFilter === null}
-              onClick={() => setSectionFilter(null)}
-            >
-              All lines
-            </button>
-            {availableSectionIds.map((id) => {
-              const active = sectionFilter === id;
-              return (
-                <button
-                  key={id}
-                  type="button"
-                  className={`dh-chip${active ? ' is-active' : ''}`}
-                  aria-pressed={active}
-                  onClick={() => setSectionFilter(active ? null : id)}
-                >
-                  {SECTION_META[id].shortLabel}
-                </button>
-              );
-            })}
           </div>
-        ) : null}
-      </div>
+          <div ref={controlsSentinelRef} className="dh-sentinel" aria-hidden="true" />
+        </aside>
 
-      {data.cardCornerGuides.length > 0 && (tab === 'current' || tab === 'leftovers_2025') ? (
-        <details className="dh-corner-guide">
-          <summary>
-            <span>Mainline card corner &amp; case code guide</span>
-            <ChevronDown size={16} aria-hidden="true" />
-          </summary>
-          <div className="dh-corner-body">
-            <ul className="dh-corner-list">
-              {data.cardCornerGuides.map((guide) => (
-                <li key={guide.year} className="dh-corner-item">
-                  <span className={`dh-corner-swatch is-${guide.colorKey}`} aria-hidden="true" />
-                  <div>
-                    <strong>{guide.year}</strong>
-                    <span className="dh-corner-name">{guide.colorName}</span>
-                    <small>{guide.summary}</small>
-                  </div>
-                </li>
-              ))}
-            </ul>
-            <p className="dh-corner-tip">
-              Case letter check: on international long cards, read the final letter printed at the top of the card back (e.g. ending in <code>Q</code> or <code>A</code>).
-            </p>
-          </div>
-        </details>
-      ) : null}
+        <div className="dh-main-col">
+          {data.cardCornerGuides.length > 0 &&
+          (tab === 'y2027' || tab === 'y2026' || tab === 'leftovers_2025') ? (
+            <details className="dh-corner-guide">
+              <summary>
+                <span>Mainline card corner &amp; case code guide</span>
+                <ChevronDown size={16} aria-hidden="true" />
+              </summary>
+              <div className="dh-corner-body">
+                <ul className="dh-corner-list">
+                  {data.cardCornerGuides.map((guide) => (
+                    <li key={guide.year} className="dh-corner-item">
+                      <span className={`dh-corner-swatch is-${guide.colorKey}`} aria-hidden="true" />
+                      <div>
+                        <strong>{guide.year}</strong>
+                        <span className="dh-corner-name">{guide.colorName}</span>
+                        <small>{guide.summary}</small>
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+                <p className="dh-corner-tip">
+                  Case letter check: on international long cards, read the final letter printed at the top of the card back (e.g. ending in <code>Q</code> or <code>A</code>).
+                </p>
+              </div>
+            </details>
+          ) : null}
 
       {groups.length === 0 ? (
         <section className="dh-empty" aria-live="polite">
@@ -726,6 +802,131 @@ export default function DiecastBoard({
           })}
         </div>
       )}
+        </div>
+      </div>
+
+      {showFloatDock ? (
+        <div className="dh-float-dock" role="group" aria-label="Quick navigation">
+          <button
+            type="button"
+            className="dh-float-btn is-primary"
+            onClick={() => setSheetOpen(true)}
+          >
+            <SlidersHorizontal size={15} aria-hidden="true" />
+            <span>{sectionFilter ? SECTION_META[sectionFilter].shortLabel : 'Jump / Filter'}</span>
+          </button>
+          <button
+            type="button"
+            className="dh-float-btn is-top"
+            aria-label="Back to top"
+            onClick={scrollToBoardTop}
+          >
+            <ArrowUp size={16} aria-hidden="true" />
+          </button>
+        </div>
+      ) : null}
+
+      <dialog
+        ref={sheetDialogRef}
+        className="dh-sheet"
+        aria-labelledby="dh-sheet-title"
+        onCancel={(event) => {
+          event.preventDefault();
+          setSheetOpen(false);
+        }}
+        onClick={(event) => {
+          if (event.target === sheetDialogRef.current) {
+            setSheetOpen(false);
+          }
+        }}
+      >
+        <div className="dh-sheet-inner">
+          <div className="dh-sheet-head">
+            <h2 id="dh-sheet-title">Filter &amp; jump</h2>
+            <button
+              type="button"
+              className="icon-button dh-dialog-close"
+              aria-label="Close filter sheet"
+              onClick={() => setSheetOpen(false)}
+            >
+              <X size={18} aria-hidden="true" />
+            </button>
+          </div>
+
+          <div className="dh-sheet-tabs" role="tablist" aria-label="Release window">
+            {TAB_DEFS.map((def) => {
+              const active = tab === def.id;
+              return (
+                <button
+                  key={def.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={active}
+                  className={`dh-tab${active ? ' is-active' : ''}`}
+                  onClick={() => {
+                    setTab(def.id);
+                    setSectionFilter(null);
+                  }}
+                >
+                  <span>{def.label}</span>
+                  <span className="dh-tab-count">{tabCounts[def.id]}</span>
+                </button>
+              );
+            })}
+          </div>
+
+          <label className="dh-search-box">
+            <Search size={16} aria-hidden="true" />
+            <span className="sr-only">Filter castings, cases or toy codes</span>
+            <input
+              type="search"
+              value={query}
+              onChange={(event) => setQuery(event.currentTarget.value)}
+              placeholder="Filter car, case, number or code…"
+              autoComplete="off"
+            />
+            {query ? (
+              <button
+                type="button"
+                className="dh-search-clear"
+                aria-label="Clear filter"
+                onClick={() => setQuery('')}
+              >
+                <X size={14} aria-hidden="true" />
+              </button>
+            ) : null}
+          </label>
+
+          {availableSectionIds.length > 0 ? (
+            <div className="dh-sheet-sections" aria-label="Jump to line">
+              <button
+                type="button"
+                className={`dh-sheet-sec-btn${sectionFilter === null ? ' is-active' : ''}`}
+                aria-pressed={sectionFilter === null}
+                onClick={() => selectSectionFromSheet(null)}
+              >
+                <span>All lines</span>
+                <span className="dh-chip-count">{totalInTabForQuery}</span>
+              </button>
+              {availableSectionIds.map((id) => {
+                const active = sectionFilter === id;
+                return (
+                  <button
+                    key={id}
+                    type="button"
+                    className={`dh-sheet-sec-btn${active ? ' is-active' : ''}`}
+                    aria-pressed={active}
+                    onClick={() => selectSectionFromSheet(active ? null : id)}
+                  >
+                    <span>{SECTION_META[id].shortLabel}</span>
+                    <span className="dh-chip-count">{sectionCounts.get(id) ?? 0}</span>
+                  </button>
+                );
+              })}
+            </div>
+          ) : null}
+        </div>
+      </dialog>
 
       <dialog
         ref={dialogRef}
