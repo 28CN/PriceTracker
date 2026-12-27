@@ -628,7 +628,10 @@
       "双车|2\\s*Pack|对车|两车"
     ],
     "minPriceCny": 50,
-    "maxPriceCny": 500
+    "maxPriceCny": 500,
+    "forbiddenPatterns": [
+      "万代|高达|HG|MG|扎古|吉姆|Gundam|京商"
+    ]
   },
   {
     "id": "cc-2026-testarossa",
@@ -649,7 +652,7 @@
       "250\\s*GTO|250GTO"
     ],
     "forbiddenPatterns": [
-      "0\\/5|0号|隐藏|追逐|双车|运输"
+      "0\\/5|0号|隐藏|追逐|双车|运输|万代|高达|HG|MG|扎古|吉姆|Gundam|京商"
     ],
     "minPriceCny": 20,
     "maxPriceCny": 300
@@ -742,26 +745,6 @@
     ],
     "minPriceCny": 12,
     "maxPriceCny": 200
-  },
-  {
-    "id": "sr-2026-scrubba-duck",
-    "query": "风火轮 鸭子 浴盆 拖车",
-    "requiredPatterns": [
-      "鸭|浴盆|浴缸|Scrubba|Duck",
-      "拖车|卡车|Super\\s*Rigs|superrigs|大拖|运输"
-    ],
-    "minPriceCny": 30,
-    "maxPriceCny": 500
-  },
-  {
-    "id": "sr-2026-batmobile",
-    "query": "风火轮 蝙蝠车 拖车 Super Rigs",
-    "requiredPatterns": [
-      "蝙蝠|Batmobile|Tumbler",
-      "拖车|Super\\s*Rigs|superrigs|运输"
-    ],
-    "minPriceCny": 20,
-    "maxPriceCny": 500
   },
   {
     "id": "tf-2026-silverado-drift",
@@ -1069,5 +1052,146 @@
     ],
     "minPriceCny": 8,
     "maxPriceCny": 220
+  },
+  {
+    "id": "mt-2027-sneakerhead",
+    "query": "风火轮 Sneakerhead 大脚车",
+    "requiredPatterns": [
+      "Sneakerhead|球鞋|帆布鞋|大鞋",
+      "寻宝|TH|红线|隐藏|2027"
+    ],
+    "minPriceCny": 30,
+    "maxPriceCny": 500
+  },
+  {
+    "id": "hw-2027-e-th",
+    "query": "风火轮 Hiway Hauler 3.0 普宝",
+    "requiredPatterns": [
+      "Hiway|Hauler",
+      "普宝|寻宝|TH"
+    ],
+    "forbiddenPatterns": [
+      "超宝|STH|超级寻宝"
+    ],
+    "minPriceCny": 8,
+    "maxPriceCny": 220
+  },
+  {
+    "id": "hw-2027-b-f2004",
+    "query": "风火轮 法拉利 F2004",
+    "requiredPatterns": [
+      "F2004",
+      "法拉利|Ferrari"
+    ],
+    "forbiddenPatterns": [
+      "汽车文化|超宝|STH|合金底|胶胎"
+    ],
+    "minPriceCny": 12,
+    "maxPriceCny": 150
+  },
+  {
+    "id": "hw-2027-d-ferrari-f1",
+    "query": "风火轮 法拉利 HP F1",
+    "requiredPatterns": [
+      "法拉利|Ferrari",
+      "F1|HP|SF",
+      "72\\/250|2\\/5|2027|27D|27d"
+    ],
+    "forbiddenPatterns": [
+      "合金底|胶胎|金标|Premium|5连|五连|120\\/250|3\\/5|2025|2026|三辆|套装"
+    ],
+    "minPriceCny": 12,
+    "maxPriceCny": 150
+  },
+  {
+    "id": "hw-2027-e-ferrari-296",
+    "query": "风火轮 法拉利 296 GTS",
+    "requiredPatterns": [
+      "296",
+      "法拉利|Ferrari"
+    ],
+    "forbiddenPatterns": [
+      "汽车文化|超宝|STH|合金底|胶胎"
+    ],
+    "minPriceCny": 15,
+    "maxPriceCny": 180
+  },
+  {
+    "id": "hw-2027-e-gr86",
+    "query": "风火轮 2027 GR86 Pandem",
+    "requiredPatterns": [
+      "GR86|GR\\s*86",
+      "Pandem|宽体|2027|27E|27e"
+    ],
+    "forbiddenPatterns": [
+      "汽车文化|合金底|胶胎|超宝|STH"
+    ],
+    "minPriceCny": 12,
+    "maxPriceCny": 140
+  },
+  {
+    "id": "hw-2027-e-porsche-934",
+    "query": "风火轮 2027 保时捷 934",
+    "requiredPatterns": [
+      "934",
+      "保时捷|Porsche"
+    ],
+    "forbiddenPatterns": [
+      "潘通|Pantone|汽车文化|合金底|胶胎|超宝|STH"
+    ],
+    "minPriceCny": 12,
+    "maxPriceCny": 140
+  },
+  {
+    "id": "cc-2027-ee-f40",
+    "query": "风火轮 汽车文化 法拉利 F40",
+    "requiredPatterns": [
+      "F40",
+      "汽车文化|金标|胶胎|合金底|Exotic|异国"
+    ],
+    "forbiddenPatterns": [
+      "0\\/5|0号|零号|隐藏|追逐|黑|RLC|超宝|STH|普卡"
+    ],
+    "minPriceCny": 35,
+    "maxPriceCny": 350
+  },
+  {
+    "id": "cc-2027-ee-gt1",
+    "query": "风火轮 汽车文化 保时捷 911 GT1",
+    "requiredPatterns": [
+      "GT1",
+      "911|保时捷|Porsche"
+    ],
+    "forbiddenPatterns": [
+      "0\\/5|0号|隐藏|追逐|RLC|超宝|STH|车库|套装|Gulf|海湾|CLK|迈凯伦"
+    ],
+    "minPriceCny": 25,
+    "maxPriceCny": 260
+  },
+  {
+    "id": "cc-2027-ee-zonda",
+    "query": "风火轮 汽车文化 帕加尼 Zonda",
+    "requiredPatterns": [
+      "Zonda|帕加尼|Pagani",
+      "C12|异域|Exotic"
+    ],
+    "forbiddenPatterns": [
+      "0\\/5|0号|隐藏|追逐|超宝|STH|普卡|主线|Zonda\\s*R|速度机器|首版黑|打包|连包"
+    ],
+    "minPriceCny": 25,
+    "maxPriceCny": 260
+  },
+  {
+    "id": "ff-2027-s2000",
+    "query": "风火轮 速激 粉色 S2000",
+    "requiredPatterns": [
+      "S2000",
+      "粉|Suki|速激|速度与激情"
+    ],
+    "forbiddenPatterns": [
+      "普卡|塑底|散货|已拆|无板卡|板卡没有"
+    ],
+    "minPriceCny": 30,
+    "maxPriceCny": 320
   }
 ]
