@@ -30,52 +30,54 @@
   --radius-lg: 18px;
   --radius: var(--radius-lg);
   /* Theme colours & surfaces */
-  --canvas: #f3f5f8;
-  --surface: rgba(255, 255, 255, 0.72);
+  --canvas: #eef2f7;
+  --surface: rgba(255, 255, 255, 0.8);
   --surface-strong: #ffffff;
-  --surface-1: color-mix(in srgb, var(--surface-strong) 56%, var(--canvas));
+  --surface-1: #f7f9fc;
   --surface-2: var(--surface-strong);
-  --surface-3: color-mix(in srgb, var(--bg-accent) 60%, var(--surface-strong));
-  --line: rgba(79, 91, 116, 0.16);
+  --surface-3: #e6ecf5;
+  --line: rgba(51, 65, 92, 0.15);
+  --line-strong: rgba(51, 65, 92, 0.25);
   --bg: var(--canvas);
-  --bg-accent: #e9edf3;
+  --bg-accent: #e5ebf4;
   --card: var(--surface-2);
   --border: var(--line);
-  --text: #1d2433;
-  --muted: #5b6476;
+  --text: #182030;
+  --muted: #556073;
   --brand: #566797;
-  --brand-soft: #e7eaf4;
-  --accent-cyan: #6796a2;
+  --brand-soft: #e6eaf5;
+  --accent-cyan: #4d8594;
   --accent: #556696;
-  --accent-soft: #e7eaf4;
-  --accent-bright: #536794;
+  --accent-soft: #e6eaf5;
+  --accent-bright: #4d5f8e;
   --danger: #b42318;
   --danger-soft: #fdecea;
-  --warn: #92600a;
-  --warn-soft: #fdf3e2;
+  --warn: #8a5607;
+  --warn-soft: #fcf1dc;
   --shrink-fg: #7c4a03;
   --shrink-bg: #faf0dd;
-  --info: #1f4f73;
-  --info-soft: #e8f1f7;
-  --blocked: #5b4570;
-  --blocked-soft: #f2ebf7;
+  --info: #1f5278;
+  --info-soft: #e7f1f8;
+  --blocked: #634b7d;
+  --blocked-soft: #f1ecf7;
   --success: #1f6b45;
-  --success-soft: #e5f5ec;
+  --success-soft: #e6f4ec;
   --stock: #6b5a1f;
-  --stock-soft: #f6f1df;
-  --topbar-bg: rgba(247, 248, 251, 0.84);
-  --shadow-1: 0 1px 2px rgba(15, 23, 42, 0.04), 0 4px 12px rgba(15, 23, 42, 0.04);
-  --shadow-2: 0 2px 6px rgba(15, 23, 42, 0.06), 0 10px 24px rgba(15, 23, 42, 0.08);
+  --stock-soft: #f5f0dd;
+  --topbar-bg: rgba(244, 247, 251, 0.86);
+  --card-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.92);
+  --shadow-1: 0 1px 2px rgba(18, 26, 41, 0.05), 0 4px 14px -2px rgba(29, 42, 68, 0.06);
+  --shadow-2: 0 3px 8px -1px rgba(18, 26, 41, 0.08), 0 14px 28px -4px rgba(29, 42, 68, 0.11);
   --shadow-soft: var(--shadow-1);
   --shadow-hover: var(--shadow-2);
   --ring: 0 0 0 2px var(--surface-2), 0 0 0 4px color-mix(in srgb, var(--brand) 72%, transparent);
   --page-max: 780px;
   --page-max-wide: 1180px;
-  --glass-border: color-mix(in srgb, #fff 46%, var(--line));
-  --glass-inset: rgba(255, 255, 255, 0.42);
-  --glass-spot: rgba(255, 255, 255, 0.22);
+  --glass-border: color-mix(in srgb, #fff 56%, var(--line));
+  --glass-inset: rgba(255, 255, 255, 0.65);
+  --glass-spot: rgba(255, 255, 255, 0.3);
   --ticket-bg: #fff;
-  --ticket-price: #1d2433;
+  --ticket-price: #182030;
   --ticket-off-bg: #fff6f4;
   --ticket-off-price: #c4473a;
   --ticket-half-bg: #fff8ea;
@@ -84,24 +86,25 @@
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --canvas: #111713;
-    --surface: rgba(25, 34, 29, 0.78);
-    --surface-strong: #19221d;
-    --surface-1: color-mix(in srgb, var(--surface-strong) 65%, var(--canvas));
+    --canvas: #0e1410;
+    --surface: rgba(24, 34, 28, 0.82);
+    --surface-strong: #1a241e;
+    --surface-1: #141c17;
     --surface-2: var(--surface-strong);
-    --surface-3: var(--bg-accent);
-    --line: rgba(218, 229, 220, 0.13);
+    --surface-3: #233028;
+    --line: rgba(214, 230, 219, 0.13);
+    --line-strong: rgba(214, 230, 219, 0.23);
     --bg: var(--canvas);
-    --bg-accent: #202b24;
+    --bg-accent: #222e27;
     --card: var(--surface-2);
     --border: var(--line);
-    --text: #f1f3ec;
-    --muted: #a7b0a6;
+    --text: #f1f4ed;
+    --muted: #a6b0a6;
     --brand: #e3a45d;
-    --brand-soft: #34291d;
+    --brand-soft: #33281c;
     --accent-cyan: #7fb5a0;
     --accent: #cf8f4f;
-    --accent-soft: #34291d;
+    --accent-soft: #33281c;
     --accent-bright: #efbd78;
     --danger: #ef9a8d;
     --danger-soft: #3b211d;
@@ -117,20 +120,21 @@
     --success-soft: #1c3527;
     --stock: #dfc47f;
     --stock-soft: #332d1d;
-    --topbar-bg: rgba(17, 23, 19, 0.86);
-    --shadow-1: 0 1px 2px rgba(0, 0, 0, 0.24), 0 4px 12px rgba(0, 0, 0, 0.22);
-    --shadow-2: 0 3px 8px rgba(0, 0, 0, 0.3), 0 12px 26px rgba(0, 0, 0, 0.36);
+    --topbar-bg: rgba(14, 20, 16, 0.86);
+    --card-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    --shadow-1: 0 1px 2px rgba(0, 0, 0, 0.36), 0 6px 16px -2px rgba(0, 0, 0, 0.32);
+    --shadow-2: 0 4px 10px rgba(0, 0, 0, 0.44), 0 16px 32px -4px rgba(0, 0, 0, 0.48);
     --shadow-soft: var(--shadow-1);
     --shadow-hover: var(--shadow-2);
     --ring: 0 0 0 2px var(--surface-2), 0 0 0 4px color-mix(in srgb, var(--brand) 72%, transparent);
-    --glass-border: color-mix(in srgb, #fff 12%, var(--line));
-    --glass-inset: rgba(255, 255, 255, 0.08);
+    --glass-border: color-mix(in srgb, #fff 14%, var(--line));
+    --glass-inset: rgba(255, 255, 255, 0.09);
     --glass-spot: color-mix(in srgb, var(--brand) 22%, transparent);
     --ticket-bg: #1c241e;
-    --ticket-price: #f1f3ec;
+    --ticket-price: #f1f4ed;
     --ticket-off-bg: #3b211d;
     --ticket-off-price: #ef9a8d;
-    --ticket-half-bg: #34291d;
+    --ticket-half-bg: #33281c;
     --ticket-half-price: #efbd78;
   }
 }
@@ -1329,50 +1333,52 @@ html[data-theme='system'] {
 
 html[data-theme='light'] {
   color-scheme: light;
-  --canvas: #f3f5f8;
-  --surface: rgba(255, 255, 255, 0.72);
+  --canvas: #eef2f7;
+  --surface: rgba(255, 255, 255, 0.8);
   --surface-strong: #ffffff;
-  --surface-1: color-mix(in srgb, var(--surface-strong) 56%, var(--canvas));
+  --surface-1: #f7f9fc;
   --surface-2: var(--surface-strong);
-  --surface-3: color-mix(in srgb, var(--bg-accent) 60%, var(--surface-strong));
-  --line: rgba(79, 91, 116, 0.16);
+  --surface-3: #e6ecf5;
+  --line: rgba(51, 65, 92, 0.15);
+  --line-strong: rgba(51, 65, 92, 0.25);
   --bg: var(--canvas);
-  --bg-accent: #e9edf3;
+  --bg-accent: #e5ebf4;
   --card: var(--surface-2);
   --border: var(--line);
-  --text: #1d2433;
-  --muted: #5b6476;
+  --text: #182030;
+  --muted: #556073;
   --brand: #566797;
-  --brand-soft: #e7eaf4;
-  --accent-cyan: #6796a2;
+  --brand-soft: #e6eaf5;
+  --accent-cyan: #4d8594;
   --accent: #556696;
-  --accent-soft: #e7eaf4;
-  --accent-bright: #536794;
-  --danger: #a9474d;
-  --danger-soft: #f8e9ea;
-  --warn: #8b6326;
-  --warn-soft: #f7f0e2;
+  --accent-soft: #e6eaf5;
+  --accent-bright: #4d5f8e;
+  --danger: #b42318;
+  --danger-soft: #fdecea;
+  --warn: #8a5607;
+  --warn-soft: #fcf1dc;
   --shrink-fg: #7c4a03;
   --shrink-bg: #faf0dd;
-  --info: #486b88;
-  --info-soft: #e9f0f5;
-  --blocked: #715d88;
-  --blocked-soft: #f0ebf5;
-  --success: #437560;
-  --success-soft: #e7f1ec;
-  --stock: #77693a;
-  --stock-soft: #f3efdf;
-  --topbar-bg: rgba(247, 248, 251, 0.84);
-  --shadow-1: 0 1px 2px rgba(15, 23, 42, 0.04), 0 4px 12px rgba(15, 23, 42, 0.04);
-  --shadow-2: 0 2px 6px rgba(15, 23, 42, 0.06), 0 10px 24px rgba(15, 23, 42, 0.08);
+  --info: #1f5278;
+  --info-soft: #e7f1f8;
+  --blocked: #634b7d;
+  --blocked-soft: #f1ecf7;
+  --success: #1f6b45;
+  --success-soft: #e6f4ec;
+  --stock: #6b5a1f;
+  --stock-soft: #f5f0dd;
+  --topbar-bg: rgba(244, 247, 251, 0.86);
+  --card-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.92);
+  --shadow-1: 0 1px 2px rgba(18, 26, 41, 0.05), 0 4px 14px -2px rgba(29, 42, 68, 0.06);
+  --shadow-2: 0 3px 8px -1px rgba(18, 26, 41, 0.08), 0 14px 28px -4px rgba(29, 42, 68, 0.11);
   --shadow-soft: var(--shadow-1);
   --shadow-hover: var(--shadow-2);
   --ring: 0 0 0 2px var(--surface-2), 0 0 0 4px color-mix(in srgb, var(--brand) 72%, transparent);
-  --glass-border: color-mix(in srgb, #fff 46%, var(--line));
-  --glass-inset: rgba(255, 255, 255, 0.42);
-  --glass-spot: rgba(255, 255, 255, 0.22);
+  --glass-border: color-mix(in srgb, #fff 56%, var(--line));
+  --glass-inset: rgba(255, 255, 255, 0.65);
+  --glass-spot: rgba(255, 255, 255, 0.3);
   --ticket-bg: #fff;
-  --ticket-price: #1d2433;
+  --ticket-price: #182030;
   --ticket-off-bg: #fff6f4;
   --ticket-off-price: #c4473a;
   --ticket-half-bg: #fff8ea;
@@ -1381,24 +1387,25 @@ html[data-theme='light'] {
 
 html[data-theme='dark'] {
   color-scheme: dark;
-  --canvas: #111713;
-  --surface: rgba(25, 34, 29, 0.78);
-  --surface-strong: #19221d;
-  --surface-1: color-mix(in srgb, var(--surface-strong) 65%, var(--canvas));
+  --canvas: #0e1410;
+  --surface: rgba(24, 34, 28, 0.82);
+  --surface-strong: #1a241e;
+  --surface-1: #141c17;
   --surface-2: var(--surface-strong);
-  --surface-3: var(--bg-accent);
-  --line: rgba(218, 229, 220, 0.13);
+  --surface-3: #233028;
+  --line: rgba(214, 230, 219, 0.13);
+  --line-strong: rgba(214, 230, 219, 0.23);
   --bg: var(--canvas);
-  --bg-accent: #202b24;
+  --bg-accent: #222e27;
   --card: var(--surface-2);
   --border: var(--line);
-  --text: #f1f3ec;
-  --muted: #a7b0a6;
+  --text: #f1f4ed;
+  --muted: #a6b0a6;
   --brand: #e3a45d;
-  --brand-soft: #34291d;
+  --brand-soft: #33281c;
   --accent-cyan: #7fb5a0;
   --accent: #cf8f4f;
-  --accent-soft: #34291d;
+  --accent-soft: #33281c;
   --accent-bright: #efbd78;
   --danger: #ef9a8d;
   --danger-soft: #3b211d;
@@ -1414,20 +1421,21 @@ html[data-theme='dark'] {
   --success-soft: #1c3527;
   --stock: #dfc47f;
   --stock-soft: #332d1d;
-  --topbar-bg: rgba(17, 23, 19, 0.86);
-  --shadow-1: 0 1px 2px rgba(0, 0, 0, 0.24), 0 4px 12px rgba(0, 0, 0, 0.22);
-  --shadow-2: 0 3px 8px rgba(0, 0, 0, 0.3), 0 12px 26px rgba(0, 0, 0, 0.36);
+  --topbar-bg: rgba(14, 20, 16, 0.86);
+  --card-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  --shadow-1: 0 1px 2px rgba(0, 0, 0, 0.36), 0 6px 16px -2px rgba(0, 0, 0, 0.32);
+  --shadow-2: 0 4px 10px rgba(0, 0, 0, 0.44), 0 16px 32px -4px rgba(0, 0, 0, 0.48);
   --shadow-soft: var(--shadow-1);
   --shadow-hover: var(--shadow-2);
   --ring: 0 0 0 2px var(--surface-2), 0 0 0 4px color-mix(in srgb, var(--brand) 72%, transparent);
-  --glass-border: color-mix(in srgb, #fff 12%, var(--line));
-  --glass-inset: rgba(255, 255, 255, 0.08);
+  --glass-border: color-mix(in srgb, #fff 14%, var(--line));
+  --glass-inset: rgba(255, 255, 255, 0.09);
   --glass-spot: color-mix(in srgb, var(--brand) 22%, transparent);
   --ticket-bg: #1c241e;
-  --ticket-price: #f1f3ec;
+  --ticket-price: #f1f4ed;
   --ticket-off-bg: #3b211d;
   --ticket-off-price: #ef9a8d;
-  --ticket-half-bg: #34291d;
+  --ticket-half-bg: #33281c;
   --ticket-half-price: #efbd78;
 }
 
@@ -12762,28 +12770,28 @@ html[data-theme='dark'] .eat-in-deals {
 }
 
 .theme-swatch[data-swatch='system'] {
-  --swatch-canvas: #f3f5f8;
+  --swatch-canvas: #eef2f7;
   --swatch-surface: #ffffff;
-  --swatch-brand: #6677a8;
+  --swatch-brand: #566797;
 }
 
 @media (prefers-color-scheme: dark) {
   .theme-swatch[data-swatch='system'] {
-    --swatch-canvas: #111713;
-    --swatch-surface: #19221d;
+    --swatch-canvas: #0e1410;
+    --swatch-surface: #1a241e;
     --swatch-brand: #e3a45d;
   }
 }
 
 .theme-swatch[data-swatch='light'] {
-  --swatch-canvas: #f3f5f8;
+  --swatch-canvas: #eef2f7;
   --swatch-surface: #ffffff;
-  --swatch-brand: #6677a8;
+  --swatch-brand: #566797;
 }
 
 .theme-swatch[data-swatch='dark'] {
-  --swatch-canvas: #111713;
-  --swatch-surface: #19221d;
+  --swatch-canvas: #0e1410;
+  --swatch-surface: #1a241e;
   --swatch-brand: #e3a45d;
 }
 
@@ -21144,4 +21152,423 @@ details[open] > summary > .account-other-chevron {
   .account-other-chevron {
     transition: none;
   }
+}
+
+/* Mobile crawler notices panel anchor (keeps panel inside 390px viewport) */
+@media (max-width: 560px) {
+  .notifications-panel-wrap {
+    position: static;
+  }
+
+  .panel.notifications-panel {
+    top: calc(100% + 6px);
+    right: 14px;
+    left: auto;
+    width: min(360px, calc(100vw - 28px));
+  }
+}
+
+/* Skip layout/paint for off-screen Diecast Hunt sections */
+.dh-section:nth-of-type(n + 3) {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 520px;
+}
+
+/* ==========================================================================
+   Default themes (Light, Dark & Auto) tactile surface polish
+   Strictly scoped to html:not([data-palette]) so Pop, Paper, Console and
+   Bento remain completely unchanged. Preserves approved layouts, density,
+   equal card heights, and uniform Deal card backgrounds.
+   ========================================================================== */
+
+/* Atmospheric backdrop + whisper-fine tactile grain */
+html:not([data-palette]) .ambient-background {
+  opacity: 0.78;
+}
+
+html:not([data-palette]) .theme-ambient-primary {
+  display: block;
+  background-color: var(--text);
+  opacity: 0.018;
+  -webkit-mask-image: url('/themes/paper/grain.svg');
+  mask-image: url('/themes/paper/grain.svg');
+  -webkit-mask-size: 96px 96px;
+  mask-size: 96px 96px;
+  -webkit-mask-repeat: repeat;
+  mask-repeat: repeat;
+}
+
+html[data-theme='dark']:not([data-palette]) .theme-ambient-primary {
+  opacity: 0.024;
+}
+
+@media (prefers-color-scheme: dark) {
+  html[data-theme='system']:not([data-palette]) .theme-ambient-primary,
+  html:not([data-theme]):not([data-palette]) .theme-ambient-primary {
+    opacity: 0.024;
+  }
+}
+
+@media (max-width: 520px) {
+  html:not([data-palette]) .theme-ambient-primary {
+    opacity: 0.012;
+  }
+}
+
+/* Top bar, Drop-Tag brand mark, and navigation */
+html:not([data-palette]) .topbar {
+  backdrop-filter: saturate(150%) blur(14px);
+  -webkit-backdrop-filter: saturate(150%) blur(14px);
+  box-shadow: 0 1px 0 var(--line), 0 4px 16px -6px rgba(18, 26, 41, 0.07);
+}
+
+html:not([data-palette]) .brand-mark {
+  color: var(--brand);
+  border-color: color-mix(in srgb, var(--brand) 28%, var(--line));
+  background: linear-gradient(155deg, var(--surface-2) 0%, var(--brand-soft) 100%);
+  box-shadow: var(--card-highlight), 0 1px 3px rgba(18, 26, 41, 0.08);
+}
+
+html:not([data-palette]) .brand span {
+  color: var(--brand);
+  font-weight: 660;
+}
+
+html:not([data-palette]) .main-nav-top .main-nav-link {
+  border: 1px solid transparent;
+  transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+}
+
+html:not([data-palette]) .main-nav-top .main-nav-link:not(.is-active):hover {
+  background: color-mix(in srgb, var(--surface-3) 68%, transparent);
+}
+
+html:not([data-palette]) .main-nav-top .main-nav-link.is-active {
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--brand-soft) 68%, var(--surface-2)) 0%,
+    var(--brand-soft) 100%
+  );
+  border-color: color-mix(in srgb, var(--brand) 26%, var(--line));
+  box-shadow: var(--card-highlight), 0 1px 2px rgba(18, 26, 41, 0.05);
+  font-weight: 660;
+}
+
+@media (max-width: 760px) {
+  html:not([data-palette]) .main-nav-bottom {
+    backdrop-filter: saturate(150%) blur(14px);
+    -webkit-backdrop-filter: saturate(150%) blur(14px);
+    box-shadow: inset 0 1px 0 var(--glass-inset), 0 -6px 20px -8px rgba(18, 26, 41, 0.1);
+  }
+}
+
+/* Buttons, icon controls, and form inputs */
+html:not([data-palette]) .button:not(.primary):not(.subtle),
+html:not([data-palette]) .icon-button,
+html:not([data-palette]) .account-pill {
+  box-shadow: var(--card-highlight), 0 1px 2px rgba(18, 26, 41, 0.04);
+}
+
+html:not([data-palette]) .button:not(.primary):not(.subtle):hover,
+html:not([data-palette]) .icon-button:hover,
+html:not([data-palette]) .account-pill:hover {
+  border-color: var(--line-strong);
+}
+
+html:not([data-palette]) .button.primary {
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--brand) 90%, white) 0%,
+    var(--brand) 100%
+  );
+  border-color: color-mix(in srgb, var(--brand) 86%, black);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.24),
+    0 1px 2px rgba(18, 26, 41, 0.14),
+    0 4px 12px color-mix(in srgb, var(--brand) 22%, transparent);
+}
+
+html:not([data-palette]) .button.primary:disabled {
+  box-shadow: none;
+}
+
+html[data-theme='dark']:not([data-palette]) .button.primary {
+  border-color: color-mix(in srgb, var(--brand) 92%, black);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.28),
+    0 1px 2px rgba(0, 0, 0, 0.28),
+    0 4px 14px color-mix(in srgb, var(--brand) 18%, transparent);
+}
+
+@media (prefers-color-scheme: dark) {
+  html[data-theme='system']:not([data-palette]) .button.primary,
+  html:not([data-theme]):not([data-palette]) .button.primary {
+    border-color: color-mix(in srgb, var(--brand) 92%, black);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.28),
+      0 1px 2px rgba(0, 0, 0, 0.28),
+      0 4px 14px color-mix(in srgb, var(--brand) 18%, transparent);
+  }
+}
+
+html:not([data-palette]) :is(input[type='text'], input[type='url'], input[type='number'], input[type='search'], input[type='email'], input[type='password'], select, textarea):hover:not(:focus):not(:disabled) {
+  border-color: var(--line-strong);
+}
+
+/* Recessed segmented tracks with crisp elevated active pills */
+html:not([data-palette]) .deals-tabs,
+html:not([data-palette]) .dashboard-sort-segmented,
+html:not([data-palette]) .compare-views,
+html:not([data-palette]) .dh-tabs {
+  background: color-mix(in srgb, var(--bg-accent) 78%, var(--surface-1));
+  border-color: var(--line);
+  box-shadow: inset 0 1px 2px rgba(18, 26, 41, 0.05);
+}
+
+html:not([data-palette]) .deals-tabs button.is-active,
+html:not([data-palette]) .dashboard-sort-btn.is-active,
+html:not([data-palette]) .compare-view.is-active,
+html:not([data-palette]) .dh-tab.is-active {
+  background: var(--surface-2);
+  border-color: color-mix(in srgb, var(--text) 6%, var(--line));
+  color: var(--text);
+  box-shadow: var(--card-highlight), var(--shadow-1);
+  font-weight: 660;
+}
+
+html:not([data-palette]) .deals-tabs button.is-active .deals-count,
+html:not([data-palette]) .dh-tab.is-active .dh-tab-count {
+  background: var(--brand-soft);
+  color: var(--brand);
+}
+
+html:not([data-palette]) .deals-tabs button:not(.is-active) .deals-count,
+html:not([data-palette]) .dh-tab:not(.is-active) .dh-tab-count {
+  background: var(--surface-2);
+  color: var(--muted);
+  border: 1px solid var(--line);
+}
+
+/* Container wells: subtle top sheen separating wells from canvas and cards */
+html:not([data-palette]) .dashboard-overview,
+html:not([data-palette]) .this-week-panel,
+html:not([data-palette]) .glass-surface,
+html:not([data-palette]) .watch-section,
+html:not([data-palette]) .watch-all {
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--surface-2) 52%, var(--surface-1)) 0%,
+    var(--surface-1) 100%
+  );
+  box-shadow: var(--card-highlight), var(--shadow-1);
+}
+
+html:not([data-palette]) .category-section {
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--surface-2) 52%, var(--surface-1)) 0%,
+    var(--surface-1) 100%
+  ) !important;
+  box-shadow: var(--card-highlight), var(--shadow-1);
+}
+
+html:not([data-palette]) .category-icon-badge {
+  background: color-mix(in srgb, var(--brand-soft) 64%, var(--surface-2));
+  border-color: color-mix(in srgb, var(--brand) 24%, var(--line));
+  color: var(--brand);
+}
+
+html:not([data-palette]) .category-count {
+  background: var(--surface-2);
+  box-shadow: var(--card-highlight);
+  font-variant-numeric: tabular-nums;
+}
+
+html:not([data-palette]) .category-deals {
+  border: 1px solid color-mix(in srgb, var(--success) 24%, transparent);
+}
+
+/* Summary strip tiles & brand-tinted neutral icon/sparkline */
+html:not([data-palette]) .summary-tile {
+  background: var(--surface-2);
+  box-shadow: var(--card-highlight), var(--shadow-1);
+}
+
+html:not([data-palette]) .summary-tile-icon:not(.is-success):not(.is-cyan) {
+  background: var(--brand-soft);
+  color: var(--brand);
+}
+
+html:not([data-palette]) .summary-spark-brand {
+  color: var(--brand);
+}
+
+html:not([data-palette]) .summary-tile.is-positive {
+  background: linear-gradient(
+    145deg,
+    color-mix(in srgb, var(--success-soft) 45%, var(--surface-2)) 0%,
+    var(--surface-2) 68%
+  );
+  border-color: color-mix(in srgb, var(--success) 32%, var(--line));
+}
+
+/* Product cards (zero height change, crisp hover & selected elevation) */
+html:not([data-palette]) .product-card {
+  background: var(--surface-2);
+  border-color: color-mix(in srgb, var(--text) 4%, var(--line));
+  box-shadow: var(--card-highlight), var(--shadow-1);
+}
+
+html:not([data-palette]) .product-card.is-selected {
+  border-color: var(--brand);
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--brand-soft) 28%, var(--surface-2)) 0%,
+    var(--surface-2) 100%
+  );
+  box-shadow: 0 0 0 1px var(--brand), var(--shadow-2);
+}
+
+html:not([data-palette]) .product-thumb.is-ready {
+  border-color: color-mix(in srgb, var(--text) 7%, var(--line));
+  box-shadow: 0 1px 2px rgba(18, 26, 41, 0.04);
+}
+
+html:not([data-palette]) .goal-line.is-at-goal {
+  border-color: color-mix(in srgb, var(--success) 34%, var(--line));
+  font-weight: 680;
+}
+
+/* Price chart well and badges */
+html:not([data-palette]) .price-chart {
+  background: color-mix(in srgb, var(--surface-1) 80%, var(--canvas));
+  box-shadow: inset 0 1px 2px rgba(18, 26, 41, 0.04);
+}
+
+html:not([data-palette]) .pc-label {
+  border: 1px solid var(--line);
+}
+
+html:not([data-palette]) .verdict-pill.tone-good {
+  border: 1px solid color-mix(in srgb, var(--success) 24%, transparent);
+}
+
+html:not([data-palette]) .verdict-pill.tone-warn {
+  border: 1px solid color-mix(in srgb, var(--warn) 26%, transparent);
+}
+
+/* Deals cards: one calm uniform card surface (never per-store backgrounds) */
+html:not([data-palette]) .deal-card {
+  background: var(--surface-2);
+  box-shadow: var(--card-highlight), var(--shadow-1);
+  transition: transform 180ms ease-out, border-color 180ms ease-out, box-shadow 180ms ease-out;
+}
+
+html:not([data-palette]) .deal-card.is-match {
+  border-color: color-mix(in srgb, var(--success) 42%, var(--line));
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--success-soft) 24%, var(--surface-2)) 0%,
+    var(--surface-2) 55%
+  );
+}
+
+html:not([data-palette]) .deal-thumb {
+  background: var(--surface-1);
+  border-color: color-mix(in srgb, var(--text) 6%, var(--line));
+}
+
+html:not([data-palette]) .deal-thumb img {
+  background: white;
+}
+
+html:not([data-palette]) .deal-votes:not(.is-hot),
+html:not([data-palette]) .deal-ends:not(.is-soon) {
+  background: var(--surface-1);
+  border: 1px solid var(--line);
+}
+
+html:not([data-palette]) .deal-save {
+  border: 1px solid color-mix(in srgb, var(--success) 24%, transparent);
+}
+
+/* Compare highlights, Guest landing hero, and Diecast Hunt cards */
+html:not([data-palette]) .compare-tiles li.is-best {
+  background: linear-gradient(
+    155deg,
+    var(--success-soft) 0%,
+    color-mix(in srgb, var(--success-soft) 45%, var(--surface-2)) 100%
+  );
+}
+
+html:not([data-palette]) .compare-cell.is-cheapest {
+  background: color-mix(in srgb, var(--success-soft) 36%, transparent);
+}
+
+html:not([data-palette]) .guest-hero {
+  background:
+    radial-gradient(circle at 12% 10%, color-mix(in srgb, var(--brand-soft) 62%, transparent) 0%, transparent 55%),
+    linear-gradient(180deg, color-mix(in srgb, var(--surface-2) 64%, var(--surface-1)) 0%, var(--surface-1) 100%);
+}
+
+html:not([data-palette]) .home-shortcut-card {
+  box-shadow: var(--card-highlight), var(--shadow-1);
+}
+
+html:not([data-palette]) .dh-card {
+  box-shadow: var(--card-highlight), var(--shadow-1);
+}
+
+html[data-theme='dark']:not([data-palette]) .dh-brand-pill {
+  color: var(--canvas);
+}
+
+@media (prefers-color-scheme: dark) {
+  html[data-theme='system']:not([data-palette]) .dh-brand-pill,
+  html:not([data-theme]):not([data-palette]) .dh-brand-pill {
+    color: var(--canvas);
+  }
+}
+
+@media (hover: hover) {
+  html:not([data-palette]) .product-card:not(.is-editing):hover {
+    border-color: color-mix(in srgb, var(--brand) 36%, var(--line));
+    box-shadow: var(--card-highlight), var(--shadow-2);
+  }
+
+  html:not([data-palette]) .deal-card:hover {
+    transform: translateY(-1px);
+    border-color: color-mix(in srgb, var(--brand) 32%, var(--line));
+    box-shadow: var(--card-highlight), var(--shadow-2);
+  }
+
+  html:not([data-palette]) .dh-card:hover {
+    border-color: color-mix(in srgb, var(--brand) 42%, var(--line));
+    box-shadow: var(--card-highlight), var(--shadow-2);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html:not([data-palette]) .deal-card,
+  html:not([data-palette]) .main-nav-top .main-nav-link {
+    transition: none;
+  }
+
+  html:not([data-palette]) .deal-card:hover {
+    transform: none;
+  }
+}
+
+html:not([data-palette]) :is(.deals-chips button, .deals-segment button, .deals-match-toggle):not([aria-pressed='true']) {
+  background: var(--surface-2);
+  box-shadow: var(--card-highlight), 0 1px 2px rgba(18, 26, 41, 0.04);
+}
+
+html:not([data-palette]) .product-search .product-search-input {
+  background: var(--surface-1);
+  box-shadow: inset 0 1px 2px rgba(18, 26, 41, 0.04);
+}
+
+html:not([data-palette]) .product-search .product-search-input:focus-visible {
+  background: var(--surface-2);
 }

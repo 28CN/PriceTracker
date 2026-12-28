@@ -50,29 +50,40 @@ export function paletteOf(id: ThemeId): PaletteId | null {
  */
 export const BASE_CONTRAST: Record<'light' | 'dark', readonly ContrastPair[]> = {
   light: [
-    { name: 'text on canvas', fg: '#1d2433', bg: '#f3f5f8', minRatio: 4.5 },
-    { name: 'muted on canvas', fg: '#5b6476', bg: '#f3f5f8', minRatio: 4.5 },
-    { name: 'muted on bg-accent', fg: '#5b6476', bg: '#e9edf3', minRatio: 4.5 },
+    { name: 'text on canvas', fg: '#182030', bg: '#eef2f7', minRatio: 4.5 },
+    { name: 'text on surface-1', fg: '#182030', bg: '#f7f9fc', minRatio: 4.5 },
+    { name: 'text on surface-2', fg: '#182030', bg: '#ffffff', minRatio: 4.5 },
+    { name: 'muted on canvas', fg: '#556073', bg: '#eef2f7', minRatio: 4.5 },
+    { name: 'muted on surface-1', fg: '#556073', bg: '#f7f9fc', minRatio: 4.5 },
+    { name: 'muted on surface-2', fg: '#556073', bg: '#ffffff', minRatio: 4.5 },
+    { name: 'muted on bg-accent', fg: '#556073', bg: '#e5ebf4', minRatio: 4.5 },
     { name: 'primary button text on brand', fg: '#ffffff', bg: '#566797', minRatio: 4.5 },
-    { name: 'brand on brand-soft', fg: '#566797', bg: '#e7eaf4', minRatio: 4.5 },
-    { name: 'accent on accent-soft', fg: '#556696', bg: '#e7eaf4', minRatio: 4.5 },
-    { name: 'success on success-soft', fg: '#437560', bg: '#e7f1ec', minRatio: 4.5 },
-    { name: 'danger on danger-soft', fg: '#a9474d', bg: '#f8e9ea', minRatio: 4.5 },
-    { name: 'warn on warn-soft', fg: '#8b6326', bg: '#f7f0e2', minRatio: 4.5 },
-    { name: 'info on info-soft', fg: '#486b88', bg: '#e9f0f5', minRatio: 4.5 },
-    { name: 'blocked on blocked-soft', fg: '#715d88', bg: '#f0ebf5', minRatio: 4.5 },
-    { name: 'stock on stock-soft', fg: '#77693a', bg: '#f3efdf', minRatio: 4.5 },
+    { name: 'brand on canvas', fg: '#566797', bg: '#eef2f7', minRatio: 4.5 },
+    { name: 'brand on brand-soft', fg: '#566797', bg: '#e6eaf5', minRatio: 4.5 },
+    { name: 'accent on accent-soft', fg: '#556696', bg: '#e6eaf5', minRatio: 4.5 },
+    { name: 'success on success-soft', fg: '#1f6b45', bg: '#e6f4ec', minRatio: 4.5 },
+    { name: 'danger on danger-soft', fg: '#b42318', bg: '#fdecea', minRatio: 4.5 },
+    { name: 'warn on warn-soft', fg: '#8a5607', bg: '#fcf1dc', minRatio: 4.5 },
+    { name: 'info on info-soft', fg: '#1f5278', bg: '#e7f1f8', minRatio: 4.5 },
+    { name: 'blocked on blocked-soft', fg: '#634b7d', bg: '#f1ecf7', minRatio: 4.5 },
+    { name: 'stock on stock-soft', fg: '#6b5a1f', bg: '#f5f0dd', minRatio: 4.5 },
     { name: 'Eat pin badge text on brand', fg: '#ffffff', bg: '#566797', minRatio: 4.5 },
-    { name: 'Eat price ink on price-bg', fg: '#1f6b45', bg: '#e5f5ec', minRatio: 4.5 },
-    { name: 'Eat app pill ink on app-bg', fg: '#92600a', bg: '#fdf3e2', minRatio: 4.5 },
-    { name: 'Eat geo ink on geo-bg', fg: '#1f4f73', bg: '#e8f1f7', minRatio: 4.5 }
+    { name: 'Eat price ink on price-bg', fg: '#1f6b45', bg: '#e6f4ec', minRatio: 4.5 },
+    { name: 'Eat app pill ink on app-bg', fg: '#8a5607', bg: '#fcf1dc', minRatio: 4.5 },
+    { name: 'Eat geo ink on geo-bg', fg: '#1f5278', bg: '#e7f1f8', minRatio: 4.5 }
   ],
   dark: [
-    { name: 'text on canvas', fg: '#f1f3ec', bg: '#111713', minRatio: 4.5 },
-    { name: 'muted on canvas', fg: '#a7b0a6', bg: '#111713', minRatio: 4.5 },
-    { name: 'muted on surface-2', fg: '#a7b0a6', bg: '#19221d', minRatio: 4.5 },
-    { name: 'brand on brand-soft', fg: '#e3a45d', bg: '#34291d', minRatio: 4.5 },
-    { name: 'accent on accent-soft', fg: '#cf8f4f', bg: '#34291d', minRatio: 4.5 },
+    { name: 'text on canvas', fg: '#f1f4ed', bg: '#0e1410', minRatio: 4.5 },
+    { name: 'text on surface-1', fg: '#f1f4ed', bg: '#141c17', minRatio: 4.5 },
+    { name: 'text on surface-2', fg: '#f1f4ed', bg: '#1a241e', minRatio: 4.5 },
+    { name: 'muted on canvas', fg: '#a6b0a6', bg: '#0e1410', minRatio: 4.5 },
+    { name: 'muted on surface-1', fg: '#a6b0a6', bg: '#141c17', minRatio: 4.5 },
+    { name: 'muted on surface-2', fg: '#a6b0a6', bg: '#1a241e', minRatio: 4.5 },
+    { name: 'muted on bg-accent', fg: '#a6b0a6', bg: '#222e27', minRatio: 4.5 },
+    { name: 'primary button text on brand', fg: '#111713', bg: '#e3a45d', minRatio: 4.5 },
+    { name: 'brand on canvas', fg: '#e3a45d', bg: '#0e1410', minRatio: 4.5 },
+    { name: 'brand on brand-soft', fg: '#e3a45d', bg: '#33281c', minRatio: 4.5 },
+    { name: 'accent on accent-soft', fg: '#cf8f4f', bg: '#33281c', minRatio: 4.5 },
     { name: 'success on success-soft', fg: '#8fcea8', bg: '#1c3527', minRatio: 4.5 },
     { name: 'danger on danger-soft', fg: '#ef9a8d', bg: '#3b211d', minRatio: 4.5 },
     { name: 'warn on warn-soft', fg: '#e3bd72', bg: '#352d1a', minRatio: 4.5 },
@@ -80,7 +91,7 @@ export const BASE_CONTRAST: Record<'light' | 'dark', readonly ContrastPair[]> = 
     { name: 'blocked on blocked-soft', fg: '#c4ab91', bg: '#302820', minRatio: 4.5 },
     { name: 'stock on stock-soft', fg: '#dfc47f', bg: '#332d1d', minRatio: 4.5 },
     { name: 'Eat pin badge text on brand', fg: '#111713', bg: '#e3a45d', minRatio: 4.5 },
-    { name: 'Eat brand accent on card', fg: '#e3a45d', bg: '#19221d', minRatio: 4.5 }
+    { name: 'Eat brand accent on card', fg: '#e3a45d', bg: '#1a241e', minRatio: 4.5 }
   ]
 };
 
