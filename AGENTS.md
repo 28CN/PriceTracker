@@ -1,70 +1,68 @@
 # Agent guide for PriceTracker
 
-**Start with [`ai-handoff/README.md`](ai-handoff/README.md).** It is the index of the AI handoff folder: owner rules, current state and todo, pitfalls, project facts, accounts, design handbook, user flows and roadmap.
+Single rules file. Live state and todos live in [PROGRESS.md](PROGRESS.md).
 
-Then read this guide, `README.md`, `docs/PERFORMANCE.md`, `docs/ARCHITECTURE.md` and `docs/TESTING.md`.
+## Docs governance (anti-bloat, non-negotiable)
+
+1. **Single source of truth.** Only `AGENTS.md` (rules) and `PROGRESS.md` (state). Never create `HANDOFF*.md`, `PLAN-YYYY-MM-DD.md` or redirect stub `.md` files.
+2. **Progressive disclosure.** New sessions read only `AGENTS.md` and `PROGRESS.md`. Never scan `docs/`; open one indexed doc only when changing that area.
+3. **No full reads of logs or archives.** Never read `docs/CHANGELOG.md` in full; prepend one line (`- <date> · <who> · <what>`). Ignore `docs/archive/`.
+4. **Whiteboard.** `PROGRESS.md` holds current state, open bugs and 1–3 todos, under 5 KB. Delete finished items; Git is the diary.
 
 ## Project
 
-- Next.js 15 (App Router) + Supabase (Postgres, Auth, RLS) + Vercel. Functions are
-  pinned to `hnd1` (Tokyo), next to the database.
-- A portfolio project that HR and engineers will read. Practical, with restrained
-  novelty. Not showy. Solid engineering with written-down decisions.
+Next.js 15 (App Router), Supabase (Postgres, Auth, RLS), Vercel **Hobby** (4 h Fluid CPU / 30 days; pauses if exceeded), functions pinned to `hnd1`. Live: https://pricetracker-au.vercel.app. Public repo: `28CN/PriceTracker` (portfolio read by HR and engineers).
 
 ## Copy and UI
 
-- Minimal copy: let layout and hierarchy show what things do. Use the `InfoTip`
-  component instead of helper text. Keep form labels, accessible names and
-  warnings for destructive actions.
-- Everyday words a 70-year-old shopper understands. No emoji decoration.
-- The user's wished-for price is called **Goal**, never "Target" (Target is a shop).
-  Show it once per card.
-- Never hide a stale price behind a click. Show it muted with `Last seen <date>`.
-- Theme colours only through the variables in `src/app/globals.css`
-  (light accent `#6677a8`, dark accent `#e3a45d`). No hard-coded colours in components.
-- Charts: outer `.pc-plot`, inner `.pc-canvas` with `aspect-ratio: 560/160`.
-  Never use `preserveAspectRatio="none"`.
-- Animations are light, quick and elegant, and respect `prefers-reduced-motion`.
-- Check every screen at 390px and at desktop width, in light and dark themes.
+- Minimal copy: layout explains the screen; optional context via `InfoTip`. Keep labels, accessible names, errors and destructive warnings.
+- Everyday words; no emoji decoration. Wished-for price is **Goal**, never "Target" (once per card).
+- Never hide a stale price: show it muted with `Last seen <date>`.
+- Colours only via `src/app/globals.css` variables. Charts: `.pc-plot` > `.pc-canvas`, `aspect-ratio: 560/160`, never `preserveAspectRatio="none"`.
+- Light, quick animations; respect `prefers-reduced-motion`. Check 390px & desktop, light & dark (all 7 themes for card colours/heights).
+- No extra rows inflating cards. Never put Pip inside product, pick or deal cards. Regenerate Pip poses; never mirror-flip.
+- Approved (do not redo unasked): Deals layout, navigation, mobile cards, Compare, Plan my trip, About/Guide/Install screenshots, landing kangaroo and easter egg.
 
 ## Code
 
-- TypeScript strict. Keep pure logic in `src/lib/*.ts` with Vitest tests beside it.
-- Do not run Prettier on whole files. Match the existing style (single quotes).
-- Before finishing: `npx tsc --noEmit`, `npm run lint`, `npm test` must all pass.
+- TypeScript strict; pure logic in `src/lib/*.ts` with Vitest tests beside it. No Prettier on whole files (use single quotes).
+- Before finishing: `npx tsc --noEmit`, `npm run lint`, `npm test` (plus `pytest crawler/tests/` if `crawler/` changed).
+- Crawl failures: run `npm run logs` (`crawl_events`); do not ask for screenshots.
+- New shops in `crawler/pending-retailers.json`: add to `crawler/main.py` and `src/lib/retailer.ts`, then remove from the pending file.
 
 ## Database
 
-- Never delete or truncate rows in `price_history`.
-- Schema changes only as new files in `supabase/migrations/` with explicit
-  `GRANT`s, RLS respected, `security invoker` functions/views and
-  `set search_path = ''`. Update `supabase/snapshot/*` and add pgTAP tests in
-  `supabase/tests/` when you add a migration.
-- Never apply migrations to production from an agent session.
+- **Never delete or truncate `price_history`.** Soft deletes only (`archived_products`, `tracked_links.removed_at`; `price_history.link_id` is ON DELETE RESTRICT). Check FK ON DELETE on new relations touching prices.
+- Schema changes: new idempotent files in `supabase/migrations/` with explicit `GRANT`s, RLS, `security invoker`, `set search_path = ''`; update `supabase/snapshot/*` and `supabase/tests/`. Never apply prod migrations from an agent; owner applies before merge.
+
+## Secrets and external sites
+
+- Never commit or paste passwords, emails, tokens, keys or vault ids (use `.env.local`; names in `.env.local.example`).
+- Never load OzBargain or Mitre 10 from the box, servers or tests. Keep Woolworths and Big W paused (`paused-shops.json`).
+- Keep `EMAIL_ENABLED` off until a domain is verified. Prod Playwright needs `E2E_ALLOW_PROD=1` (not routine); test personas one at a time.
 
 ## Git
 
-- One pull request, 3 to 4 short human-style commits.
-- Identity: user.name `Ruoilin Li`, user.email `noreply@users.noreply.github.com`.
-- No rebase, no force-push, no history rewriting.
+- Identity: `Ruoilin Li <noreply@users.noreply.github.com>` (set per checkout). Short human-style messages.
+- No rebase, force-push or history rewriting; never use GitHub's squash button (squash locally).
+- One cohesive branch/PR per work block; one agent per branch; delete remote feature branches after merge. `*.md`-only changes skip Vercel builds.
 
-## Changes from the owner or Antigravity
+## Working with the owner
 
-The owner sometimes edits the site herself with Antigravity (or by hand). Agents
-cannot see those conversations, so the repository is the shared memory:
+- Voice requests: restate as a numbered list, then execute. Manual steps: exact links and button names.
+- Reply in warm, concise Simplified Chinese. Docs stay in English; never invent numbers.
 
-- Every change, from anyone, goes in as a commit pushed to GitHub (a branch or
-  `main`) with a clear one-line message saying what changed and why.
-- Each change also adds one short line at the top of `docs/CHANGELOG.md`
-  (date, who, what). No code walkthroughs; the diff has the details.
-- Agents start every session with `git pull`, then read `docs/CHANGELOG.md` and
-  `git log --oneline <last known SHA>..HEAD` (plus `git diff --stat` for that
-  range). Open only the files that changed. Do not re-read the whole codebase.
-- When you finish, add your own CHANGELOG line and report the SHA you ended at,
-  so the next session knows where to start.
-- Non-expert step-by-step guide (Windows + Antigravity): `ai-handoff/WORKING-WITH-ANTIGRAVITY.md`.
+## Reference index (open only when needed)
 
-## Docs
-
-- English. Never invent numbers: only report measurements you actually took,
-  and say how you took them.
+- `docs/ARCHITECTURE.md` · request path, search, privacy, services, accounts, env vars
+- `docs/DATABASE.md` · schema, migrations, drift check
+- `docs/RELEASE.md` · branching, local tests, release to `main`
+- `docs/TESTING.md`, `docs/E2E.md` · test suites
+- `docs/PERFORMANCE.md` · data loading, bundle size
+- `docs/DESIGN-HANDBOOK.md` · themes, cards, Deals, Pip rules
+- `docs/USER-FLOWS.md`, `docs/USER-GUIDE.md` · navigation, wording
+- `docs/ROADMAP.md`, `docs/ASSET-ROADMAP.md` · features, image assets
+- `docs/PRICE_INSIGHT.md`, `PICKS.md`, `STARTER-PACKS.md`, `FOLLOW-SERIES.md`, `DIECAST-BOARD.md` · features
+- `docs/COLES.md`, `PAUSED-SHOPS.md`, `APIFY-CRAWLER.md` · crawler & shops
+- `docs/AUTH-SETUP.md`, `EMAIL.md`, `GITHUB-TOKEN.md` · auth, email, token scope
+- `docs/EXTENSION-STORE.md`, `extension/README.md` · browser extension

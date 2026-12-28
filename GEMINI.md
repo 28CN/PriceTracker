@@ -1,3 +1,3 @@
 # Gemini / Antigravity
 
-Read [AGENTS.md](AGENTS.md) first, then the AI handoff index [ai-handoff/README.md](ai-handoff/README.md).
+Read [AGENTS.md](AGENTS.md) only. It is the single rules file and links to [PROGRESS.md](PROGRESS.md).
