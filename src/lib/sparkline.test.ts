@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { sparkFor, sparkPoints } from './sparkline';
+import { groupDailyByProduct, sparkFor, sparkForRows, sparkPoints } from './sparkline';
 
 const rows = [
   { link_id: 'coles', product_id: 'p', day: '2026-11-02', min_price: '4.00' },
@@ -21,6 +21,14 @@ describe('sparkFor', () => {
 
   it('needs two days', () => {
     expect(sparkFor(rows, 'other', [])).toBeNull();
+  });
+
+  it('groups rows by product once and matches sparkFor output', () => {
+    const grouped = groupDailyByProduct(rows);
+    expect(sparkForRows(grouped.get('p'), ['coles'])).toEqual(sparkFor(rows, 'p', ['coles']));
+    expect(sparkForRows(grouped.get('p'), [])).toEqual(sparkFor(rows, 'p', []));
+    expect(sparkForRows(grouped.get('other'), [])).toBeNull();
+    expect(sparkForRows(grouped.get('missing'), [])).toBeNull();
   });
 });
 

@@ -7,11 +7,7 @@ import styles from '@/components/SavedComparisons.module.css';
 import { requireViewer } from '@/lib/auth';
 import { fetchLayoutPreferences } from '@/lib/layoutPreferences';
 import { fetchProducts } from '@/lib/queries';
-import {
-  parseSavedComparisons,
-  SAVED_COMPARISONS_PREFERENCE_KEY,
-  type ComparisonWatchSnapshot
-} from '@/lib/savedComparisons';
+import type { ComparisonWatchSnapshot } from '@/lib/savedComparisons';
 import { createServerSupabaseClient } from '@/lib/supabase/server';
 import type { ProductView } from '@/lib/types';
 import { loadWatch } from '@/lib/watchData';
@@ -54,17 +50,9 @@ export default async function SavedComparisonsPage() {
   }
 
   const supabase = await createServerSupabaseClient();
-  const [watchOutcome, prefResult] = await Promise.all([
-    loadWatch(supabase, viewer.id)
-      .then((watch) => ({ ok: true as const, watch }))
-      .catch(() => ({ ok: false as const, watch: null })),
-    supabase
-      .from('user_preferences')
-      .select('value')
-      .eq('user_id', viewer.id)
-      .eq('key', SAVED_COMPARISONS_PREFERENCE_KEY)
-      .maybeSingle()
-  ]);
+  const watchOutcome = await loadWatch(supabase, viewer.id)
+    .then((watch) => ({ ok: true as const, watch }))
+    .catch(() => ({ ok: false as const, watch: null }));
 
   let products: ProductView[] = [];
   let watchSnapshots: ComparisonWatchSnapshot[] = [];
@@ -88,10 +76,6 @@ export default async function SavedComparisonsPage() {
     }
   }
 
-  const initialComparisons = prefResult.error
-    ? []
-    : parseSavedComparisons(prefResult.data?.value);
-
   return (
     <main>
       {loadError ? (
@@ -102,7 +86,7 @@ export default async function SavedComparisonsPage() {
         <SavedComparisons
           products={products}
           watchSnapshots={watchSnapshots}
-          initialComparisons={initialComparisons}
+          initialComparisons={prefs.savedComparisons}
           readOnly={viewer.isDemo}
         />
       )}

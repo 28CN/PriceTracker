@@ -141,6 +141,18 @@ export const BUNDLE_GUARD_RULES: readonly HeavyImportRule[] = [
   {
     file: 'src/components/AccountSettings.tsx',
     forbid: ['@/lib/supabase/browser', './AdminMfaPanel', '@/components/AdminMfaPanel']
+  },
+  {
+    file: 'src/app/deals/page.tsx',
+    forbid: ['maplibre-gl', '@/components/EatMap', '@/components/EatBoard']
+  },
+  {
+    file: 'src/components/DealsBoard.tsx',
+    forbid: ['maplibre-gl', '@/components/EatMap', '@/components/EatBoard']
+  },
+  {
+    file: 'src/components/DiecastBoard.tsx',
+    forbid: ['./ImageLightbox', '@/components/ImageLightbox']
   }
 ];
 

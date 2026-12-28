@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { after } from 'next/server';
 
 import DealsBoard, { type BoardTab, type DealView } from '@/components/DealsBoard';
-import EatBoard from '@/components/EatBoard';
+import EatBoardLazy from '@/components/EatBoardLazy';
 import { getViewer } from '@/lib/auth';
 import {
   DEAL_SHOPS,
@@ -27,7 +27,7 @@ import { noteEatVisit } from '@/lib/eatRefresh';
 import { formatMoney } from '@/lib/format';
 import { fetchProducts } from '@/lib/queries';
 import { retailerKey } from '@/lib/retailer';
-import { sparkFor } from '@/lib/sparkline';
+import { groupDailyByProduct, sparkForRows } from '@/lib/sparkline';
 import { createServerSupabaseClient } from '@/lib/supabase/server';
 import type { ProductView } from '@/lib/types';
 import { loadProductDailyForDeals } from '@/lib/watchData';
@@ -105,10 +105,14 @@ export default async function DealsPage({ searchParams }: { searchParams: Promis
     viewer && !viewer.isDemo ? markDealsSeen(supabase, viewer.id) : Promise.resolve()
   ]);
 
+  const productById = new Map(products.map((product) => [product.id, product]));
+  const statusByShop = new Map(statuses.map((row) => [row.shop, row]));
+  const dailyByProduct = groupDailyByProduct(dailyRows);
+
   const deals: DealView[] = rows.map((deal): DealView => {
     const price = priceFromTitle(deal.title);
     const match = matches.get(deal.node_id) ?? null;
-    const item = match?.kind === 'item' ? products.find((product) => product.id === match.id) : undefined;
+    const item = match?.kind === 'item' ? productById.get(match.id) : undefined;
     // Another shop's price only when the deal is clearly the same item and size.
     const elsewhere = item && sameSize(item.name, deal.title) ? elsewhereOnList(item, deal.shop) : null;
     const shopLinkIds = (item?.links ?? [])
@@ -136,14 +140,14 @@ export default async function DealsPage({ searchParams }: { searchParams: Promis
             ? { kind: 'item', label: match.label, followed: false }
             : null,
       forYou: Boolean(match) && isNewFor(deal, since),
-      spark: item ? sparkFor(dailyRows, item.id, shopLinkIds) : null,
+      spark: item ? sparkForRows(dailyByProduct.get(item.id), shopLinkIds) : null,
       elsewhere
     };
   });
 
   // Shops whose feed has not worked lately: say so instead of hiding it.
   const staleShops = DEAL_SHOPS.filter((shop) => {
-    const status = statuses.find((row) => row.shop === shop.key);
+    const status = statusByShop.get(shop.key);
     if (!status) return false;
     const ok = status.last_ok_at ? Date.parse(status.last_ok_at) : 0;
     return now - ok > STALE_FEED_MS;
@@ -190,7 +194,7 @@ export default async function DealsPage({ searchParams }: { searchParams: Promis
       initialTab={initialTab}
       initialShop={initialShop}
       eat={
-        <EatBoard
+        <EatBoardLazy
           groups={eatData.groups}
           updated={eatData.updated}
           loadFailed={eatData.failed}

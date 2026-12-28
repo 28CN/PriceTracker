@@ -21,7 +21,7 @@ import {
   type FuelHistoryDay,
   type RawFuelHistorySample
 } from '@/lib/fuelCycle';
-import { DEFAULT_FUEL_PREFERENCE, fetchFuelPreference } from '@/lib/fuelPreference';
+import { DEFAULT_FUEL_PREFERENCE } from '@/lib/fuelPreference';
 import {
   fetchFuelHistoryRows,
   fetchFuelPriceRows,
@@ -29,6 +29,7 @@ import {
   type RawHistoryRow
 } from '@/lib/fuelQueries';
 import { syncFuelPricesIfDue } from '@/lib/fuelSync';
+import { fetchLayoutPreferences } from '@/lib/layoutPreferences';
 import { createServerSupabaseClient } from '@/lib/supabase/server';
 
 export const dynamic = 'force-dynamic';
@@ -69,7 +70,9 @@ export default async function FuelPage() {
   const [pricesResult, historyResult, preference] = await Promise.all([
     fetchFuelPriceRows(supabase, [todayDay, tomorrowDay]),
     fetchFuelHistoryRows(supabase, historyStartDay, todayDay),
-    viewer ? fetchFuelPreference(supabase, viewer.id) : Promise.resolve(DEFAULT_FUEL_PREFERENCE)
+    viewer
+      ? fetchLayoutPreferences(viewer.id).then((prefs) => prefs.fuel)
+      : Promise.resolve(DEFAULT_FUEL_PREFERENCE)
   ]);
 
   const loadFailed = Boolean(pricesResult.error);
