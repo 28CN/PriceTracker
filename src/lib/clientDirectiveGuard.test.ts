@@ -90,7 +90,8 @@ describe('clientDirectiveGuard', () => {
     expect(findClientDirectiveViolationsInSource('src/lib/serverHelper.ts', code)).toEqual([]);
   });
 
-  it('reports zero violations across all src/ files', () => {
+  // Walks every file in src/; slower on Windows disks under a parallel run.
+  it('reports zero violations across all src/ files', { timeout: 30_000 }, () => {
     const violations = scanClientDirectiveViolations(path.resolve(process.cwd(), 'src'));
     const formatted = violations.map((v) => `${v.file}:${v.line} — ${v.reason}`);
     expect(formatted).toEqual([]);

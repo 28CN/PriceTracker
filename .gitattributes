@@ -1,0 +1,6 @@
+# Same line endings on Windows, macOS and Linux (local PC, Antigravity remote, cloud bots).
+# Without this, Windows checkouts get CRLF and the rebuilt extension zip no longer matches public/*.zip.
+* text=auto eol=lf
+*.bat text eol=crlf
+*.cmd text eol=crlf
+*.ps1 text eol=crlf
