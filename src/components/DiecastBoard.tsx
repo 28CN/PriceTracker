@@ -3,7 +3,6 @@
 import {
   ArrowUp,
   CarFront,
-  ChevronDown,
   ChevronLeft,
   ChevronRight,
   ExternalLink,
@@ -48,7 +47,7 @@ import {
 import ImageLightbox from './ImageLightbox';
 import InfoTip from './InfoTip';
 
-const TAB_DEFS: ReadonlyArray<{ id: BoardTab; label: string }> = [
+const TAB_DEFS: ReadonlyArray<{ id: Exclude<BoardTab, 'all'>; label: string }> = [
   { id: 'y2027', label: '2027' },
   { id: 'y2026', label: '2026' },
   { id: 'leftovers_2025', label: '2025 leftovers' },
@@ -395,6 +394,11 @@ export default function DiecastBoard({
     });
   }
 
+  function toggleYearTab(target: Exclude<BoardTab, 'all'>) {
+    setTab((prev) => (prev === target ? 'all' : target));
+    setSectionFilter(null);
+  }
+
   useEffect(() => {
     const dialog = dialogRef.current;
     if (!dialog) return;
@@ -615,13 +619,15 @@ export default function DiecastBoard({
             >
               <ChevronRight size={16} aria-hidden="true" />
               <span className="dh-rail-year">
-                {tab === 'y2027'
-                  ? '27'
-                  : tab === 'y2026'
-                    ? '26'
-                    : tab === 'leftovers_2025'
-                      ? '25'
-                      : 'Ar'}
+                {tab === 'all'
+                  ? 'All'
+                  : tab === 'y2027'
+                    ? '27'
+                    : tab === 'y2026'
+                      ? '26'
+                      : tab === 'leftovers_2025'
+                        ? '25'
+                        : 'Ar'}
               </span>
               {query || sectionFilter !== null ? (
                 <span className="dh-rail-dot" aria-label="Active filters" />
@@ -644,20 +650,16 @@ export default function DiecastBoard({
               </button>
             </div>
 
-            <div className="dh-tabs" role="tablist" aria-label="Release window">
+            <div className="dh-tabs" role="group" aria-label="Release window">
               {TAB_DEFS.map((def) => {
                 const active = tab === def.id;
                 return (
                   <button
                     key={def.id}
                     type="button"
-                    role="tab"
-                    aria-selected={active}
+                    aria-pressed={active}
                     className={`dh-tab${active ? ' is-active' : ''}`}
-                    onClick={() => {
-                      setTab(def.id);
-                      setSectionFilter(null);
-                    }}
+                    onClick={() => toggleYearTab(def.id)}
                   >
                     <span>{def.label}</span>
                     <span className="dh-tab-count">{tabCounts[def.id]}</span>
@@ -733,32 +735,6 @@ export default function DiecastBoard({
         </aside>
 
         <div className="dh-main-col">
-          {data.cardCornerGuides.length > 0 &&
-          (tab === 'y2027' || tab === 'y2026' || tab === 'leftovers_2025') ? (
-            <details className="dh-corner-guide">
-              <summary>
-                <span>Mainline card corner &amp; case code guide</span>
-                <ChevronDown size={16} aria-hidden="true" />
-              </summary>
-              <div className="dh-corner-body">
-                <ul className="dh-corner-list">
-                  {data.cardCornerGuides.map((guide) => (
-                    <li key={guide.year} className="dh-corner-item">
-                      <span className={`dh-corner-swatch is-${guide.colorKey}`} aria-hidden="true" />
-                      <div>
-                        <strong>{guide.year}</strong>
-                        <span className="dh-corner-name">{guide.colorName}</span>
-                        <small>{guide.summary}</small>
-                      </div>
-                    </li>
-                  ))}
-                </ul>
-                <p className="dh-corner-tip">
-                  Case letter check: on international long cards, read the final letter printed at the top of the card back (e.g. ending in <code>Q</code> or <code>A</code>).
-                </p>
-              </div>
-            </details>
-          ) : null}
 
       {groups.length === 0 ? (
         <section className="dh-empty" aria-live="polite">
@@ -983,20 +959,16 @@ export default function DiecastBoard({
             </button>
           </div>
 
-          <div className="dh-sheet-tabs" role="tablist" aria-label="Release window">
+          <div className="dh-sheet-tabs" role="group" aria-label="Release window">
             {TAB_DEFS.map((def) => {
               const active = tab === def.id;
               return (
                 <button
                   key={def.id}
                   type="button"
-                  role="tab"
-                  aria-selected={active}
+                  aria-pressed={active}
                   className={`dh-tab${active ? ' is-active' : ''}`}
-                  onClick={() => {
-                    setTab(def.id);
-                    setSectionFilter(null);
-                  }}
+                  onClick={() => toggleYearTab(def.id)}
                 >
                   <span>{def.label}</span>
                   <span className="dh-tab-count">{tabCounts[def.id]}</span>

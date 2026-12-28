@@ -241,14 +241,26 @@ describe('diecastBoard logic', () => {
     ]);
   });
 
-  it('filters across all four tabs accurately', () => {
+  it('filters across all tabs including deselected all-years view accurately', () => {
     expect(countItemsByTab(FIXTURE)).toEqual({
+      all: 9,
       y2027: 4,
       y2026: 4,
       leftovers_2025: 1,
       archive: 0
     });
 
+    expect(filterDiecastItems(FIXTURE, { tab: 'all' }).map((i) => i.id)).toEqual([
+      'hw-2027-a-sth',
+      'hw-2027-a-single',
+      'hw-2026-q-sth',
+      'mbx-2026-pg-holden',
+      'mbx-2026-mix7',
+      'hw-2026-c-th',
+      'hw-2025-p-sth',
+      'hw-2027-e-sth',
+      'hw-2027-f-sth'
+    ]);
     expect(filterDiecastItems(FIXTURE, { tab: 'y2027' }).map((i) => i.id)).toEqual([
       'hw-2027-a-sth',
       'hw-2027-a-single',
@@ -265,6 +277,22 @@ describe('diecastBoard logic', () => {
       'hw-2025-p-sth'
     ]);
     expect(filterDiecastItems(FIXTURE, { tab: 'archive' })).toEqual([]);
+  });
+
+  it('excludes archived items from the all-years view', () => {
+    const withArchived: DiecastItem[] = [
+      ...FIXTURE,
+      {
+        ...FIXTURE[0],
+        id: 'hw-2025-archived',
+        year: 2025,
+        auStatus: 'archived'
+      }
+    ];
+    expect(countItemsByTab(withArchived).all).toBe(9);
+    expect(countItemsByTab(withArchived).archive).toBe(1);
+    expect(filterDiecastItems(withArchived, { tab: 'all' }).some((i) => i.id === 'hw-2025-archived')).toBe(false);
+    expect(filterDiecastItems(withArchived, { tab: 'archive' }).map((i) => i.id)).toEqual(['hw-2025-archived']);
   });
 
   it('supports search query, section filter, mainline tier filter, matchbox format filter and hot singles brand filter', () => {

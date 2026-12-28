@@ -27,7 +27,7 @@ export type ChaseTier =
   | 'Hauler'
   | 'Hype';
 
-export type BoardTab = 'y2027' | 'y2026' | 'leftovers_2025' | 'archive';
+export type BoardTab = 'all' | 'y2027' | 'y2026' | 'leftovers_2025' | 'archive';
 
 export type MainlineSubFilter = 'all' | 'STH' | 'TH';
 
@@ -232,6 +232,8 @@ function matchesQuery(item: DiecastItem, normalizedQuery: string): boolean {
 
 export function matchesBoardTab(item: DiecastItem, tab: BoardTab): boolean {
   switch (tab) {
+    case 'all':
+      return item.auStatus !== 'archived';
     case 'y2027':
       return item.year >= 2027 && item.auStatus !== 'archived';
     case 'y2026':
@@ -315,12 +317,14 @@ export function groupBySection(items: readonly DiecastItem[]): DiecastSectionGro
 
 export function countItemsByTab(items: readonly DiecastItem[]): Record<BoardTab, number> {
   const counts: Record<BoardTab, number> = {
+    all: 0,
     y2027: 0,
     y2026: 0,
     leftovers_2025: 0,
     archive: 0
   };
   for (const item of items) {
+    if (matchesBoardTab(item, 'all')) counts.all += 1;
     if (matchesBoardTab(item, 'y2027')) counts.y2027 += 1;
     if (matchesBoardTab(item, 'y2026')) counts.y2026 += 1;
     if (matchesBoardTab(item, 'leftovers_2025')) counts.leftovers_2025 += 1;
