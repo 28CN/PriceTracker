@@ -134,6 +134,29 @@ What changed:
 - **Smaller phone bundles:** `StarterPacks`, `ProductDetailPanel`, `ProductOfferRows` (in `ProductList`), `PicksForYou`, `ProductSearchHits`, `NotificationsPanel`, `BoughtSection`, and `CatalogueHighlightsSection` are dynamically imported with matching skeletons; `ProductSearch` lazy-loads the 53.5 KB shop catalogue JSON on focus/typing. Pure client helpers (`retailerMeta.ts`, `dealShops.ts`, `fxFormat.ts`) keep server-only SSRF IP tables, deal-matching/brand regexes and FX fetchers out of `/` and `/watch`. `PriceWatch` receives server-computed restock suggestions and drops its runtime import of `catalogueHighlights.ts`. Unused `framer-motion` was removed.
 - **Regression guard:** `src/lib/bundleGuard.test.ts` fails if route-critical dashboard, `/watch`, or layout modules reintroduce top-level value imports of heavy charts, maps, modals, catalogue JSON, or server-only libs.
 
+## Deals, Diecast Hunt & preferences bundle/query pass (27 Dec 2026)
+
+Measured on 27 Dec 2026 on `feat/default-theme-perf-polish` using `npm run build` (Next.js 15.5.29 route table, placeholder CI Supabase env) comparing baseline `main` (`d67da7a`) against the finished branch. No live production timings were taken in this pass.
+
+| Route | Route Size (before → after) | First Load JS (before → after) | Query / runtime change |
+| --- | --- | --- | --- |
+| `/deals` | 19.6 kB → 11.8 kB (−7.8 kB) | 133 kB → 122 kB (−11 kB) | `EatBoardLazy` (`next/dynamic`) splits `EatBoard`/`EatMap` out of initial load; `O(D + R)` `Map` lookups replace repeated scans |
+| `/hunt` | 13.4 kB → 9.99 kB (−3.41 kB) | 121 kB → 120 kB (−1 kB) | On-demand `ImageLightbox`, memoised `DiecastCard`, `useDeferredValue(query)`, and `2 → 1` `user_preferences` reads |
+| `/fuel` | 7.92 kB → 10.6 kB (+2.68 kB) | 118 kB → 117 kB (−1 kB) | Reuses `RootLayout`'s per-request cached `user_preferences` read (`2 → 1`) |
+| `/comparisons` | 148 B → 148 B | 128 kB → 128 kB | Reuses `RootLayout`'s per-request cached `user_preferences` read (`2 → 1`) |
+| `/` | 489 B → 489 B | 158 kB → 159 kB (+1 kB) | Root CSS / shared chunk accounting |
+| `/account` | 16.5 kB → 16.5 kB | 135 kB → 136 kB (+1 kB) | Shared chunk accounting |
+| `/s/[token]` | 399 B → 399 B | 138 kB → 139 kB (+1 kB) | Shared chunk accounting |
+
+What changed:
+
+- **Lazy Deals & Hunt chunks:** Added `src/components/EatBoardLazy.tsx` (`next/dynamic` client wrapper) so `/deals` does not pull `EatBoard` and `EatMap` into the default tab bundle, and converted `ImageLightbox` in `DiecastBoard` to conditional `next/dynamic` mounting so zoom JS loads only when opened. `src/lib/bundleGuard.ts` now guards against top-level value imports of `EatBoard`, `EatMap`, `maplibre-gl`, and `ImageLightbox` in those entry files.
+- **Faster Deals indexing & Hunt interaction:** Added `groupDailyByProduct` and `sparkForRows` in `src/lib/sparkline.ts` alongside `productById` / `statusByShop` `Map` lookups in `src/app/deals/page.tsx`. Extracted memoised `DiecastCard` with stable `useCallback` handlers, deferred search filtering via `useDeferredValue(query)` over one shared `baseTabQueryItems` memo, and added explicit `width={320} height={320}` to `DiecastThumb`.
+- **Merged `user_preferences` reads:** Consolidated `diecastHidden`, `savedComparisons`, and `fuel` into the single per-request cached `fetchLayoutPreferences()` read so signed-in SSR requests to `/hunt`, `/comparisons`, and `/fuel` reuse `RootLayout`'s query instead of making a second `user_preferences` round trip.
+- **Hydration & preview cleanliness:** Converted `PageTransition` to a zero-DOM sibling route observer and isolated `{children}` inside `<Suspense>{children}</Suspense>` in `RootLayout`, eliminating intermittent React `#418` streaming hydration errors (`FAILURES=0 AXE_BLOCKING=0` across 192 local route × viewport × theme checks and `14/14` `e2e/theme.spec.ts` runs with 0 flaky retries). Passed empty `initialFollows` on `/preview/dashboard` to avoid an unauthenticated `/api/follows` 401 request.
+
+Search microbenchmark (`node scripts/bench-search.mjs`, 4-core `Intel(R) Xeon(R) CPU @ 2.30GHz`, Node `v22.23.5`, unchanged algorithm): `rankPreparedItems` 21 products median `0.085 ms` (`p95 0.203 ms`) / 500 products `1.291 ms` (`p95 2.531 ms`); `rankSearchItems` 21 products `0.304 ms` (`p95 0.553 ms`) / 500 products `8.916 ms` (`p95 11.037 ms`); mocked `GET /api/search` 3 rows / 22 results `0.647 ms` (`p95 1.064 ms`) / 50 rows / 500 results `8.162 ms` (`p95 10.510 ms`).
+
 ## What would be a bad shortcut
 
 - Deleting or truncating `price_history` to make the list faster.

@@ -1,6 +1,6 @@
 # PriceTracker Design Handbook
 
-**Last updated:** 15 Dec 2026  
+**Last updated:** 27 Dec 2026  
 **Status:** Canonical design reference (consolidates `DESIGN.md`, `VISUAL-DESIGN-SYSTEM.md`, and `VISUAL-DESIGN-SPEC.md`; verified against `src/app/globals.css`, `src/lib/theme.ts`, `src/components/BrandMark.tsx`, `src/components/Mascot.tsx`, and `src/components/PipArt.tsx` at `4802f94`).
 
 ---
@@ -59,28 +59,30 @@ PriceTracker ships **7 theme choices** (Auto + 6 distinct visual looks):
 
 #### Default themes (`Light` and `Dark`)
 
-| Token | Light (`html[data-theme='light']`) | Dark (`html[data-theme='dark']`) | Role |
+| Token | Light (`html[data-theme='light']` / `:root`) | Dark (`html[data-theme='dark']` / `@media dark :root`) | Role |
 | --- | --- | --- | --- |
-| `--canvas` | `#f3f5f8` | `#111713` | Page background |
-| `--surface` | `rgba(255, 255, 255, 0.72)` | `rgba(25, 34, 29, 0.78)` | Translucent glass panels |
-| `--surface-strong` / `--surface-2` | `#ffffff` | `#19221d` | Cards, inputs, elevated panels |
-| `--bg-accent` | `#e9edf3` | `#202b24` | Tinted hover/secondary surface |
-| `--line` | `rgba(79, 91, 116, 0.16)` | `rgba(218, 229, 220, 0.13)` | Hairline borders |
-| `--text` | `#1d2433` | `#f1f3ec` | Primary text |
-| `--muted` | `#5b6476` | `#a7b0a6` | Secondary text & dates |
+| `--canvas` | `#eef2f7` | `#0e1410` | Page background |
+| `--surface` | `rgba(247, 249, 252, 0.84)` | `rgba(20, 28, 23, 0.86)` | Translucent glass panels |
+| `--surface-1` | `#f7f9fc` | `#141c17` | Container wells & recessed tracks |
+| `--surface-strong` / `--surface-2` | `#ffffff` | `#1a241e` | Cards, Deal cards, active pills, elevated panels |
+| `--surface-3` | `#e6ecf5` | `#233028` | Deeper inset wells & hover fills |
+| `--bg-accent` | `#e5ebf4` | `#222e27` | Tinted hover/secondary surface |
+| `--line` | `rgba(54, 68, 94, 0.16)` | `rgba(214, 230, 218, 0.14)` | Hairline borders |
+| `--text` | `#182030` | `#f1f4ed` | Primary text |
+| `--muted` | `#556073` | `#a6b0a6` | Secondary text & dates |
 | `--brand` | `#566797` *(note 1)* | `#e3a45d` | Primary buttons, Goal hits, focus ring, selected states |
-| `--brand-soft` | `#e7eaf4` | `#34291d` | Active chip/pill tint |
-| `--accent` / `--accent-soft` | `#556696` / `#e7eaf4` | `#cf8f4f` / `#34291d` | Brand mark & secondary accent |
-| `--success` / `--success-soft` | `#437560` / `#e7f1ec` *(note 2)* | `#8fcea8` / `#1c3527` | Below goal, real discount, good drops |
-| `--danger` / `--danger-soft` | `#a9474d` / `#f8e9ea` *(note 2)* | `#ef9a8d` / `#3b211d` | Errors, destructive actions |
-| `--warn` / `--warn-soft` | `#8b6326` / `#f7f0e2` *(note 2)* | `#e3bd72` / `#352d1a` | Fake discount / usual-price rise / warnings |
-| `--info` / `--info-soft` | `#486b88` / `#e9f0f5` *(note 2)* | `#8bc1ad` / `#192d26` | Neutral informational badges |
-| `--blocked` / `--blocked-soft` | `#715d88` / `#f0ebf5` | `#c4ab91` / `#302820` | Blocked / limited shop checks |
-| `--stock` / `--stock-soft` | `#77693a` / `#f3efdf` | `#dfc47f` / `#332d1d` | Out-of-stock / stock notices |
+| `--brand-soft` | `#e6ebf6` | `#33281c` | Active chip/pill tint |
+| `--accent` / `--accent-soft` | `#556696` / `#e6ebf6` | `#d69553` / `#33281c` | Brand mark & secondary accent |
+| `--success` / `--success-soft` | `#1f6b45` / `#e6f4ec` | `#8fcea8` / `#1c3527` | Below goal, real discount, good drops |
+| `--danger` / `--danger-soft` | `#b42318` / `#fdecea` | `#ef9a8d` / `#3b211d` | Errors, destructive actions |
+| `--warn` / `--warn-soft` | `#8a5607` / `#fcf1dc` | `#e3bd72` / `#352d1a` | Fake discount / usual-price rise / warnings |
+| `--info` / `--info-soft` | `#1f5278` / `#e7f1f8` | `#8bc1ad` / `#192d26` | Neutral informational badges |
+| `--blocked` / `--blocked-soft` | `#634b7d` / `#f1ecf7` | `#c4ab91` / `#302820` | Blocked / limited shop checks |
+| `--stock` / `--stock-soft` | `#6b5a1f` / `#f5f0dd` | `#dfc47f` / `#332d1d` | Out-of-stock / stock notices |
 
 > **Notes verified from `src/app/globals.css`:**
 > 1. Earlier docs (`AGENTS.md`, `VISUAL-DESIGN-SYSTEM.md`) cited `#6677a8` for Light `--brand`; the actual shipped value in `globals.css` (and `BASE_CONTRAST`) is `#566797` so white button text clears WCAG AA (`>= 4.5:1`).
-> 2. `:root` (when `Auto` resolves to light without `data-theme='light'`) currently sets slightly higher-contrast values for `--success` (`#1f6b45`), `--danger` (`#b42318`), `--warn` (`#92600a`), and `--info` (`#1f4f73`) than explicit `html[data-theme='light']`. Keep both WCAG AA compliant if unified later.
+> 2. `:root` (`Auto` light) and `@media (prefers-color-scheme: dark) { :root }` (`Auto` dark) are unified 1:1 with explicit `html[data-theme='light']` and `html[data-theme='dark']`. Default themes (`html:not([data-palette])`) use a 3-tier surface hierarchy — atmospheric `--canvas` with soft daylight/forest-amber radial glow and whisper-fine micro-grain, `--surface-1` container wells with top sheen and recessed segmented tracks, and crisp elevated `--surface-2` cards, uniform Deal cards, inactive filter chips, and active/count pills — without touching the 4 opt-in palettes (`Pop`, `Paper`, `Console`, `Bento`).
 
 #### Opt-in palettes (`Pop`, `Paper`, `Console`, `Bento`)
 
