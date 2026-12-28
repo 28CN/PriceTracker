@@ -395,6 +395,7 @@ export default async function DashboardPreviewPage({
       accountHref={null}
       loadError={null}
       initialOverview={overview === 'fetch' ? null : sampleOverview}
+      initialFollows={{ follows: [], finds: [] }}
     />
   );
 }

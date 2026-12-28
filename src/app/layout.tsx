@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from 'next';
 import { Figtree } from 'next/font/google';
 import { headers } from 'next/headers';
+import { Suspense } from 'react';
 
 import AmbientBackground from '@/components/AmbientBackground';
 import CurrencyProvider from '@/components/CurrencyProvider';
@@ -36,7 +37,7 @@ export const preferredRegion = 'hnd1';
 
 const criticalFallbackCss = `
   :where(*){box-sizing:border-box}
-  :where(html,body){margin:0;min-height:100%;background:#f3f5f8;color:#1d2433}
+  :where(html,body){margin:0;min-height:100%;background:#eef2f7;color:#182030}
   :where(body){font-family:Arial,sans-serif}
   :where(img){max-width:100%;height:auto}
   :where(.app-shell){position:relative;min-height:100vh;overflow:hidden}
@@ -46,16 +47,16 @@ const criticalFallbackCss = `
   :where(.topbar-inner){justify-content:space-between;padding:12px 16px}
   :where(.topbar-actions,.brand-link){gap:8px}
   :where(.page){padding:20px 16px 56px}
-  :where(.dashboard-hero,.dashboard-overview,.manage-hero,.category-section){overflow:hidden;border:1px solid #dfe3eb;border-radius:18px;background:#fff}
-  :where(.card){border:1px solid #dfe3eb;border-radius:18px;background:#fff}
+  :where(.dashboard-hero,.dashboard-overview,.manage-hero,.category-section){overflow:hidden;border:1px solid #d5dde8;border-radius:18px;background:#f7f9fc}
+  :where(.card){border:1px solid #d5dde8;border-radius:18px;background:#fff}
   :where(.dashboard-hero,.manage-hero){position:relative;padding:28px;margin-bottom:18px}
   :where(.dashboard-overview){display:flex;align-items:center;justify-content:space-between;gap:18px;padding:18px 22px;margin-bottom:18px}
   :where(.overview-actions,.target-summary,.account-slot){display:flex;align-items:center;gap:10px}
-  :where(.target-summary,.account-slot){padding:10px;border:1px solid #e3e6ed}
+  :where(.target-summary,.account-slot){padding:10px;border:1px solid #dce3ed}
   :where(.hero-art){position:absolute;right:0;top:0;width:40%;max-width:420px;height:auto;opacity:.35}
   :where(.hero-copy,.hero-stats){position:relative;z-index:1}
   :where(.hero-stats){display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
-  :where(.stat-card){padding:10px 12px;border:1px solid #e3e6ed;border-radius:12px}
+  :where(.stat-card){padding:10px 12px;border:1px solid #dce3ed;border-radius:12px}
   :where(.category-board,.category-stack,.stack){display:grid;gap:14px}
   :where(.category-body,.card){padding:12px}
   :where(.product-thumb){display:block;width:76px;height:76px;object-fit:contain}
@@ -67,8 +68,8 @@ const criticalFallbackCss = `
     :where(.product-thumb){width:64px;height:64px}
   }
   @media(prefers-color-scheme:dark){
-    :where(html,body){background:#111713;color:#f1f3ec}
-    :where(.dashboard-hero,.dashboard-overview,.manage-hero,.category-section,.card){background:#19221d;border-color:#344139}
+    :where(html,body){background:#0e1410;color:#f1f4ed}
+    :where(.dashboard-hero,.dashboard-overview,.manage-hero,.category-section,.card){background:#1a241e;border-color:#2d3b32}
   }
 `;
 
@@ -107,8 +108,8 @@ export const viewport: Viewport = {
   maximumScale: 5,
   colorScheme: 'light dark',
   themeColor: [
-    { media: '(prefers-color-scheme: light)', color: '#f3f5f8' },
-    { media: '(prefers-color-scheme: dark)', color: '#111713' }
+    { media: '(prefers-color-scheme: light)', color: '#eef2f7' },
+    { media: '(prefers-color-scheme: dark)', color: '#0e1410' }
   ]
 };
 
@@ -169,7 +170,10 @@ export default async function RootLayout({ children }: { children: React.ReactNo
               </a>
               <AmbientBackground />
               <TopBar initialTheme={accountTheme} initialThemeSynced={Boolean(owner)} />
-              <PageTransition>{children}</PageTransition>
+              <PageTransition targetId="main-content" />
+              <div id="main-content" className="page" tabIndex={-1}>
+                <Suspense>{children}</Suspense>
+              </div>
             </div>
           </ExperimentalProvider>
         </CurrencyProvider>

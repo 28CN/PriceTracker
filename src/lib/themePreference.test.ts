@@ -29,6 +29,7 @@ function runBootstrap(accountTheme: ThemeId | null, owner: string | null, opts: 
   const dataset: Record<string, string> = {};
   if (opts.initialPalette) dataset.palette = opts.initialPalette;
   const style: Record<string, string> = {};
+  let headAppendCalls = 0;
   let colorSchemeMeta: { name: string; content: string } | null = null;
 
   const document = {
@@ -43,6 +44,7 @@ function runBootstrap(accountTheme: ThemeId | null, owner: string | null, opts: 
     documentElement: { dataset, style },
     head: {
       appendChild(node: { name: string; content: string }) {
+        headAppendCalls += 1;
         if (node.name === 'color-scheme') colorSchemeMeta = node;
       }
     },
@@ -72,6 +74,7 @@ function runBootstrap(accountTheme: ThemeId | null, owner: string | null, opts: 
     script,
     dataset,
     style,
+    headAppendCalls,
     metaContent: (colorSchemeMeta as { name: string; content: string } | null)?.content ?? null,
     storedTheme: store.get(THEME_STORAGE_KEY) ?? null,
     writtenCookies
@@ -137,7 +140,8 @@ describe('themeBootstrapScript', () => {
 
     expect(result.dataset).toEqual({ theme: 'dark', palette: 'console' });
     expect(result.style.colorScheme).toBe('dark');
-    expect(result.metaContent).toBe('dark');
+    expect(result.headAppendCalls).toBe(0);
+    expect(result.metaContent).toBeNull();
     expect(result.storedTheme).toBe('console');
     expect(result.writtenCookies).toHaveLength(1);
     expect(result.writtenCookies[0]).toBe(
@@ -161,7 +165,7 @@ describe('themeBootstrapScript', () => {
 
     expect(result.dataset).toEqual({ theme: 'system' });
     expect(result.style.colorScheme).toBe('dark');
-    expect(result.metaContent).toBe('light dark');
+    expect(result.headAppendCalls).toBe(0);
     expect(result.storedTheme).toBe('system');
   });
 
@@ -174,7 +178,7 @@ describe('themeBootstrapScript', () => {
 
     expect(result.dataset).toEqual({ theme: 'system' });
     expect(result.style.colorScheme).toBe('light');
-    expect(result.metaContent).toBe('light dark');
+    expect(result.headAppendCalls).toBe(0);
     expect(result.storedTheme).toBe('console');
     // The owner cookie is now this account's, so the next page knows whose browser copy it is.
     expect(result.writtenCookies).toHaveLength(1);

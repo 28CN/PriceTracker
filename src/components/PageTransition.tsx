@@ -1,15 +1,7 @@
 'use client';
 
 import { usePathname } from 'next/navigation';
-import {
-  useCallback,
-  useEffect,
-  useLayoutEffect,
-  useRef,
-  useState,
-  type AnimationEvent,
-  type ReactNode
-} from 'react';
+import { useEffect, useLayoutEffect, useRef } from 'react';
 
 import {
   PAGE_TRANSITION_MS,
@@ -22,14 +14,19 @@ import styles from './PageTransition.module.css';
 const useIsomorphicLayoutEffect = typeof window !== 'undefined' ? useLayoutEffect : useEffect;
 
 /**
- * Wraps `#main-content` so client-side App Router navigations get a short,
- * calm rise-and-fade entrance (260ms, transform + opacity only) without
- * delaying initial SSR/hydration LCP or leaving a resting transform on the page.
+ * Toggles a short, calm rise-and-fade entrance (260ms, transform + opacity only)
+ * on `#main-content` during client-side App Router navigations while keeping
+ * `#main-content` a pure Server Component wrapper so streaming hydration never
+ * races `usePathname()` updates.
  */
-export default function PageTransition({ children }: { children: ReactNode }) {
+export default function PageTransition({
+  targetId = 'main-content'
+}: {
+  targetId?: string;
+}) {
   const pathname = usePathname() || '/';
   const prevPathRef = useRef<string | null>(pathname);
-  const [wave, setWave] = useState<0 | 1 | 2>(0);
+  const waveRef = useRef<1 | 2>(1);
 
   useIsomorphicLayoutEffect(() => {
     const previous = prevPathRef.current;
@@ -37,31 +34,32 @@ export default function PageTransition({ children }: { children: ReactNode }) {
     if (!shouldAnimateRouteChange(previous, pathname, prefersReducedMotion())) {
       return;
     }
-    setWave((current) => (current === 1 ? 2 : 1));
-  }, [pathname]);
+    const el = document.getElementById(targetId);
+    if (!el) return;
 
-  useEffect(() => {
-    if (wave === 0) return;
-    const id = window.setTimeout(() => setWave(0), PAGE_TRANSITION_MS + 30);
-    return () => window.clearTimeout(id);
-  }, [wave]);
+    const nextWave: 1 | 2 = waveRef.current === 1 ? 2 : 1;
+    waveRef.current = nextWave;
+    const cls = nextWave === 1 ? styles.pageEnterA : styles.pageEnterB;
 
-  const handleAnimationEnd = useCallback((event: AnimationEvent<HTMLDivElement>) => {
-    if (event.target !== event.currentTarget) return;
-    setWave(0);
-  }, []);
+    el.classList.remove(styles.pageEnterA, styles.pageEnterB);
+    el.classList.add(cls);
 
-  const enterClass =
-    wave === 1 ? ` ${styles.pageEnterA}` : wave === 2 ? ` ${styles.pageEnterB}` : '';
+    const clear = () => {
+      el.classList.remove(styles.pageEnterA, styles.pageEnterB);
+    };
+    const onEnd = (event: AnimationEvent) => {
+      if (event.target !== el) return;
+      clear();
+    };
 
-  return (
-    <div
-      id="main-content"
-      className={`page${enterClass}`}
-      tabIndex={-1}
-      onAnimationEnd={wave !== 0 ? handleAnimationEnd : undefined}
-    >
-      {children}
-    </div>
-  );
+    el.addEventListener('animationend', onEnd);
+    const timer = window.setTimeout(clear, PAGE_TRANSITION_MS + 30);
+    return () => {
+      el.removeEventListener('animationend', onEnd);
+      window.clearTimeout(timer);
+      clear();
+    };
+  }, [pathname, targetId]);
+
+  return null;
 }

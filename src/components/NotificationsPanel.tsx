@@ -183,7 +183,7 @@ export default function NotificationsPanel({
   const earlierOpen = Boolean(expanded[EARLIER_KEY]);
 
   return (
-    <div className="panel">
+    <div className="panel notifications-panel">
       <div className="panel-title">
         <h2>Crawler notices</h2>
         {events.some((event) => !event.isRead) ? (

@@ -8,7 +8,7 @@ import type { CrawlEventView } from '@/lib/types';
 
 const NotificationsPanel = dynamic(() => import('@/components/NotificationsPanel'), {
   loading: () => (
-    <div className="panel" role="status" aria-busy="true" aria-label="Loading notifications">
+    <div className="panel notifications-panel" role="status" aria-busy="true" aria-label="Loading notifications">
       <div className="panel-title">
         <h2>Crawler notices</h2>
       </div>
@@ -107,7 +107,7 @@ export default function NotificationsBell() {
   }
 
   return (
-    <div className="panel-wrap" ref={wrapRef}>
+    <div className="panel-wrap notifications-panel-wrap" ref={wrapRef}>
       <button
         type="button"
         className="icon-button"

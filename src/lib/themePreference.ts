@@ -86,9 +86,6 @@ export function themeBootstrapScript(
     `r.dataset.theme=b;` +
     `if(t!==b){r.dataset.palette=t;}else{delete r.dataset.palette;}` +
     `r.style.colorScheme=b==='system'?(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'):b;` +
-    `var c=document.querySelector('meta[name="color-scheme"]');` +
-    `if(!c){c=document.createElement('meta');c.name='color-scheme';document.head.appendChild(c);}` +
-    `c.content=b==='system'?'light dark':b;` +
     `}catch(e){}`
   );
 }

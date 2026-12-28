@@ -356,4 +356,12 @@ describe('motion CSS and component guardrails', () => {
       /@media\s*\(prefers-reduced-motion:\s*reduce\)[\s\S]*?\.button:active[\s\S]*?transform:\s*none\s*!important/
     );
   });
+
+  it('keeps #main-content as a Server Component wrapper with PageTransition as a sibling', () => {
+    const layoutTsx = readRepoFile('src/app/layout.tsx');
+    expect(layoutTsx).toContain('<PageTransition targetId="main-content" />');
+    expect(layoutTsx).toContain('<div id="main-content" className="page" tabIndex={-1}>');
+    expect(layoutTsx).toContain('<Suspense>{children}</Suspense>');
+    expect(layoutTsx).not.toMatch(/<PageTransition[^>]*>\s*\{children\}/);
+  });
 });
