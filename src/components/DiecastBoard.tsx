@@ -4,6 +4,8 @@ import {
   ArrowUp,
   CarFront,
   ChevronDown,
+  ChevronLeft,
+  ChevronRight,
   ExternalLink,
   Eye,
   EyeOff,
@@ -14,7 +16,7 @@ import {
   X
 } from 'lucide-react';
 import Link from 'next/link';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import {
   AU_STATUS_LABEL,
@@ -38,6 +40,10 @@ import {
   formatCnPrice
 } from '@/lib/diecastCnPrice';
 import { toggleDiecastHiddenId } from '@/lib/diecastHidden';
+import {
+  computeHoverPreviewPosition,
+  type HoverPreviewBox
+} from '@/lib/diecastHoverPreview';
 
 import ImageLightbox from './ImageLightbox';
 import InfoTip from './InfoTip';
@@ -48,6 +54,8 @@ const TAB_DEFS: ReadonlyArray<{ id: BoardTab; label: string }> = [
   { id: 'leftovers_2025', label: '2025 leftovers' },
   { id: 'archive', label: 'Archive' }
 ];
+
+const SIDEBAR_STORAGE_KEY = 'pt:dh:sidebar-collapsed';
 
 const MAINLINE_FILTERS: ReadonlyArray<{ id: MainlineSubFilter; label: string }> = [
   { id: 'all', label: 'All' },
@@ -203,10 +211,16 @@ export default function DiecastBoard({
   const [lightboxOpen, setLightboxOpen] = useState(false);
   const [showFloatDock, setShowFloatDock] = useState(false);
   const [sheetOpen, setSheetOpen] = useState(false);
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  const [hoverPreview, setHoverPreview] = useState<{
+    item: DiecastItem;
+    box: HoverPreviewBox;
+  } | null>(null);
 
   const dialogRef = useRef<HTMLDialogElement>(null);
   const sheetDialogRef = useRef<HTMLDialogElement>(null);
   const controlsSentinelRef = useRef<HTMLDivElement>(null);
+  const hoverTimerRef = useRef<number | null>(null);
   const lastTriggerRef = useRef<HTMLButtonElement | null>(null);
   const hiddenIdsRef = useRef<string[]>(initialHiddenIds);
 
@@ -309,6 +323,78 @@ export default function DiecastBoard({
     }
   }, [sheetOpen]);
 
+  const clearHoverPreview = useCallback(() => {
+    if (hoverTimerRef.current !== null) {
+      window.clearTimeout(hoverTimerRef.current);
+      hoverTimerRef.current = null;
+    }
+    setHoverPreview(null);
+  }, []);
+
+  const scheduleHoverPreview = useCallback(
+    (item: DiecastItem, el: HTMLElement) => {
+      if (!item.image || selected !== null || sheetOpen) return;
+      if (
+        typeof window === 'undefined' ||
+        !window.matchMedia('(hover: hover) and (pointer: fine)').matches
+      ) {
+        return;
+      }
+      if (hoverTimerRef.current !== null) {
+        window.clearTimeout(hoverTimerRef.current);
+      }
+      hoverTimerRef.current = window.setTimeout(() => {
+        hoverTimerRef.current = null;
+        const rect = el.getBoundingClientRect();
+        const box = computeHoverPreviewPosition(rect, {
+          width: window.innerWidth,
+          height: window.innerHeight,
+          topOffset: 72
+        });
+        setHoverPreview({ item, box });
+      }, 150);
+    },
+    [selected, sheetOpen]
+  );
+
+  useEffect(() => {
+    try {
+      if (window.localStorage.getItem(SIDEBAR_STORAGE_KEY) === '1') {
+        setSidebarCollapsed(true);
+      }
+    } catch {
+      // Ignore storage access errors in private browsing.
+    }
+  }, []);
+
+  useEffect(() => {
+    window.addEventListener('scroll', clearHoverPreview, { passive: true });
+    window.addEventListener('resize', clearHoverPreview, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', clearHoverPreview);
+      window.removeEventListener('resize', clearHoverPreview);
+      if (hoverTimerRef.current !== null) {
+        window.clearTimeout(hoverTimerRef.current);
+      }
+    };
+  }, [clearHoverPreview]);
+
+  useEffect(() => {
+    clearHoverPreview();
+  }, [tab, query, sectionFilter, sidebarCollapsed, sheetOpen, clearHoverPreview]);
+
+  function toggleSidebar() {
+    setSidebarCollapsed((prev) => {
+      const next = !prev;
+      try {
+        window.localStorage.setItem(SIDEBAR_STORAGE_KEY, next ? '1' : '0');
+      } catch {
+        // Ignore storage write errors.
+      }
+      return next;
+    });
+  }
+
   useEffect(() => {
     const dialog = dialogRef.current;
     if (!dialog) return;
@@ -356,6 +442,7 @@ export default function DiecastBoard({
   }
 
   function openDetail(item: DiecastItem, trigger: HTMLButtonElement) {
+    clearHoverPreview();
     lastTriggerRef.current = trigger;
     setSelected(item);
   }
@@ -416,7 +503,11 @@ export default function DiecastBoard({
           )}
         </div>
 
-        <div className="dh-photo-box">
+        <div
+          className="dh-photo-box"
+          onMouseEnter={(event) => scheduleHoverPreview(item, event.currentTarget)}
+          onMouseLeave={clearHoverPreview}
+        >
           <DiecastThumb item={item} size="card" />
         </div>
 
@@ -498,7 +589,7 @@ export default function DiecastBoard({
             </span>
             <h1>Diecast hunt</h1>
             <InfoTip label="About shelf order">
-              {data.auFocusNote} Tap any card to inspect the photo, then tap the photo to open full-screen zoom.
+              {data.auFocusNote} Hover a photo on desktop to preview larger, or tap any card for details and full-screen zoom.
             </InfoTip>
           </div>
           <span className="dh-updated">Updated {data.updatedAt}</span>
@@ -511,9 +602,48 @@ export default function DiecastBoard({
         ) : null}
       </header>
 
-      <div className="dh-layout">
+      <div className={`dh-layout${sidebarCollapsed ? ' is-collapsed' : ''}`}>
         <aside className="dh-sidebar" aria-label="Diecast filters">
+          <div className="dh-sidebar-rail">
+            <button
+              type="button"
+              className="dh-expand-btn"
+              onClick={toggleSidebar}
+              aria-label="Expand filters sidebar"
+              aria-expanded={false}
+              title="Show filters"
+            >
+              <ChevronRight size={16} aria-hidden="true" />
+              <span className="dh-rail-year">
+                {tab === 'y2027'
+                  ? '27'
+                  : tab === 'y2026'
+                    ? '26'
+                    : tab === 'leftovers_2025'
+                      ? '25'
+                      : 'Ar'}
+              </span>
+              {query || sectionFilter !== null ? (
+                <span className="dh-rail-dot" aria-label="Active filters" />
+              ) : null}
+            </button>
+          </div>
+
           <div className="dh-controls">
+            <div className="dh-sidebar-head">
+              <span className="dh-sidebar-label">Filters</span>
+              <button
+                type="button"
+                className="dh-collapse-btn"
+                onClick={toggleSidebar}
+                aria-label="Collapse filters sidebar"
+                aria-expanded={true}
+                title="Collapse sidebar"
+              >
+                <ChevronLeft size={16} aria-hidden="true" />
+              </button>
+            </div>
+
             <div className="dh-tabs" role="tablist" aria-label="Release window">
               {TAB_DEFS.map((def) => {
                 const active = tab === def.id;
@@ -1131,6 +1261,43 @@ export default function DiecastBoard({
         }
         onClose={() => setLightboxOpen(false)}
       />
+
+      {hoverPreview && hoverPreview.item.image && !selected ? (
+        <div
+          className="dh-hover-preview"
+          role="presentation"
+          aria-hidden="true"
+          style={{
+            left: `${hoverPreview.box.left}px`,
+            top: `${hoverPreview.box.top}px`,
+            width: `${hoverPreview.box.width}px`
+          }}
+        >
+          <div
+            className="dh-hover-preview-img-wrap"
+            style={{ maxHeight: `${Math.max(200, hoverPreview.box.maxHeight - 68)}px` }}
+          >
+            {/* eslint-disable-next-line @next/next/no-img-element -- local pre-sized WebP */}
+            <img
+              src={hoverPreview.item.image}
+              alt=""
+              className="dh-hover-preview-img"
+            />
+          </div>
+          <div className="dh-hover-preview-meta">
+            <strong>{hoverPreview.item.castingName}</strong>
+            <span>
+              {hoverPreview.item.year} {hoverPreview.item.caseOrMix}
+              {cardMetaLabel(hoverPreview.item) ? ` · ${cardMetaLabel(hoverPreview.item)}` : ''}
+              {hoverPreview.item.cnPriceRef &&
+              (hoverPreview.item.cnPriceRef.confidence === 'high' ||
+                hoverPreview.item.cnPriceRef.confidence === 'medium')
+                ? ` · CN ~${formatCnPrice(hoverPreview.item.cnPriceRef.priceCny)}`
+                : ''}
+            </span>
+          </div>
+        </div>
+      ) : null}
     </main>
   );
 }
