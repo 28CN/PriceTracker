@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "updatedAt": "2026-12-27",
+  "updatedAt": "2026-12-28",
   "auFocusNote": "Released waves (Out) appear newest-first; announced or unconfirmed future waves (Coming) follow in release order.",
   "cardCornerGuides": [
     {
@@ -3967,6 +3967,198 @@
         "Orange Track Diecast"
       ],
       "cnPriceRef": null
+    },
+    {
+      "id": "hw-2027-j-sth",
+      "section": "hw_mainline_chases",
+      "brand": "Hot Wheels",
+      "line": "Mainline",
+      "year": 2027,
+      "caseOrMix": "Case J (TBD)",
+      "caseOrder": 9,
+      "toyCode": null,
+      "seriesName": null,
+      "seriesNumber": null,
+      "castingName": "'16 Bugatti Chiron",
+      "tier": "STH",
+      "auStatus": "coming",
+      "image": "/diecast/hw-2027-j-sth.webp",
+      "imageKind": "loose",
+      "spotTip": "Spectraflame pink with white Real Riders rims and pink lip (designer Leeway Chang preview; case letter TBD).",
+      "whyWorth": null,
+      "cnPriceRef": null,
+      "sources": [
+        "Lamley Group",
+        "Wheel Wonderland"
+      ]
+    },
+    {
+      "id": "hw-2027-k-sth",
+      "section": "hw_mainline_chases",
+      "brand": "Hot Wheels",
+      "line": "Mainline",
+      "year": 2027,
+      "caseOrMix": "Case K (TBD)",
+      "caseOrder": 10,
+      "toyCode": null,
+      "seriesName": null,
+      "seriesNumber": null,
+      "castingName": "'98 Toyota Altezza",
+      "tier": "STH",
+      "auStatus": "coming",
+      "image": "/diecast/hw-2027-k-sth.webp",
+      "imageKind": "loose",
+      "spotTip": "Spectraflame gunmetal grey with gold side logos (regular uses grey stripes) and gold modern Supercar Real Riders.",
+      "whyWorth": null,
+      "cnPriceRef": null,
+      "sources": [
+        "Lamley Group",
+        "ColleX",
+        "Wheel Wonderland"
+      ]
+    },
+    {
+      "id": "hw-2027-f-th",
+      "section": "hw_mainline_chases",
+      "brand": "Hot Wheels",
+      "line": "Mainline",
+      "year": 2027,
+      "caseOrMix": "Case F (TBD)",
+      "caseOrder": 6,
+      "toyCode": "JPD14",
+      "seriesName": "HW Dream Garage",
+      "seriesNumber": null,
+      "castingName": "Tooned Purple Passion",
+      "tier": "TH",
+      "auStatus": "coming",
+      "image": null,
+      "imageKind": "none",
+      "spotTip": "Satin black with orange flames & scallops and silver TH flame logo on the sides (case letter disputed between E/F).",
+      "whyWorth": null,
+      "cnPriceRef": null,
+      "sources": [
+        "HotWheelsHub",
+        "Wheel Wonderland",
+        "ColleX"
+      ]
+    },
+    {
+      "id": "hw-2027-g-th",
+      "section": "hw_mainline_chases",
+      "brand": "Hot Wheels",
+      "line": "Mainline",
+      "year": 2027,
+      "caseOrMix": "Case G (TBD)",
+      "caseOrder": 7,
+      "toyCode": null,
+      "seriesName": null,
+      "seriesNumber": null,
+      "castingName": "Gazella R",
+      "tier": "TH",
+      "auStatus": "coming",
+      "image": null,
+      "imageKind": "none",
+      "spotTip": "Upcoming 2027 regular Treasure Hunt; case letter and carded photo still pending.",
+      "whyWorth": null,
+      "cnPriceRef": null,
+      "sources": [
+        "Super Hunt Club",
+        "Wheel Wonderland",
+        "ColleX"
+      ]
+    },
+    {
+      "id": "ss-2027-lny-z4",
+      "section": "hw_street_standouts",
+      "brand": "Hot Wheels",
+      "line": "Silver Series",
+      "year": 2027,
+      "caseOrMix": "Lunar New Year",
+      "caseOrder": 1,
+      "toyCode": "JPR80",
+      "seriesName": "2027 Lunar New Year (Year of the Ram)",
+      "seriesNumber": null,
+      "castingName": "BMW Z4 M Motorsport",
+      "tier": "Hype",
+      "auStatus": "coming",
+      "image": "/diecast/ss-2027-lny-z4.webp",
+      "imageKind": "carded",
+      "spotTip": null,
+      "whyWorth": "2027 Year of the Ram Lunar New Year gold/red special card — strong China resale demand.",
+      "cnPriceRef": null,
+      "sources": [
+        "HWheadline"
+      ]
+    },
+    {
+      "id": "pc-2027-pizza-planet",
+      "section": "hw_rigs_novelty",
+      "brand": "Hot Wheels",
+      "line": "Pop Culture",
+      "year": 2027,
+      "caseOrMix": "Mix B",
+      "caseOrder": 2,
+      "toyCode": null,
+      "seriesName": "Toy Story",
+      "seriesNumber": "3/5",
+      "castingName": "Pizza Planet Truck",
+      "tier": "Hype",
+      "auStatus": "coming",
+      "image": "/diecast/pc-2027-pizza-planet.webp",
+      "imageKind": "carded",
+      "spotTip": null,
+      "whyWorth": "Iconic Pixar Toy Story metal/metal Real Riders truck; first re-release since 2019 (2 per 10-car case).",
+      "cnPriceRef": null,
+      "sources": [
+        "HWheadline"
+      ]
+    },
+    {
+      "id": "pc-2027-deadpool-truck",
+      "section": "hw_rigs_novelty",
+      "brand": "Hot Wheels",
+      "line": "Pop Culture",
+      "year": 2027,
+      "caseOrMix": "Mix B",
+      "caseOrder": 2,
+      "toyCode": null,
+      "seriesName": "Deadpool",
+      "seriesNumber": "4/5",
+      "castingName": "Deadpool Chimichanga Truck",
+      "tier": "Hype",
+      "auStatus": "coming",
+      "image": "/diecast/pc-2027-deadpool-truck.webp",
+      "imageKind": "carded",
+      "spotTip": null,
+      "whyWorth": "Iconic Marvel Deadpool food truck; first metal/metal Real Riders re-release since 2018.",
+      "cnPriceRef": null,
+      "sources": [
+        "HWheadline"
+      ]
+    },
+    {
+      "id": "cc-2027-md-evo3",
+      "section": "hw_street_standouts",
+      "brand": "Hot Wheels",
+      "line": "Car Culture",
+      "year": 2027,
+      "caseOrMix": "Mix A",
+      "caseOrder": 1,
+      "toyCode": null,
+      "seriesName": "Mountain Drifters",
+      "seriesNumber": "2/5",
+      "castingName": "'95 Mitsubishi Lancer Evolution III",
+      "tier": "Hype",
+      "auStatus": "out",
+      "image": "/diecast/cc-2027-md-evo3.webp",
+      "imageKind": "carded",
+      "spotTip": null,
+      "whyWorth": "New 2027 Car Culture casting — Initial D Kyoichi Sudo's iconic Evo III, already hitting pegs with Mountain Drifters.",
+      "cnPriceRef": null,
+      "sources": [
+        "HWheadline",
+        "Orange Track Diecast"
+      ]
     }
   ]
 }
