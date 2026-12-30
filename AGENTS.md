@@ -45,7 +45,7 @@ Next.js 15 (App Router), Supabase (Postgres, Auth, RLS), Vercel **Hobby** (4 h F
 
 - Identity: `Ruoilin Li <noreply@users.noreply.github.com>` (set per checkout). Short human-style messages.
 - No rebase, force-push or history rewriting; never use GitHub's squash button (squash locally).
-- One cohesive branch/PR per work block; one agent per branch; delete remote feature branches after merge. `*.md`-only changes skip Vercel builds.
+- Work directly on `main` for small, clean changes. Only create a branch when genuinely needed (risky multi-step work, parallel agents, or requested); one agent per branch, and always delete the branch locally and on remote right after merge. `*.md`-only changes skip Vercel builds.
 
 ## Working with the owner
 
