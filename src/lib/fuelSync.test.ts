@@ -39,6 +39,7 @@ describe('syncFuelPricesIfDue', () => {
   it('fetches 4 fuel types with 2s spacing, conditional GET, upserts, and prunes >14 days', async () => {
     const sleep = vi.fn<(ms: number) => Promise<void>>(async () => {});
     const upsertPrices = vi.fn<(rows: unknown[]) => Promise<void>>(async () => {});
+    const upsertDailySummaries = vi.fn<(rows: unknown[]) => Promise<void>>(async () => {});
     const pruneOlderThan = vi.fn<(cutoff: string) => Promise<void>>(async () => {});
     const saveSuccess = vi.fn(async () => {});
     const fetchRss = vi.fn<
@@ -69,6 +70,7 @@ describe('syncFuelPricesIfDue', () => {
         }),
         markAttempt: vi.fn(async () => {}),
         upsertPrices,
+        upsertDailySummaries,
         pruneOlderThan,
         saveSuccess
       },
@@ -84,6 +86,8 @@ describe('syncFuelPricesIfDue', () => {
     expect(sleep).toHaveBeenCalledWith(FUEL_REQUEST_SPACING_MS);
     expect(upsertPrices).toHaveBeenCalledTimes(1);
     expect(upsertPrices.mock.calls[0][0]).toHaveLength(4);
+    expect(upsertDailySummaries).toHaveBeenCalledTimes(1);
+    expect(upsertDailySummaries.mock.calls[0][0]).toHaveLength(4);
     expect(pruneOlderThan).toHaveBeenCalledWith('2026-11-23');
     expect(saveSuccess).toHaveBeenCalledWith(
       expect.objectContaining({

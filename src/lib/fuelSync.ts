@@ -9,6 +9,7 @@ import {
   type FuelRefreshStateRow,
   type FuelTypeId
 } from '@/lib/fuel';
+import { buildFuelDailySummaries, type FuelDailySummaryRow } from '@/lib/fuelCycle';
 import { createAdminSupabaseClient } from '@/lib/supabase/admin';
 
 export const FUEL_REQUEST_SPACING_MS = 2_000;
@@ -24,6 +25,7 @@ type FuelSyncStore = {
   readState: () => Promise<{ state: FuelRefreshStateRow | null; missingTable?: boolean }>;
   markAttempt: (nowIso: string) => Promise<void>;
   upsertPrices: (rows: Array<FuelPriceRow & { fetched_at: string }>) => Promise<void>;
+  upsertDailySummaries?: (rows: FuelDailySummaryRow[]) => Promise<void>;
   pruneOlderThan: (cutoffDay: string) => Promise<void>;
   saveSuccess: (patch: {
     last_ok_at: string;
@@ -48,7 +50,10 @@ export type FuelSyncDeps = {
 function isMissingRelationError(error: { code?: string; message?: string } | null | undefined): boolean {
   if (!error) return false;
   if (error.code === '42P01' || error.code === 'PGRST205') return true;
-  return /fuel_refresh_state|fuel_prices/i.test(error.message ?? '') && /does not exist|schema cache/i.test(error.message ?? '');
+  return (
+    /fuel_refresh_state|fuel_prices|fuel_daily_summary/i.test(error.message ?? '') &&
+    /does not exist|schema cache/i.test(error.message ?? '')
+  );
 }
 
 function createDefaultStore(): FuelSyncStore {
@@ -86,6 +91,21 @@ function createDefaultStore(): FuelSyncStore {
           .from('fuel_prices')
           .upsert(chunk, { onConflict: 'day,fuel_type,station_key' });
         if (error) throw new Error(error.message);
+      }
+    },
+
+    async upsertDailySummaries(rows) {
+      if (rows.length === 0) return;
+      const supabase = createAdminSupabaseClient();
+      const { error } = await supabase
+        .from('fuel_daily_summary')
+        .upsert(rows, { onConflict: 'day,fuel_type' });
+      if (error) {
+        if (isMissingRelationError(error)) {
+          console.warn('[fuel] fuel_daily_summary table not found yet; skipping summary upsert');
+          return;
+        }
+        throw new Error(error.message);
       }
     },
 
@@ -226,6 +246,9 @@ export async function syncFuelPricesIfDue(deps: FuelSyncDeps = defaultDeps): Pro
 
     if (collected.length > 0) {
       await deps.store.upsertPrices(collected);
+      if (deps.store.upsertDailySummaries) {
+        await deps.store.upsertDailySummaries(buildFuelDailySummaries(collected, nowIso));
+      }
       await deps.store.pruneOlderThan(addIsoDays(plan.todayDay, -FUEL_RETENTION_DAYS));
     }
 

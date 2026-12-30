@@ -1,6 +1,6 @@
 // Pure Perth fuel cycle summary computed from existing rolling 14-day fuel_prices rows.
 // No I/O, no invented numbers: returns null when fewer than MIN_CYCLE_DAYS are present.
-import { addIsoDays, formatCpl, type FuelTypeId } from '@/lib/fuel';
+import { addIsoDays, formatCpl, type FuelPriceRow, type FuelTypeId } from '@/lib/fuel';
 
 export const MIN_CYCLE_DAYS = 5;
 export const CYCLE_WINDOW_DAYS = 14;
@@ -27,6 +27,19 @@ export type FuelHistoryDay = {
   medianCpl: number;
   lowCpl: number;
   stationCount: number;
+};
+
+export type FuelDailySummaryRow = {
+  day: string;
+  fuel_type: FuelTypeId;
+  low_cpl: number;
+  median_cpl: number;
+  high_cpl: number;
+  low_station_key: string | null;
+  low_station_name: string | null;
+  low_suburb: string | null;
+  station_count: number;
+  updated_at: string;
 };
 
 export type FuelCyclePhase = 'cheap' | 'easing' | 'high' | 'steady';
@@ -113,6 +126,63 @@ export function summariseFuelHistory(rows: readonly RawFuelHistorySample[]): Fue
 
   result.sort((a, b) => a.fuelType - b.fuelType || a.day.localeCompare(b.day));
   return result;
+}
+
+/**
+ * Aggregate parsed FuelWatch station rows into one compact row per (day, fuel_type)
+ * for long-term storage in public.fuel_daily_summary (4 rows/day, ~1,460 rows/year).
+ */
+export function buildFuelDailySummaries(
+  rows: readonly Pick<FuelPriceRow, 'day' | 'fuel_type' | 'station_key' | 'trading_name' | 'suburb' | 'price_cpl'>[],
+  updatedAt: string
+): FuelDailySummaryRow[] {
+  type Bucket = {
+    day: string;
+    fuelType: FuelTypeId;
+    entries: Array<{ price: number; stationKey: string; tradingName: string; suburb: string }>;
+  };
+
+  const buckets = new Map<string, Bucket>();
+
+  for (const row of rows) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(row.day)) continue;
+    if (!Number.isFinite(row.price_cpl) || row.price_cpl <= 0 || row.price_cpl >= 1000) continue;
+    const key = `${row.fuel_type}:${row.day}`;
+    let bucket = buckets.get(key);
+    if (!bucket) {
+      bucket = { day: row.day, fuelType: row.fuel_type, entries: [] };
+      buckets.set(key, bucket);
+    }
+    bucket.entries.push({
+      price: row.price_cpl,
+      stationKey: row.station_key,
+      tradingName: row.trading_name,
+      suburb: row.suburb
+    });
+  }
+
+  const summaries: FuelDailySummaryRow[] = [];
+  for (const bucket of buckets.values()) {
+    bucket.entries.sort((a, b) => a.price - b.price || a.stationKey.localeCompare(b.stationKey));
+    const prices = bucket.entries.map((entry) => entry.price);
+    const lowest = bucket.entries[0];
+    const highest = bucket.entries[bucket.entries.length - 1];
+    summaries.push({
+      day: bucket.day,
+      fuel_type: bucket.fuelType,
+      low_cpl: round1(lowest.price),
+      median_cpl: round1(medianOf(prices)),
+      high_cpl: round1(highest.price),
+      low_station_key: lowest.stationKey.slice(0, 160) || null,
+      low_station_name: lowest.tradingName.slice(0, 160) || null,
+      low_suburb: lowest.suburb.slice(0, 80) || null,
+      station_count: bucket.entries.length,
+      updated_at: updatedAt
+    });
+  }
+
+  summaries.sort((a, b) => a.day.localeCompare(b.day) || a.fuel_type - b.fuel_type);
+  return summaries;
 }
 
 function formatCheapestWeekdays(days: readonly FuelHistoryDay[]): {

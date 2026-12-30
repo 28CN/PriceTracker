@@ -23,8 +23,10 @@ import {
 } from '@/lib/fuelCycle';
 import { DEFAULT_FUEL_PREFERENCE, fetchFuelPreference } from '@/lib/fuelPreference';
 import {
+  fetchFuelDailySummaries,
   fetchFuelHistoryRows,
   fetchFuelPriceRows,
+  type RawDailySummaryRow,
   type RawFuelRow,
   type RawHistoryRow
 } from '@/lib/fuelQueries';
@@ -66,9 +68,9 @@ export default async function FuelPage() {
     loadPerthSuburbs()
   ]);
 
-  const [pricesResult, historyResult, preference] = await Promise.all([
+  const [pricesResult, summaryResult, preference] = await Promise.all([
     fetchFuelPriceRows(supabase, [todayDay, tomorrowDay]),
-    fetchFuelHistoryRows(supabase, historyStartDay, todayDay),
+    fetchFuelDailySummaries(supabase, historyStartDay, todayDay),
     viewer ? fetchFuelPreference(supabase, viewer.id) : Promise.resolve(DEFAULT_FUEL_PREFERENCE)
   ]);
 
@@ -93,16 +95,31 @@ export default async function FuelPage() {
       fetched_at: row.fetched_at
     }));
 
-  const historySamples: RawFuelHistorySample[] = historyResult.error
-    ? []
-    : ((historyResult.data ?? []) as RawHistoryRow[])
-        .filter((row) => isFuelType(row.fuel_type))
-        .map((row) => ({
-          day: row.day,
-          fuel_type: row.fuel_type as FuelPriceRow['fuel_type'],
-          price_cpl: Number(row.price_cpl)
-        }));
-  const history: FuelHistoryDay[] = summariseFuelHistory(historySamples);
+  let history: FuelHistoryDay[] = [];
+  if (!summaryResult.error && summaryResult.data.length > 0) {
+    history = (summaryResult.data as RawDailySummaryRow[])
+      .filter((row) => isFuelType(row.fuel_type))
+      .map((row) => ({
+        day: row.day,
+        fuelType: row.fuel_type as FuelPriceRow['fuel_type'],
+        medianCpl: Number(row.median_cpl),
+        lowCpl: Number(row.low_cpl),
+        stationCount: Number(row.station_count)
+      }));
+  } else {
+    // Fallback to rolling 14-day fuel_prices before the summary table is migrated or populated.
+    const historyResult = await fetchFuelHistoryRows(supabase, historyStartDay, todayDay);
+    const historySamples: RawFuelHistorySample[] = historyResult.error
+      ? []
+      : ((historyResult.data ?? []) as RawHistoryRow[])
+          .filter((row) => isFuelType(row.fuel_type))
+          .map((row) => ({
+            day: row.day,
+            fuel_type: row.fuel_type as FuelPriceRow['fuel_type'],
+            price_cpl: Number(row.price_cpl)
+          }));
+    history = summariseFuelHistory(historySamples);
+  }
 
   const hasToday = rows.some((row) => row.day === todayDay);
   const hasTomorrow = rows.some((row) => row.day === tomorrowDay);

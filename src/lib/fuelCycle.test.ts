@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import {
   buildFuelCycleCue,
+  buildFuelDailySummaries,
   summariseFuelHistory,
   weekdayShortForIsoDay,
   type FuelHistoryDay
@@ -31,6 +32,49 @@ describe('summariseFuelHistory', () => {
     expect(summarised).toEqual([
       { day: '2026-12-21', fuelType: 1, medianCpl: 171.9, lowCpl: 169.9, stationCount: 3 },
       { day: '2026-12-21', fuelType: 4, medianCpl: 192.5, lowCpl: 192.5, stationCount: 1 }
+    ]);
+  });
+});
+
+describe('buildFuelDailySummaries', () => {
+  it('computes one compact summary row per (day, fuel_type) with deterministic lowest station', () => {
+    const updatedAt = '2026-12-30T06:40:00Z';
+    const summaries = buildFuelDailySummaries(
+      [
+        { day: '2026-12-30', fuel_type: 1, station_key: 'b-station', trading_name: 'Vibe Morley', suburb: 'MORLEY', price_cpl: 183.7 },
+        { day: '2026-12-30', fuel_type: 1, station_key: 'a-station', trading_name: 'Costco Perth Airport', suburb: 'PERTH AIRPORT', price_cpl: 183.7 },
+        { day: '2026-12-30', fuel_type: 1, station_key: 'c-station', trading_name: 'Ampol Como', suburb: 'COMO', price_cpl: 199.9 },
+        { day: '2026-12-30', fuel_type: 4, station_key: 'd-station', trading_name: 'Atlas Ascot', suburb: 'ASCOT', price_cpl: 192.5 },
+        { day: 'bad-day', fuel_type: 1, station_key: 'x', trading_name: 'Bad', suburb: 'BAD', price_cpl: 150 }
+      ],
+      updatedAt
+    );
+
+    expect(summaries).toEqual([
+      {
+        day: '2026-12-30',
+        fuel_type: 1,
+        low_cpl: 183.7,
+        median_cpl: 183.7,
+        high_cpl: 199.9,
+        low_station_key: 'a-station',
+        low_station_name: 'Costco Perth Airport',
+        low_suburb: 'PERTH AIRPORT',
+        station_count: 3,
+        updated_at: updatedAt
+      },
+      {
+        day: '2026-12-30',
+        fuel_type: 4,
+        low_cpl: 192.5,
+        median_cpl: 192.5,
+        high_cpl: 192.5,
+        low_station_key: 'd-station',
+        low_station_name: 'Atlas Ascot',
+        low_suburb: 'ASCOT',
+        station_count: 1,
+        updated_at: updatedAt
+      }
     ]);
   });
 });

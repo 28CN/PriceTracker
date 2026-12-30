@@ -27,6 +27,15 @@ export type RawHistoryRow = {
   price_cpl: number | string;
 };
 
+export type RawDailySummaryRow = {
+  day: string;
+  fuel_type: number;
+  low_cpl: number | string;
+  median_cpl: number | string;
+  high_cpl: number | string;
+  station_count: number;
+};
+
 export type FuelQueryResult<T> = {
   data: T[];
   error: { message: string } | null;
@@ -103,4 +112,20 @@ export async function fetchFuelHistoryRows(
       maxRows: options?.maxRows ?? FUEL_HISTORY_MAX_ROWS
     }
   );
+}
+
+export async function fetchFuelDailySummaries(
+  supabase: Pick<SupabaseClient, 'from'>,
+  fromDay: string,
+  toDay: string
+): Promise<FuelQueryResult<RawDailySummaryRow>> {
+  const { data, error } = await supabase
+    .from('fuel_daily_summary')
+    .select('day, fuel_type, low_cpl, median_cpl, high_cpl, station_count')
+    .gte('day', fromDay)
+    .lte('day', toDay)
+    .order('fuel_type', { ascending: true })
+    .order('day', { ascending: true });
+  if (error) return { data: [], error };
+  return { data: (data as RawDailySummaryRow[] | null) ?? [], error: null };
 }
