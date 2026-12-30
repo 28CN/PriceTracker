@@ -256,6 +256,16 @@ trip_run_items,checked_by_label,text,YES
 trip_run_items,product_id,uuid,NO
 trip_run_items,shop_key,text,NO
 trip_run_items,trip_id,uuid,NO
+fuel_daily_summary,day,date,NO
+fuel_daily_summary,fuel_type,smallint,NO
+fuel_daily_summary,high_cpl,numeric,NO
+fuel_daily_summary,low_cpl,numeric,NO
+fuel_daily_summary,low_station_key,text,YES
+fuel_daily_summary,low_station_name,text,YES
+fuel_daily_summary,low_suburb,text,YES
+fuel_daily_summary,median_cpl,numeric,NO
+fuel_daily_summary,station_count,integer,NO
+fuel_daily_summary,updated_at,timestamp with time zone,NO
 fuel_prices,address,text,NO
 fuel_prices,brand,text,NO
 fuel_prices,day,date,NO
