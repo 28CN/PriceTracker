@@ -6,7 +6,6 @@ import Link from 'next/link';
 import BoughtButton from '@/components/BoughtButton';
 import CollectionControl from '@/components/CollectionControl';
 import { useCurrency } from '@/components/CurrencyProvider';
-import DeleteProductButton from '@/components/DeleteProductButton';
 import InfoTip from '@/components/InfoTip';
 import PausedPriceNote from '@/components/PausedPriceNote';
 import RetailerLogo from '@/components/RetailerLogo';
@@ -41,13 +40,11 @@ function LastSeen({ iso }: { iso: string | null | undefined }) {
 export default function ProductOfferRows({
   product,
   readOnly = false,
-  onAddLink,
-  onDeleted
+  onAddLink
 }: {
   product: ProductView;
   readOnly?: boolean;
   onAddLink?: () => void;
-  onDeleted?: () => void;
 }) {
   const { formatPrice, formatUnitPrice } = useCurrency();
   const { cheapestFreshLink, freshOffers } = resolveCardPrice({
@@ -75,12 +72,6 @@ export default function ProductOfferRows({
                 Add shop link
               </Link>
             )}
-            <DeleteProductButton
-              productId={product.id}
-              productName={product.name}
-              readOnly={readOnly}
-              onDeleted={onDeleted}
-            />
           </div>
         ) : null}
       </div>
@@ -232,12 +223,6 @@ export default function ProductOfferRows({
             productId={product.id}
             productName={product.name}
             readOnly={readOnly}
-          />
-          <DeleteProductButton
-            productId={product.id}
-            productName={product.name}
-            readOnly={readOnly}
-            onDeleted={onDeleted}
           />
         </div>
       ) : null}

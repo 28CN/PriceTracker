@@ -294,6 +294,7 @@ export default function ProductDetailPanel({
             product={product}
             categories={categories}
             onClose={() => setIsEditing(false)}
+            onDeleted={onClose}
           />
         ) : null}
         {product.links.length > 0 ? <PriceChart productId={product.id} /> : null}
@@ -302,7 +303,6 @@ export default function ProductDetailPanel({
             product={product}
             readOnly={readOnly}
             onAddLink={() => setIsEditing(true)}
-            onDeleted={onClose}
           />
         </div>
       </div>

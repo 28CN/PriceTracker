@@ -4,6 +4,7 @@ import { Pause, Play, Save, Trash2, X } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 
+import DeleteProductButton from '@/components/DeleteProductButton';
 import { CATEGORY_NAME_MAX_LENGTH, UNCATEGORISED_LABEL } from '@/lib/categoryName';
 import { isLinkPaused, pausedShopTip } from '@/lib/pausedShops';
 import { detectRetailer } from '@/lib/retailerMeta';
@@ -15,6 +16,7 @@ type Props = {
   product: ProductView;
   categories?: CategoryView[];
   onClose: () => void;
+  onDeleted?: () => void;
 };
 
 type PhotoOption = { url: string; retailer: string };
@@ -70,7 +72,7 @@ function PhotoTile({
   );
 }
 
-export default function EditProductForm({ product, categories = [], onClose }: Props) {
+export default function EditProductForm({ product, categories = [], onClose, onDeleted }: Props) {
   const router = useRouter();
 
   const [name, setName] = useState(product.name);
@@ -493,6 +495,16 @@ export default function EditProductForm({ product, categories = [], onClose }: P
         >
           {feedback.text}
         </p>
+      ) : null}
+
+      {onDeleted ? (
+        <div className="edit-delete-product">
+          <DeleteProductButton
+            productId={product.id}
+            productName={product.name}
+            onDeleted={onDeleted}
+          />
+        </div>
       ) : null}
     </form>
   );

@@ -58,6 +58,7 @@ export default function CollectionControl({
   const [qtyText, setQtyText] = useState(String(mark?.quantity ?? 1));
   const [savedNotice, setSavedNotice] = useState<'saved' | 'removed' | null>(null);
   const [error, setError] = useState('');
+  const [expanded, setExpanded] = useState(false);
 
   const noteId = useId();
   const qtyId = useId();
@@ -221,108 +222,129 @@ export default function CollectionControl({
     noteInputRef.current?.focus();
   }
 
+  const markedLabel = status === 'owned' ? 'Owned' : status === 'wanted' ? 'Wanted' : null;
+
   return (
     <div className="collection-control">
-      <div className="collection-seg" role="group" aria-label={`Collection status for ${productName}`}>
-        {OPTIONS.map((option) => (
-          <button
-            key={option.value}
-            type="button"
-            className={`collection-seg-btn${status === option.value ? ' is-active' : ''}`}
-            aria-pressed={status === option.value}
-            onClick={() => selectOption(option.value)}
-          >
-            {option.label}
-          </button>
-        ))}
-      </div>
+      <button
+        type="button"
+        className={`button collection-toggle${status !== 'none' ? ' is-marked' : ''}`}
+        aria-expanded={expanded}
+        aria-label={
+          markedLabel
+            ? `Collection for ${productName}, ${markedLabel}`
+            : `Collection for ${productName}`
+        }
+        onClick={() => setExpanded((current) => !current)}
+      >
+        Collection
+        {markedLabel && !expanded ? <span className="collection-toggle-status">{markedLabel}</span> : null}
+      </button>
 
-      {status !== 'none' ? (
-        <div className="collection-fields">
-          <div className="collection-field collection-note-field">
-            <div className="collection-field-head">
-              <label htmlFor={noteId}>Case or wave</label>
-              {suggestion ? (
-                <InfoTip label="About case and wave suggestions">
-                  Found in the item name. Tap to fill the box; nothing saves until you finish editing.
-                </InfoTip>
+      {expanded ? (
+        <>
+          <div className="collection-seg" role="group" aria-label={`Collection status for ${productName}`}>
+            {OPTIONS.map((option) => (
+              <button
+                key={option.value}
+                type="button"
+                className={`collection-seg-btn${status === option.value ? ' is-active' : ''}`}
+                aria-pressed={status === option.value}
+                onClick={() => selectOption(option.value)}
+              >
+                {option.label}
+              </button>
+            ))}
+          </div>
+
+          {status !== 'none' ? (
+            <div className="collection-fields">
+              <div className="collection-field collection-note-field">
+                <div className="collection-field-head">
+                  <label htmlFor={noteId}>Case or wave</label>
+                  {suggestion ? (
+                    <InfoTip label="About case and wave suggestions">
+                      Found in the item name. Tap to fill the box; nothing saves until you finish editing.
+                    </InfoTip>
+                  ) : null}
+                </div>
+                <input
+                  ref={noteInputRef}
+                  id={noteId}
+                  type="text"
+                  maxLength={120}
+                  placeholder={suggestion ? `e.g. ${suggestion}` : 'e.g. 2026 Case J'}
+                  value={noteText}
+                  onFocus={() => {
+                    noteFocusedRef.current = true;
+                  }}
+                  onChange={(event) => setNoteText(event.target.value)}
+                  onBlur={() => {
+                    noteFocusedRef.current = false;
+                    if (skipNextBlurSaveRef.current) {
+                      skipNextBlurSaveRef.current = false;
+                      return;
+                    }
+                    saveDetailsOnBlur();
+                  }}
+                  onKeyDown={(event) => {
+                    if (event.key === 'Enter') {
+                      event.preventDefault();
+                      event.currentTarget.blur();
+                    } else if (event.key === 'Escape') {
+                      event.preventDefault();
+                      skipNextBlurSaveRef.current = true;
+                      setNoteText(mark?.note ?? '');
+                      event.currentTarget.blur();
+                    }
+                  }}
+                />
+                {showSuggestion ? (
+                  <div className="collection-suggest">
+                    <button
+                      type="button"
+                      className="collection-suggest-chip"
+                      aria-label={`Use suggestion ${suggestion}`}
+                      onMouseDown={(event) => event.preventDefault()}
+                      onClick={acceptSuggestion}
+                    >
+                      <Plus size={12} aria-hidden="true" />
+                      <span>{suggestion}</span>
+                    </button>
+                  </div>
+                ) : null}
+              </div>
+              {status === 'owned' ? (
+                <label className="collection-field collection-qty-field" htmlFor={qtyId}>
+                  <span>Qty</span>
+                  <input
+                    id={qtyId}
+                    type="number"
+                    inputMode="numeric"
+                    min={1}
+                    max={999}
+                    step={1}
+                    value={qtyText}
+                    onFocus={() => {
+                      qtyFocusedRef.current = true;
+                    }}
+                    onChange={(event) => setQtyText(event.target.value)}
+                    onBlur={() => {
+                      qtyFocusedRef.current = false;
+                      saveDetailsOnBlur();
+                    }}
+                    onKeyDown={(event) => {
+                      if (event.key === 'Enter') {
+                        event.preventDefault();
+                        event.currentTarget.blur();
+                      }
+                    }}
+                  />
+                </label>
               ) : null}
             </div>
-            <input
-              ref={noteInputRef}
-              id={noteId}
-              type="text"
-              maxLength={120}
-              placeholder={suggestion ? `e.g. ${suggestion}` : 'e.g. 2026 Case J'}
-              value={noteText}
-              onFocus={() => {
-                noteFocusedRef.current = true;
-              }}
-              onChange={(event) => setNoteText(event.target.value)}
-              onBlur={() => {
-                noteFocusedRef.current = false;
-                if (skipNextBlurSaveRef.current) {
-                  skipNextBlurSaveRef.current = false;
-                  return;
-                }
-                saveDetailsOnBlur();
-              }}
-              onKeyDown={(event) => {
-                if (event.key === 'Enter') {
-                  event.preventDefault();
-                  event.currentTarget.blur();
-                } else if (event.key === 'Escape') {
-                  event.preventDefault();
-                  skipNextBlurSaveRef.current = true;
-                  setNoteText(mark?.note ?? '');
-                  event.currentTarget.blur();
-                }
-              }}
-            />
-            {showSuggestion ? (
-              <div className="collection-suggest">
-                <button
-                  type="button"
-                  className="collection-suggest-chip"
-                  aria-label={`Use suggestion ${suggestion}`}
-                  onMouseDown={(event) => event.preventDefault()}
-                  onClick={acceptSuggestion}
-                >
-                  <Plus size={12} aria-hidden="true" />
-                  <span>{suggestion}</span>
-                </button>
-              </div>
-            ) : null}
-          </div>
-          {status === 'owned' ? (
-            <label className="collection-field collection-qty-field" htmlFor={qtyId}>
-              <span>Qty</span>
-              <input
-                id={qtyId}
-                type="number"
-                inputMode="numeric"
-                min={1}
-                max={999}
-                step={1}
-                value={qtyText}
-                onFocus={() => {
-                  qtyFocusedRef.current = true;
-                }}
-                onChange={(event) => setQtyText(event.target.value)}
-                onBlur={() => {
-                  qtyFocusedRef.current = false;
-                  saveDetailsOnBlur();
-                }}
-                onKeyDown={(event) => {
-                  if (event.key === 'Enter') {
-                    event.preventDefault();
-                    event.currentTarget.blur();
-                  }
-                }}
-              />
-            </label>
           ) : null}
-        </div>
+        </>
       ) : null}
 
       {savedNotice ? (

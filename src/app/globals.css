@@ -16183,6 +16183,29 @@ html[data-palette='bento'] .tw-row {
   max-width: 100%;
 }
 
+.collection-toggle.is-marked {
+  border-color: color-mix(in srgb, var(--brand) 40%, var(--line));
+  background: var(--brand-soft);
+  color: var(--brand);
+}
+
+.collection-toggle-status {
+  font-weight: 600;
+  color: inherit;
+}
+
+.collection-toggle-status::before {
+  content: '·';
+  margin: 0 6px 0 2px;
+  opacity: 0.7;
+}
+
+.edit-delete-product {
+  margin-top: var(--space-4);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--line);
+}
+
 .collection-seg {
   display: inline-flex;
   align-items: center;

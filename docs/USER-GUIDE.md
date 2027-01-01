@@ -63,7 +63,7 @@ Want a quick starting list? Open **Starter packs** and pick any of the 12 ready-
 - **Pin a category:** Tap the pin button on a category header to keep it pinned at the top and expanded.
 - **Rename a category:** Tap the pencil icon on the left side of a category header (on the dashboard or `/manage`), type the new name, and press **Enter** (or **Escape** to cancel). *Uncategorised* cannot be renamed.
 - **Move a product to another category:** Open **Edit** on a product card (or from the desktop detail panel or `/manage`), change its **Category** dropdown to an existing category, *Uncategorised*, or **New category…**, and tap **Save**.
-- **Delete a link or product:** Open a product's details (desktop right panel or mobile expanded view) or `/manage` and tap **Delete product** to remove a product from your list, or open **Edit** to remove an individual shop link. You will always see a confirmation prompt before anything is deleted; deleting a product hides it from your list while keeping its price history intact (and tracking it again later restores it). Products with no shop links left show **Add shop link** and **Delete product** actions right away.
+- **Delete a link or product:** Open **Edit** on a product (desktop detail panel, mobile card, or `/manage`) and tap **Delete product** to remove it from your list, or **Delete** on a shop link to remove that link only. `/manage` also keeps a **Delete** button on each row. You will always see a confirmation prompt before anything is deleted; deleting a product hides it from your list while keeping its price history intact (and tracking it again later restores it). Products with no shop links left show **Add shop link** right away.
 
 ---
 
@@ -123,7 +123,7 @@ Ideal for collectors or recurring releases (such as *Hot Wheels Premium*, *Car C
 
 - **Price watch (`/watch`):** Shows **Buy now** real sales, **Wait for a sale** + **Sale calendar**, **Price lately** (Low/Typical/High), **Catalogue highlights**, **Smaller pack** shrinkflation alerts, **Bought it** spend & savings log, and **Restock** reminders.
 - **Activity (`/activity`):** 30-day timeline of drops, goals reached, new series finds, and back-in-stock notices with filter chips.
-- **Collection (`/collection`):** Mark items **Owned** or **Wanted** with case/wave notes (plus tap-to-fill suggestions for Hot Wheels & Matchbox) and track cost to complete.
+- **Collection (`/collection`):** Open a product and tap **Collection** to mark it Owned or Wanted, add case/wave notes (plus tap-to-fill suggestions for Hot Wheels & Matchbox), and track cost to complete. A marked item shows Owned or Wanted on the Collection button.
 - **At a shop (`/today`):** Pocket checklist for when you are physically in a store — filter by shop to see items below goal, buy-now, due for restock, or wanted, with quick **Bought** and **Owned** buttons.
 - **Perth fuel (`/fuel`):** WA FuelWatch helper showing whether to fill up today or wait until tomorrow for your suburb and fuel type, with nearby cheap stations and a map.
 - **Partner link & CSV backup (`/account`):**
