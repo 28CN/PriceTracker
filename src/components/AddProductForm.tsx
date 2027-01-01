@@ -13,9 +13,15 @@ import type {
   CrossShopSuggestion,
   CrossShopSuggestionsResult
 } from '@/lib/crossShopSuggestions';
+import {
+  addLinkFromUrl,
+  emptyAddLink,
+  patchAddLink,
+  type AddLinkDraft
+} from '@/lib/addLinkDraft';
 import { isLinkPaused, pausedShopTip } from '@/lib/pausedShops';
 import { cleanHttpUrl, firstUrlIn } from '@/lib/productUrl';
-import { detectRetailer, retailerKey, SUPPORTED_RETAILERS } from '@/lib/retailerMeta';
+import { retailerKey, SUPPORTED_RETAILERS } from '@/lib/retailerMeta';
 import type { CategoryView } from '@/lib/types';
 
 const MAX_LINKS = 20;
@@ -33,13 +39,13 @@ function supportedShopForUrl(rawUrl: string): { name: string; domain: string } |
   return key ? (SUPPORTED_BY_KEY.get(key) ?? null) : null;
 }
 
-type LinkDraft = { url: string; retailer: string };
+type LinkDraft = AddLinkDraft;
 
-const emptyLinks = (): LinkDraft[] => [{ url: '', retailer: '' }];
+const emptyLinks = (): LinkDraft[] => [emptyAddLink()];
 
 function startingLinks(url?: string): LinkDraft[] {
   const links = emptyLinks();
-  if (url) links[0] = { url, retailer: detectRetailer(url) };
+  if (url) links[0] = addLinkFromUrl(url);
   return links;
 }
 
@@ -116,7 +122,7 @@ export default function AddProductForm({
   async function runCrossShopLookup(payload: {
     mode: CrossShopMode;
     name: string;
-    links: LinkDraft[];
+    links: { url: string; retailer: string }[];
     excludeProductId?: string | null;
   }) {
     activeFetchRef.current?.abort();
@@ -190,7 +196,7 @@ export default function AddProductForm({
     setLinks((current) => {
       if (current.some((link) => cleanHttpUrl(link.url) === url)) return current;
       const empty = current.findIndex((link) => !link.url.trim());
-      const draft = { url, retailer: explicitRetailer || detectRetailer(url) };
+      const draft = addLinkFromUrl(url, explicitRetailer);
       if (empty >= 0) {
         placed = true;
         return current.map((link, position) => (position === empty ? draft : link));
@@ -279,12 +285,7 @@ export default function AddProductForm({
         if (position !== index) {
           return link;
         }
-        const next = { ...link, ...patch };
-        // Fill the shop name from the URL unless it has been typed in already.
-        if (patch.url !== undefined && !link.retailer) {
-          next.retailer = detectRetailer(patch.url);
-        }
-        return next;
+        return patchAddLink(link, patch);
       })
     );
   }
@@ -294,7 +295,7 @@ export default function AddProductForm({
       if (current.length >= MAX_LINKS) {
         return current;
       }
-      return [...current, { url: '', retailer: '' }];
+      return [...current, emptyAddLink()];
     });
   }
 
