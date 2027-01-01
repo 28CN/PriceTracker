@@ -2,7 +2,7 @@
 
 Current state, open bugs and the next 1–3 todos only. Under 5 KB. Delete items when done; Git keeps the history.
 
-**Updated:** 28 Dec 2026 · **Last code SHA:** `15179c4` on `main` (Diecast Hunt Board V5.2). Start with `git log --oneline 15179c4..HEAD`.
+**Updated:** 1 Jan 2027 · **Last code SHA:** `42f1def` on `main`. Start with `git log --oneline 42f1def..HEAD`.
 
 ## Current state
 
@@ -13,7 +13,7 @@ Current state, open bugs and the next 1–3 todos only. Under 5 KB. Delete items
 
 ## Open bugs and caveats
 
-- PR #198 (`fix/notif-panel-phone-0510`) from Grok Bot is still open for review.
+- PR #198 (`fix/notif-panel-phone-0510`) is still open for review.
 - PR #1 (old beta shop search) is still open and not part of `main`.
 - `Server-Timing` header is empty on the signed-in `/` page.
 - The extension was tested only on stand-in shop pages, not real shop sites.

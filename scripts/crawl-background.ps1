@@ -6,7 +6,7 @@
 # machine has been up for a while, then run at Idle priority so browsing stays usable.
 #
 # Important: Playwright-for-Python ships its own node.exe driver. A crawl therefore
-# shows Node in Task Manager even when Cursor is closed. That is not Next.js unless
+# shows Node in Task Manager even when the editor is closed. That is not Next.js unless
 # the command line literally ends in next\dist\server\lib\start-server.js.
 
 $root = Split-Path $PSScriptRoot -Parent

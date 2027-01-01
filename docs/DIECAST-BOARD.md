@@ -1,4 +1,4 @@
-# Diecast Hunt Board (`/hunt`) — Guide & Agent Handoff
+# Diecast Hunt Board (`/hunt`)
 
 An **experimental, personal-use** chase and collector reference board for Australian retail shelves (Kmart, Target, Big W, Woolworths, Costco, Toymate, Toyworld). Hidden from all guests, demo accounts, and other users by default.
 
@@ -151,8 +151,8 @@ An ultra-low-token GitHub Actions watcher (`.github/workflows/watch-diecast-au.y
   - Emails fire **only** on high-confidence **Australian retail sightings** of high-value waves: official Chases (STH/TH, Super Chase, 0/5, Redline TH, Pantone chase), Metal Base / Ferrari / Porsche / GT-R / Civic Type R / Holden standouts, viral haulers, **Hot Wheels Superstar Speeders**, **RacerVerse**, **Pop Culture**, and globally famous movie/anime/cartoon collabs (e.g. SpongeBob, *IT* `SS Georgie` paper boat, Disney/Mickey, Marvel, Transformers, Back to the Future).
   - Deduplication is **per wave and stage** (`east_coast` vs `perth`) inside the repo-tracked `scripts/diecast/au-watcher-state.json`. Quiet runs produce **0 emails and 0 commits**.
 - **Option B auto-promotion (`contents: write`):**
-  - When a high-confidence AU sighting matches an existing `coming` wave in `src/data/diecast-board.json`, the workflow validates the JSON, flips matching items to `"out"`, commits directly to `main` (triggering Vercel Production), and sends one summary email with a copyable Antigravity prompt for checking Xianyu prices (`--ids=`).
-  - Brand-new uncurated waves are **never** auto-inserted without photos/auditing — instead, the email includes a ready-to-paste Antigravity instruction with the store, region, and source URL.
+  - When a high-confidence AU sighting matches an existing `coming` wave in `src/data/diecast-board.json`, the workflow validates the JSON, flips matching items to `"out"`, commits directly to `main` (triggering Vercel Production), and sends one summary email with a copyable follow-up for checking Xianyu prices (`--ids=`).
+  - Brand-new uncurated waves are **never** auto-inserted without photos/auditing — instead, the email includes a ready-to-paste board-update instruction with the store, region, and source URL.
 - **Files:**
   - `scripts/diecast/watcherCore.mjs` (+ `watcherCore.test.ts`), `scripts/diecast/watch-au-releases.mjs`, `scripts/diecast/au-watcher-state.json`.
 - **GitHub Actions secrets** (Settings → Secrets and variables → Actions):
@@ -165,6 +165,6 @@ An ultra-low-token GitHub Actions watcher (`.github/workflows/watch-diecast-au.y
   ```
   Or trigger **Actions → Watch Diecast AU releases → Run workflow** with `send_test_email: true` (and optional `dry_run: true`).
 
-## 7. Copy-Paste Handoff Prompt for Grok Bot / Other Agents
+## 7. Board update steps
 
-> Read `docs/DIECAST-BOARD.md` and `ai-handoff/HANDOFF.md` (do not re-read the whole repo). Update `src/data/diecast-board.json` (v2) using the Section 3 sources directory (HWheadline, HotWheelsHub, Die Carz, HWPriceGuide, Reddit, YouTube unboxers, SEA leaks). Keep Chase sections pure; only add `hw_hot_singles` picks backed by real resale/buzz; never display a regular card for a hidden chase (use `{ url, extract }` crop or `image: null`). Run `node scripts/diecast/fetch-images.mjs` and `node scripts/diecast/audit-images.mjs`, visually verify new WebPs, optionally refresh `cnPriceRef` via `node --experimental-strip-types scripts/diecast/fetch-cn-prices.mjs --cache=/tmp/diecast-cn-cache` (audit printed titles closely!), update `updatedAt`, run `npx tsc --noEmit && npm run lint && npm test && npm run build`, push directly to `main`, and verify Vercel Production deployment succeeds.
+> Read `docs/DIECAST-BOARD.md` and `PROGRESS.md` (do not re-read the whole repo). Update `src/data/diecast-board.json` (v2) using the Section 3 sources directory (HWheadline, HotWheelsHub, Die Carz, HWPriceGuide, Reddit, YouTube unboxers, SEA leaks). Keep Chase sections pure; only add `hw_hot_singles` picks backed by real resale/buzz; never display a regular card for a hidden chase (use `{ url, extract }` crop or `image: null`). Run `node scripts/diecast/fetch-images.mjs` and `node scripts/diecast/audit-images.mjs`, visually verify new WebPs, optionally refresh `cnPriceRef` via `node --experimental-strip-types scripts/diecast/fetch-cn-prices.mjs --cache=/tmp/diecast-cn-cache` (audit printed titles closely!), update `updatedAt`, run `npx tsc --noEmit && npm run lint && npm test && npm run build`, push directly to `main`, and verify Vercel Production deployment succeeds.

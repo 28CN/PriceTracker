@@ -9,28 +9,20 @@ from testing the live site and from deploying after every small merge. So:
 
 | Branch | What it is | Vercel |
 | --- | --- | --- |
-| `feat/...`, `fix/...` | One change. Branch from `develop`. | No build (see below) |
-| `develop` | Integration branch. Finished, reviewed changes pile up here. | Preview build only. Never the live site |
-| `main` | What visitors see. | Production deploy |
+| `main` | What visitors see. Day-to-day work lands here, directly or through a pull request. | Production deploy |
+| `feat/...`, `fix/...` | One change, when a branch is needed. Branch from `main`. | No build unless `[preview]` is in the commit message |
+| `develop` | Older integration branch. Still present; CI still runs on pushes to it. Not the daily release path. | Preview build only. Never the live site |
+
+Do not delete `develop` as part of ordinary work.
 
 ## Day to day
 
-1. `git checkout develop && git pull`, then branch: `git checkout -b feat/short-name`.
+1. `git checkout main && git pull`. For a small, clean change, work on `main`. For a larger or riskier change, `git checkout -b feat/short-name`.
 2. Build it and test it locally (next section). Do not use the live site to test.
-3. Open a pull request **into `develop`**. Wait for CI (`Application checks`). Squash-merge it
-   with the head SHA matching. 2 to 4 human-style commits per PR, no rebase, no force-push.
-4. Repeat. Merging into `develop` builds one preview at most; it does not touch production.
-5. **Release** about once a day, or when a set of features is finished and tested together:
-   - On the box, check out `develop`, run `scripts/local-test.sh check` and
-     `scripts/local-test.sh e2e --signed`, and look at the screenshots.
-   - Apply any new database migrations to production first (they are never applied by the agents'
-     feature PRs; see `ai-handoff/AGENT-HANDOFF.md`).
-   - Open a pull request `develop` into `main`. When CI is green, **merge it with a merge commit**
-     (not squash), using the head SHA, so `develop` and `main` keep a shared history and the next release
-     only lists new work.
-   - Check production once: `/`, `/login`, `/deals`, `/watch`.
-6. Hotfixes may go straight to `main` (branch from `main`, PR into `main`), then merge `main` back into
-   `develop`.
+3. If you used a branch, open a pull request **into `main`**. Wait for CI (`Application checks`). Prefer a merge commit or a local squash; do not use GitHub's squash button. No rebase, no force-push.
+4. Apply any new database migrations to production first. Working sessions never apply production migrations; the owner does that before merge. See `docs/DATABASE.md`.
+5. After a production deploy, check `/`, `/login`, `/deals`, `/watch` once.
+6. Hotfixes go to `main`. If `develop` is still used for a preview, merge `main` back into `develop` afterwards so the branches do not drift further.
 
 Never delete `price_history` or any price data. Database changes only through migrations with explicit
 `GRANT`s and RLS.

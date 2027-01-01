@@ -1009,7 +1009,7 @@ def infer_retailer_from_hostname(hostname: str) -> str:
 
 
 def record_pending_retailers(entries: list) -> list:
-    """Keep a file Cursor reads next time the repo is updated.
+    """Keep a file of unknown shops for the next code update.
 
     Unknown shops that the generic parsers could not price get listed here.
     Hosts we later add to KNOWN_HOST_FRAGMENTS drop out automatically.

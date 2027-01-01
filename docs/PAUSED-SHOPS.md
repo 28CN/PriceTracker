@@ -41,4 +41,4 @@ Re-enable Woolworths and Big W once their sites have been stable for a while (su
    ```
 2. Remove the shop entry from `paused-shops.json` (or empty the array to `{"paused": []}` to re-enable every paused shop).
 3. Run one manual crawl (for example `CRAWL_RETAILERS=woolworths python crawler/main.py` or a full local run) and check a few tracked items to confirm prices and images update cleanly.
-4. Merge the `paused-shops.json` change to `develop` and release as usual (`docs/RELEASE.md`).
+4. Land the `paused-shops.json` change on `main` as usual (`docs/RELEASE.md`).

@@ -2,7 +2,7 @@
 
 ## 给 Ruoilin 的简短总结（18 Dec 2026）
 
-Antigravity 定时任务生成的 23 张素材，我逐张看过并整理如下：
+15 Dec 生成的 23 张素材，已逐张看过并整理如下：
 
 - **已用上 5 张**（去掉白底、裁紧、透明背景）：
   - Pip 喝茶 → Activity 页「最近 30 天没有新动态」的空状态
@@ -17,7 +17,7 @@ Antigravity 定时任务生成的 23 张素材，我逐张看过并整理如下�
 
 ---
 
-Generated 15 Dec 2026 from `public/mascot/light.webp`, `docs/media/pip-pose-sheet-left.webp` and the Kip / Bob masters, following `ai-handoff/DESIGN-HANDBOOK.md` §9. Reviewed and sorted on 18 Dec 2026 (owner request t74u).
+Generated 15 Dec 2026 from `public/mascot/light.webp`, `docs/media/pip-pose-sheet-left.webp` and the Kip / Bob masters, following `docs/DESIGN-HANDBOOK.md` §9. Reviewed and sorted on 18 Dec 2026.
 
 Applied copies live in `public/mascot/` as transparent, tightly cropped `@2x` WebP and are rendered through `src/components/PipArt.tsx`.
 

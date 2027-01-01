@@ -1,6 +1,6 @@
 # E2E findings
 
-Found by the Playwright suite ([E2E.md](E2E.md)) on 6 Dec 2026, run from a Linux box with Chrome
+Found by the Playwright suite ([E2E.md](../E2E.md)) on 6 Dec 2026, run from a Linux box with Chrome
 against `https://pricetracker-au.vercel.app` (the sample list for signed-in pages), in the final
 full run. Every item is a WCAG 2 A/AA failure reported by axe-core as `serious`; the suite found
 no horizontal overflow, no console errors and no page errors on any page, theme or viewport.

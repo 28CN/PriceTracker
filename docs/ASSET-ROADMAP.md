@@ -1,6 +1,6 @@
 # PriceTracker Multi-Cycle Visual Asset Plan
 
-> **Review 18 Dec 2026 (owner request t74u):** the 23 staged assets were reviewed, sorted and partly applied. 5 are now live on `develop` in empty states (Activity, Collection, Perth fuel, Price watch, Deals empty), 7 stay here as reference/spare, 11 were deleted. Full table: `docs/media/asset-pack/README.md`.
+> **Review 18 Dec 2026 (owner request t74u):** the 23 staged assets were reviewed, sorted and partly applied. 5 are now live on the site in empty states (Activity, Collection, Perth fuel, Price watch, Deals empty), 7 stay here as reference/spare, 11 were deleted. Full table: `docs/media/asset-pack/README.md`.
 > **Do not generate more assets just to add assets.** The planned Cycle 3 and Cycle 4 generations below are marked *not needed*. Only generate an asset when a real, named spot on a low-frequency page needs it and no existing asset fits; say which spot in the commit.
 
 **Last updated:** 18 Dec 2026 (asset review)  
@@ -11,7 +11,7 @@
 
 ## Cast & Western Australian Lore (Summary)
 
-Full character bible lives in `ai-handoff/DESIGN-HANDBOOK.md` §9.
+Full character bible lives in `docs/DESIGN-HANDBOOK.md` §9.
 
 - **Pip (Quokka, *Setonix brachyurus*):** Young, practical quokka who took the ferry from **Rottnest Island (Wadjemup)** to **Perth** to work hard, stretch every dollar, and quietly save for good food and real bargains. Keeps a tiny pale-blue **Rottnest Island Daisy** (*Trachymene coerulea*) — an understated WA coastal wildflower matching our `#566797` slate-blue & `#437560` eucalyptus-green palette (never loud tourist blooms).
 - **Kip (Perth Twenty-Eight Parrot, *Barnardius zonarius*):** Sharp-eyed backyard parrot in eucalyptus-green (`#437560`), warm amber collar (`#e3a45d`), and slate-blue wing accent (`#566797`). The cheerful bargain scout for Deals footers, Follow-a-series finds, and discovery empty states.
@@ -21,30 +21,15 @@ Full character bible lives in `ai-handoff/DESIGN-HANDBOOK.md` §9.
 
 ---
 
-## Generation Schedule by Gemini Quota Reset Cycle
+## Asset batches
 
-**Measured quota cadence (15–18 Dec 2026):**
-- **Batch 1 (15 Dec 07:35 UTC):** Yielded 13 images (Cycle 1 core scenes & UI primitives).
-- **Batch 2 (15 Dec 11:56 UTC):** Yielded 10 images (Cycle 2 sidekick masters & left-gaze Guide redraws + Cycle 3 Kip scout & Bob patience; total 23 assets).
-- **Batch 3 scheduled check (15 Dec 23:46 UTC / 16 Dec 07:46 AWST):** Live measurement on `gemini-nano-banana-3` returned:
-  `Quota exceeded for model gemini-nano-banana-3: retry after 98h52m55s`.
-- **Batch 4 scheduled check (16 Dec 05:47 UTC / 13:47 AWST):** Live measurement confirmed active countdown timer: returned `Quota exceeded: retry after 92h52m39s`.
-- **Batch 5 scheduled check (16 Dec 11:46 UTC / 19:46 AWST):** Live measurement confirmed active countdown timer: returned `Quota exceeded: retry after 86h54m21s` (precisely 5h58m cooldown elapsed since Batch 4). Confirms exact unlock projection at **~02:40 UTC / 10:40 AWST on Sunday, 20 Dec 2026**.
-- **Batch 6 scheduled check (16 Dec 17:47 UTC / 17 Dec 01:47 AWST):** Live measurement confirmed active countdown timer: returned `Quota exceeded: retry after 80h53m9s` (precisely 6h01m cooldown elapsed since Batch 5). Further corroborates exact unlock projection at **~02:40 UTC / 10:40 AWST on Sunday, 20 Dec 2026**.
-- **Batch 7 scheduled check (16 Dec 23:47 UTC / 17 Dec 07:47 AWST):** Live measurement confirmed active countdown timer: returned `Quota exceeded: retry after 74h53m24s` (precisely 6h00m cooldown elapsed since Batch 6). Further corroborates exact unlock projection at **~02:40 UTC / 10:40 AWST on Sunday, 20 Dec 2026**.
-- **Batch 8 scheduled check (17 Dec 05:47 UTC / 13:47 AWST):** Live measurement confirmed active countdown timer: returned `Quota exceeded: retry after 68h53m28s` (precisely 6h00m cooldown elapsed since Batch 7). Further corroborates exact unlock projection at **~02:40 UTC / 10:40 AWST on Sunday, 20 Dec 2026**.
-- **Batch 9 scheduled check (17 Dec 11:47 UTC / 19:47 AWST):** Live measurement confirmed active countdown timer: returned `Quota exceeded: retry after 62h52m49s` (precisely 6h00m cooldown elapsed since Batch 8). Further corroborates exact unlock projection at **~02:40 UTC / 10:40 AWST on Sunday, 20 Dec 2026**.
-- **Batch 10 scheduled check (17 Dec 17:47 UTC / 18 Dec 01:47 AWST):** Live measurement confirmed active countdown timer: returned `Quota exceeded: retry after 56h53m43s` (precisely 5h59m cooldown elapsed since Batch 9). Further corroborates exact unlock projection at **~02:40 UTC / 10:40 AWST on Sunday, 20 Dec 2026**.
-- **Batch 11 scheduled check (17 Dec 23:46 UTC / 18 Dec 07:46 AWST):** Live measurement confirmed active countdown timer: returned `Quota exceeded: retry after 50h53m31s` (precisely 6h00m cooldown elapsed since Batch 10). Re-confirms exact unlock projection at **~02:40 UTC / 10:40 AWST on Sunday, 20 Dec 2026**.
-- **Batch 12 scheduled check (18 Dec 05:46 UTC / 13:46 AWST):** Live measurement confirmed active countdown timer: returned `Quota exceeded: retry after 44h53m46s` (precisely 5h59m cooldown elapsed since Batch 11). Re-confirms exact unlock projection at **~02:40 UTC / 10:40 AWST on Sunday, 20 Dec 2026**.
-- **Finding:** Gemini image generation enforces a multi-day rolling / weekly quota pool (~20–25 images per multi-day period with a ~98-hour cooldown).
-- **Next execution:** When quota unlocks on 20 Dec, the active cron trigger (`e5a7d7fd-e2a7-51f0-8a8d-9cb6898c68b0`) was set to resume to generate the remaining 8 Cycle 3 assets (see review note at top: these are now marked not needed) using `friend-kip-parrot.webp` and `friend-bob-bobtail.webp` as canonical hubs.
+Cycles 1 and 2 produced 23 staged images on 15 Dec 2026. Image generation has a multi-day quota (about 20–25 images, then a cooldown of roughly four days). Do not run scheduled checks whose only output is another cooldown measurement. Cycle 3 and Cycle 4 stay **not needed** unless a named page spot requires a new asset.
 
 ### Cycle 1 — Core Utility Scenes & UI Primitives (DONE — 15 Dec 2026, 12 assets)
 
 | Status | File (`docs/media/asset-pack/`) | Category | Purpose |
 | --- | --- | --- | --- |
-| Deleted | `pip-guide-left-clear.webp` | Pip scene | Clear 3/4 left-gaze Guide Step 1 redraw (`HANDOFF.md` todo #4) |
+| Deleted | `pip-guide-left-clear.webp` | Pip scene | Clear 3/4 left-gaze Guide Step 1 redraw |
 | Kept (spare) | `pip-goal-celebrate.webp` | Pip scene | Goal reached / savings milestone celebration |
 | Kept (spare) | `pip-shop-resting.webp` | Pip scene | Paused shop / maintenance outage notice |
 | Applied | `pip-fuel-watch.webp` | Pip scene | Perth FuelWatch (`/fuel`) scene |

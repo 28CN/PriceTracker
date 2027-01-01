@@ -63,7 +63,7 @@ Motion is set to reduced, so animations never make a check flaky.
 
 ## Known failures
 
-Real app problems the suite found are in [E2E-FINDINGS.md](E2E-FINDINGS.md), so their tests stay
+Real app problems the suite found are in [archive/E2E-FINDINGS.md](archive/E2E-FINDINGS.md), so their tests stay
 red until the fix lands. Test-side fixes go in `e2e/`; app fixes are separate pull requests.
 
 ## CI

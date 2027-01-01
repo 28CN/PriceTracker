@@ -1,7 +1,7 @@
 # PriceTracker Design Handbook
 
 **Last updated:** 15 Dec 2026  
-**Status:** Canonical design reference (consolidates `DESIGN.md`, `VISUAL-DESIGN-SYSTEM.md`, and `VISUAL-DESIGN-SPEC.md`; verified against `src/app/globals.css`, `src/lib/theme.ts`, `src/components/BrandMark.tsx`, `src/components/Mascot.tsx`, and `src/components/PipArt.tsx` at `4802f94`).
+**Status:** Canonical design reference (consolidates the former design principles, visual system, and Pip/icon spec).
 
 ---
 

@@ -1,17 +1,19 @@
 # Agent guide for PriceTracker
 
-Single rules file. Live state and todos live in [PROGRESS.md](PROGRESS.md).
+Single rules file. Live state lives in [PROGRESS.md](PROGRESS.md).
 
 ## Docs governance (anti-bloat, non-negotiable)
 
 1. **Single source of truth.** Only `AGENTS.md` (rules) and `PROGRESS.md` (state). Never create `HANDOFF*.md`, `PLAN-YYYY-MM-DD.md` or redirect stub `.md` files.
 2. **Progressive disclosure.** New sessions read only `AGENTS.md` and `PROGRESS.md`. Never scan `docs/`; open one indexed doc only when changing that area.
-3. **No full reads of logs or archives.** Never read `docs/CHANGELOG.md` in full; prepend one line (`- <date> · <who> · <what>`). Ignore `docs/archive/`.
+3. **No full reads of logs or archives.** Never read `docs/CHANGELOG.md` in full; prepend one line (`- <date> · <what>`). Ignore `docs/archive/`.
 4. **Whiteboard.** `PROGRESS.md` holds current state, open bugs and 1–3 todos, under 5 KB. Delete finished items; Git is the diary.
+5. **Function, not author.** Comments, commits, PR titles and docs describe behaviour. Handoff detail stays in `PROGRESS.md` or archive notes.
+6. **Cap and links.** Shorten growing refs to recent or still-needed content. Check relative doc links before finishing.
 
 ## Project
 
-Next.js 15 (App Router), Supabase (Postgres, Auth, RLS), Vercel **Hobby** (4 h Fluid CPU / 30 days; pauses if exceeded), functions pinned to `hnd1`. Live: https://pricetracker-au.vercel.app. Public repo: `28CN/PriceTracker` (portfolio read by HR and engineers).
+Next.js 15 (App Router), Supabase (Postgres, Auth, RLS), Vercel **Hobby** (4 h Fluid CPU / 30 days; pauses if exceeded), functions pinned to `hnd1`. Live: https://pricetracker-au.vercel.app. Repo: `28CN/PriceTracker`.
 
 ## Copy and UI
 
@@ -19,9 +21,9 @@ Next.js 15 (App Router), Supabase (Postgres, Auth, RLS), Vercel **Hobby** (4 h F
 - Everyday words; no emoji decoration. Wished-for price is **Goal**, never "Target" (once per card).
 - Never hide a stale price: show it muted with `Last seen <date>`.
 - Colours only via `src/app/globals.css` variables. Charts: `.pc-plot` > `.pc-canvas`, `aspect-ratio: 560/160`, never `preserveAspectRatio="none"`.
-- Light, quick animations; respect `prefers-reduced-motion`. Check 390px & desktop, light & dark (all 7 themes for card colours/heights).
+- Light, quick animations; respect `prefers-reduced-motion`. Check 390px & desktop, light & dark (7 themes for card colours/heights).
 - No extra rows inflating cards. Never put Pip inside product, pick or deal cards. Regenerate Pip poses; never mirror-flip.
-- Approved (do not redo unasked): Deals layout, navigation, mobile cards, Compare, Plan my trip, About/Guide/Install screenshots, landing kangaroo and easter egg.
+- Approved (do not redo unasked): Deals, navigation, mobile cards, Compare, Plan my trip, About/Guide/Install shots, landing kangaroo, easter egg.
 
 ## Code
 
@@ -33,7 +35,7 @@ Next.js 15 (App Router), Supabase (Postgres, Auth, RLS), Vercel **Hobby** (4 h F
 ## Database
 
 - **Never delete or truncate `price_history`.** Soft deletes only (`archived_products`, `tracked_links.removed_at`; `price_history.link_id` is ON DELETE RESTRICT). Check FK ON DELETE on new relations touching prices.
-- Schema changes: new idempotent files in `supabase/migrations/` with explicit `GRANT`s, RLS, `security invoker`, `set search_path = ''`; update `supabase/snapshot/*` and `supabase/tests/`. Never apply prod migrations from an agent; owner applies before merge.
+- Schema changes: new idempotent files in `supabase/migrations/` with explicit `GRANT`s, RLS, `security invoker`, `set search_path = ''`; update `supabase/snapshot/*` and `supabase/tests/`. Never apply prod migrations here; owner applies before merge.
 
 ## Secrets and external sites
 
@@ -45,7 +47,7 @@ Next.js 15 (App Router), Supabase (Postgres, Auth, RLS), Vercel **Hobby** (4 h F
 
 - Identity: `Ruoilin Li <noreply@users.noreply.github.com>` (set per checkout). Short human-style messages.
 - No rebase, force-push or history rewriting; never use GitHub's squash button (squash locally).
-- Work directly on `main` for small, clean changes. Only create a branch when genuinely needed (risky multi-step work, parallel agents, or requested); one agent per branch, and always delete the branch locally and on remote right after merge. `*.md`-only changes skip Vercel builds.
+- Work on `main` for small changes. Branch for risky, parallel, or requested work; one worker per branch; delete after merge. `*.md`-only changes skip Vercel builds.
 
 ## Working with the owner
 

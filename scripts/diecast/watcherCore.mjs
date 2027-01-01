@@ -922,7 +922,7 @@ function regionLabel(region) {
 }
 
 /**
- * Generates a concise copy-paste Chinese instruction for Antigravity to follow up.
+ * Generates a concise copy-paste Chinese instruction for the next board update.
  * @param {Array<Record<string, any>>} uncuratedSightings
  * @param {Array<Record<string, any>>} promotedSightings
  */

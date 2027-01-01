@@ -1,7 +1,7 @@
 # PriceTracker User Flows & Site Map
 
 **Last updated:** 15 Dec 2026  
-**Verified against:** `src/app/` routes, `src/lib/navItems.ts`, `src/components/TopBar.tsx`, and `src/components/AccountMenu.tsx` (`develop` at `4802f94`).
+**Verified against:** `src/app/` routes, `src/lib/navItems.ts`, `src/components/TopBar.tsx`, and `src/components/AccountMenu.tsx`.
 
 ---
 

@@ -36,7 +36,7 @@ backup facilities, but CSV export is sufficient for the ownership columns change
 6. Copy the entire file into SQL Editor.
 7. Select **Run**.
 8. Confirm the result says success. If it reports an error, stop and copy only the error
-   message (never a key) back into Cursor.
+   message (never a key) for the next edit.
 
 For an existing installation, also run
 `supabase/migrations/202610150002_category_privacy_weekly_alerts.sql` in the same way.
