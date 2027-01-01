@@ -50,9 +50,9 @@ export function paletteOf(id: ThemeId): PaletteId | null {
  */
 export const BASE_CONTRAST: Record<'light' | 'dark', readonly ContrastPair[]> = {
   light: [
-    { name: 'text on canvas', fg: '#1d2433', bg: '#f3f5f8', minRatio: 4.5 },
-    { name: 'muted on canvas', fg: '#5b6476', bg: '#f3f5f8', minRatio: 4.5 },
-    { name: 'muted on bg-accent', fg: '#5b6476', bg: '#e9edf3', minRatio: 4.5 },
+    { name: 'text on canvas', fg: '#1d2433', bg: '#e6edf4', minRatio: 4.5 },
+    { name: 'muted on canvas', fg: '#5b6476', bg: '#e6edf4', minRatio: 4.5 },
+    { name: 'muted on bg-accent', fg: '#5b6476', bg: '#dce5ef', minRatio: 4.5 },
     { name: 'primary button text on brand', fg: '#ffffff', bg: '#566797', minRatio: 4.5 },
     { name: 'brand on brand-soft', fg: '#566797', bg: '#e7eaf4', minRatio: 4.5 },
     { name: 'accent on accent-soft', fg: '#556696', bg: '#e7eaf4', minRatio: 4.5 },
@@ -71,6 +71,7 @@ export const BASE_CONTRAST: Record<'light' | 'dark', readonly ContrastPair[]> = 
     { name: 'text on canvas', fg: '#f1f3ec', bg: '#111713', minRatio: 4.5 },
     { name: 'muted on canvas', fg: '#a7b0a6', bg: '#111713', minRatio: 4.5 },
     { name: 'muted on surface-2', fg: '#a7b0a6', bg: '#19221d', minRatio: 4.5 },
+    { name: 'muted on bg-accent', fg: '#a7b0a6', bg: '#202b24', minRatio: 4.5 },
     { name: 'brand on brand-soft', fg: '#e3a45d', bg: '#34291d', minRatio: 4.5 },
     { name: 'accent on accent-soft', fg: '#cf8f4f', bg: '#34291d', minRatio: 4.5 },
     { name: 'success on success-soft', fg: '#8fcea8', bg: '#1c3527', minRatio: 4.5 },

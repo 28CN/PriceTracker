@@ -4,6 +4,8 @@ One line per change, newest first: date and what changed. Details live in the co
 
 ## What's new since Nov 29
 
+- 2027-01-01 · Put Deals count pills on the accent surface so muted numbers stay readable after the default hairlines were strengthened.
+- 2027-01-01 · Deepened the default light canvas and lifted category panels so tracked products read more clearly without a louder theme.
 - 2027-01-01 · Product details keep Bought it in view, tuck Collection behind one button, and move Delete product into Edit.
 - 2027-01-01 · Shortened this changelog and the roadmap, fixed broken documentation links, and reworded public notes to describe the change.
 - 2026-12-28 · Added `.gitattributes` (LF everywhere, CRLF for `.bat`/`.cmd`/`.ps1`) so Windows checkouts match Linux ones, and raised the client-directive scan test timeout to 30 s.

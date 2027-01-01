@@ -36,7 +36,7 @@ export const preferredRegion = 'hnd1';
 
 const criticalFallbackCss = `
   :where(*){box-sizing:border-box}
-  :where(html,body){margin:0;min-height:100%;background:#f3f5f8;color:#1d2433}
+  :where(html,body){margin:0;min-height:100%;background:#e6edf4;color:#1d2433}
   :where(body){font-family:Arial,sans-serif}
   :where(img){max-width:100%;height:auto}
   :where(.app-shell){position:relative;min-height:100vh;overflow:hidden}
@@ -107,7 +107,7 @@ export const viewport: Viewport = {
   maximumScale: 5,
   colorScheme: 'light dark',
   themeColor: [
-    { media: '(prefers-color-scheme: light)', color: '#f3f5f8' },
+    { media: '(prefers-color-scheme: light)', color: '#e6edf4' },
     { media: '(prefers-color-scheme: dark)', color: '#111713' }
   ]
 };
