@@ -414,6 +414,10 @@ const ProductCard = memo(function ProductCard({
           product={product}
           categories={categories}
           onClose={() => setIsEditing(false)}
+          onDeleted={() => {
+            setIsEditing(false);
+            setIsOpen(false);
+          }}
         />
       ) : null}
 
@@ -427,7 +431,6 @@ const ProductCard = memo(function ProductCard({
               setIsEditing(true);
               setIsOpen(true);
             }}
-            onDeleted={() => setIsOpen(false)}
           />
         </div>
       ) : null}
