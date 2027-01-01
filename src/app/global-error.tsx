@@ -23,7 +23,7 @@ export default function GlobalError({
           placeItems: 'center',
           padding: '24px',
           fontFamily: 'system-ui, -apple-system, sans-serif',
-          background: '#f3f5f8',
+          background: '#e6edf4',
           color: '#1d2433'
         }}
       >

@@ -4,6 +4,7 @@ One line per change, newest first: date and what changed. Details live in the co
 
 ## What's new since Nov 29
 
+- 2027-01-01 · Deepened the default light canvas and lifted category panels so tracked products read more clearly without a louder theme.
 - 2027-01-01 · Shortened this changelog and the roadmap, fixed broken documentation links, and reworded public notes to describe the change.
 - 2026-12-28 · Added `.gitattributes` (LF everywhere, CRLF for `.bat`/`.cmd`/`.ps1`) so Windows checkouts match Linux ones, and raised the client-directive scan test timeout to 30 s.
 - 2026-12-28 · Diecast Hunt Board V5.2: year pills toggle, unused banner removed, eight verified 2027 releases added (146 items / 49 in 2027). Details in `docs/DIECAST-BOARD.md`.

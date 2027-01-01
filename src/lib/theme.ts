@@ -50,9 +50,9 @@ export function paletteOf(id: ThemeId): PaletteId | null {
  */
 export const BASE_CONTRAST: Record<'light' | 'dark', readonly ContrastPair[]> = {
   light: [
-    { name: 'text on canvas', fg: '#1d2433', bg: '#f3f5f8', minRatio: 4.5 },
-    { name: 'muted on canvas', fg: '#5b6476', bg: '#f3f5f8', minRatio: 4.5 },
-    { name: 'muted on bg-accent', fg: '#5b6476', bg: '#e9edf3', minRatio: 4.5 },
+    { name: 'text on canvas', fg: '#1d2433', bg: '#e6edf4', minRatio: 4.5 },
+    { name: 'muted on canvas', fg: '#5b6476', bg: '#e6edf4', minRatio: 4.5 },
+    { name: 'muted on bg-accent', fg: '#5b6476', bg: '#dce5ef', minRatio: 4.5 },
     { name: 'primary button text on brand', fg: '#ffffff', bg: '#566797', minRatio: 4.5 },
     { name: 'brand on brand-soft', fg: '#566797', bg: '#e7eaf4', minRatio: 4.5 },
     { name: 'accent on accent-soft', fg: '#556696', bg: '#e7eaf4', minRatio: 4.5 },

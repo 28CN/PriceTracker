@@ -42,7 +42,7 @@ PriceTracker ships **7 theme choices** (Auto + 6 distinct visual looks):
 | Theme ID | Label | Base mode | Character |
 | --- | --- | --- | --- |
 | `system` | **Auto** | OS (`light` or `dark`) | Follows the device light/dark preference |
-| `light` | **Light** | `light` | Calm utility — cool off-white canvas, translucent surfaces, slate-blue brand, eucalyptus-green drops |
+| `light` | **Light** | `light` | Calm utility — cool pale blue-gray canvas, near-white category panels, slate-blue brand, eucalyptus-green drops |
 | `dark` | **Dark** | `dark` | Night utility — deep forest-charcoal canvas, warm amber brand, mint-sage drops |
 | `pop` | **Pop** | `light` | Bold poster — cream canvas, crisp `2px` `#111111` outlines, hard offset shadows, electric-yellow primary buttons, halftone dots |
 | `paper` | **Paper** | `light` | Printed newspaper & ledger — warm newsprint, serif headings/prices, oxblood & navy inks, hairline rules, zero shadows/rounding, subtle paper grain |
@@ -61,11 +61,11 @@ PriceTracker ships **7 theme choices** (Auto + 6 distinct visual looks):
 
 | Token | Light (`html[data-theme='light']`) | Dark (`html[data-theme='dark']`) | Role |
 | --- | --- | --- | --- |
-| `--canvas` | `#f3f5f8` | `#111713` | Page background |
-| `--surface` | `rgba(255, 255, 255, 0.72)` | `rgba(25, 34, 29, 0.78)` | Translucent glass panels |
+| `--canvas` | `#e6edf4` | `#111713` | Page background |
+| `--surface` | `rgba(255, 255, 255, 0.78)` | `rgba(25, 34, 29, 0.78)` | Translucent glass panels |
 | `--surface-strong` / `--surface-2` | `#ffffff` | `#19221d` | Cards, inputs, elevated panels |
-| `--bg-accent` | `#e9edf3` | `#202b24` | Tinted hover/secondary surface |
-| `--line` | `rgba(79, 91, 116, 0.16)` | `rgba(218, 229, 220, 0.13)` | Hairline borders |
+| `--bg-accent` | `#dce5ef` | `#202b24` | Tinted hover/secondary surface |
+| `--line` | `rgba(70, 86, 114, 0.22)` | `rgba(218, 229, 220, 0.18)` | Hairline borders |
 | `--text` | `#1d2433` | `#f1f3ec` | Primary text |
 | `--muted` | `#5b6476` | `#a7b0a6` | Secondary text & dates |
 | `--brand` | `#566797` *(note 1)* | `#e3a45d` | Primary buttons, Goal hits, focus ring, selected states |
