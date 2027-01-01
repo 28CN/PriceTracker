@@ -7801,7 +7801,7 @@ button.product-search-onlist-mark:hover {
   min-width: 22px;
   padding: 1px 6px;
   border-radius: 999px;
-  background: var(--line);
+  background: var(--bg-accent);
   color: var(--muted);
   font-size: var(--fs-xs);
   font-variant-numeric: tabular-nums;

@@ -71,6 +71,7 @@ export const BASE_CONTRAST: Record<'light' | 'dark', readonly ContrastPair[]> = 
     { name: 'text on canvas', fg: '#f1f3ec', bg: '#111713', minRatio: 4.5 },
     { name: 'muted on canvas', fg: '#a7b0a6', bg: '#111713', minRatio: 4.5 },
     { name: 'muted on surface-2', fg: '#a7b0a6', bg: '#19221d', minRatio: 4.5 },
+    { name: 'muted on bg-accent', fg: '#a7b0a6', bg: '#202b24', minRatio: 4.5 },
     { name: 'brand on brand-soft', fg: '#e3a45d', bg: '#34291d', minRatio: 4.5 },
     { name: 'accent on accent-soft', fg: '#cf8f4f', bg: '#34291d', minRatio: 4.5 },
     { name: 'success on success-soft', fg: '#8fcea8', bg: '#1c3527', minRatio: 4.5 },
