@@ -1207,7 +1207,7 @@ select {
 
 .link-row {
   display: grid;
-  grid-template-columns: 1fr 118px auto;
+  grid-template-columns: 1fr 11.5rem auto;
   gap: 6px;
   margin-bottom: 6px;
   align-items: center;
