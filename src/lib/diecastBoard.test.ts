@@ -337,6 +337,33 @@ describe('diecastBoard logic', () => {
       'hw_hot_singles'
     ]);
   });
+
+  it('orders Gold Label, Silver Series, Monster Trucks TH, then Rigs and sinks haulers to the bottom', () => {
+    expect(SECTION_ORDER.indexOf('hw_street_standouts')).toBeLessThan(
+      SECTION_ORDER.indexOf('hw_silver_series')
+    );
+    expect(SECTION_ORDER.indexOf('hw_silver_series')).toBeLessThan(
+      SECTION_ORDER.indexOf('hw_monster_trucks_th')
+    );
+    expect(SECTION_ORDER.indexOf('hw_monster_trucks_th')).toBeLessThan(
+      SECTION_ORDER.indexOf('hw_rigs_novelty')
+    );
+
+    const mixed: DiecastItem[] = [
+      { ...FIXTURE[0], id: 'tt-out', tier: 'Team Transport', auStatus: 'out', year: 2027, caseOrder: 2 },
+      { ...FIXTURE[0], id: 'hype-out', tier: 'Hype', auStatus: 'out', year: 2026, caseOrder: 1 },
+      { ...FIXTURE[0], id: 'pack-out', tier: '2-Pack', auStatus: 'out', year: 2027, caseOrder: 1 },
+      { ...FIXTURE[0], id: 'hauler-coming', tier: 'Hauler', auStatus: 'coming', year: 2027, caseOrder: 1 },
+      { ...FIXTURE[0], id: 'hype-coming', tier: 'Hype', auStatus: 'coming', year: 2027, caseOrder: 2 }
+    ];
+    expect(sortDiecastItems(mixed).map((i) => i.id)).toEqual([
+      'hype-out',
+      'tt-out',
+      'pack-out',
+      'hype-coming',
+      'hauler-coming'
+    ]);
+  });
 });
 
 describe('diecast-board.json dataset integrity', () => {

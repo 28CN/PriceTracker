@@ -12,9 +12,9 @@ describe('computeHoverPreviewPosition', () => {
     );
     expect(box.side).toBe('right');
     expect(box.left).toBe(514);
-    expect(box.width).toBe(340);
-    expect(box.maxHeight).toBe(460);
-    expect(box.top).toBe(180);
+    expect(box.width).toBe(410);
+    expect(box.maxHeight).toBe(550);
+    expect(box.top).toBe(135);
   });
 
   it('flips to the left when hovering a card near the right edge', () => {
@@ -23,7 +23,7 @@ describe('computeHoverPreviewPosition', () => {
       viewport
     );
     expect(box.side).toBe('left');
-    expect(box.left).toBe(826);
+    expect(box.left).toBe(756);
   });
 
   it('clamps top below the sticky top bar for top-row cards', () => {
@@ -39,7 +39,7 @@ describe('computeHoverPreviewPosition', () => {
       { left: 280, right: 500, top: 650, bottom: 870, width: 220, height: 220 },
       viewport
     );
-    expect(box.top).toBe(428);
+    expect(box.top).toBe(338);
   });
 
   it('falls back to center on narrow viewports where neither side fits', () => {

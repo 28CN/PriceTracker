@@ -31,11 +31,11 @@ export function computeHoverPreviewPosition(
   const topOffset = viewport.topOffset ?? 72;
 
   const width = Math.min(
-    options?.preferredWidth ?? 340,
+    options?.preferredWidth ?? 410,
     Math.max(240, Math.floor(viewport.width * 0.42))
   );
   const maxHeight = Math.min(
-    options?.preferredHeight ?? 460,
+    options?.preferredHeight ?? 550,
     Math.max(260, Math.floor(viewport.height - topOffset - margin * 2))
   );
 

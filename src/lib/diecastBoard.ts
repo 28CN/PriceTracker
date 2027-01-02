@@ -2,9 +2,10 @@ export type DiecastSectionId =
   | 'hw_mainline_chases'
   | 'mbx_chases'
   | 'hw_car_culture_chases'
-  | 'hw_monster_trucks_th'
   | 'hw_hot_singles'
   | 'hw_street_standouts'
+  | 'hw_silver_series'
+  | 'hw_monster_trucks_th'
   | 'hw_rigs_novelty'
   | 'other_brand_hype';
 
@@ -105,9 +106,10 @@ export const SECTION_ORDER: readonly DiecastSectionId[] = [
   'hw_mainline_chases',
   'mbx_chases',
   'hw_car_culture_chases',
-  'hw_monster_trucks_th',
   'hw_hot_singles',
   'hw_street_standouts',
+  'hw_silver_series',
+  'hw_monster_trucks_th',
   'hw_rigs_novelty',
   'other_brand_hype'
 ] as const;
@@ -134,35 +136,41 @@ export const SECTION_META: Record<DiecastSectionId, SectionMeta> = {
     shortLabel: '0/5 Chase',
     tip: 'Numbered 0/5 in the corner of the card art. 2026 marks Car Culture 10th Anniversary with gold chases; 2027 returns to matte-black chases.'
   },
+  hw_hot_singles: {
+    id: 'hw_hot_singles',
+    title: 'Hot Singles, Short-Packs & Mystery Bags',
+    shortLabel: 'Hot Singles',
+    tip: 'Demand-driven mainline singles, short-packed Matchbox regulars, and Coles/Costco Mystery Models blind-bag chases (#01–#03 back-flap codes). Hide any pick you want to skip.'
+  },
+  hw_street_standouts: {
+    id: 'hw_street_standouts',
+    title: 'Gold Label & Premium Picks',
+    shortLabel: 'Gold / Premium',
+    tip: 'Car Culture, Racing Culture, Fast & Furious Premium, Legends Tour, 2-Packs and Team Transport sets (2-Packs and haulers sorted at the bottom). Low-margin forced-allocation regulars are pruned.'
+  },
+  hw_silver_series: {
+    id: 'hw_silver_series',
+    title: 'Silver Series Picks',
+    shortLabel: 'Silver Series',
+    tip: 'Hidden Pantone Spectraflame chases, metal-base Silver Series standouts, Ferrari Silver, and seasonal editions (e.g. Lunar New Year).'
+  },
   hw_monster_trucks_th: {
     id: 'hw_monster_trucks_th',
     title: 'Monster Trucks TH',
     shortLabel: 'Monster TH',
     tip: 'Official Redline TH Monster Trucks only: look for a redline rim ring on the giant tyres and a flame-inside-tyre emblem.'
   },
-  hw_hot_singles: {
-    id: 'hw_hot_singles',
-    title: 'Hot Singles & Short-Packs',
-    shortLabel: 'Hot Singles',
-    tip: 'Community-hyped mainline singles and short-packed Matchbox regulars (selected by real demand and resale, not every Ferrari or Porsche). Hide any pick you want to skip.'
-  },
-  hw_street_standouts: {
-    id: 'hw_street_standouts',
-    title: 'Silver & Street Picks',
-    shortLabel: 'Silver & Street',
-    tip: 'Hidden Pantone Spectraflame chases, metal-base Silver Series, high-demand Car Culture / Fast & Furious singles, 2-Packs and Team Transport sets. Pruned if China resale drops below margin.'
-  },
   hw_rigs_novelty: {
     id: 'hw_rigs_novelty',
     title: 'Rigs, Haulers & Novelty',
     shortLabel: 'Rigs & Haulers',
-    tip: 'Selective high-demand Track Fleet haulers, Pop Culture novelties and iconic movie Monster Trucks (1-per-case ratios or strong CN resale). Repeat pegwarmers are pruned.'
+    tip: 'Pop Culture novelties, movie Monster Trucks and Track Fleet haulers (haulers sorted at the bottom). Repeat pegwarmers are pruned.'
   },
   other_brand_hype: {
     id: 'other_brand_hype',
     title: 'Other Brands',
     shortLabel: 'Other Brands',
-    tip: 'Selective high-demand releases from Tomica and other pegs. Brand name is shown on each card; low-margin regulars are omitted.'
+    tip: 'Selective high-demand releases from Tomica, Spin Master Monster Jam chases and other supermarket pegs. Brand name is shown on each card.'
   }
 };
 
@@ -195,10 +203,19 @@ const TIER_SORT_RANK: Record<ChaseTier, number> = {
   'Hot Single': 1
 };
 
+const HAULER_OR_PACK_TIERS: ReadonlySet<ChaseTier> = new Set([
+  'Team Transport',
+  '2-Pack',
+  'Hauler'
+]);
+
 export function sortDiecastItems(items: readonly DiecastItem[]): DiecastItem[] {
   return [...items].sort((a, b) => {
     const statusDiff = AU_STATUS_WEIGHT[b.auStatus] - AU_STATUS_WEIGHT[a.auStatus];
     if (statusDiff !== 0) return statusDiff;
+    const haulerDiff =
+      Number(HAULER_OR_PACK_TIERS.has(a.tier)) - Number(HAULER_OR_PACK_TIERS.has(b.tier));
+    if (haulerDiff !== 0) return haulerDiff;
     if (a.auStatus === 'coming') {
       if (a.year !== b.year) return a.year - b.year;
       if (a.caseOrder !== b.caseOrder) return a.caseOrder - b.caseOrder;
