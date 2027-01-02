@@ -2,13 +2,13 @@
 
 Current state, open bugs and the next 1–3 todos only. Under 5 KB. Delete items when done; Git keeps the history.
 
-**Updated:** 2 Jan 2027 · **Last code SHA:** `57248aa` + Diecast V5.3 on `main`. Start with `git log --oneline 57248aa..HEAD`.
+**Updated:** 2 Jan 2027 · **Last code SHA:** `c4be647` + free CI crawler upgrade on `main`. Start with `git log --oneline c4be647..HEAD`.
 
 ## Current state
 
-- Production `main` is live and clean. Latest work: **Diecast Hunt Board V5.3** (`/hunt`: Gold Label vs Silver Series split, Monster Trucks TH next to Rigs, haulers/2-packs sorted at bottom, ~20% larger hover zoom `410×550`, carded R34/Sneakerhead + Big W Legends Tour Mustang + Racing Culture RX-7 + Mystery Models + Monster Jam chase, **151 items / 149 WebPs / 58 Xianyu CN refs**; saved `diecast-update` skill). Details in `docs/DIECAST-BOARD.md`.
+- Production `main` is live and clean. Latest work: **Free GitHub Actions crawler upgrade** (`KMART_API` now saves `tracked_links.image_url` thumbnails and handles OnePass Target-fulfilled SKUs without stale clearance stubs; `Target` enabled in CI via Xvfb Chrome CDP + public Constructor.io fallback; `Coles`/`Repco`/`Autobarn` added to `ci_blocked` to stop false CI failures; `jbhifi.com.au` & `bbox.com.au` recognised in `crawler/main.py`) + **Diecast Hunt Board V5.3** (`docs/DIECAST-BOARD.md`).
 - Diecast Watcher runs automatically Mon/Wed/Fri 08:00 AWST (Gemini, one call per run).
-- Apify free monthly budget (`$5.00`, resets 14 Jan 2027): **`~$0.35 USD` left** after `$0.1110` V5.3 Xianyu batch.
+- Apify free monthly budget (`$5.00`, resets 15 Jan 2027 UTC): **`$0.00 USD` left** (exhausted during price crawl; rely on free GitHub Actions + local PC runner until reset).
 - Woolworths and Big W are still paused (`paused-shops.json`).
 - Chrome extension and userscript v1.1.0 are built but not published to any store.
 

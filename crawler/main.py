@@ -961,6 +961,8 @@ KNOWN_HOST_FRAGMENTS = (
     "repco.com.au",
     "supercheapauto.com.au",
     "autobarn.com.au",
+    "jbhifi.com.au",
+    "bbox.com.au",
 )
 
 PENDING_RETAILERS_PATH = Path(__file__).resolve().parent / "pending-retailers.json"
@@ -1001,6 +1003,8 @@ def infer_retailer_from_hostname(hostname: str) -> str:
         "repco": "Repco",
         "supercheapauto": "Supercheap Auto",
         "autobarn": "Autobarn",
+        "jbhifi": "JB Hi-Fi",
+        "bbox.com.au": "b.box",
     }
     for needle, label in known.items():
         if needle in h:
@@ -1317,13 +1321,7 @@ def _parse_iso_date(value: Any) -> Optional[date]:
         return None
 
 
-def kmart_price_from_constructor(
-    payload: Any,
-    sku: str,
-    today: date,
-) -> Optional[Decimal]:
-    """Pick the active Kmart price for sku from a Constructor.io search payload."""
-
+def _kmart_matched_data_from_constructor(payload: Any, sku: str) -> Optional[dict]:
     if not isinstance(payload, dict) or not sku:
         return None
 
@@ -1337,7 +1335,6 @@ def kmart_price_from_constructor(
 
     sku_str = str(sku).strip()
     target_id = f"P_{sku_str}"
-    matched_data: Optional[dict] = None
     for item in results:
         if not isinstance(item, dict):
             continue
@@ -1350,10 +1347,93 @@ def kmart_price_from_constructor(
             (variation_id is not None and str(variation_id).strip() == sku_str)
             or (item_id is not None and str(item_id).strip() == target_id)
         ):
-            matched_data = data
-            break
+            return data
 
+    return None
+
+
+def _offer_price_for_shops(
+    data: dict,
+    *,
+    shop_names: set[str],
+    shop_ids: set[int],
+) -> Optional[Decimal]:
+    offers = data.get("offers")
+    if not isinstance(offers, list):
+        return None
+
+    candidates: list[Decimal] = []
+    for offer in offers:
+        if not isinstance(offer, dict):
+            continue
+        raw_id = offer.get("shopId")
+        shop_id = raw_id if isinstance(raw_id, int) else None
+        shop_name = str(offer.get("shopName") or "").strip().lower()
+        if shop_id not in shop_ids and shop_name not in shop_names:
+            continue
+        offer_prices = offer.get("prices")
+        if not isinstance(offer_prices, list):
+            continue
+        for entry in offer_prices:
+            if not isinstance(entry, dict):
+                continue
+            amount = parse_price_decimal(entry.get("price"))
+            if amount is None or amount <= 0:
+                amount = parse_price_decimal(entry.get("originPrice"))
+            if amount is not None and amount > 0:
+                candidates.append(amount)
+
+    return min(candidates) if candidates else None
+
+
+def kmart_image_from_constructor(payload: Any, sku: str) -> Optional[str]:
+    """Extract the primary product image URL for a Kmart SKU from Constructor.io."""
+
+    matched_data = _kmart_matched_data_from_constructor(payload, sku)
     if matched_data is None:
+        return None
+    raw_img = matched_data.get("image_url")
+    if not isinstance(raw_img, str) or not raw_img.strip():
+        return None
+    cleaned = _clean_image_urls([raw_img.strip()])
+    return cleaned[0] if cleaned else None
+
+
+def kmart_price_from_constructor(
+    payload: Any,
+    sku: str,
+    today: date,
+) -> Optional[Decimal]:
+    """Pick the active Kmart price for sku from a Constructor.io search payload."""
+
+    matched_data = _kmart_matched_data_from_constructor(payload, sku)
+    if matched_data is None:
+        return None
+
+    sellers_raw = matched_data.get("Seller")
+    sellers = (
+        {
+            str(entry).strip().lower()
+            for entry in sellers_raw
+            if isinstance(entry, str) and str(entry).strip()
+        }
+        if isinstance(sellers_raw, list)
+        else set()
+    )
+
+    # When Kmart itself is out of stock on kmart.com.au, Constructor's legacy
+    # `prices` array can hold stale clearance stubs (e.g. $0.70 on SKU 43531288)
+    # while OnePass fulfils from Target or third-party Marketplace sellers.
+    if sellers and "kmart" not in sellers:
+        target_offer = _offer_price_for_shops(
+            matched_data, shop_names={"target"}, shop_ids={2000}
+        )
+        if target_offer is not None:
+            return target_offer
+        if "target" in sellers:
+            fallback_target = parse_price_decimal(matched_data.get("price"))
+            if fallback_target is not None and fallback_target > 0:
+                return fallback_target
         return None
 
     prices = matched_data.get("prices")
@@ -1380,6 +1460,12 @@ def kmart_price_from_constructor(
     if list_price is not None:
         return list_price
 
+    kmart_offer = _offer_price_for_shops(
+        matched_data, shop_names={"kmart"}, shop_ids={1}
+    )
+    if kmart_offer is not None:
+        return kmart_offer
+
     fallback = parse_price_decimal(matched_data.get("price"))
     if fallback is not None and fallback > 0:
         return fallback
@@ -1395,6 +1481,32 @@ def _sydney_today() -> date:
 
 
 KMART_API_ATTEMPTS = 2  # one try plus one retry after a back-off
+_LAST_KMART_IMAGES: dict[str, str] = {}
+
+TARGET_CONSTRUCTOR_URL = (
+    "https://ac.cnstrc.com/search/{query}"
+    "?key=key_GZTqlLr41FS2p7AY&num_results_per_page=8&section=Products"
+    "&filters%5BSeller%5D=Target"
+)
+_TARGET_PRODUCT_PATH_RE = re.compile(r"^/p/([^/]+)/(\d+)$", re.IGNORECASE)
+_TARGET_PACK_RE = re.compile(r"(?:^|\b)(\d+)\s*(?:pack|pk)\b", re.IGNORECASE)
+_TARGET_STOPWORDS = {
+    "assorted",
+    "mattel",
+    "tomy",
+    "the",
+    "and",
+    "with",
+    "for",
+    "pack",
+    "pk",
+    "single",
+    "vehicles",
+    "vehicle",
+    "multi",
+    "blue",
+    "natural",
+}
 
 # Active monotonic deadline for the current run() budget, if any.
 _RUN_DEADLINE: Optional[float] = None
@@ -1405,15 +1517,9 @@ def _deadline_reached(deadline: Optional[float]) -> bool:
     return active is not None and time.monotonic() >= active
 
 
-def fetch_kmart_price(
-    sku: str, *, deadline: Optional[float] = None
-) -> Optional[Decimal]:
-    """Fetch a Kmart SKU's price from Kmart's public Constructor.io search API."""
-
-    if not sku:
-        return None
-
-    url = KMART_CONSTRUCTOR_URL.format(sku=quote(str(sku), safe=""))
+def _fetch_constructor_json(
+    url: str, *, label: str, deadline: Optional[float] = None
+) -> Optional[dict]:
     request = urllib.request.Request(
         url,
         headers={
@@ -1423,16 +1529,15 @@ def fetch_kmart_price(
         method="GET",
     )
 
-    payload = None
     for attempt in range(KMART_API_ATTEMPTS):
         if attempt and _deadline_reached(deadline):
             break
         try:
             with urllib.request.urlopen(request, timeout=15) as response:
-                payload = json.loads(response.read().decode("utf-8"))
-            break
+                data = json.loads(response.read().decode("utf-8"))
+                return data if isinstance(data, dict) else None
         except urllib.error.HTTPError as error:
-            print(f"[WARN] Kmart API request failed for sku={sku}: {error}")
+            print(f"[WARN] {label} request failed: {error}")
             if is_permanent_client_error(getattr(error, "code", None)):
                 break
             if attempt + 1 < KMART_API_ATTEMPTS:
@@ -1441,26 +1546,190 @@ def fetch_kmart_price(
                 RETRY_TALLY.add()
                 time.sleep(backoff_delay(attempt))
         except Exception as error:
-            print(f"[WARN] Kmart API request failed for sku={sku}: {error}")
+            print(f"[WARN] {label} request failed: {error}")
             if attempt + 1 < KMART_API_ATTEMPTS:
                 if _deadline_reached(deadline):
                     break
                 RETRY_TALLY.add()
                 time.sleep(backoff_delay(attempt))
 
+    return None
+
+
+def fetch_kmart_price(
+    sku: str, *, deadline: Optional[float] = None
+) -> Optional[Decimal]:
+    """Fetch a Kmart SKU's price from Kmart's public Constructor.io search API."""
+
+    if not sku:
+        return None
+
+    sku_key = str(sku).strip()
+    _LAST_KMART_IMAGES.pop(sku_key, None)
+
+    url = KMART_CONSTRUCTOR_URL.format(sku=quote(sku_key, safe=""))
+    payload = _fetch_constructor_json(
+        url, label=f"Kmart API (sku={sku_key})", deadline=deadline
+    )
     if payload is None:
         return None
 
-    return kmart_price_from_constructor(payload, sku, _sydney_today())
+    image_url = kmart_image_from_constructor(payload, sku_key)
+    if image_url:
+        _LAST_KMART_IMAGES[sku_key] = image_url
+
+    return kmart_price_from_constructor(payload, sku_key, _sydney_today())
+
+
+def target_product_from_url(url: str) -> Optional[Tuple[str, str]]:
+    """Extract (slug, numeric_sku) from a target.com.au/p/<slug>/<sku> URL."""
+
+    if not url or not isinstance(url, str):
+        return None
+    try:
+        parsed = urlparse(url)
+    except Exception:
+        return None
+    host = (parsed.hostname or "").lower().rstrip(".")
+    if not (host == "target.com.au" or host.endswith(".target.com.au")):
+        return None
+    path = (parsed.path or "").rstrip("/")
+    match = _TARGET_PRODUCT_PATH_RE.match(path)
+    if not match:
+        return None
+    return match.group(1).lower(), match.group(2)
+
+
+def _target_word_tokens(text: str) -> set[str]:
+    tokens: set[str] = set()
+    for word in re.findall(r"[a-z]{2,}", text.lower()):
+        if word in _TARGET_STOPWORDS:
+            continue
+        stem = word[:-1] if len(word) > 4 and word.endswith("s") else word
+        if stem not in _TARGET_STOPWORDS:
+            tokens.add(stem)
+    return tokens
+
+
+def _target_pack_count(text: str) -> Optional[str]:
+    match = _TARGET_PACK_RE.search(text.replace("-", " "))
+    return match.group(1) if match else None
+
+
+def _restore_target_slug_zeros(slug: str) -> str:
+    # Target's URL slugifier replaces '0' inside model numbers with '-' (e.g.
+    # 10696 -> 1-696, 11039 -> 11-39, 71052 -> 71-52).
+    return re.sub(r"\b(\d{1,2})-(\d{2,3})\b", r"\g<1>0\g<2>", slug)
+
+
+def target_quote_from_constructor(
+    payload: Any, slug: str
+) -> Tuple[Optional[Decimal], Optional[str]]:
+    """Strictly match a Target URL slug against Kmart Group Constructor.io Target offers."""
+
+    if not isinstance(payload, dict) or not slug:
+        return None, None
+    response = payload.get("response")
+    if not isinstance(response, dict):
+        return None, None
+    results = response.get("results")
+    if not isinstance(results, list):
+        return None, None
+
+    restored_slug = _restore_target_slug_zeros(slug.lower())
+    slug_words = _target_word_tokens(restored_slug)
+    if len(slug_words) < 2:
+        return None, None
+    slug_pack = _target_pack_count(restored_slug)
+    slug_numbers = set(re.findall(r"\d{2,}", restored_slug)) | set(
+        re.findall(r"\d{2,}", slug.lower())
+    )
+
+    best_price: Optional[Decimal] = None
+    best_image: Optional[str] = None
+    best_score = 0.0
+
+    for item in results:
+        if not isinstance(item, dict):
+            continue
+        title = str(item.get("value") or "").strip()
+        data = item.get("data")
+        if not title or not isinstance(data, dict):
+            continue
+
+        offer_price = _offer_price_for_shops(
+            data, shop_names={"target"}, shop_ids={2000}
+        )
+        if offer_price is None:
+            continue
+
+        if _target_pack_count(title) != slug_pack:
+            continue
+
+        # Any 3+ digit model/series number in the candidate title must match the slug.
+        title_model_nums = set(re.findall(r"\d{3,}", title))
+        if title_model_nums and not title_model_nums.issubset(slug_numbers):
+            continue
+
+        title_words = _target_word_tokens(title)
+        if not title_words:
+            continue
+
+        overlap = len(slug_words & title_words)
+        recall = overlap / len(slug_words)
+        precision = overlap / len(title_words)
+        if recall < 0.75 or precision < 0.55:
+            continue
+
+        f1 = (2 * recall * precision) / (recall + precision)
+        if f1 > best_score:
+            best_score = f1
+            best_price = offer_price
+            raw_img = data.get("image_url")
+            cleaned = (
+                _clean_image_urls([raw_img.strip()])
+                if isinstance(raw_img, str) and raw_img.strip()
+                else []
+            )
+            best_image = cleaned[0] if cleaned else None
+
+    return best_price, best_image
+
+
+def fetch_target_quote(
+    url: str, *, deadline: Optional[float] = None
+) -> Tuple[Optional[Decimal], Optional[str]]:
+    """Fallback Target Australia price + thumbnail lookup via public Constructor.io."""
+
+    parsed_target = target_product_from_url(url)
+    if not parsed_target:
+        return None, None
+    slug, _sku = parsed_target
+    restored = _restore_target_slug_zeros(slug)
+    query_tokens = [tok for tok in restored.split("-") if len(tok) > 1]
+    if not query_tokens:
+        return None, None
+
+    api_url = TARGET_CONSTRUCTOR_URL.format(
+        query=quote(" ".join(query_tokens), safe="")
+    )
+    payload = _fetch_constructor_json(
+        api_url, label=f"Target Constructor API ({slug})", deadline=deadline
+    )
+    if payload is None:
+        return None, None
+
+    return target_quote_from_constructor(payload, slug)
 
 
 def filter_links_by_retailer(links: list) -> list:
     """Split the work between machines and skip shops paused in paused-shops.json.
 
-    Target, Big W and Toymate only answer a browser driven from a desktop
-    session, so the scheduled cloud run skips them and a local run picks them
-    up. Kmart links with a SKU use Kmart's public search API instead of the
-    bot-walled site, so CI and CRAWL_SKIP_RETAILERS keep them.
+    Coles, Toymate, Bunnings, Chemist Warehouse, Repco and Autobarn block
+    datacentre IPs at the CDN edge, so the scheduled cloud run skips them and a
+    local or proxy run picks them up. Kmart links with a SKU use Kmart's public
+    search API, and Target works under Xvfb Chrome CDP (with a Constructor.io
+    Target-offer fallback if Akamai rate-limits a runner IP).
     Paused shops are always skipped unless CRAWL_INCLUDE_PAUSED=1.
     """
 
@@ -1480,15 +1749,17 @@ def filter_links_by_retailer(links: list) -> list:
     only = _retailer_needles("CRAWL_RETAILERS")
     skip = _retailer_needles("CRAWL_SKIP_RETAILERS")
 
-    # GitHub Actions IPs are refused even when the skip variable was never set.
-    # Local crawl-background.ps1 runs every shop; CI keeps the shops that usually work.
+    # GitHub Actions IPs are refused by these bot walls even with Xvfb Chrome CDP.
+    # Local crawl-background.ps1 (or CRAWL_PROXY) runs every shop.
     ci_blocked = {
         "kmart",
-        "target",
         "bigw",
         "toymate",
         "bunnings",
         "chemistwarehouse",
+        "coles",
+        "repco",
+        "autobarn",
     }
     if os.getenv("CI") and not os.getenv("CRAWL_PROXY", "").strip() and not only:
         skip = skip | ci_blocked
@@ -2745,7 +3016,16 @@ def run() -> None:
 
             retries_before = RETRY_TALLY.count
             price = fetch_kmart_price(kmart_sku)
+            kmart_image = _LAST_KMART_IMAGES.get(str(kmart_sku).strip())
             bucket["retries"] += RETRY_TALLY.count - retries_before
+            if kmart_image:
+                for row in group:
+                    set_link_image(
+                        supabase,
+                        link_id=str(row.get("id")),
+                        image_url=kmart_image,
+                        candidates=[kmart_image],
+                    )
             if price is not None:
                 for row in group:
                     r_id, _, r_retailer, r_name, r_target = _row_meta(row)
@@ -2791,6 +3071,47 @@ def run() -> None:
             # Local PC fallback: try Playwright if the Kmart API missed this SKU.
             browser_groups.append(group)
 
+        def _try_target_api_fallback(
+            group: list[dict], url: str, bucket: dict[str, int]
+        ) -> bool:
+            if not target_product_from_url(url):
+                return False
+            retries_before = RETRY_TALLY.count
+            t_price, t_image = fetch_target_quote(url)
+            bucket["retries"] += RETRY_TALLY.count - retries_before
+            if t_image:
+                for row in group:
+                    set_link_image(
+                        supabase,
+                        link_id=str(row.get("id")),
+                        image_url=t_image,
+                        candidates=[t_image],
+                    )
+            if t_price is None:
+                return False
+            for row in group:
+                r_id, _, r_retailer, r_name, r_target = _row_meta(row)
+                try:
+                    insert_price_history(supabase, link_id=r_id, price=t_price)
+                    set_link_stock_status(supabase, link_id=r_id, status="in_stock")
+                    stats["ok"] += 1
+                    bucket["ok"] += 1
+                    print(f"[OK] {r_name} at {r_retailer}: ${t_price} (via TARGET_API)")
+                except Exception as error:
+                    stats["failed"] += 1
+                    bucket["failed"] += 1
+                    log_event(
+                        supabase,
+                        level="error",
+                        message=f"{r_name} at {r_retailer}: could not save price ({error}).",
+                        link_id=r_id,
+                    )
+                if r_target is not None and t_price <= r_target:
+                    print(
+                        f"[TARGET_HIT] {r_name} at {r_retailer}: ${t_price} <= ${r_target}"
+                    )
+            return True
+
         def _note_shop_unreachable(
             shop_key: str, retailer: str, *, reason: str = "would not load"
         ) -> None:
@@ -2814,6 +3135,14 @@ def run() -> None:
                 bucket = _shop_bucket(shop_key)
 
                 if block_limit > 0 and shop_key in tripped_shops:
+                    if not (
+                        budget_hit
+                        or budget_exhausted(
+                            crawl_started, time.monotonic(), budget_seconds
+                        )
+                    ) and _try_target_api_fallback(group, url, bucket):
+                        time.sleep(random.uniform(1, 2))
+                        continue
                     stats["skipped_blocked"] += len(group)
                     bucket["skipped_blocked"] += len(group)
                     continue
@@ -2935,6 +3264,22 @@ def run() -> None:
                     continue
 
                 if price is None:
+                    if blocked:
+                        if block_limit > 0:
+                            consecutive_blocks[shop_key] = (
+                                consecutive_blocks.get(shop_key, 0) + 1
+                            )
+                            if consecutive_blocks[shop_key] >= block_limit:
+                                tripped_shops.add(shop_key)
+                                tripped_reasons[shop_key] = "blocked"
+                                print(
+                                    f"[INFO] {retailer} blocked {consecutive_blocks[shop_key]} "
+                                    f"URL(s) in a row; skipping remaining {retailer} links this run."
+                                )
+                        if _try_target_api_fallback(group, url, bucket):
+                            time.sleep(random.uniform(1, 2))
+                            continue
+
                     known = host_is_known(hostname)
                     if not known:
                         pending_entries.append(
@@ -2979,15 +3324,6 @@ def run() -> None:
                     if is_public_url(page.url):
                         save_page_snapshot(page, label=f"{retailer}-{link_id}")
 
-                    if blocked and block_limit > 0:
-                        consecutive_blocks[shop_key] = consecutive_blocks.get(shop_key, 0) + 1
-                        if consecutive_blocks[shop_key] >= block_limit:
-                            tripped_shops.add(shop_key)
-                            tripped_reasons[shop_key] = "blocked"
-                            print(
-                                f"[INFO] {retailer} blocked {consecutive_blocks[shop_key]} "
-                                f"URL(s) in a row; skipping remaining {retailer} links this run."
-                            )
                     time.sleep(random.uniform(2, 4))
                     continue
 

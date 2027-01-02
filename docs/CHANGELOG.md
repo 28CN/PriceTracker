@@ -4,6 +4,7 @@ One line per change, newest first: date and what changed. Details live in the co
 
 ## What's new since Nov 29
 
+- 2027-01-02 · Upgraded the free GitHub Actions price crawler: save `tracked_links.image_url` thumbnails from Kmart's Constructor.io API, prefer OnePass Target offers over stale clearance stubs on Kmart-OOS SKUs, enable Target in CI via Xvfb Chrome CDP with a strict Constructor.io fallback, skip datacentre-blocked Coles/Repco/Autobarn in CI, and recognise `jbhifi.com.au` and `bbox.com.au`.
 - 2027-01-02 · Diecast Hunt Board V5.3: split Gold Label and Silver Series, moved Monster Trucks TH next to Rigs, sorted haulers/2-packs to the bottom, enlarged desktop hover preview ~20% (`410×550`), updated Sneakerhead/Gazella R/carded R34 photos, added Big W Legends Tour Mustang, Racing Culture RX-7 GTO, Mystery Models `#01`/`#03` and Monster Jam chase (151 items / 149 WebPs), added 2 Exotic Envy Xianyu refs (58 priced), and saved `diecast-update` skill.
 - 2027-01-01 · Put Deals count pills on the accent surface so muted numbers stay readable after the default hairlines were strengthened.
 - 2027-01-01 · Deepened the default light canvas and lifted category panels so tracked products read more clearly without a louder theme.

@@ -116,14 +116,14 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y xvfb
 
       # Bot-walled shops are skipped automatically when CI=true (see filter_links_by_retailer):
-      # kmart, target, bigw, toymate, bunnings, chemistwarehouse.
-      # Crawl those from this PC via scripts/crawl-background.ps1 (full weekly run).
+      # bigw, toymate, bunnings, chemistwarehouse, coles, repco, autobarn.
+      # Kmart uses its public Constructor.io API; Target uses Xvfb Chrome CDP with Constructor.io fallback.
       # Optional overrides: vars.CRAWL_SKIP_RETAILERS, secrets.CRAWL_PROXY.
-      - name: Warn if Akamai-protected shops rely on local crawl
+      - name: Warn if bot-walled shops rely on local or proxy crawl
         run: |
           PROXY="${{ secrets.CRAWL_PROXY }}"
           if [ -z "$PROXY" ]; then
-            echo "::notice::CI skips bot-walled shops by default. Local Task Scheduler runs every shop (including Coles/Woolworths/Repco/SCA/Auto Barn) as a full weekly backup."
+            echo "::notice::CI crawls Kmart (API), Target (Chrome CDP + API fallback), Toyworld, Toys R Us, b.box, JB Hi-Fi, Myer, Reject Shop and Supercheap Auto for free; bot-walled shops wait for local or proxy runs."
           fi
 
       # A browser Playwright starts is refused by several shops even headful, so
