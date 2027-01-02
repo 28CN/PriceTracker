@@ -1193,5 +1193,32 @@
     ],
     "minPriceCny": 30,
     "maxPriceCny": 320
+  },
+  {
+    "id": "hw-2026-legends-mustang",
+    "query": "风火轮 传奇巡演 野马 302",
+    "minPriceCny": 60,
+    "maxPriceCny": 600,
+    "requiredPatterns": [
+      "野马|mustang|302",
+      "传奇|legends|粉"
+    ],
+    "forbiddenPatterns": []
+  },
+  {
+    "id": "cc-2027-md-evo3",
+    "query": "风火轮 山道漂移 EVO3",
+    "minPriceCny": 30,
+    "maxPriceCny": 400,
+    "requiredPatterns": [
+      "evo|lancer|三菱",
+      "山道|mountain|文化|金标|3代|iii"
+    ],
+    "forbiddenPatterns": [
+      "RLC",
+      "追光",
+      "0/5",
+      "黑追"
+    ]
   }
 ]

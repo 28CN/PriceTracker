@@ -2,12 +2,13 @@
 
 Current state, open bugs and the next 1–3 todos only. Under 5 KB. Delete items when done; Git keeps the history.
 
-**Updated:** 1 Jan 2027 · **Last code SHA:** `42f1def` on `main`. Start with `git log --oneline 42f1def..HEAD`.
+**Updated:** 2 Jan 2027 · **Last code SHA:** `57248aa` + Diecast V5.3 on `main`. Start with `git log --oneline 57248aa..HEAD`.
 
 ## Current state
 
-- Production `main` is live and clean. Latest work: Diecast Hunt Board V5.2 (`/hunt`: toggleable year pills, 146 items / 49 in 2027). Details in `docs/DIECAST-BOARD.md`.
+- Production `main` is live and clean. Latest work: **Diecast Hunt Board V5.3** (`/hunt`: Gold Label vs Silver Series split, Monster Trucks TH next to Rigs, haulers/2-packs sorted at bottom, ~20% larger hover zoom `410×550`, carded R34/Sneakerhead + Big W Legends Tour Mustang + Racing Culture RX-7 + Mystery Models + Monster Jam chase, **151 items / 149 WebPs / 58 Xianyu CN refs**; saved `diecast-update` skill). Details in `docs/DIECAST-BOARD.md`.
 - Diecast Watcher runs automatically Mon/Wed/Fri 08:00 AWST (Gemini, one call per run).
+- Apify free monthly budget (`$5.00`, resets 14 Jan 2027): **`~$0.35 USD` left** after `$0.1110` V5.3 Xianyu batch.
 - Woolworths and Big W are still paused (`paused-shops.json`).
 - Chrome extension and userscript v1.1.0 are built but not published to any store.
 
@@ -22,7 +23,7 @@ Current state, open bugs and the next 1–3 todos only. Under 5 KB. Delete items
 
 ## Next up
 
-1. Diecast: watch for carded photos of `Sneakerhead` MT TH, `Tooned Purple Passion` TH, `Gazella R` TH, and confirmed case letters for `'16 Bugatti Chiron` STH and `'98 Toyota Altezza` STH.
+1. Diecast: watch for carded photos of `Tooned Purple Passion` TH and Mystery Models `#03` Porsche 911 Carrera RS 2.7, confirmed case letters for `'16 Bugatti Chiron` STH & `'98 Toyota Altezza` STH, and re-crawl Dec 22 Xianyu prices once >30 days old (after Apify resets Jan 14).
 2. Crawler reliability: per-shop retry/back-off and a manual "I saw it at $X" entry for shops the cloud crawler cannot reach (Coles behind Imperva, see `docs/COLES.md`).
 3. Pip Guide art with a clearer left gaze (regenerate, never mirror).
 

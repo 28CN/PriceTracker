@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "updatedAt": "2026-12-28",
+  "updatedAt": "2027-01-02",
   "auFocusNote": "Released waves (Out) appear newest-first; announced or unconfirmed future waves (Coming) follow in release order.",
   "cardCornerGuides": [
     {
@@ -2715,7 +2715,7 @@
     },
     {
       "id": "ss-2026-laferrari",
-      "section": "hw_street_standouts",
+      "section": "hw_silver_series",
       "brand": "Hot Wheels",
       "line": "Silver Series",
       "year": 2026,
@@ -2750,7 +2750,7 @@
     },
     {
       "id": "ss-2026-pantone-934",
-      "section": "hw_street_standouts",
+      "section": "hw_silver_series",
       "brand": "Hot Wheels",
       "line": "Silver Series",
       "year": 2026,
@@ -2785,7 +2785,7 @@
     },
     {
       "id": "ss-2026-pantone-bronco",
-      "section": "hw_street_standouts",
+      "section": "hw_silver_series",
       "brand": "Hot Wheels",
       "line": "Silver Series",
       "year": 2026,
@@ -3037,7 +3037,7 @@
       "tier": "Hot Single",
       "auStatus": "out",
       "image": "/diecast/hw-2027-c-r34.webp",
-      "imageKind": "loose",
+      "imageKind": "carded",
       "spotTip": "Japan Police white/black livery (loose photo shown).",
       "whyWorth": "R34 GT-R Japan Police mainline · strong resale.",
       "cnPriceRef": {
@@ -3054,7 +3054,8 @@
       },
       "sources": [
         "HotWheelsHub",
-        "Die Carz"
+        "Die Carz",
+        "HWPriceGuide"
       ]
     },
     {
@@ -3206,19 +3207,21 @@
       "year": 2027,
       "caseOrMix": "Wave 1",
       "caseOrder": 1,
-      "toyCode": null,
+      "toyCode": "JRK64",
       "seriesName": "Treasure Hunt",
       "seriesNumber": "TH",
       "castingName": "Sneakerhead",
       "tier": "Redline TH",
       "auStatus": "out",
-      "image": null,
-      "imageKind": "none",
+      "image": "/diecast/mt-2027-sneakerhead.webp",
+      "imageKind": "carded",
       "spotTip": "Spotted on AU pegs. Verify the redline rim ring and flame-in-tyre logo to distinguish from regular 2026 Sneakerhead (JHY38).",
       "whyWorth": null,
       "cnPriceRef": null,
       "sources": [
-        "Community leak"
+        "Community leak",
+        "HWheadline",
+        "HWTreasure"
       ]
     },
     {
@@ -3247,7 +3250,7 @@
     },
     {
       "id": "ss-2027-pantone2-scirocco",
-      "section": "hw_street_standouts",
+      "section": "hw_silver_series",
       "brand": "Hot Wheels",
       "line": "Silver Series",
       "year": 2027,
@@ -3271,7 +3274,7 @@
     },
     {
       "id": "ss-2026-pantone3-corvette",
-      "section": "hw_street_standouts",
+      "section": "hw_silver_series",
       "brand": "Hot Wheels",
       "line": "Silver Series",
       "year": 2026,
@@ -3306,7 +3309,7 @@
     },
     {
       "id": "ss-2026-pantone3-skyline-van",
-      "section": "hw_street_standouts",
+      "section": "hw_silver_series",
       "brand": "Hot Wheels",
       "line": "Silver Series",
       "year": 2026,
@@ -3341,7 +3344,7 @@
     },
     {
       "id": "ss-2026-audi-quattro",
-      "section": "hw_street_standouts",
+      "section": "hw_silver_series",
       "brand": "Hot Wheels",
       "line": "Silver Series",
       "year": 2026,
@@ -3376,7 +3379,7 @@
     },
     {
       "id": "ss-2027-toyota-starlet",
-      "section": "hw_street_standouts",
+      "section": "hw_silver_series",
       "brand": "Hot Wheels",
       "line": "Silver Series",
       "year": 2027,
@@ -3811,7 +3814,17 @@
         "Hot Match Collectables",
         "HWPriceGuide"
       ],
-      "cnPriceRef": null
+      "cnPriceRef": {
+        "platform": "xianyu",
+        "priceCny": 120,
+        "lowCny": 110,
+        "highCny": 126,
+        "sampleCount": 3,
+        "carded": true,
+        "confidence": "high",
+        "checkedAt": "2027-01-02",
+        "query": "风火轮 汽车文化 保时捷 911 GT1"
+      }
     },
     {
       "id": "cc-2027-ee-zonda",
@@ -3835,7 +3848,17 @@
         "HWPriceGuide",
         "Hot Match Collectables"
       ],
-      "cnPriceRef": null
+      "cnPriceRef": {
+        "platform": "xianyu",
+        "priceCny": 95,
+        "lowCny": 90,
+        "highCny": 100,
+        "sampleCount": 2,
+        "carded": true,
+        "confidence": "medium",
+        "checkedAt": "2027-01-02",
+        "query": "风火轮 汽车文化 帕加尼 Zonda"
+      }
     },
     {
       "id": "ff-2027-s2000",
@@ -4051,25 +4074,26 @@
       "caseOrMix": "Case G (TBD)",
       "caseOrder": 7,
       "toyCode": null,
-      "seriesName": null,
+      "seriesName": "X-Raycers",
       "seriesNumber": null,
       "castingName": "Gazella R",
       "tier": "TH",
       "auStatus": "coming",
-      "image": null,
-      "imageKind": "none",
-      "spotTip": "Upcoming 2027 regular Treasure Hunt; case letter and carded photo still pending.",
+      "image": "/diecast/hw-2027-g-th.webp",
+      "imageKind": "loose",
+      "spotTip": "Translucent red X-Raycers body with gold/yellow base, circuit graphics and silver TH flame logo on side.",
       "whyWorth": null,
       "cnPriceRef": null,
       "sources": [
         "Super Hunt Club",
         "Wheel Wonderland",
-        "ColleX"
+        "ColleX",
+        "Die Carz"
       ]
     },
     {
       "id": "ss-2027-lny-z4",
-      "section": "hw_street_standouts",
+      "section": "hw_silver_series",
       "brand": "Hot Wheels",
       "line": "Silver Series",
       "year": 2027,
@@ -4158,6 +4182,129 @@
       "sources": [
         "HWheadline",
         "Orange Track Diecast"
+      ]
+    },
+    {
+      "id": "hw-2026-legends-mustang",
+      "section": "hw_street_standouts",
+      "brand": "Hot Wheels",
+      "line": "Legends Tour",
+      "year": 2026,
+      "caseOrMix": "Event Exclusive",
+      "caseOrder": 12,
+      "toyCode": "JKD35",
+      "seriesName": "2026 Legends Tour",
+      "seriesNumber": "Big W $22",
+      "castingName": "'69 Ford Mustang Boss 302",
+      "tier": "Hype",
+      "auStatus": "out",
+      "image": "/diecast/hw-2026-legends-mustang.webp",
+      "imageKind": "carded",
+      "spotTip": "Pink Spectraflame finish with black hood/stripes, BFGoodrich Real Riders and protector case (Big W AU retail $22; eBay AU ~$40).",
+      "whyWorth": "2026 Legends Tour exclusive (Big W $22 in protector; ~$40 AU resale — watch for 2027 tour release too).",
+      "cnPriceRef": null,
+      "sources": [
+        "Big W AU",
+        "HWheadline",
+        "HWPriceGuide"
+      ]
+    },
+    {
+      "id": "rc-2027-m1-rx7",
+      "section": "hw_street_standouts",
+      "brand": "Hot Wheels",
+      "line": "Racing Culture",
+      "year": 2027,
+      "caseOrMix": "Mix 1",
+      "caseOrder": 1,
+      "toyCode": "JRR32",
+      "seriesName": "Racing Culture",
+      "seriesNumber": "01",
+      "castingName": "1991 Mazda RX-7 GTO",
+      "tier": "Hype",
+      "auStatus": "coming",
+      "image": "/diecast/rc-2027-m1-rx7.webp",
+      "imageKind": "carded",
+      "spotTip": "New 2027 Racing Culture casting with display base and sideways card art (2 per 10-car case).",
+      "whyWorth": "All-new Premium Racing Culture casting (IMSA GTO 4-rotor RX-7; 2/case with display base).",
+      "cnPriceRef": null,
+      "sources": [
+        "HWheadline",
+        "Orange Track Diecast"
+      ]
+    },
+    {
+      "id": "mm-2027-s1-porsche",
+      "section": "hw_hot_singles",
+      "brand": "Hot Wheels",
+      "line": "Mystery Models",
+      "year": 2027,
+      "caseOrMix": "Series 1",
+      "caseOrder": 1,
+      "toyCode": "JRN14",
+      "seriesName": "Mystery Models Series 1",
+      "seriesNumber": "#03/10",
+      "castingName": "Porsche 911 Carrera RS 2.7",
+      "tier": "Short Pack",
+      "auStatus": "coming",
+      "image": null,
+      "imageKind": "none",
+      "spotTip": "Blind bag sold at Coles/Costco: check the stamped code under the back flap ending in 03 (usually 1–2 per box).",
+      "whyWorth": "Mystery Models #03 chase (check back-flap code ending in 03; Porsche RS 2.7 leads Series 1 demand).",
+      "cnPriceRef": null,
+      "sources": [
+        "HWheadline",
+        "Die Carz",
+        "HotWheelsHub"
+      ]
+    },
+    {
+      "id": "mm-2027-s1-miata",
+      "section": "hw_hot_singles",
+      "brand": "Hot Wheels",
+      "line": "Mystery Models",
+      "year": 2027,
+      "caseOrMix": "Series 1",
+      "caseOrder": 1,
+      "toyCode": "JRN16",
+      "seriesName": "Mystery Models Series 1",
+      "seriesNumber": "#01/10",
+      "castingName": "Mazda MX-5 Miata",
+      "tier": "Short Pack",
+      "auStatus": "coming",
+      "image": "/diecast/mm-2027-s1-miata.webp",
+      "imageKind": "loose",
+      "spotTip": "Blind bag sold at Coles/Costco: check the stamped code under the back flap ending in 01 (1 per box).",
+      "whyWorth": "Mystery Models #01 chase (check back-flap code ending in 01; 1 per box).",
+      "cnPriceRef": null,
+      "sources": [
+        "HWheadline",
+        "Die Carz",
+        "HWPriceGuide"
+      ]
+    },
+    {
+      "id": "mj-2026-s47-chase",
+      "section": "other_brand_hype",
+      "brand": "Other",
+      "line": "Monster Jam",
+      "year": 2026,
+      "caseOrMix": "Series 47",
+      "caseOrder": 7,
+      "toyCode": null,
+      "seriesName": "Pixel Punks",
+      "seriesNumber": "Chase",
+      "castingName": "Monster Mutt Dalmatian (Chase)",
+      "tier": "Hype",
+      "auStatus": "out",
+      "image": "/diecast/mj-2026-s47-chase.webp",
+      "imageKind": "carded",
+      "spotTip": "Spin Master Monster Jam chase sold at Kmart/Target/Big W: look for translucent pink/red BKT tyres and Pixel Punks banner.",
+      "whyWorth": "Spin Master Monster Jam chase — translucent pink/red BKT tyres (spotted on AU supermarket pegs).",
+      "cnPriceRef": null,
+      "sources": [
+        "Spin Master",
+        "eBay AU"
       ]
     }
   ]
